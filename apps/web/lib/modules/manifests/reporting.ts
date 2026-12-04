@@ -4,6 +4,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 
 export const reportingModule: ModuleManifest = {
   key: "reporting",
+  mcodes: ["M03"],
   name: "Reporting",
   rbacModules: ["reporting_kpi"],
   roleGoverned: true,

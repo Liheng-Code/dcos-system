@@ -4,6 +4,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 
 export const designModule: ModuleManifest = {
   key: "design",
+  mcodes: ["M06"],
   name: "Design",
   // No role_permissions row uses a design/bim module code, so the module is
   // always treated as permitted (see lib/module-key-map.ts).

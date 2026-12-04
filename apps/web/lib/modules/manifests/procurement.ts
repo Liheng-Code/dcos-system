@@ -4,6 +4,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 
 export const procurementModule: ModuleManifest = {
   key: "procurement",
+  mcodes: ["M07"],
   name: "Procurement",
   rbacModules: ["procurement"],
   roleGoverned: true,

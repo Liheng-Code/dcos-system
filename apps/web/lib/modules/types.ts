@@ -9,6 +9,27 @@ import type { FeatureStatus, ModuleNavGroup } from "@/lib/module-nav";
 
 // A leaf link rendered directly under the module heading (Project and
 // Administration use these instead of nav groups).
+// Module codes M00-M15 from the Construction-DCOS master instruction v1.3, section 4.
+export const MCODES = {
+  M00: "Organization & Governance",
+  M01: "Business Development",
+  M02: "Tender Management",
+  M03: "Portfolio Management",
+  M04: "Project Management",
+  M05: "Planning & Scheduling",
+  M06: "Engineering & Technical",
+  M07: "Procurement",
+  M08: "QS & Commercial",
+  M09: "Construction Operations",
+  M10: "QA/QC & EHS",
+  M11: "Finance & Accounting",
+  M12: "HR & Administration",
+  M13: "Document Management",
+  M14: "AI Management",
+  M15: "Knowledge Management",
+} as const;
+export type MCode = keyof typeof MCODES;
+
 export interface ModuleNavLeaf {
   href: string;
   label: string;
@@ -34,6 +55,10 @@ export interface ModuleHubCard {
 export interface ModuleManifest {
   // Matches public.module_settings.module_key.
   key: string;
+  // Construction-DCOS master instruction module codes (M00-M15) this module
+  // implements. Labels only: the module key above stays the identifier.
+  // See docs/00-System/ADR-001-Construction-DCOS-Deployment-and-v1.0.md.
+  mcodes: MCode[];
   // Sidebar heading.
   name: string;
   // public.role_permissions.module codes that govern this module. Empty means

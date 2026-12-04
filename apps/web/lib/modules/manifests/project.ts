@@ -3,6 +3,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 
 export const projectModule: ModuleManifest = {
   key: "project",
+  mcodes: ["M04"],
   name: "Project",
   rbacModules: ["task_management"],
   roleGoverned: true,

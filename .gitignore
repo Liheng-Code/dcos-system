@@ -30,3 +30,10 @@ docs/04-Business-Modules/31-cwims/TLY*.csv
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Construction-DCOS local stack (scripts/construction-db.ps1): migrations and functions are
+# copied from supabase/ at start, so they are not tracked twice.
+deployments/construction-dcos/supabase/migrations/
+deployments/construction-dcos/supabase/functions/
+deployments/construction-dcos/supabase/.temp/
+deployments/construction-dcos/supabase/.branches/

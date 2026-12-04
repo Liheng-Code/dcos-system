@@ -4,6 +4,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 
 export const inventoryModule: ModuleManifest = {
   key: "inventory",
+  mcodes: ["M07"],
   name: "Inventory",
   rbacModules: ["inventory"],
   roleGoverned: true,

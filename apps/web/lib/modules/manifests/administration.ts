@@ -16,6 +16,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 
 export const administrationModule: ModuleManifest = {
   key: "administration",
+  mcodes: ["M00"],
   name: "Administration",
   rbacModules: ["admin_config"],
   // Never role-blocked by the route guard: the (isAdmin || isHr) sidebar gate

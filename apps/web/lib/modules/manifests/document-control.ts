@@ -4,6 +4,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 
 export const documentControlModule: ModuleManifest = {
   key: "document_control",
+  mcodes: ["M13"],
   name: "Document Control",
   rbacModules: ["document_control"],
   roleGoverned: true,
