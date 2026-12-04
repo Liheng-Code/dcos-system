@@ -52,8 +52,8 @@ if ($Start) {
   # keep the data. New migrations after a sync: apply with `migration up --local`.
   & $sb start --workdir $workdir
   if ($LASTEXITCODE -ne 0) {
-    Write-Error ("supabase start failed (exit {0}). If Docker says a path 'is not shared from the host', " +
-      "add the drive in Docker Desktop > Settings > Resources > File Sharing.") -f $LASTEXITCODE
+    Write-Error ("supabase start failed (exit $LASTEXITCODE). If Docker says a path 'is not shared from the host', " +
+      "add the drive in Docker Desktop > Settings > Resources > File Sharing.")
     exit 1
   }
   & $sb migration up --local --workdir $workdir
