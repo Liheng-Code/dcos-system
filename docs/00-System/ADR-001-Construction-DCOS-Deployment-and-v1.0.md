@@ -5,7 +5,7 @@
 | Status | Accepted |
 | Date | 04 December 2026 |
 | Decided by | Pouth (owner) |
-| Plan | "Construction-DCOS: System assessment and v1.0 plan" (Claude Doc, 04 December 2026) |
+| Plan | "Construction-DCOS: System assessment and v1.0 plan" (Claude Doc, 04 December 2026), copy in [`Construction-DCOS-v1.0-Plan.md`](Construction-DCOS-v1.0-Plan.md) |
 | Source | CONSTRUCTION-DCOS Master Project Instruction v1.3, sections 11 to 13 |
 
 ## Context
