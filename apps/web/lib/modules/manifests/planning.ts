@@ -6,6 +6,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 // execution-only pages are hidden per item in lib/planning/planning-nav.ts.
 export const planningModule: ModuleManifest = {
   key: "planning",
+  mcodes: ["M05"],
   name: "Planning",
   rbacModules: ["planning"],
   roleGoverned: true,

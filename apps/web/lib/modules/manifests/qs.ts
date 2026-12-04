@@ -14,6 +14,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 
 export const qsModule: ModuleManifest = {
   key: "qs",
+  mcodes: ["M02", "M08"],
   name: "Quantity Surveying",
   rbacModules: ["qs", "tender"],
   roleGoverned: true,

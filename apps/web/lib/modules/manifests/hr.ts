@@ -4,6 +4,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 
 export const hrModule: ModuleManifest = {
   key: "hr",
+  mcodes: ["M12"],
   name: "HR Management",
   rbacModules: ["hr"],
   roleGoverned: true,

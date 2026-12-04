@@ -4,6 +4,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 
 export const accountModule: ModuleManifest = {
   key: "account",
+  mcodes: ["M11"],
   name: "Account",
   rbacModules: ["account_finance"],
   roleGoverned: true,
