@@ -51,7 +51,13 @@ if ($Start) {
   # Starts the stack. On first start every migration is applied to an empty DB; later starts
   # keep the data. New migrations after a sync: apply with `migration up --local`.
   & $sb start --workdir $workdir
-  if ($LASTEXITCODE -eq 0) { & $sb migration up --local --workdir $workdir }
+  if ($LASTEXITCODE -ne 0) {
+    Write-Error ("supabase start failed (exit {0}). If Docker says a path 'is not shared from the host', " +
+      "add the drive in Docker Desktop > Settings > Resources > File Sharing.") -f $LASTEXITCODE
+    exit 1
+  }
+  & $sb migration up --local --workdir $workdir
+  if ($LASTEXITCODE -ne 0) { Write-Error "migration up failed (exit $LASTEXITCODE)"; exit 1 }
 }
 
 if ($Status) { & $sb status --workdir $workdir }
