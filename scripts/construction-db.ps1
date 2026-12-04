@@ -22,6 +22,9 @@
 #>
 param(
   [switch]$Start, [switch]$Stop, [switch]$Status, [switch]$Sync, [switch]$Web, [switch]$Backup,
+  # Also start the edge-functions runtime. Off by default: v1.0 needs no edge functions, and the
+  # runtime mounts supabase/functions, which Docker Desktop refuses for folders it does not share.
+  [switch]$WithFunctions,
   [int]$Port = 3300
 )
 
@@ -50,9 +53,12 @@ if ($Sync -or $Start) { Sync-Files }
 if ($Start) {
   # Starts the stack. On first start every migration is applied to an empty DB; later starts
   # keep the data. New migrations after a sync: apply with `migration up --local`.
-  & $sb start --workdir $workdir
-  if ($LASTEXITCODE -ne 0) {
-    Write-Error ("supabase start failed (exit $LASTEXITCODE). If Docker says a path 'is not shared from the host', " +
+  if ($WithFunctions) { & $sb start --workdir $workdir } else { & $sb start --workdir $workdir -x edge-runtime }
+  $startCode = $LASTEXITCODE
+  # The CLI can fail after applying migrations and still look fine, so also check the DB container.
+  $up = docker ps --filter "name=^supabase_db_dcos-construction$" --format '{{.Names}}'
+  if ($startCode -ne 0 -or $up -ne "supabase_db_dcos-construction") {
+    Write-Error ("supabase start failed: the DB container is not running. If Docker says a path 'is not shared from the host', " +
       "add the drive in Docker Desktop > Settings > Resources > File Sharing.")
     exit 1
   }
