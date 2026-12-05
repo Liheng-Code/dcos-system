@@ -5,6 +5,14 @@ Earlier history is in `git log` and `docs/`.
 
 ## Unreleased: Construction-DCOS v1.0 (Organization & Master Data Foundation)
 
+### WP1 Central audit log (05 December 2026)
+- New append-only table `audit_events`: one row per create, change or delete, with who (person, system or AI, and on whose behalf), when, old and new values, changed fields, project, reason and request id. No role can change, delete or truncate it, including administrators and the service key.
+- Trigger attached to 13 organisation, people, permission and project tables (`companies`, `departments`, `positions`, `teams`, `reporting_structure`, `profiles`, `roles`, `role_permissions`, `user_roles`, `approval_thresholds`, `projects`, `project_members`, `stakeholders`). Later work packages attach theirs with `audit_enable()`.
+- Personal fields on `profiles` (ID, passport, tax, phone, addresses, date of birth, biometric and Telegram ids) are stored as `[redacted]`; the change itself is still recorded. Login-time updates are not logged.
+- `audit_log_event()` records approve, reject, submit, assign and export events from server code only.
+- Administration > Audit Logs has a new **Data changes** tab (filters, paging, before/after detail). The account-activity log moved to its own tab, unchanged. Read access: `admin_config.view_audit_logs` (L0 to L4).
+- Migration `20261205094449_core_audit_events.sql`; database tests `supabase/tests/core_audit_events.test.sql` (32 checks); unit tests `lib/audit/__tests__`. Design notes: `docs/00-System/00-20-DCOS-Central-Audit-Log.md`.
+
 ### WP0 Set-up (04 December 2026)
 - ADR-001 records the deployment decision (Construction-DCOS gets its own database) and the approved v1.0 scope.
 - The full v1.0 plan (assessment, gap analysis, ERD, permissions, backlog with acceptance criteria) is kept in `docs/00-System/Construction-DCOS-v1.0-Plan.md`, exported from the approved Claude Doc.
