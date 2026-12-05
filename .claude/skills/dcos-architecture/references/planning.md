@@ -78,8 +78,8 @@
   - Library tables: any authenticated user reads; writes need `can_manage_master_libraries()`.
   - Project tables: `is_project_member(project_id)` + `has_permission('planning', <resource>, <action>)`.
   - `plan_calendars`, `plan_calendar_exceptions` and `plan_resources` use the project pattern (`is_project_member` + `has_permission`), verified 2026-10-22.
-  - Still `using (true)`: `wbs_task_steps` (ALL), and the core table `wbs_tasks` (select, insert, update).
-  - Because project RLS depends on `is_project_member`, and `project_members` has only 3 rows (2 of 14 projects), non-admins see no project-scoped Planning data on most projects.
+  - `wbs_tasks` is scoped (`20261205140000`): select/update allow project members, the task's owner/assignee/reviewer/approver, or a manager of the executing department (or an ancestor); insert allows project members, WBS editors or department managers. Still `using (true)`: `wbs_task_steps` (ALL).
+  - Because project RLS depends on `is_project_member`, and `project_members` has only 7 rows (6 of 15 projects), non-admins see no project-scoped Planning data on most projects.
 
 ## 3. Code map
 - **Scheduling engine package `packages/scheduling-engine` (`@dcos/scheduling-engine`, doc 35 E1–E8):** `schedule-engine.ts`, `work-calendar.ts`, `resource-levelling.ts`, `input-hash.ts`, `version.ts` (`ENGINE_VERSION`). The `lib/planning` files of the same names only re-export it. Reference suite: `packages/scheduling-engine/__tests__/reference.test.ts`, which runs in the app's vitest.
@@ -204,5 +204,5 @@ See `integration-map.md`, rows tagged **Planning**.
   - `lib/planning/__tests__`: schedule engine, work engine, levelling, TIA, delay governance, duration rules, step spread and matching, look-ahead filters, calendar, cost.
   - `lib/planning/activity-library/__tests__`: generation planner, kits, qs-bridge, bridge-calc, location map, recovery, scenarios, BIM/BOQ quantity.
   - `ai/__tests__`.
-- **Security:** `using (true)` RLS on `wbs_task_steps` and on core `wbs_tasks`; project RLS blocked by the empty `project_members`. Six `NOT VALID` CHECKs on `wbs_tasks` (dep arrays length, no-self, types, hours, progress method, reviewer independent). Release plan: `docs/04-Business-Modules/06-Planning-Scheduling/22-Release-Readiness-Plan.md`.
+- **Security:** `using (true)` RLS on `wbs_task_steps`. Core `wbs_tasks` select/insert/update are scoped to project members, task participants or the department manager chain (`20261205140000`); `task_in_scope` mirrors that (`20261205140500`). By design there is no company-wide task bypass, so portfolio/executive dashboards only show projects the user is a member of or manages; give an executive access by adding them to `project_members`. Project RLS is still limited by sparse `project_members` (7 rows / 6 of 15 projects). Six `NOT VALID` CHECKs on `wbs_tasks` (dep arrays length, no-self, types, hours, progress method, reviewer independent). Release plan: `docs/04-Business-Modules/06-Planning-Scheduling/22-Release-Readiness-Plan.md`.
 - **Docs behind the code:** doc 19 says "nothing built" but the AI, recovery, BIM and scenario code exists; doc 21 says "for decision" but bridge phases 1–3 are built; docs 13 and 14 are unverified. Doc 23 (Activity Database plan) has an implementation status section. Docs folder: `docs/04-Business-Modules/06-Planning-Scheduling/` (00–12 standard pack, 13–21 plans; doc 21 is the QS bridge).
