@@ -5,6 +5,14 @@ Earlier history is in `git log` and `docs/`.
 
 ## Unreleased: Construction-DCOS v1.0 (Organization & Master Data Foundation)
 
+### WP2 Company and reference data (05 December 2026)
+- `companies` gains legal name, trading name, base currency (USD), time zone (Asia/Phnom_Penh), status, document prefix and project ID prefix. Company codes are now unique in any case. `created_by` / `updated_by` are stamped by the database (`set_audit_fields()`).
+- New table `reference_lists` holds the approved filing lists from OPC-MGT-STD-001 Rev 01: 20 company folders (each with its department and module), 8 department subfolders, 12 project sections, 7 document areas, 9 document types and 3 statuses. Entries are never deleted, only made inactive. Everyone signed in can read them; changes need `admin_config.manage_tenant`.
+- New numbering service: `numbering_rules`, `numbering_counters` and `numbering_next()` (server only). Project IDs `DCOS-YYYY-NNN` restart each year; employee `EMP-NNNN`, client `CLI-NNNN`, company document `OPC-Area-Type-NNN` and project document `DCOS-YYYY-NNN-Area-Type-NNN`. Counters never go down and are never deleted, so a number is never reused.
+- `seed_company_reference()` loads the lists and rules for one company. The Construction-DCOS seed sets the company to Construction-DCOS (code DCOS, document prefix OPC) and loads them; the development database is not changed.
+- Settings > Company Profile shows the new fields. New read-only tab Settings > **Filing & Numbering** lists the folders, sections, codes and numbering rules with examples.
+- Migration `20261205102512_core_company_reference_data.sql`; database tests `supabase/tests/core_company_reference.test.sql` (31 checks); unit tests `lib/organization/__tests__`. Notes: `docs/00-System/00-21-DCOS-Company-Reference-Data.md`.
+
 ### WP1 Central audit log (05 December 2026)
 - New append-only table `audit_events`: one row per create, change or delete, with who (person, system or AI, and on whose behalf), when, old and new values, changed fields, project, reason and request id. No role can change, delete or truncate it, including administrators and the service key.
 - Trigger attached to 13 organisation, people, permission and project tables (`companies`, `departments`, `positions`, `teams`, `reporting_structure`, `profiles`, `roles`, `role_permissions`, `user_roles`, `approval_thresholds`, `projects`, `project_members`, `stakeholders`). Later work packages attach theirs with `audit_enable()`.

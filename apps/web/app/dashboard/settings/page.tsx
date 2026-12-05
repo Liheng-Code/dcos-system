@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Loader2, Building2, BookType, LayoutGrid } from "lucide-react";
+import { Loader2, Building2, BookType, LayoutGrid, FolderTree } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CompanyProfilePage } from "@/components/settings/company-profile-page";
+import { FilingNumberingPage } from "@/components/settings/filing-numbering-page";
 import { NamingConventionAdminPage } from "@/components/naming/naming-convention-admin-page";
 import { ModuleSettingsPage } from "@/components/settings/module-settings-page";
 import { getProfileById } from "@/lib/settings/settings-queries";
@@ -13,10 +14,11 @@ import { getProfileById } from "@/lib/settings/settings-queries";
 // 02-USR Phase 4: Roles & Permissions moved wholesale to
 // /dashboard/administration/roles-permissions (00-Master.md §6 / 06-UI-UX-Design.md §1) —
 // removed from here, not dual-hosted.
-type Tab = "company" | "naming" | "modules";
+type Tab = "company" | "filing" | "naming" | "modules";
 
 const tabs: { id: Tab; label: string; icon: typeof Building2 }[] = [
   { id: "company", label: "Company Profile", icon: Building2 },
+  { id: "filing", label: "Filing & Numbering", icon: FolderTree },
   { id: "modules", label: "Modules", icon: LayoutGrid },
   { id: "naming", label: "Naming Convention", icon: BookType },
 ];
@@ -25,9 +27,10 @@ export default function SettingsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [checking, setChecking] = useState(true);
-  const [tab, setTab] = useState<Tab>(() =>
-    searchParams.get("tab") === "modules" ? "modules" : "company",
-  );
+  const [tab, setTab] = useState<Tab>(() => {
+    const t = searchParams.get("tab");
+    return t === "modules" || t === "filing" || t === "naming" ? t : "company";
+  });
 
   useEffect(() => {
     const supabase = createClient();
@@ -84,6 +87,7 @@ export default function SettingsPage() {
         })}
       </div>
       {tab === "company" && <CompanyProfilePage />}
+      {tab === "filing" && <FilingNumberingPage />}
       {tab === "modules" && <ModuleSettingsPage />}
       {tab === "naming" && <NamingConventionAdminPage />}
     </div>
