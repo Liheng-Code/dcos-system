@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, ListChecks, Tags } from "lucide-react";
+import { BookUser, LayoutDashboard, ListChecks, Tags } from "lucide-react";
 
 const TABS = [
   { href: "/dashboard/hr/employees", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/hr/employees/list", label: "Detail List", icon: ListChecks },
   { href: "/dashboard/hr/employees/classify", label: "Classify", icon: Tags },
+  { href: "/dashboard/hr/employees/register", label: "Register", icon: BookUser },
 ];
 
 export function EmployeesTabs() {

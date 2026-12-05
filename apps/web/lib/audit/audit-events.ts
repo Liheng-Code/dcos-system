@@ -24,6 +24,10 @@ export const AUDITED_TABLES: Readonly<Record<string, string>> = {
   projects: "Projects",
   project_members: "Project members",
   stakeholders: "Stakeholders",
+  reference_lists: "Reference lists",
+  numbering_rules: "Numbering rules",
+  employees: "Employees",
+  employee_private: "Employee personal details",
 };
 
 export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {

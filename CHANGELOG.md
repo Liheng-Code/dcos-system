@@ -5,6 +5,15 @@ Earlier history is in `git log` and `docs/`.
 
 ## Unreleased: Construction-DCOS v1.0 (Organization & Master Data Foundation)
 
+### WP4 Employee register (05 December 2026)
+- New table `employees`: one row per employee, with or without a login. The database issues `EMP-NNNN` (WP2 numbering); a number is never changed, deleted or reused. Leaving needs an end date. Department, position and manager must be in the same company, with no loops in manager lines.
+- New table `employee_private` for personal details (ID, passport, tax number, phone, address, date of birth, emergency contact). Only HR and the person themself can read it; only HR can change it. The audit log records changes with the values `[redacted]`.
+- Everyone signed in can read the register; only HR (`is_hr()`) adds or changes employees.
+- Logins stay linked: a profile with an employee ID creates or updates its employee automatically. The 35 existing staff became `EMP-0001` to `EMP-0035`; their old IDs are kept and searchable.
+- Development database only (data, not a migration): 31 staff moved from the old departments to the approved ones (CONST→CON 17, DESIGN→ENG 3, FINANCE→FIN 4, PROC→PRC 4), and the 3 OPS staff by role (General Manager and Managing Director → MGT, Project Manager → PMO).
+- New tab HR > Employees > **Register**: counts, search and filters, add people without a login, and personal details for HR.
+- Migration `20261205120500_core_employee_register.sql`; database tests `supabase/tests/core_employee_register.test.sql`; unit tests `lib/hr/__tests__/employee-register.test.ts`. Notes: `docs/00-System/00-23-DCOS-Employee-Register.md`.
+
 ### WP3 Departments and positions (05 December 2026)
 - `departments` gains company, owned modules (M-codes), head position, active flag and sort order; `positions` gains company, authority level (L1 to L6), active flag and sort order. Codes are unique in the company in any case. No loops in the department tree or position reporting lines.
 - A department with staff, positions, sub-departments or teams, or that owns a folder or project section, cannot be deleted, only set inactive. The same for a position that staff hold, others report to, or that heads a department.
