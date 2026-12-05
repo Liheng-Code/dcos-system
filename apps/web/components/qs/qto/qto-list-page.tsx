@@ -113,29 +113,6 @@ export default function QtoListPage() {
             <option key={t.id} value={t.id}>{t.tender_no} — {t.title}</option>
           ))}
         </select>
-        <div className="ml-auto flex items-center gap-1 border-b border-border">
-          {([
-            { key: "takeoff" as Tab, label: "Sessions", icon: Ruler },
-            { key: "drawings" as Tab, label: "Drawings", icon: FolderOpen },
-            { key: "documents" as Tab, label: "Documents", icon: FileText },
-            { key: "rules" as Tab, label: "Rules", icon: BookOpenCheck },
-          ]).map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-t-md border-b-2 px-3 py-2 text-sm font-medium transition-colors",
-                  tab === t.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {tab === "rules" ? (

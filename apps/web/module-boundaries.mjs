@@ -37,6 +37,7 @@ export const MODULE_PATHS = {
     "app/dashboard/contracts",
     "app/dashboard/subcontractors",
     "app/api/tenders",
+    "app/api/qs",
     "hooks/use-qs-permissions.ts",
     "hooks/use-qto-permissions.ts",
     "hooks/use-tender-permissions.ts",

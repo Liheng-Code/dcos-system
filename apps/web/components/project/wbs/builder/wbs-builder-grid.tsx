@@ -68,8 +68,7 @@ function loadColWidths(): ColWidths {
 
 interface WbsBuilderGridProps {
   data: UseWbsBuilderData;
-  /** Current user may lock/unlock and edit a locked subtree. */
-  isManager: boolean;
+  structureReadOnly?: boolean;
   selectedRowId: string | null;
   onSelectedRowChange: (id: string | null) => void;
   registerTree: (api: TreeApi<WbsBuilderRow> | null) => void;
@@ -91,7 +90,7 @@ interface WbsBuilderGridProps {
 
 export function WbsBuilderGrid({
   data,
-  isManager,
+  structureReadOnly = false,
   selectedRowId,
   onSelectedRowChange,
   registerTree,
@@ -359,13 +358,14 @@ export function WbsBuilderGrid({
   // Create a node after the current selection and drop straight into editing its
   // Name. Driven by the "+" strip at the bottom and the toolbar's "Add row".
   const addRow = useCallback(async () => {
+    if (structureReadOnly) return;
     const newId = await actions.createRow("New node", selectedRowId, blankNodeType);
     if (!newId) return;
     const rowId = `node:${newId}`;
     onSelectedRowChange(rowId);
     setActiveCell({ rowId, field: "wbs_name" });
     requestAnimationFrame(() => openEditor({ rowId, field: "wbs_name" }, undefined));
-  }, [actions, selectedRowId, blankNodeType, onSelectedRowChange, openEditor]);
+  }, [actions, selectedRowId, blankNodeType, onSelectedRowChange, openEditor, structureReadOnly]);
 
   const handleCommit = useCallback(
     async (raw: string, nav: CellNav) => {
@@ -528,7 +528,7 @@ export function WbsBuilderGrid({
                   node={props.node}
                   rowNumber={rowNumberById.get(props.node.data.id) ?? 0}
                   selected={selectedRowId === props.node.data.id}
-                  readOnly={props.node.data.node.node_type === "project"}
+                  readOnly={structureReadOnly || props.node.data.node.node_type === "project"}
                   colWidths={effectiveColWidths}
                   rowWidth={rowWidth}
                   activeCell={activeCell}
@@ -537,7 +537,6 @@ export function WbsBuilderGrid({
                   editKey={editNonce}
                   gfa={gfaFor(props.node.data.node.id)}
                   lock={lockFor(props.node.data.node.id)}
-                  isManager={isManager}
                   onActivateCell={activateCell}
                   onStartEdit={startEdit}
                   onCommitCell={handleCommit}
@@ -546,7 +545,6 @@ export function WbsBuilderGrid({
                   onDeleteRow={actions.deleteRow}
                   onSetGfa={actions.setGfa}
                   onClearGfa={actions.clearGfa}
-                  onToggleLock={actions.toggleLock}
                   columns={columns}
                   rollup={rollup.get(props.node.data.node.id)}
                   onOpenActivity={(_task, packageNodeId) => {
@@ -563,7 +561,7 @@ export function WbsBuilderGrid({
         {/* Add-row strip — click the ⊕ (or the strip) to add a node and edit it */}
         <div
           role="button"
-          tabIndex={0}
+          tabIndex={structureReadOnly ? -1 : 0}
           onClick={() => addRow()}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
@@ -571,8 +569,12 @@ export function WbsBuilderGrid({
               addRow();
             }
           }}
-          className="group flex h-9 shrink-0 cursor-pointer items-stretch border-t border-slate-200 bg-slate-50/70 text-xs hover:bg-emerald-50/50"
-          title="Add a new row"
+          aria-disabled={structureReadOnly}
+          className={cn(
+            "group flex h-9 shrink-0 items-stretch border-t border-slate-200 bg-slate-50/70 text-xs",
+            structureReadOnly ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-emerald-50/50",
+          )}
+          title={structureReadOnly ? "Create an amendment to add WBS nodes" : "Add a new row"}
         >
           <div
             className="flex items-center justify-center border-r border-border/60"
@@ -593,6 +595,7 @@ export function WbsBuilderGrid({
                   <select
                     value={blankNodeType}
                     onChange={(e) => setBlankNodeType(e.target.value)}
+                    disabled={structureReadOnly}
                     onClick={(e) => e.stopPropagation()}
                     onKeyDown={(e) => e.stopPropagation()}
                     className="h-6 w-full rounded border border-slate-200 bg-white px-1 text-xs outline-none focus:border-primary"

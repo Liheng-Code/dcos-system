@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import type { ReactNode } from "react";
 import {
   CalendarClock,
   CalendarDays,
@@ -27,6 +29,7 @@ import {
   Plus,
   Printer,
   RotateCcw,
+  SlidersHorizontal,
   TrendingUp,
   TriangleAlert,
   Undo2,
@@ -155,6 +158,7 @@ interface ScheduleToolbarProps {
   /** This user's own override, or "" to mean "using the company default". */
   dateFormatId: string;
   onDateFormatChange: (id: string) => void;
+  viewControls?: ReactNode;
 }
 
 function Toggle({
@@ -263,7 +267,9 @@ export function ScheduleToolbar({
   dateFormatOptions,
   dateFormatId,
   onDateFormatChange,
+  viewControls,
 }: ScheduleToolbarProps) {
+  const [showDisplayOptions, setShowDisplayOptions] = useState(false);
   const noSelection = !selectedRowId;
   const canLink =
     linkCount >= 2 ||
@@ -390,7 +396,7 @@ export function ScheduleToolbar({
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onOpenWorkingTime}>
                 <CalendarClock className="size-3.5 text-muted-foreground" />
-                <span className="whitespace-nowrap">Change Working Time…</span>
+                <span className="whitespace-nowrap">Calendar Settings…</span>
               </DropdownMenuItem>
             </DropdownMenuGroup>
 
@@ -612,8 +618,20 @@ export function ScheduleToolbar({
           </select>
         </span>
 
-        <span className="mx-1 h-4 w-px bg-border" />
+        <Button
+          size="sm"
+          variant={showDisplayOptions ? "secondary" : "outline"}
+          className="h-7 gap-1 text-[11px]"
+          onClick={() => setShowDisplayOptions((value) => !value)}
+          aria-expanded={showDisplayOptions}
+          title="Comparison and chart display options"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          View options
+        </Button>
+        {viewControls}
 
+        {showDisplayOptions && <div className="flex flex-wrap items-center gap-1.5 border-l border-border pl-1.5">
         <span className="inline-flex items-center gap-1 rounded-md border border-border px-1.5">
           <span
             className="inline-block h-1.5 w-4 shrink-0 rounded-full border border-dashed border-slate-500 bg-slate-300"
@@ -726,6 +744,19 @@ export function ScheduleToolbar({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <Toggle
+          active={showProgressLine}
+          onClick={onProgressLineToggle}
+          title={
+            showProgressLine
+              ? "Hide the progress line (double-click the line to edit its style)"
+              : "Show a progress line — an MS-Project-style zigzag through each task's actual % complete"
+          }
+        >
+          <TrendingUp className="mr-1 inline h-3 w-3" />
+          Progress Line
+        </Toggle>
+        </div>}
 
         <span className="mx-1 h-4 w-px bg-border" />
 
@@ -760,19 +791,6 @@ export function ScheduleToolbar({
         >
           Today
         </Toggle>
-        <Toggle
-          active={showProgressLine}
-          onClick={onProgressLineToggle}
-          title={
-            showProgressLine
-              ? "Hide the progress line (double-click the line to edit its style)"
-              : "Show a progress line — an MS-Project-style zigzag through each task's actual % complete"
-          }
-        >
-          <TrendingUp className="mr-1 inline h-3 w-3" />
-          Progress Line
-        </Toggle>
-
         {showTimelineToggle && (
           <Button
             size="sm"

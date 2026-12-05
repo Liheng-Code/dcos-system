@@ -36,13 +36,12 @@
 
 ---
 
-## 📐 Standard File Layout for Sub-Modules
+## 📐 File Naming Convention
 
-Inside every leaf folder (e.g. `02-01-01-User-Management/`), structure files as:
-* `README.md` — Overview, checklist & quick links
-* `01-Requirements.md` — Business requirements & user stories
-* `02-Specs.md` — Functional specifications & lifecycle rules
-* `03-Data-Model.md` — Tables, columns & Supabase RLS policies
-* `04-API.md` — Route handlers & Server Actions
-* `05-UI-UX.md` — Component wireframes & screen layouts
-* `_assets/` — Images, mockups (`.png`), and spreadsheets (`.xlsx`)
+* Keep `README.md` unnumbered as the navigation index for a folder.
+* Prefix supporting files with the complete numbered folder hierarchy, followed by a two-digit item number and a descriptive title.
+* Preserve an existing local sequence number when adding the hierarchy prefix. For example, in `02-01-01-User-Management/`, use `02-01-01-01-Business-Requirement.md` and `02-01-01-02-Functional-Specification.md`.
+* Assign the next unused two-digit number to files without one. If multiple related files share a sequence, add a two-digit sub-sequence (for example, `02-06-12-01-SOP.md` and `02-06-12-02-Training-Guide.md`).
+* Keep controlled-document IDs stable and do not duplicate the folder hierarchy in front of a formal ID (for example, `DCOS-MOD-04-11-PROC-14-PR-Workflow-Integration-Plan.md`).
+* Use descriptive, hyphen-separated titles. Keep file extensions unchanged.
+* Keep related supporting files in their existing module folders; use `_assets/` for images, mockups, and publication copies where appropriate.

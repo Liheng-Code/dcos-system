@@ -121,13 +121,14 @@ export function MyTasksDashboard() {
   const awaitingMyApproval = useMemo(
     () =>
       viewer
-        ? myTasks.filter(
+        ? tasks.filter(
             (t) =>
               (t.status === "submitted" || t.status === "review") &&
-              t.assigned_by === viewer.userId,
+              (t.reviewer_id === viewer.userId || t.approver_id === viewer.userId) &&
+              t.owner_id !== viewer.userId,
           )
         : [],
-    [myTasks, viewer],
+    [tasks, viewer],
   );
 
   const incomingRequests = useMemo(

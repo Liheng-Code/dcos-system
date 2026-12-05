@@ -175,6 +175,7 @@ export const COLUMN_PRESETS: { id: string; label: string; columns: WbsColumnKey[
 ];
 
 export type WbsDepth = "all" | 1 | 2 | 3 | 4;
+export type WbsBuilderLayout = "builder" | "tree";
 
 export interface WbsViewPrefs {
   /** Optional columns shown (FIXED_COLUMNS are always shown). */

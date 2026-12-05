@@ -181,7 +181,7 @@ Rules for every phase: migrations are **additive only** (guarded `add column if 
 
 | Item | Owner | Done when |
 |---|---|---|
-| P2.1 SQL tests, run in a rolled-back transaction as `authenticated` with a test JWT: step RLS (P0.2), schedule write guard (P0.3), baseline immutability and approval (P1.1, P1.2), duration/date trigger, link-array constraint, lock guard | Lane (`database-engineer` + `backend-engineer`) | Script in `supabase/tests/planning/` documented and green; failure modes listed in section 7 of the plan are covered |
+| P2.1 SQL tests, run in a rolled-back transaction as `authenticated` with a test JWT: step RLS (P0.2), schedule write guard (P0.3), baseline immutability and approval (P1.1, P1.2), duration/date trigger, link-array constraint, lock guard | Lane (`database-engineer` + `backend-engineer`) | Script in `supabase/tests/` documented and green; failure modes listed in section 7 of the plan are covered |
 | P2.2 Vitest: `baseline-service`, `schedule-service`, `planning-queries` mappers (pure parts), actual-date rules, quality gate | Lane | `pnpm test` green; new files named in the PR |
 | P2.3 Component smoke / performance check on `plan-schedule-view`, `gantt-view`, `use-sheet-data` with the 802-task project and a synthetic 5,000-task set | Lane | Measured load and edit times recorded in this doc; if a screen exceeds the target (D3 default: first paint under 3 s at 2,000 tasks) a ticket is raised before release |
 

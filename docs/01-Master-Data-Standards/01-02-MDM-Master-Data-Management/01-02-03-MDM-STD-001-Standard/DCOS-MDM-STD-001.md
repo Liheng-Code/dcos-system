@@ -8,7 +8,7 @@
 | Owner | DCOS Enterprise Architecture / Data Governance |
 | Effective date | Upon approval |
 | Review cycle | Annual, or after a material architecture or governance change |
-| Related documents | [Master Data Catalogue](../DCOS-MDM-CAT-001/DCOS-MDM-CAT-001.md); [Coding & Naming Standard](../DCOS-MDM-COD-001/DCOS-MDM-COD-001.md) |
+| Related documents | [Master Data Catalogue](../01-02-01-MDM-CAT-001-Catalogue/DCOS-MDM-CAT-001.md); [Coding & Naming Standard](../01-02-02-MDM-COD-001-Coding/DCOS-MDM-COD-001.md) |
 
 > This draft establishes an internally consistent implementation baseline. It does not record company approval. Domain owners must ratify ownership, scope, and operating responsibilities before production governance controls are enabled.
 

@@ -1049,7 +1049,7 @@ Format: question, options, recommendation. Items marked **(blocking)** must be a
 19. **Tenant URL scheme and domain.** Subdomain per tenant on a DCOS domain, or customer domains. Needed for Phase 5.
 20. **Environments per tenant.** Production only, or production + staging per customer (affects deployment count and licensing of staging).
 21. **Legal.** EULA, telemetry clause, audit rights, SLA, termination and export terms must exist before the first paid license. Not an engineering item, but the lifecycle in section 5 is a commitment.
-22. **Trial policy.** Trial on a clean demo deployment (seeded with the fictional `DEMO-001` project, which already exists in `supabase/seeds/dev_demo_project.sql`) or on the prospect's own deployment? Recommendation: own deployment so conversion is in place.
+22. **Trial policy.** Trial on a clean demo deployment (seeded with the fictional `DEMO-001` project, which already exists in `supabase/seeds/seed_dev_demo_project.sql`) or on the prospect's own deployment? Recommendation: own deployment so conversion is in place.
 
 ## Hand-off checklist
 

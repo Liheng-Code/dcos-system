@@ -38,6 +38,13 @@ export interface PlannerInput {
    * activity master, whatever their task code, e.g. from a WBS template. Those are skipped, not duplicated.
    */
   existingMasters?: Set<string>;
+  /**
+   * Task id of such an existing activity per `${nodeId}|${masterCode}`, and per task code for a code that already
+   * exists. A skipped step keeps its place in the recipe logic: generated tasks after it link to the existing task
+   * (otherwise they lose every predecessor and start on day 1).
+   */
+  existingMasterTasks?: Map<string, string>;
+  existingTaskIds?: Map<string, string>;
   templateApplicable: boolean;
   /** Link between consecutive levels: item `from_seq` of level N drives item `to_seq` of level N+1. */
   interLevel?: { from_seq: number; to_seq: number; relation: Relation; lag_days: number } | null;
@@ -124,6 +131,8 @@ export function planGeneration(input: PlannerInput): PlannerResult {
 
   for (const node of input.nodes) {
     const taskByItem = new Map<string, GeneratedTask>();
+    /** recipe items skipped because the node already has them: the existing task stands in for the logic */
+    const existingByItem = new Map<string, string>();
     const taskBySeq = new Map<number, GeneratedTask>();
     const nodeCode = node.wbs_code || node.id.slice(0, 6);
 
@@ -135,10 +144,17 @@ export function planGeneration(input: PlannerInput): PlannerResult {
       let code = `${ctx.master.code}@${nodeCode}`;
       if (!input.existingTaskCodes.has(code) && input.existingMasters?.has(`${node.id}|${ctx.master.code}`)) {
         skipped.push({ node_id: node.id, task_code: code, reason: "master" });
+        const ex = input.existingMasterTasks?.get(`${node.id}|${ctx.master.code}`);
+        if (ex) existingByItem.set(ti.id, ex);
         continue;
       }
       if (usedCodes.has(code)) {
-        if (input.existingTaskCodes.has(code)) { skipped.push({ node_id: node.id, task_code: code }); continue; }
+        if (input.existingTaskCodes.has(code)) {
+          skipped.push({ node_id: node.id, task_code: code });
+          const ex = input.existingTaskIds?.get(code);
+          if (ex) existingByItem.set(ti.id, ex);
+          continue;
+        }
         let n = 2;
         while (usedCodes.has(`${code}#${n}`)) n++;
         code = `${code}#${n}`;
@@ -206,12 +222,13 @@ export function planGeneration(input: PlannerInput): PlannerResult {
       });
     }
 
-    // links inside this node (template standard logic stamped onto the generated tasks)
+    // links inside this node (template standard logic stamped onto the generated tasks); a predecessor the node
+    // already had (skipped above) links to that existing task. Existing tasks themselves are never changed.
     for (const dep of input.dependencies) {
       const succ = taskByItem.get(dep.successor_item_id);
-      const pred = taskByItem.get(dep.predecessor_item_id);
-      if (!succ || !pred) continue;
-      succ.dependency_task_ids.push(pred.id);
+      const predId = taskByItem.get(dep.predecessor_item_id)?.id ?? existingByItem.get(dep.predecessor_item_id);
+      if (!succ || !predId || succ.dependency_task_ids.includes(predId)) continue;
+      succ.dependency_task_ids.push(predId);
       succ.dependency_types.push(dep.relation);
       succ.dependency_lag_days.push(dep.lag_days);
     }

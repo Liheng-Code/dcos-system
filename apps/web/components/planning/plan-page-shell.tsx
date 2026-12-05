@@ -12,15 +12,19 @@ export function PlanPageShell({
   description,
   icon: Icon,
   children,
+  headerActions,
   iconBg = "bg-teal-50",
   iconColor = "text-teal-600",
   contentClassName = "flex-1 overflow-y-auto p-6",
-  headerClassName = "shrink-0 border-b border-border px-6 py-4",
+  headerClassName = "shrink-0 border-b border-border px-6 py-1",
+  headerLayout = "inline",
   hideHeader = false,
 }: {
   title: string; description: string; icon: React.ComponentType<{ className?: string }>; children: React.ReactNode;
+  headerActions?: React.ReactNode;
   iconBg?: string; iconColor?: string;
   contentClassName?: string; headerClassName?: string;
+  headerLayout?: "stacked" | "inline";
   /** Drop the title/description bar — the header tab already names the page. */
   hideHeader?: boolean;
 }) {
@@ -50,14 +54,17 @@ export function PlanPageShell({
     <div className="flex h-full flex-col">
       {!hideHeader && (
         <div className={headerClassName}>
-          <div className="flex items-center gap-3">
-            <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${iconBg}`}>
-              <Icon className={`h-5 w-5 ${iconColor}`} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className={`flex min-w-0 items-center ${headerLayout === "inline" ? "gap-2" : "gap-3"}`}>
+              <div className={`flex shrink-0 items-center justify-center rounded-lg ${headerLayout === "inline" ? "h-8 w-8" : "h-9 w-9"} ${iconBg}`}>
+                <Icon className={`${headerLayout === "inline" ? "h-4 w-4" : "h-5 w-5"} ${iconColor}`} />
+              </div>
+              <div className={headerLayout === "inline" ? "flex min-w-0 flex-nowrap items-baseline gap-x-3" : "min-w-0"}>
+                <h1 className={headerLayout === "inline" ? "shrink-0 whitespace-nowrap text-base font-semibold" : "text-xl font-semibold"}>{title}</h1>
+                <p className={headerLayout === "inline" ? "min-w-0 truncate whitespace-nowrap text-xs text-muted-foreground" : "text-sm text-muted-foreground"}>{description}</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-semibold">{title}</h1>
-              <p className="text-sm text-muted-foreground">{description}</p>
-            </div>
+            {headerActions}
           </div>
         </div>
       )}

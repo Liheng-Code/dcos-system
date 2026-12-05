@@ -3,7 +3,7 @@
 **Status:** Proposed for owner ratification  
 **Date:** 2026-10-22  
 **Decision owner:** DCOS Product Owner and MDM Governance Board  
-**Related:** [STD-001](../DCOS-MDM-STD-001/DCOS-MDM-STD-001.md), [CAT-001](../DCOS-MDM-CAT-001/DCOS-MDM-CAT-001.md), [Phase 0 assessment](../Phase0-Current-State-and-Decisions.md)
+**Related:** [STD-001](../01-02-03-MDM-STD-001-Standard/DCOS-MDM-STD-001.md), [CAT-001](../01-02-01-MDM-CAT-001-Catalogue/DCOS-MDM-CAT-001.md), [Phase 0 assessment](../01-02-05-Implementation-Planning/01-02-05-02-MDM-Phase-0-Current-State-and-Decisions.md)
 
 ## Context
 

@@ -52,6 +52,7 @@ export function RaisePrFromBoqDialog({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [sourceItems, setSourceItems] = useState<BoqItemForPr[]>([]);
+  const boqItemIdsKey = boqItemIds.join(",");
 
   const [form, setForm] = useState({
     preparation_date: new Date().toISOString().slice(0, 10),
@@ -67,9 +68,10 @@ export function RaisePrFromBoqDialog({
 
   // Packages the selected BOQ lines lead to (cost item -> activities -> packages); one shared package is preselected.
   useEffect(() => {
-    if (!open || boqItemIds.length === 0) return;
+    if (!open || !boqItemIdsKey) return;
+    const selectedBoqItemIds = boqItemIdsKey.split(",");
     let live = true;
-    packagesForBoqItems(db, boqItemIds)
+    packagesForBoqItems(db, selectedBoqItemIds)
       .then((byLine) => {
         if (!live) return;
         const lists = [...byLine.values()];
@@ -79,7 +81,7 @@ export function RaisePrFromBoqDialog({
       })
       .catch(() => { /* suggestions are optional */ });
     return () => { live = false; };
-  }, [open, boqItemIds, db]);
+  }, [open, boqItemIdsKey, db]);
 
   const [lineItems, setLineItems] = useState<{
     boq_item_id: string;
@@ -93,9 +95,10 @@ export function RaisePrFromBoqDialog({
   }[]>([]);
 
   useEffect(() => {
-    if (!open || boqItemIds.length === 0) return;
+    if (!open || !boqItemIdsKey) return;
+    const selectedBoqItemIds = boqItemIdsKey.split(",");
     setLoading(true);
-    listBoqRequisitionStatusByBoqItemIds(boqItemIds).then((boqRes) => {
+    listBoqRequisitionStatusByBoqItemIds(selectedBoqItemIds).then((boqRes) => {
       if (boqRes.error) { toast.error(procErrorMessage(boqRes.error)); return; }
       const rows = (boqRes.data ?? []) as BoqItemForPr[];
       setSourceItems(rows);
@@ -121,7 +124,7 @@ export function RaisePrFromBoqDialog({
         if (data?.location) setForm(prev => ({ ...prev, ship_to: data.location }));
       });
     }
-  }, [open, boqItemIds, projectLocation, projectId]);
+  }, [open, boqItemIdsKey, projectLocation, projectId]);
 
   function updateLine(idx: number, field: string, value: string | number) {
     setLineItems((prev) =>

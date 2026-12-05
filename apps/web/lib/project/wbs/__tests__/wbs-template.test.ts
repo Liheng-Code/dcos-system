@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  blockForLevel,
+  emptyPart,
+  emptyWbsTemplateDoc,
   expandWbsTemplate,
+  floorBlockTypeFor,
   floorTypeOf,
   nodeKeys,
   parseWbsTemplateDoc,
@@ -65,6 +69,29 @@ describe("suggestions", () => {
     expect(suggestContainer(nodes)).toBe("ba");
     const floors = nodes.filter((n) => n.parent_id === "ba");
     expect(suggestBlocks(floors)).toEqual({ basement: "b1", ground: "gf", typical: "f1", roof: "rf" });
+  });
+});
+
+describe("floor block per level type", () => {
+  it("podium and mezzanine have their own block; penthouse and other use typical", () => {
+    expect(floorBlockTypeFor("podium")).toBe("podium");
+    expect(floorBlockTypeFor("mezzanine")).toBe("mezzanine");
+    expect(floorBlockTypeFor("penthouse")).toBe("typical");
+    expect(floorBlockTypeFor("other")).toBe("typical");
+    expect(floorBlockTypeFor("roof")).toBe("roof");
+  });
+
+  it("falls back to the typical block when the template has no podium block", () => {
+    const typical = { ...emptyPart(), tasks: [] };
+    const podium = { ...emptyPart(), tasks: [] };
+    const doc = { ...emptyWbsTemplateDoc(), floor_blocks: { typical } };
+    expect(blockForLevel(doc, "podium")).toBe(typical);
+    expect(blockForLevel({ ...doc, floor_blocks: { typical, podium } }, "podium")).toBe(podium);
+  });
+
+  it("keeps a stored podium block when parsing", () => {
+    const content = { schema: 1, sections: emptyPart(), building_anchor_key: null, floor_blocks: { podium: emptyPart(), mezzanine: emptyPart() } };
+    expect(Object.keys(parseWbsTemplateDoc(content).floor_blocks).sort()).toEqual(["mezzanine", "podium"]);
   });
 });
 

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import type { Json } from "@/lib/supabase/database.types";
+import { loadWbsRevisionSnapshot, saveWbsRevisionDraft } from "@/lib/project/wbs/wbs-governance-service";
 import { clearWbsNodeGfa, getProjectGfaMap, setWbsNodeGfaValue } from "@/lib/wbs-area-service";
 import { isAutoCode, nextWbsCode, resolveCodeCollision } from "@/lib/wbs-code";
 import {
@@ -43,6 +45,56 @@ function stripRowId(rowId: string | null): string | null {
   return rowId.startsWith("node:") ? rowId.slice(5) : rowId;
 }
 
+function makeDraftSnapshot(
+  currentSnapshot: Json | null,
+  nodes: WbsBuilderNode[],
+  gfaMap: Map<string, number>,
+): Json {
+  const root = currentSnapshot && typeof currentSnapshot === "object" && !Array.isArray(currentSnapshot)
+    ? currentSnapshot as Record<string, unknown>
+    : {};
+  const previous = Array.isArray(root.nodes) ? root.nodes : [];
+  const previousById = new Map(
+    previous
+      .filter((node): node is Record<string, unknown> => !!node && typeof node === "object" && !Array.isArray(node))
+      .map((node) => [String(node.id), node]),
+  );
+  const snapshotNodes = nodes.map((node) => {
+    const merged = { ...previousById.get(node.id), ...node } as Record<string, unknown>;
+    const quantities = Array.isArray(merged.quantities)
+      ? merged.quantities.filter((quantity) => !!quantity && typeof quantity === "object" && !Array.isArray(quantity)) as Record<string, unknown>[]
+      : [];
+    const hasGfa = gfaMap.has(node.id);
+    const nextQuantities = quantities.filter((quantity) => quantity.metric_code !== "GFA");
+    if (hasGfa) {
+      const priorGfa = quantities.find((quantity) => quantity.metric_code === "GFA");
+      nextQuantities.push({
+        ...priorGfa,
+        metric_code: "GFA",
+        value: gfaMap.get(node.id),
+        unit: priorGfa?.unit ?? "m2",
+        source: priorGfa?.source ?? "manual entry",
+      });
+    }
+    nextQuantities.sort((a, b) => String(a.metric_code).localeCompare(String(b.metric_code)));
+    const structural = { ...merged };
+    for (const field of [
+      "status",
+      "progress_percent",
+      "full_path",
+      "created_at",
+      "updated_at",
+      "is_locked",
+      "locked_at",
+      "locked_by",
+    ]) {
+      delete structural[field];
+    }
+    return { ...structural, quantities: nextQuantities };
+  });
+  return { ...root, nodes: snapshotNodes } as Json;
+}
+
 export interface WbsBuilderActions {
   /** Returns the new node's id, or null on failure. */
   createRow: (
@@ -60,8 +112,6 @@ export interface WbsBuilderActions {
   /** GFA cell — Building / Zone / Room only. Empty value clears the row. */
   setGfa: (nodeId: string, value: number) => Promise<void>;
   clearGfa: (nodeId: string) => Promise<void>;
-  /** Lock / unlock a subtree (admin / project manager only). */
-  toggleLock: (nodeId: string, locked: boolean) => Promise<void>;
 }
 
 export interface NodeGfa {
@@ -88,6 +138,8 @@ export interface NodeLock {
 
 export interface UseWbsBuilderData {
   loading: boolean;
+  structureReadOnly: boolean;
+  draftSnapshot: Json | null;
   nodes: WbsBuilderNode[];
   tree: WbsBuilderRow[];
   flatRows: WbsBuilderRow[];
@@ -114,16 +166,23 @@ export function useWbsBuilderData(
   projectId: string,
   project?: BuilderProject | null,
   isManager = false,
+  draftRevisionId: string | null = null,
+  structureReadOnly = false,
 ): UseWbsBuilderData {
   const supabase = useMemo(() => createClient(), []);
   const [nodes, setNodes] = useState<WbsBuilderNode[]>([]);
   const [gfaMap, setGfaMap] = useState<Map<string, number>>(new Map());
   const [loading, setLoading] = useState(true);
+  const [draftSnapshot, setDraftSnapshot] = useState<Json | null>(null);
 
   const nodesRef = useRef(nodes);
   const gfaMapRef = useRef(gfaMap);
+  const draftSnapshotRef = useRef<Json | null>(draftSnapshot);
   const projectIdRef = useRef(projectId);
   const isManagerRef = useRef(isManager);
+  const draftRevisionIdRef = useRef(draftRevisionId);
+  const structureReadOnlyRef = useRef(structureReadOnly);
+  const draftSaveQueueRef = useRef<Promise<void>>(Promise.resolve());
   // Serialises indent / outdent so a rapid second click computes its move from
   // the previous one's committed result, not a mid-flight parent_id.
   const moveQueueRef = useRef<Promise<unknown>>(Promise.resolve());
@@ -135,13 +194,70 @@ export function useWbsBuilderData(
     gfaMapRef.current = gfaMap;
   });
   useEffect(() => {
+    draftSnapshotRef.current = draftSnapshot;
+  }, [draftSnapshot]);
+  useEffect(() => {
     isManagerRef.current = isManager;
   }, [isManager]);
   useEffect(() => {
     projectIdRef.current = projectId;
   }, [projectId]);
+  useEffect(() => {
+    draftRevisionIdRef.current = draftRevisionId;
+  }, [draftRevisionId]);
+  useEffect(() => {
+    structureReadOnlyRef.current = structureReadOnly;
+  }, [structureReadOnly]);
 
   const fetchAll = useCallback(async () => {
+    if (draftRevisionId) {
+      try {
+        const [nodesRes, snapshot] = await Promise.all([
+          listWbsNodesByProjectId(NODE_COLS, projectId),
+          loadWbsRevisionSnapshot(draftRevisionId),
+        ]);
+        if (nodesRes.error) throw nodesRes.error;
+        if (projectIdRef.current !== projectId || draftRevisionIdRef.current !== draftRevisionId) return;
+        const snapshotRecord = snapshot && typeof snapshot === "object" && !Array.isArray(snapshot)
+          ? snapshot as Record<string, unknown>
+          : {};
+        const snapshotRows = Array.isArray(snapshotRecord.nodes) ? snapshotRecord.nodes : [];
+        const liveById = new Map(
+          ((nodesRes.data ?? []) as unknown as WbsBuilderNode[]).map((node) => [node.id, node]),
+        );
+        const draftNodes = snapshotRows
+          .filter((node): node is Record<string, unknown> => !!node && typeof node === "object" && !Array.isArray(node))
+          .map((node) => {
+            const live = liveById.get(String(node.id));
+            return {
+              ...live,
+              ...node,
+              status: live?.status ?? "active",
+              progress_percent: live?.progress_percent ?? 0,
+              full_path: live?.full_path ?? null,
+            } as unknown as WbsBuilderNode;
+          });
+        const nextGfa = new Map<string, number>();
+        for (const node of snapshotRows) {
+          if (!node || typeof node !== "object" || Array.isArray(node)) continue;
+          const row = node as Record<string, unknown>;
+          const quantities = Array.isArray(row.quantities) ? row.quantities : [];
+          for (const quantity of quantities) {
+            if (!quantity || typeof quantity !== "object" || Array.isArray(quantity)) continue;
+            const q = quantity as Record<string, unknown>;
+            if (q.metric_code === "GFA" && typeof q.value === "number") {
+              nextGfa.set(String(row.id), q.value);
+            }
+          }
+        }
+        setNodes(draftNodes);
+        setGfaMap(nextGfa);
+        setDraftSnapshot(snapshot);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Failed to load WBS amendment draft");
+      }
+      return;
+    }
     const [nodesRes, gfa] = await Promise.all([
       listWbsNodesByProjectId(NODE_COLS, projectId),
       getProjectGfaMap(projectId).catch(() => new Map<string, number>()),
@@ -153,7 +269,8 @@ export function useWbsBuilderData(
     if (projectIdRef.current !== projectId) return;
     setNodes((nodesRes.data ?? []) as unknown as WbsBuilderNode[]);
     setGfaMap(gfa);
-  }, [supabase, projectId]);
+    setDraftSnapshot(null);
+  }, [supabase, projectId, draftRevisionId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -172,12 +289,32 @@ export function useWbsBuilderData(
     return () => {
       cancelled = true;
     };
-  }, [projectId, fetchAll]);
+  }, [projectId, draftRevisionId, fetchAll]);
 
   const reload = useCallback(async () => {
     if (projectIdRef.current !== projectId) return;
     await fetchAll();
   }, [fetchAll, projectId]);
+
+  const persistDraft = useCallback(async (
+    nextNodes: WbsBuilderNode[],
+    nextGfaMap: Map<string, number>,
+  ): Promise<boolean> => {
+    const revisionId = draftRevisionIdRef.current;
+    if (!revisionId) return false;
+    const snapshot = makeDraftSnapshot(draftSnapshotRef.current, nextNodes, nextGfaMap);
+    const save = draftSaveQueueRef.current.then(() => saveWbsRevisionDraft(revisionId, snapshot));
+    draftSaveQueueRef.current = save.catch(() => undefined);
+    try {
+      await save;
+      draftSnapshotRef.current = snapshot;
+      setDraftSnapshot(snapshot);
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to save WBS amendment draft");
+      return false;
+    }
+  }, []);
 
   // ---------------------------------------------------------------------------
   // Derived
@@ -294,15 +431,18 @@ export function useWbsBuilderData(
     [gfaByNode],
   );
   const lockFor = useCallback(
-    (nodeId: string): NodeLock => lockByNode.get(nodeId) ?? NO_LOCK,
+    (nodeId: string): NodeLock =>
+      draftRevisionIdRef.current ? NO_LOCK : lockByNode.get(nodeId) ?? NO_LOCK,
     [lockByNode],
   );
 
   /** True when a structural / GFA edit to this node must be blocked in the UI. */
   const isBlockedByLock = useCallback((nodeId: string): boolean => {
+    if (draftRevisionIdRef.current) return false;
     if (isManagerRef.current) return false;
     return lockByNodeRef.current.get(nodeId)?.locked ?? false;
   }, []);
+  const canEditStructure = useCallback(() => !structureReadOnlyRef.current, []);
 
   const lockToast = () =>
     toast.error("This WBS node is locked (Planning backbone) — unlock it first");
@@ -357,6 +497,10 @@ export function useWbsBuilderData(
     ): Promise<string | null> => {
       const trimmed = name.trim();
       if (!trimmed || !projectId) return null;
+      if (!canEditStructure()) {
+        toast.error("The WBS structure is read-only while approval is pending or a baseline is approved");
+        return null;
+      }
 
       const selId = stripRowId(afterRowId);
       const selected = selId ? nodesRef.current.find((n) => n.id === selId) : null;
@@ -369,6 +513,35 @@ export function useWbsBuilderData(
         siblings.map((s) => ({ wbs_code: s.wbs_code, sort_order: s.sort_order })),
         code,
       );
+
+      if (draftRevisionIdRef.current) {
+        const row: WbsBuilderNode = {
+          id: crypto.randomUUID(),
+          project_id: projectId,
+          parent_id: parentId,
+          node_type: nodeType,
+          wbs_code: code,
+          wbs_name: trimmed,
+          full_path: null,
+          sort_order: sortOrder,
+          status: "active",
+          progress_percent: 0,
+          discipline: null,
+          area_label: null,
+          cost_code: null,
+          is_below_ground: false,
+          is_external_works: false,
+          is_locked: false,
+          locked_at: null,
+          locked_by: null,
+        };
+        const next = [...nodesRef.current, row];
+        const saved = await persistDraft(next, gfaMapRef.current);
+        if (!saved) return null;
+        nodesRef.current = next;
+        setNodes(next);
+        return row.id;
+      }
 
       for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
         const res = await insertWbsNodeReturning({
@@ -401,7 +574,7 @@ export function useWbsBuilderData(
       toast.error("Could not allocate a unique WBS code");
       return null;
     },
-    [supabase, projectId, inMemorySiblings, fetchSiblingCodes],
+    [supabase, projectId, inMemorySiblings, fetchSiblingCodes, canEditStructure, persistDraft],
   );
 
   // ---------------------------------------------------------------------------
@@ -411,6 +584,21 @@ export function useWbsBuilderData(
     async (nodeId: string, field: WbsBuilderField, raw: string) => {
       const node = nodesRef.current.find((n) => n.id === nodeId);
       if (!node) return;
+      if (field === "status") {
+        if (!STATUS_OPTIONS.includes(raw) || raw === node.status) return;
+        const statusPatch = { status: raw };
+        const { error } = await updateWbsNodeById(statusPatch, nodeId);
+        if (error) {
+          toast.error("Failed to save: " + error.message);
+          return;
+        }
+        setNodes((current) => current.map((item) => item.id === nodeId ? { ...item, ...statusPatch } : item));
+        return;
+      }
+      if (!canEditStructure()) {
+        toast.error("The approved WBS structure is read-only; create an amendment to change it");
+        return;
+      }
       if (isBlockedByLock(nodeId)) {
         lockToast();
         return;
@@ -425,11 +613,6 @@ export function useWbsBuilderData(
           const v = raw.trim();
           if (!v || v === node.wbs_name) return;
           patch.wbs_name = v;
-          break;
-        }
-        case "status": {
-          if (!STATUS_OPTIONS.includes(raw) || raw === node.status) return;
-          patch.status = raw;
           break;
         }
         case "discipline":
@@ -472,7 +655,16 @@ export function useWbsBuilderData(
       }
 
       const snapshot = node;
-      setNodes((p) => p.map((n) => (n.id === nodeId ? { ...n, ...patch } : n)));
+      const next = nodesRef.current.map((n) => (n.id === nodeId ? { ...n, ...patch } : n));
+      if (draftRevisionIdRef.current) {
+        const saved = await persistDraft(next, gfaMapRef.current);
+        if (!saved) return;
+        nodesRef.current = next;
+        setNodes(next);
+        if (regenNote) toast.message(`Code updated to ${regenNote}`);
+        return;
+      }
+      setNodes(next);
 
       const { error } = await updateWbsNodeById(patch, nodeId);
       if (error) {
@@ -487,7 +679,7 @@ export function useWbsBuilderData(
         await reload();
       }
     },
-    [supabase, inMemorySiblings, touchSubtree, reload, isBlockedByLock],
+    [supabase, inMemorySiblings, touchSubtree, reload, isBlockedByLock, canEditStructure, persistDraft],
   );
 
   // ---------------------------------------------------------------------------
@@ -497,6 +689,10 @@ export function useWbsBuilderData(
     async (nodeId: string) => {
       const node = nodesRef.current.find((n) => n.id === nodeId);
       if (!node) return;
+      if (!canEditStructure()) {
+        toast.error("The approved WBS structure is read-only; create an amendment to change it");
+        return;
+      }
       if (isBlockedByLock(nodeId)) {
         lockToast();
         return;
@@ -506,10 +702,24 @@ export function useWbsBuilderData(
       const tail = descIds.length
         ? ` and its ${descIds.length} descendant node${descIds.length > 1 ? "s" : ""}`
         : "";
-      const msg =
-        `Delete "${node.wbs_name}"${tail}?\n\n` +
-        `Tasks, quantities and cost lines under ${descIds.length ? "them" : "it"} are also removed. This cannot be undone.`;
+      const msg = draftRevisionIdRef.current
+        ? `Stage removal of "${node.wbs_name}"${tail}?\n\nThe approved WBS remains unchanged until approval. Nodes referenced by execution records cannot be removed when the amendment is approved.`
+        : `Delete "${node.wbs_name}"${tail}?\n\nTasks, quantities and cost lines under ${descIds.length ? "them" : "it"} are also removed. This cannot be undone.`;
       if (!confirm(msg)) return;
+
+      if (draftRevisionIdRef.current) {
+        const subtree = new Set([nodeId, ...descIds]);
+        const next = nodesRef.current.filter((item) => !subtree.has(item.id));
+        const nextGfa = new Map([...gfaMapRef.current].filter(([id]) => !subtree.has(id)));
+        const saved = await persistDraft(next, nextGfa);
+        if (!saved) return;
+        nodesRef.current = next;
+        gfaMapRef.current = nextGfa;
+        setNodes(next);
+        setGfaMap(nextGfa);
+        toast.success("WBS removal staged in the amendment");
+        return;
+      }
 
       const res = await deleteWbsNodeByIdReturning(nodeId);
       if (res.error) {
@@ -526,7 +736,7 @@ export function useWbsBuilderData(
       toast.success("Deleted");
       void reload();
     },
-    [supabase, reload, isBlockedByLock],
+    [supabase, reload, isBlockedByLock, canEditStructure, persistDraft],
   );
 
   // Run `fn` after any in-flight indent/outdent settles — keeps rapid clicks
@@ -544,6 +754,10 @@ export function useWbsBuilderData(
   // ---------------------------------------------------------------------------
   const runMove = useCallback(
     async (nodeId: string, move: WbsHierarchyMove) => {
+      if (!canEditStructure()) {
+        toast.error("The approved WBS structure is read-only; create an amendment to change it");
+        return;
+      }
       const snapshot = nodesRef.current;
       const sibSort = new Map(move.reorderedSiblings.map((s) => [s.id, s.sortOrder]));
       const next = snapshot.map((n) => {
@@ -562,6 +776,13 @@ export function useWbsBuilderData(
       nodesRef.current = next;
 
       try {
+        if (draftRevisionIdRef.current) {
+          if (!(await persistDraft(next, gfaMapRef.current))) {
+            setNodes(snapshot);
+            nodesRef.current = snapshot;
+          }
+          return;
+        }
         await persistHierarchyMove(supabase, snapshot, nodeId, move);
       } catch (e) {
         setNodes(snapshot);
@@ -569,7 +790,7 @@ export function useWbsBuilderData(
         toast.error(e instanceof Error ? e.message : "Unable to update WBS hierarchy");
       }
     },
-    [supabase],
+    [supabase, canEditStructure, persistDraft],
   );
 
   // Reorder within the current parent — one step up / down. Re-parenting is
@@ -584,6 +805,10 @@ export function useWbsBuilderData(
       const nodeId = stripRowId(rowId);
       const node = nodeId ? nodesRef.current.find((n) => n.id === nodeId) : null;
       if (!nodeId || !node) return;
+      if (!canEditStructure()) {
+        toast.error("The approved WBS structure is read-only; create an amendment to change it");
+        return;
+      }
       if (isBlockedByLock(nodeId)) {
         lockToast();
         return;
@@ -612,6 +837,13 @@ export function useWbsBuilderData(
       const next = snapshot.map((n) =>
         changedById.has(n.id) ? { ...n, sort_order: changedById.get(n.id)! } : n,
       );
+      if (draftRevisionIdRef.current) {
+        const saved = await persistDraft(next, gfaMapRef.current);
+        if (!saved) return;
+        nodesRef.current = next;
+        setNodes(next);
+        return;
+      }
       setNodes(next);
       nodesRef.current = next; // so a rapid follow-up click reads fresh order
 
@@ -626,7 +858,7 @@ export function useWbsBuilderData(
         toast.error("Failed to reorder — refreshed to the last saved order");
       }
     },
-    [supabase, isBlockedByLock],
+    [supabase, isBlockedByLock, canEditStructure, persistDraft],
   );
 
   const moveRowUp = useCallback(
@@ -704,7 +936,18 @@ export function useWbsBuilderData(
         lockToast();
         return;
       }
+      if (!canEditStructure()) {
+        toast.error("The approved WBS structure is read-only; create an amendment to change it");
+        return;
+      }
       const prev = gfaMapRef.current.get(nodeId);
+      if (draftRevisionIdRef.current) {
+        const nextMap = new Map(gfaMapRef.current).set(nodeId, value);
+        if (!(await persistDraft(nodesRef.current, nextMap))) return;
+        gfaMapRef.current = nextMap;
+        setGfaMap(nextMap);
+        return;
+      }
       setGfaMap((p) => new Map(p).set(nodeId, value));
       try {
         await setWbsNodeGfaValue(nodeId, value);
@@ -718,7 +961,7 @@ export function useWbsBuilderData(
         toast.error(e instanceof Error ? e.message : "Failed to save GFA");
       }
     },
-    [isBlockedByLock],
+    [isBlockedByLock, canEditStructure, persistDraft],
   );
 
   const clearGfa = useCallback(
@@ -727,8 +970,20 @@ export function useWbsBuilderData(
         lockToast();
         return;
       }
+      if (!canEditStructure()) {
+        toast.error("Approved WBS quantities are read-only; create an amendment to change them");
+        return;
+      }
       const prev = gfaMapRef.current.get(nodeId);
       if (prev == null) return;
+      if (draftRevisionIdRef.current) {
+        const nextMap = new Map(gfaMapRef.current);
+        nextMap.delete(nodeId);
+        if (!(await persistDraft(nodesRef.current, nextMap))) return;
+        gfaMapRef.current = nextMap;
+        setGfaMap(nextMap);
+        return;
+      }
       setGfaMap((p) => {
         const m = new Map(p);
         m.delete(nodeId);
@@ -741,43 +996,7 @@ export function useWbsBuilderData(
         toast.error(e instanceof Error ? e.message : "Failed to clear GFA");
       }
     },
-    [isBlockedByLock],
-  );
-
-  // ---------------------------------------------------------------------------
-  // Lock / unlock a subtree (admin / project manager only)
-  // ---------------------------------------------------------------------------
-  const toggleLock = useCallback(
-    async (nodeId: string, locked: boolean) => {
-      if (!isManagerRef.current) {
-        toast.error("Only an admin or project manager can lock or unlock a WBS node");
-        return;
-      }
-      const node = nodesRef.current.find((n) => n.id === nodeId);
-      if (!node) return;
-      const { data: userRes } = await supabase.auth.getUser();
-      const patch = locked
-        ? {
-            is_locked: true,
-            locked_at: new Date().toISOString(),
-            locked_by: userRes.user?.id ?? null,
-          }
-        : { is_locked: false, locked_at: null, locked_by: null };
-
-      setNodes((p) => p.map((n) => (n.id === nodeId ? { ...n, ...patch } : n)));
-      const { error } = await updateWbsNodeById(patch, nodeId);
-      if (error) {
-        setNodes((p) => p.map((n) => (n.id === nodeId ? node : n)));
-        toast.error(
-          /lock|check_violation|project manager/i.test(error.message)
-            ? "Only an admin or project manager can lock or unlock a WBS node"
-            : "Failed to update lock: " + error.message,
-        );
-        return;
-      }
-      toast.success(locked ? "WBS subtree locked" : "WBS subtree unlocked");
-    },
-    [supabase],
+    [isBlockedByLock, canEditStructure, persistDraft],
   );
 
   const actions = useMemo<WbsBuilderActions>(
@@ -791,7 +1010,6 @@ export function useWbsBuilderData(
       outdentRow,
       setGfa,
       clearGfa,
-      toggleLock,
     }),
     [
       createRow,
@@ -803,12 +1021,13 @@ export function useWbsBuilderData(
       outdentRow,
       setGfa,
       clearGfa,
-      toggleLock,
     ],
   );
 
   return {
     loading,
+    structureReadOnly,
+    draftSnapshot,
     nodes,
     tree,
     flatRows,

@@ -6,7 +6,7 @@
 
 ## 🧭 Navigation & Organization Standard
 
-* 📘 **[Folder Structure & Coding Standard Guide (Markdown Standard)](00-System/SYS-00-Folder-Structure-and-Coding-Standard.md)** — **Start here!** Complete directory breakdown, prefix codes (`SYS-`, `MOD-`, `SOP-`, `MDS-`), and rules for adding new files.
+* 📘 **[Documentation Structure and Naming Standard](00-System/00-17-DCOS-Documentation-Structure-and-Naming-Standard.md)** — Directory structure, numbered document names, and rules for adding files.
 * 🗺️ **[System Architecture Index](00-System/README.md)** — Core platform, Next.js, Supabase, and agent architecture.
 
 ---
@@ -20,4 +20,4 @@
 | **02** | **[`02-Modules/`](02-Modules/)** | Business module specifications (`qs`, `planning`, `hr`, `procurement`, `construction`, etc.) matching codebase 1:1. |
 | **03** | **[`03-Operations-SOP/`](03-Operations-SOP/)** | Standard Operating Procedures (SOP-01 to SOP-22) for site, office, and administration. |
 | **04** | **[`04-Templates-Samples/`](04-Templates-Samples/)** | Reusable WBS trees, sample BOQs, and real project reference packages (`Hattha Bank Tower`). |
-| **99** | **[`99-Archive/`](99-Archive/)** | Single consolidated archive for legacy drafts, early startup notes, and backups. |
+| **99** | **[`99-Archive/`](99-Archive/)** | Single consolidated archive for legacy drafts, early startup notes, and backups ([index](99-Archive/README.md)). |

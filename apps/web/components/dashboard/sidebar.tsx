@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { HardHat, ArrowLeft, ChevronDown, type LucideIcon } from "lucide-react";
+import { HardHat, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { createClient } from "@/lib/supabase/client";
 import { useTaskAlerts } from "@/components/dashboard/task-alerts-provider";
@@ -19,7 +19,7 @@ interface SidebarProps {
   onToggle: () => void;
 }
 
-export function Sidebar({ collapsed }: SidebarProps) {
+export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
   const { selectedProject } = useProject();
   const isPrecontract = selectedProject?.project_type === "tender";
@@ -217,9 +217,37 @@ export function Sidebar({ collapsed }: SidebarProps) {
 
   return (
     <aside className={cn(
-      "flex h-full flex-col border-r border-sidebar-border bg-sidebar transition-all duration-300",
+      "relative flex h-full flex-col border-r border-sidebar-border bg-sidebar transition-all duration-300",
       collapsed ? "w-16" : "w-64",
     )}>
+      {/* Floating edge collapse toggle button */}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              onClick={onToggle}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className={cn(
+                "absolute -right-3 top-1/2 -translate-y-1/2 z-30",
+                "flex h-7 w-5 items-center justify-center rounded-r-md border border-l-0 border-sidebar-border",
+                "bg-sidebar text-sidebar-foreground/70 shadow-sm transition-all duration-200",
+                "hover:w-6 hover:bg-sidebar-accent hover:text-sidebar-foreground hover:shadow-md",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              )}
+            />
+          }
+        >
+          {collapsed ? (
+            <ChevronRight className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronLeft className="h-3.5 w-3.5" />
+          )}
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          {collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        </TooltipContent>
+      </Tooltip>
+
       {/* Logo → back to module hub; the hard hat turns into a back arrow on hover */}
       <Tooltip>
         <TooltipTrigger

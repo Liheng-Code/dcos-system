@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 
-// Placeholder route for /api/libraries (no sector)
-// Returns an empty list – sufficient for the licensing entitlement check.
 export async function GET() {
   return NextResponse.json([]);
 }

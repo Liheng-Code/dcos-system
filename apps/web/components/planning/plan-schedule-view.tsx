@@ -8,6 +8,7 @@ import {
   useState,
   type MouseEvent as ReactMouseEvent,
 } from "react";
+import { useRouter } from "next/navigation";
 import { Eye, Loader2, Table2 } from "lucide-react";
 import type { TreeApi } from "react-arborist";
 import { useProject } from "@/components/dashboard/project-context";
@@ -44,7 +45,6 @@ import { PlanSetBaselineDialog } from "./plan-set-baseline-dialog";
 import { PlanDataDateDialog } from "./plan-data-date-dialog";
 import { PlanTimescaleDialog } from "./plan-timescale-dialog";
 import { PlanWbsCodeDialog } from "./plan-wbs-code-dialog";
-import { PlanWorkingTimeDialog } from "./plan-working-time-dialog";
 import { PlanSheetDetailPanel } from "./plan-sheet-detail-panel";
 import { ScheduleTimeline, toGanttTask } from "./schedule-timeline";
 import { ScheduleToolbar } from "./schedule-toolbar";
@@ -80,6 +80,7 @@ export function PlanScheduleView({
   showTimeline: initialShowTimeline = true,
   variant = "gantt",
 }: PlanScheduleViewProps) {
+  const router = useRouter();
   const { selectedProjectId, loading: projectLoading } = useProject();
   const isManager = useIsWbsManager();
   // "View" selector — "" = Live/editable, otherwise a saved revision/baseline
@@ -150,7 +151,7 @@ export function PlanScheduleView({
 
   // MS-Project "Project" tools
   const [projDialog, setProjDialog] = useState<
-    null | "wbs" | "workingTime" | "baseline" | "move" | "print" | "floatSettings" | "dataDate"
+    null | "wbs" | "baseline" | "move" | "print" | "floatSettings" | "dataDate"
   >(null);
   const [baselines, setBaselines] = useState<BaselineRow[]>([]);
   const exportingMspRef = useRef(false);
@@ -966,7 +967,7 @@ export function PlanScheduleView({
           active: b.is_active,
         }))}
         onOpenWbsCode={() => !readOnlyView && setProjDialog("wbs")}
-        onOpenWorkingTime={() => !readOnlyView && setProjDialog("workingTime")}
+        onOpenWorkingTime={() => !readOnlyView && router.push("/dashboard/planning/calendars?sub=settings")}
         onOpenSetBaseline={() => !readOnlyView && setProjDialog("baseline")}
         onOpenMoveProject={() => !readOnlyView && setProjDialog("move")}
         onActivateBaseline={handleActivateBaseline}
@@ -981,29 +982,28 @@ export function PlanScheduleView({
         dateFormatOptions={DATE_FORMAT_PRESETS}
         dateFormatId={dateFormat.formatId ?? ""}
         onDateFormatChange={(id) => (id === "" ? dateFormat.resetToCompanyDefault() : dateFormat.setFormatId(id))}
+        viewControls={selectedProjectId ? (
+          <ScheduleViewBar
+            projectId={selectedProjectId}
+            tasks={data.tasks}
+            filter={viewFilter}
+            onFilterChange={(f) => {
+              setViewFilter(f);
+              setSelectedRowIds([]);
+              if (isFilterActive(f)) requestAnimationFrame(handleExpandAll);
+            }}
+            groupBy={groupBy}
+            onGroupByChange={(g) => {
+              setGroupBy(g);
+              setSelectedRowIds([]);
+              if (g !== "wbs") requestAnimationFrame(handleExpandAll);
+            }}
+            selectedTaskIds={[...selectedTaskIdSet]}
+            onBulkUpdate={data.actions.bulkUpdate}
+            readOnly={readOnlyView}
+          />
+        ) : null}
       />
-      {selectedProjectId && (
-        <ScheduleViewBar
-          projectId={selectedProjectId}
-          tasks={data.tasks}
-          filter={viewFilter}
-          onFilterChange={(f) => {
-            setViewFilter(f);
-            setSelectedRowIds([]);
-            // matches can sit in collapsed branches: open everything once the new rows are in
-            if (isFilterActive(f)) requestAnimationFrame(handleExpandAll);
-          }}
-          groupBy={groupBy}
-          onGroupByChange={(g) => {
-            setGroupBy(g);
-            setSelectedRowIds([]);
-            if (g !== "wbs") requestAnimationFrame(handleExpandAll);
-          }}
-          selectedTaskIds={[...selectedTaskIdSet]}
-          onBulkUpdate={data.actions.bulkUpdate}
-          readOnly={readOnlyView}
-        />
-      )}
 
       <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden rounded-lg border border-border bg-card">
         {/* Left: editable grid */}
@@ -1147,13 +1147,6 @@ export function PlanScheduleView({
           sampleRows={wbsSampleRows}
           onClose={() => setProjDialog(null)}
           onRenumber={(m) => data.actions.renumberWbsCodes(m)}
-        />
-      )}
-      {projDialog === "workingTime" && (
-        <PlanWorkingTimeDialog
-          projectId={selectedProjectId}
-          onClose={() => setProjDialog(null)}
-          onSaved={() => data.reload()}
         />
       )}
       {projDialog === "baseline" && (

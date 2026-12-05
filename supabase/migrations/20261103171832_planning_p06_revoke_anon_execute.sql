@@ -2,7 +2,7 @@
 -- Postgres grants EXECUTE to PUBLIC by default, so earlier Planning functions were callable without signing in
 -- (55 on the local stack on 2026-11-03). Each one keeps EXECUTE for authenticated and service_role, so nothing changes
 -- for a signed-in user, the server routes or triggers. Only the anon grant goes. Idempotent; the same rule as the
--- test in supabase/tests/planning/planning_release_checks.sql.
+-- test in supabase/tests/planning_release_checks.test.sql.
 
 do $$
 declare
