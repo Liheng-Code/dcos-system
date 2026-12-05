@@ -28,16 +28,20 @@ export async function getUserPermissions(
   userId: string,
   module: string,
 ): Promise<UserPermissions> {
-  const { data: userRoles } = await supabase
-    .from("user_roles")
-    .select("role_code")
-    .eq("user_id", userId);
-
-  if (!userRoles || userRoles.length === 0) {
-    return { roles: [], permissions: new Map() };
+  // WP5: every role the user holds today at any scope (company, department, project), from role_assignments.
+  // This only decides what the screen shows; the database checks each record's scope.
+  // Falls back to user_roles where the WP5 function is not there yet.
+  void userId;
+  const { data: assigned, error: assignedError } = await supabase.rpc("my_role_codes");
+  let roleCodes: string[] = assignedError ? [] : ((assigned ?? []) as string[]);
+  if (assignedError) {
+    const { data: userRoles } = await supabase.from("user_roles").select("role_code").eq("user_id", userId);
+    roleCodes = (userRoles ?? []).map((r) => r.role_code as string);
   }
 
-  const roleCodes = userRoles.map((r) => r.role_code);
+  if (roleCodes.length === 0) {
+    return { roles: [], permissions: new Map() };
+  }
 
   // These two only depend on roleCodes (just resolved above), not on each
   // other — run them concurrently instead of one-after-another.

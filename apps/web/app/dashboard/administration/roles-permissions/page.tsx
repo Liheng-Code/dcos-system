@@ -3,6 +3,8 @@
 import { Loader2 } from "lucide-react";
 import { useAdminOrHrGuard } from "@/hooks/use-admin-or-hr-guard";
 import { RolePermissionsPage } from "@/components/settings/role-permissions-page";
+import { RoleAssignmentsTab } from "@/components/administration/role-assignments/role-assignments-tab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // 02-USR Phase 4 — RolePermissionsPage relocated wholesale from the /dashboard/settings
 // "Roles & Permissions" tab to its own route (00-Master.md §6 / 06-UI-UX-Design.md §1).
@@ -22,10 +24,21 @@ export default function AdministrationRolesPermissionsPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Roles & Permissions</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Manage RBAC roles and the module/action permission matrix.
+          What each role may do, and who holds which role for the company, a department or a project.
         </p>
       </div>
-      <RolePermissionsPage />
+      <Tabs defaultValue="matrix">
+        <TabsList>
+          <TabsTrigger value="matrix">Permission matrix</TabsTrigger>
+          <TabsTrigger value="assignments">Role assignments</TabsTrigger>
+        </TabsList>
+        <TabsContent value="matrix" className="pt-4">
+          <RolePermissionsPage />
+        </TabsContent>
+        <TabsContent value="assignments" className="pt-4">
+          <RoleAssignmentsTab />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

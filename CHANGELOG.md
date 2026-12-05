@@ -5,6 +5,15 @@ Earlier history is in `git log` and `docs/`.
 
 ## Unreleased: Construction-DCOS v1.0 (Organization & Master Data Foundation)
 
+### WP5 Roles and scoped permissions (05 December 2026)
+- New roles: Portfolio Manager (`PFM`), Engineer (`ENG`), Finance Manager (`FM`), Viewer (`VIEW`) and System Administrator (`SYSADMIN`). `L6` is labelled Employee.
+- New table `role_assignments`: a role for the whole company, one department or one project, with start and end dates. Never deleted, only ended or revoked; audited. The 50 `user_roles` rows and the 5 administrators were copied in (55 assignments). Roles given or removed in the Users screen follow automatically; a daily job ends expired ones in `user_roles`.
+- `has_permission()` reads company assignments valid today. New `has_scoped_permission()` adds project and department scope. 139 policies on project tables now allow "company permission or permission on this row's project". No existing user lost access.
+- Administrators no longer pass Submit, Approve or Reject through the bypass; `SYSADMIN` can never hold them. Owner decision (option A): the MD role holds every approval any business role holds.
+- Administration > Roles & Permissions has two tabs: Permission matrix (S, A and R locked for `SYSADMIN`) and the new Role assignments (filters, assign, end).
+- Menus use `my_role_codes()`, so a person with only a project role still sees their modules.
+- Migration `20261205123000_core_role_assignments.sql`; database tests `supabase/tests/core_role_assignments.test.sql` (36 checks); unit tests `lib/organization/__tests__/role-assignments.test.ts`. Notes: `docs/00-System/00-24-DCOS-Roles-and-Scoped-Permissions.md`.
+
 ### WP4 Employee register (05 December 2026)
 - New table `employees`: one row per employee, with or without a login. The database issues `EMP-NNNN` (WP2 numbering); a number is never changed, deleted or reused. Leaving needs an end date. Department, position and manager must be in the same company, with no loops in manager lines.
 - New table `employee_private` for personal details (ID, passport, tax number, phone, address, date of birth, emergency contact). Only HR and the person themself can read it; only HR can change it. The audit log records changes with the values `[redacted]`.
