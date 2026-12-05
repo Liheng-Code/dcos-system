@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Accepted |
+| Status | Accepted; D1 revised 05 December 2026 |
 | Date | 04 December 2026 |
 | Decided by | Pouth (owner) |
 | Plan | "Construction-DCOS: System assessment and v1.0 plan" (Claude Doc, 04 December 2026), copy in [`Construction-DCOS-v1.0-Plan.md`](Construction-DCOS-v1.0-Plan.md) |
@@ -17,6 +17,7 @@ The master instruction asks for "Construction-DCOS Organization & Master Data Fo
 | # | Decision |
 |---|---|
 | D1 | Construction-DCOS runs as **its own deployment with its own database**, from the same code. The existing development database and its data are not changed. Locally this is a second Supabase stack (`dcos-construction`, `scripts/construction-db.ps1`, API port 56321, Studio 56323). In the cloud it is a new Supabase project under the owner's current Supabase account, created by the owner. |
+| D1 (revised 05 December 2026) | Owner decision, replacing D1 above: **one database**. Construction-DCOS grows from the existing development database and its data. Its company (code MCC) becomes Construction-DCOS (code DCOS) through `deployments/construction-dcos/supabase/seed.sql`. The 15 approved departments are added, the older generic departments are set inactive (never deleted), and existing projects and people stay. The separate `dcos-construction` stack is no longer used. Backup taken first: `.backups/manual/pre_construction_merge_20261205_113050.dump`. |
 | D2 | v1.0 scope and order approved: WP0 set-up, WP1 central audit log, WP2 company and reference data (with the folder / section / module crosswalk), WP3 departments and positions, WP4 employee register, WP5 roles and scoped permissions, WP6 delegated authority, WP7 project master and access, WP8 MFA and release. All changes additive. |
 | D3 | The 15 departments, codes and reporting lines in plan section 4 are approved: MGT, BD, TND, PMO, ENG, PLN, QS, PRC, CON, QHSE, FIN, HR, IT, DC, KM. |
 | D4 | Employee numbers `EMP-NNNN`, client codes `CLI-NNNN`, project codes `DCOS-YYYY-NNN`; unique per company, never reused. |

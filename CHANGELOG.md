@@ -5,6 +5,14 @@ Earlier history is in `git log` and `docs/`.
 
 ## Unreleased: Construction-DCOS v1.0 (Organization & Master Data Foundation)
 
+### WP3 Departments and positions (05 December 2026)
+- `departments` gains company, owned modules (M-codes), head position, active flag and sort order; `positions` gains company, authority level (L1 to L6), active flag and sort order. Codes are unique in the company in any case. No loops in the department tree or position reporting lines.
+- A department with staff, positions, sub-departments or teams, or that owns a folder or project section, cannot be deleted, only set inactive. The same for a position that staff hold, others report to, or that heads a department.
+- `seed_company_org()` loads the 15 approved departments (ADR-001 D3) with their reporting lines and one head position each. The Construction-DCOS seed runs it and sets the 7 generic departments inactive.
+- WP2 folders and project sections now point at real departments (`reference_lists_department_fkey`).
+- Administration > Departments becomes **Departments & Positions** with three tabs: Organisation chart, Departments and Positions.
+- Migration `20261205105510_core_departments_positions.sql`; database tests `supabase/tests/core_departments_positions.test.sql` (31 checks); unit tests `lib/organization/__tests__/org-structure.test.ts`. Notes: `docs/00-System/00-22-DCOS-Departments-and-Positions.md`.
+
 ### WP2 Company and reference data (05 December 2026)
 - `companies` gains legal name, trading name, base currency (USD), time zone (Asia/Phnom_Penh), status, document prefix and project ID prefix. Company codes are now unique in any case. `created_by` / `updated_by` are stamped by the database (`set_audit_fields()`).
 - New table `reference_lists` holds the approved filing lists from OPC-MGT-STD-001 Rev 01: 20 company folders (each with its department and module), 8 department subfolders, 12 project sections, 7 document areas, 9 document types and 3 statuses. Entries are never deleted, only made inactive. Everyone signed in can read them; changes need `admin_config.manage_tenant`.

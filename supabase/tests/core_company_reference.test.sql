@@ -1,7 +1,7 @@
 -- WP2 Company and reference data: database tests.
 --   docker exec -i supabase_db_dcos-construction psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/core_company_reference.test.sql
 -- One transaction, rolled back. "ALL COMPANY REFERENCE TESTS PASSED" means success.
--- Uses its own test company, so it runs on any database with the WP1 and WP2 migrations.
+-- Uses its own test company, so it runs on any database with the WP1 and WP2 migrations (and WP3, if present).
 
 begin;
 
@@ -56,6 +56,13 @@ begin
   update public.profiles set role = 'viewer' where id in (v_admin, v_staff);
   insert into public.user_roles (user_id, role_code) values (v_admin, 'L0'), (v_staff, 'L6');
   insert into t_ctx values ('company', v_company), ('admin', v_admin), ('staff', v_staff);
+  -- WP3: folders and sections name a real department of the company. Department and position codes are still
+  -- unique across the database (older constraints), so existing ones get a temporary prefix first.
+  if to_regprocedure('public.seed_company_org(uuid)') is not null then
+    update public.departments set department_code = left('Z' || department_code, 16);
+    update public.positions set position_code = left('Z' || position_code, 24);
+    perform public.seed_company_org(v_company);
+  end if;
 end $$;
 
 -- 1. The approved lists load exactly, once.

@@ -17,6 +17,16 @@ set name = 'Construction-DCOS',
 where code = 'MCC'
   and not exists (select 1 from public.companies where code = 'DCOS');
 
+-- WP3: the 15 approved departments (ADR-001 D3) and one head position each.
+select public.seed_company_org(id) from public.companies where code = 'DCOS';
+
+-- WP3: the generic departments created by the shared migrations are not part of the approved structure.
+-- They are kept (never deleted) but set inactive.
+update public.departments d
+set is_active = false
+from public.companies c
+where c.code = 'DCOS' and d.company_id = c.id and d.mcodes = '{}' and d.is_active;
+
 -- WP2: approved folders, project sections, document areas, types and statuses, and numbering rules
--- (OPC-MGT-STD-001 Rev 01).
+-- (OPC-MGT-STD-001 Rev 01). Runs after WP3 because folders and sections name their owning department.
 select public.seed_company_reference(id) from public.companies where code = 'DCOS';
