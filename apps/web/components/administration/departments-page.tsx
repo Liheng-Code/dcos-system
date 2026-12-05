@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { countProfilesByDepartmentId, deleteDepartmentById, insertDepartments, listDepartmentsOrderedByDepartmentName, listProfiles, updateDepartmentById } from "@/lib/administration/administration-queries";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Loader2, Plus, Pencil, Trash2, Building2, RotateCcw } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, Building2, Power } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -26,20 +27,22 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
+import {
+  departmentDeleteBlock,
+  departmentFormSchema,
+  departmentTree,
+  descendantIds,
+  type OrgDepartment,
+} from "@/lib/organization/org-structure";
+import {
+  deleteOrgDepartment,
+  insertOrgDepartment,
+  updateOrgDepartment,
+} from "@/lib/organization/org-structure-service";
+import type { OrgData } from "@/components/administration/organization/use-org-data";
 
-interface Department {
-  id: string;
-  department_code: string;
-  department_name: string;
-  description: string | null;
-  parent_id: string | null;
-  department_head: string | null;
-}
-
-interface ProfileOption {
-  id: string;
-  full_name: string;
-}
+// WP3: departments with company, M-codes, head position and active flag. A department in use is never deleted,
+// only set inactive (enforced by the database; the screen offers the right action).
 
 const EMPTY_FORM = {
   id: null as string | null,
@@ -48,66 +51,45 @@ const EMPTY_FORM = {
   description: "",
   parent_id: "",
   department_head: "",
+  head_position_id: "",
+  mcodes: "",
+  is_active: true,
 };
 
-export function DepartmentsPage() {
-  const [departments, setDepartments] = useState<Department[]>([]);
-  const [profiles, setProfiles] = useState<ProfileOption[]>([]);
-  const [staffCounts, setStaffCounts] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const selectClass =
+  "w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-hidden focus:border-ring";
 
+export function DepartmentsPage({ data }: { data: OrgData }) {
+  const { departments, positions, people, staffByDepartment, reload } = data;
+  const [showInactive, setShowInactive] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
-
-  const [deleteTarget, setDeleteTarget] = useState<Department | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<OrgDepartment | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const profileById = useMemo(() => new Map(profiles.map((p) => [p.id, p.full_name])), [profiles]);
-  const deptById = useMemo(() => new Map(departments.map((d) => [d.id, d])), [departments]);
+  const positionById = useMemo(() => new Map(positions.map((p) => [p.id, p])), [positions]);
+  const personById = useMemo(() => new Map(people.map((p) => [p.id, p.full_name ?? "—"])), [people]);
+  const rows = useMemo(
+    () => departmentTree(departments).filter((r) => showInactive || r.item.is_active),
+    [departments, showInactive],
+  );
+  const inactiveCount = departments.filter((d) => !d.is_active).length;
 
-  async function load() {
-    setLoading(true);
-    setError(null);
-    const [{ data: depts, error: deptErr }, { data: people, error: peopleErr }] = await Promise.all([
-      listDepartmentsOrderedByDepartmentName(),
-      listProfiles(),
-    ]);
-    if (deptErr || peopleErr) {
-      setError((deptErr ?? peopleErr)?.message ?? "Failed to load departments");
-      setLoading(false);
-      return;
-    }
-    const list = (depts ?? []) as Department[];
-    setDepartments(list);
-    setProfiles((people ?? []) as ProfileOption[]);
-
-    const counts: Record<string, number> = {};
-    await Promise.all(
-      list.map(async (d) => {
-        const { count } = await countProfilesByDepartmentId(d.id);
-        counts[d.id] = count ?? 0;
-      }),
-    );
-    setStaffCounts(counts);
-    setLoading(false);
+  function usage(d: OrgDepartment) {
+    return {
+      staff: staffByDepartment.get(d.id) ?? 0,
+      positions: positions.filter((p) => p.department_id === d.id).length,
+      children: departments.filter((c) => c.parent_id === d.id).length,
+    };
   }
-
-  useEffect(() => {
-    // Fetch-on-mount, matching the fetch-on-mount pattern used throughout this codebase's
-    // list pages.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   function openCreate() {
     setForm(EMPTY_FORM);
     setDialogOpen(true);
   }
 
-  function openEdit(d: Department) {
+  function openEdit(d: OrgDepartment) {
     setForm({
       id: d.id,
       department_code: d.department_code,
@@ -115,95 +97,82 @@ export function DepartmentsPage() {
       description: d.description ?? "",
       parent_id: d.parent_id ?? "",
       department_head: d.department_head ?? "",
+      head_position_id: d.head_position_id ?? "",
+      mcodes: d.mcodes.join(", "),
+      is_active: d.is_active,
     });
     setDialogOpen(true);
   }
 
   async function handleSave() {
-    if (!form.department_code.trim() || !form.department_name.trim()) {
-      toast.error("Department code and name are required");
-      return;
-    }
-    if (form.id && form.parent_id === form.id) {
-      toast.error("A department cannot be its own parent");
+    const parsed = departmentFormSchema.safeParse(form);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Check the department");
       return;
     }
     setSaving(true);
-    const payload = {
-      department_code: form.department_code.trim(),
-      department_name: form.department_name.trim(),
-      description: form.description.trim() || null,
-      parent_id: form.parent_id || null,
-      department_head: form.department_head || null,
-    };
-    const { error: saveErr } = form.id
-      ? await updateDepartmentById(payload, form.id)
-      : await insertDepartments(payload);
+    const { error } = form.id
+      ? await updateOrgDepartment(form.id, parsed.data)
+      : await insertOrgDepartment({ ...parsed.data, head_position_id: null });
     setSaving(false);
-    if (saveErr) {
-      toast.error(saveErr.message);
+    if (error) {
+      toast.error(error.message);
       return;
     }
     toast.success(form.id ? "Department updated" : "Department created");
     setDialogOpen(false);
-    load();
+    await reload();
   }
 
-  const childCount = deleteTarget ? departments.filter((d) => d.parent_id === deleteTarget.id).length : 0;
-  const staffInDept = deleteTarget ? staffCounts[deleteTarget.id] ?? 0 : 0;
+  async function setActive(d: OrgDepartment, active: boolean) {
+    const { error } = await updateOrgDepartment(d.id, { is_active: active });
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(active ? `${d.department_name} is active again` : `${d.department_name} set inactive`);
+    setDeleteTarget(null);
+    await reload();
+  }
 
   async function handleDelete() {
     if (!deleteTarget) return;
-    if (childCount > 0) {
-      toast.error(`Reassign or remove ${childCount} sub-department(s) before deleting this one.`);
-      return;
-    }
     setDeleting(true);
-    const { error: delErr } = await deleteDepartmentById(deleteTarget.id);
+    const { error } = await deleteOrgDepartment(deleteTarget.id);
     setDeleting(false);
-    if (delErr) {
-      toast.error(delErr.message);
+    if (error) {
+      toast.error(error.message);
       return;
     }
     toast.success("Department deleted");
     setDeleteTarget(null);
-    load();
+    await reload();
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border py-20 text-center">
-        <p className="text-sm text-destructive">{error}</p>
-        <Button variant="outline" size="sm" onClick={load}>
-          <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-          Retry
-        </Button>
-      </div>
-    );
-  }
+  const parentChoices = useMemo(() => {
+    const blocked = form.id ? descendantIds(departments, (d) => d.parent_id, form.id) : new Set<string>();
+    return departmentTree(departments).filter((r) => !blocked.has(r.item.id) && r.item.is_active);
+  }, [departments, form.id]);
+  const headChoices = positions.filter((p) => p.department_id === form.id);
+  const deleteBlock = deleteTarget ? departmentDeleteBlock(usage(deleteTarget)) : null;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-end">
+      <div className="flex items-center justify-between gap-3">
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Checkbox checked={showInactive} onCheckedChange={(v) => setShowInactive(v === true)} />
+          Show inactive ({inactiveCount})
+        </label>
         <Button onClick={openCreate}>
           <Plus className="mr-1.5 h-4 w-4" />
           New Department
         </Button>
       </div>
 
-      {departments.length === 0 ? (
+      {rows.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border py-20 text-center">
           <Building2 className="h-8 w-8 text-muted-foreground" />
           <p className="text-sm font-medium">No departments yet</p>
-          <p className="text-xs text-muted-foreground">Create your first department to organize staff and reporting.</p>
           <Button size="sm" onClick={openCreate}>
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             New Department
@@ -213,42 +182,49 @@ export function DepartmentsPage() {
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border bg-muted/50">
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Code</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Name</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Parent</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Head</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Staff</th>
-                <th className="px-3 py-2.5 text-right font-medium text-muted-foreground text-xs uppercase tracking-wider">Actions</th>
+              <tr className="border-b border-border bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                <th className="px-3 py-2.5 font-medium">Code</th>
+                <th className="px-3 py-2.5 font-medium">Department</th>
+                <th className="px-3 py-2.5 font-medium">Modules</th>
+                <th className="px-3 py-2.5 font-medium">Head position</th>
+                <th className="px-3 py-2.5 font-medium">Head (person)</th>
+                <th className="px-3 py-2.5 font-medium">Staff</th>
+                <th className="px-3 py-2.5 text-right font-medium">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {departments.map((d) => (
-                <tr key={d.id} className="hover:bg-muted/30">
+              {rows.map(({ item: d, depth }) => (
+                <tr key={d.id} className={cn("hover:bg-muted/30", !d.is_active && "opacity-60")}>
                   <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">{d.department_code}</td>
                   <td className="px-3 py-2.5">
-                    <div className="flex items-center gap-2">
-                      {d.parent_id && <span className="text-muted-foreground">└</span>}
+                    <div className="flex items-center gap-2" style={{ paddingLeft: depth * 16 }}>
+                      {depth > 0 && <span className="text-muted-foreground">└</span>}
                       <div>
-                        <p className="font-medium text-foreground">{d.department_name}</p>
+                        <p className="font-medium text-foreground">
+                          {d.department_name}
+                          {!d.is_active && <Badge variant="outline" className="ml-2">Inactive</Badge>}
+                        </p>
                         {d.description && <p className="text-xs text-muted-foreground line-clamp-1">{d.description}</p>}
                       </div>
                     </div>
                   </td>
+                  <td className="px-3 py-2.5 font-mono text-xs">{d.mcodes.join(", ") || "—"}</td>
                   <td className="px-3 py-2.5 text-muted-foreground">
-                    {d.parent_id ? deptById.get(d.parent_id)?.department_name ?? "—" : "—"}
+                    {d.head_position_id ? positionById.get(d.head_position_id)?.position_name ?? "—" : "—"}
                   </td>
                   <td className="px-3 py-2.5 text-muted-foreground">
-                    {d.department_head ? profileById.get(d.department_head) ?? "—" : "—"}
+                    {d.department_head ? personById.get(d.department_head) ?? "—" : "—"}
                   </td>
                   <td className="px-3 py-2.5">
-                    <span className={cn(
-                      "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium",
-                      (staffCounts[d.id] ?? 0) > 0
-                        ? "border-blue-200 bg-blue-500/10 text-blue-600"
-                        : "border-border bg-muted text-muted-foreground",
-                    )}>
-                      {staffCounts[d.id] ?? 0}
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium",
+                        (staffByDepartment.get(d.id) ?? 0) > 0
+                          ? "border-blue-200 bg-blue-500/10 text-blue-600"
+                          : "border-border bg-muted text-muted-foreground",
+                      )}
+                    >
+                      {staffByDepartment.get(d.id) ?? 0}
                     </span>
                   </td>
                   <td className="px-3 py-2.5">
@@ -261,14 +237,25 @@ export function DepartmentsPage() {
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(d)}
-                        className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
-                        aria-label={`Delete ${d.department_name}`}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      {d.is_active ? (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(d)}
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                          aria-label={`Remove ${d.department_name}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setActive(d, true)}
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                          aria-label={`Reactivate ${d.department_name}`}
+                        >
+                          <Power className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -278,14 +265,11 @@ export function DepartmentsPage() {
         </div>
       )}
 
-      {/* Create/Edit dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{form.id ? "Edit Department" : "New Department"}</DialogTitle>
-            <DialogDescription>
-              Departments organize staff and feed the Department field on user profiles.
-            </DialogDescription>
+            <DialogDescription>Codes are unique in the company and stored in capitals.</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
@@ -294,8 +278,8 @@ export function DepartmentsPage() {
                 <Input
                   id="department_code"
                   value={form.department_code}
-                  onChange={(e) => setForm({ ...form, department_code: e.target.value })}
-                  placeholder="STR"
+                  onChange={(e) => setForm({ ...form, department_code: e.target.value.toUpperCase() })}
+                  placeholder="QS"
                 />
               </div>
               <div className="space-y-1.5">
@@ -304,50 +288,66 @@ export function DepartmentsPage() {
                   id="department_name"
                   value={form.department_name}
                   onChange={(e) => setForm({ ...form, department_name: e.target.value })}
-                  placeholder="Structural"
                 />
               </div>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="description">Description</Label>
-              <Input
-                id="description"
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-              />
+              <Input id="description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="parent_id">Parent Department</Label>
-                <select
-                  id="parent_id"
-                  value={form.parent_id}
-                  onChange={(e) => setForm({ ...form, parent_id: e.target.value })}
-                  className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-hidden focus:border-ring"
-                >
-                  <option value="">— None —</option>
-                  {departments
-                    .filter((d) => d.id !== form.id)
-                    .map((d) => (
-                      <option key={d.id} value={d.id}>{d.department_name}</option>
-                    ))}
+                <Label htmlFor="parent_id">Reports to</Label>
+                <select id="parent_id" value={form.parent_id} onChange={(e) => setForm({ ...form, parent_id: e.target.value })} className={selectClass}>
+                  <option value="">— None (top) —</option>
+                  {parentChoices.map(({ item, depth }) => (
+                    <option key={item.id} value={item.id}>
+                      {"  ".repeat(depth)}
+                      {item.department_code} {item.department_name}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="department_head">Department Head</Label>
+                <Label htmlFor="mcodes">Modules owned</Label>
+                <Input id="mcodes" value={form.mcodes} onChange={(e) => setForm({ ...form, mcodes: e.target.value })} placeholder="M03, M04" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="head_position_id">Head position</Label>
+                <select
+                  id="head_position_id"
+                  value={form.head_position_id}
+                  onChange={(e) => setForm({ ...form, head_position_id: e.target.value })}
+                  className={selectClass}
+                  disabled={!form.id}
+                >
+                  <option value="">{form.id ? "— None —" : "Add positions after saving"}</option>
+                  {headChoices.map((p) => (
+                    <option key={p.id} value={p.id}>{p.position_name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="department_head">Head (person)</Label>
                 <select
                   id="department_head"
                   value={form.department_head}
                   onChange={(e) => setForm({ ...form, department_head: e.target.value })}
-                  className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-hidden focus:border-ring"
+                  className={selectClass}
                 >
                   <option value="">— Unassigned —</option>
-                  {profiles.map((p) => (
-                    <option key={p.id} value={p.id}>{p.full_name}</option>
+                  {people.map((p) => (
+                    <option key={p.id} value={p.id}>{p.full_name ?? p.id}</option>
                   ))}
                 </select>
               </div>
             </div>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v === true })} />
+              Active
+            </label>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>Cancel</Button>
@@ -359,31 +359,31 @@ export function DepartmentsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete confirmation — profiles.department_id is ON DELETE SET NULL, so staff are
-          unassigned (not deleted) if this department is removed; the admin must see that
-          before confirming, per the Phase 4 brief's warn-not-silently-orphan requirement. */}
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete &ldquo;{deleteTarget?.department_name}&rdquo;?</AlertDialogTitle>
+            <AlertDialogTitle>Remove &ldquo;{deleteTarget?.department_name}&rdquo;?</AlertDialogTitle>
             <AlertDialogDescription>
-              {childCount > 0
-                ? `This department has ${childCount} sub-department(s). Reassign or remove them first.`
-                : staffInDept > 0
-                  ? `${staffInDept} staff member(s) are currently assigned to this department. They will be unassigned (their profile remains intact) — this action cannot be undone.`
-                  : "This action cannot be undone."}
+              {deleteBlock
+                ? `This department cannot be deleted because ${deleteBlock}. Set it inactive instead: it stays in the records and drops out of the lists.`
+                : "Nothing uses this department. You can delete it, or set it inactive to keep it in the records."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-              onClick={handleDelete}
-              disabled={deleting || childCount > 0}
-            >
-              {deleting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-              Delete
-            </AlertDialogAction>
+            <Button variant="outline" onClick={() => deleteTarget && setActive(deleteTarget, false)} disabled={deleting}>
+              Set inactive
+            </Button>
+            {!deleteBlock && (
+              <AlertDialogAction
+                className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                onClick={handleDelete}
+                disabled={deleting}
+              >
+                {deleting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+                Delete
+              </AlertDialogAction>
+            )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

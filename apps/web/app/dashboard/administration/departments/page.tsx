@@ -2,11 +2,10 @@
 
 import { Loader2 } from "lucide-react";
 import { useAdminOrHrGuard } from "@/hooks/use-admin-or-hr-guard";
-import { DepartmentsPage } from "@/components/administration/departments-page";
+import { OrganizationPage } from "@/components/administration/organization/organization-page";
 
-// 02-USR Phase 4 — USR-07 Departments CRUD (06-UI-UX-Design.md). Replaces the two hardcoded
-// department text arrays in staff-list-page.tsx / staff-edit-sheet.tsx with a real
-// public.departments-backed page now that profiles.department_id exists.
+// 02-USR Phase 4 — USR-07 Departments CRUD (06-UI-UX-Design.md).
+// WP3 (Construction-DCOS v1.0): organisation chart, departments and positions with reporting lines.
 export default function AdministrationDepartmentsPage() {
   const { checking } = useAdminOrHrGuard();
 
@@ -21,12 +20,12 @@ export default function AdministrationDepartmentsPage() {
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Departments</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Departments &amp; Positions</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Manage the department hierarchy used across staff profiles and reporting.
+          The organisation: departments, the modules they own, positions and reporting lines. Records in use are never deleted, only set inactive.
         </p>
       </div>
-      <DepartmentsPage />
+      <OrganizationPage />
     </div>
   );
 }

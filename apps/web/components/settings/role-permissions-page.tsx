@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ApprovalThresholdPanel } from "@/components/settings/approval-threshold-panel";
+import { APPROVAL_FIELDS, roleCannotApprove } from "@/lib/organization/role-assignments";
 
 interface Role {
   code: string;
@@ -224,6 +225,11 @@ export function RolePermissionsPage() {
               <div>
                 <p className="text-sm font-semibold">{roles.find((r) => r.code === selectedRole)?.name}</p>
                 <p className="text-xs text-muted-foreground">{selectedRole}</p>
+                {roleCannotApprove(selectedRole) && (
+                  <p className="mt-1 text-xs text-amber-600">
+                    Configures the system only. Submit (S), Approve (A) and Reject (R) are locked for this role.
+                  </p>
+                )}
               </div>
               <Button onClick={handleSave} disabled={!dirty || saving} size="sm">
                 {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
@@ -275,16 +281,22 @@ export function RolePermissionsPage() {
                                 <td className="sticky left-0 bg-background px-3 py-1.5 text-muted-foreground font-medium">
                                   {action.replace(/_/g, " ")}
                                 </td>
-                                {PERM_COLS.map((c) => (
-                                  <td key={c.key} className="px-2 py-1.5 text-center">
-                                    <input
-                                      type="checkbox"
-                                      checked={hasPerm(mod.key, action, c.key)}
-                                      onChange={() => togglePerm(mod.key, action, c.key)}
-                                      className="h-3.5 w-3.5 rounded border-border text-primary focus:ring-primary cursor-pointer"
-                                    />
-                                  </td>
-                                ))}
+                                {PERM_COLS.map((c) => {
+                                  const locked =
+                                    roleCannotApprove(selectedRole) && (APPROVAL_FIELDS as readonly string[]).includes(c.key);
+                                  return (
+                                    <td key={c.key} className="px-2 py-1.5 text-center">
+                                      <input
+                                        type="checkbox"
+                                        checked={!locked && hasPerm(mod.key, action, c.key)}
+                                        disabled={locked}
+                                        title={locked ? "A System Administrator cannot submit, approve or reject" : undefined}
+                                        onChange={() => togglePerm(mod.key, action, c.key)}
+                                        className="h-3.5 w-3.5 rounded border-border text-primary focus:ring-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                                      />
+                                    </td>
+                                  );
+                                })}
                               </tr>
                             ))}
                           </tbody>

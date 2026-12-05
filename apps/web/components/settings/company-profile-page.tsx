@@ -6,11 +6,23 @@ import { Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DATE_FORMAT_PRESETS, DEFAULT_DATE_FORMAT_ID } from "@/lib/date-format";
+import {
+  COMPANY_CURRENCIES,
+  COMPANY_TIMEZONES,
+  companyProfileSchema,
+} from "@/lib/organization/reference-data";
 
 interface Company {
   id: string;
   name: string;
   code: string;
+  legal_name: string | null;
+  trading_name: string | null;
+  status: "active" | "inactive";
+  base_currency: string;
+  timezone: string;
+  document_prefix: string | null;
+  project_code_prefix: string;
   logo_url: string | null;
   address: string | null;
   phone: string | null;
@@ -21,52 +33,46 @@ interface Company {
   date_format: string | null;
 }
 
-interface FormData {
-  name: string;
-  code: string;
-  logo_url: string;
-  address: string;
-  phone: string;
-  email: string;
-  website: string;
-  tax_id: string;
-  description: string;
-  date_format: string;
+type FormData = {
+  [K in Exclude<keyof Company, "id" | "status">]: string;
+} & { status: "active" | "inactive" };
+
+function toForm(c: Company): FormData {
+  return {
+    name: c.name,
+    code: c.code,
+    legal_name: c.legal_name ?? "",
+    trading_name: c.trading_name ?? "",
+    status: c.status ?? "active",
+    base_currency: c.base_currency ?? "USD",
+    timezone: c.timezone ?? "Asia/Phnom_Penh",
+    document_prefix: c.document_prefix ?? "",
+    project_code_prefix: c.project_code_prefix ?? "DCOS",
+    logo_url: c.logo_url ?? "",
+    address: c.address ?? "",
+    phone: c.phone ?? "",
+    email: c.email ?? "",
+    website: c.website ?? "",
+    tax_id: c.tax_id ?? "",
+    description: c.description ?? "",
+    date_format: c.date_format ?? DEFAULT_DATE_FORMAT_ID,
+  };
 }
+
+const inputClass =
+  "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary";
 
 export function CompanyProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [company, setCompany] = useState<Company | null>(null);
-  const [form, setForm] = useState<FormData>({
-    name: "",
-    code: "",
-    logo_url: "",
-    address: "",
-    phone: "",
-    email: "",
-    website: "",
-    tax_id: "",
-    description: "",
-    date_format: DEFAULT_DATE_FORMAT_ID,
-  });
+  const [form, setForm] = useState<FormData | null>(null);
 
   useEffect(() => {
     getCompany().then(({ data, error }) => {
       if (data) {
         setCompany(data as Company);
-        setForm({
-          name: data.name,
-          code: data.code,
-          logo_url: data.logo_url ?? "",
-          address: data.address ?? "",
-          phone: data.phone ?? "",
-          email: data.email ?? "",
-          website: data.website ?? "",
-          tax_id: data.tax_id ?? "",
-          description: data.description ?? "",
-          date_format: data.date_format ?? DEFAULT_DATE_FORMAT_ID,
-        });
+        setForm(toForm(data as Company));
       } else if (error?.code !== "PGRST116") {
         toast.error("Failed to load company profile");
       }
@@ -75,45 +81,39 @@ export function CompanyProfilePage() {
   }, []);
 
   const isDirty = useMemo(() => {
-    if (!company) return false;
-    return (
-      form.name !== company.name ||
-      form.code !== company.code ||
-      form.logo_url !== (company.logo_url ?? "") ||
-      form.address !== (company.address ?? "") ||
-      form.phone !== (company.phone ?? "") ||
-      form.email !== (company.email ?? "") ||
-      form.website !== (company.website ?? "") ||
-      form.tax_id !== (company.tax_id ?? "") ||
-      form.description !== (company.description ?? "") ||
-      form.date_format !== (company.date_format ?? DEFAULT_DATE_FORMAT_ID)
-    );
+    if (!company || !form) return false;
+    const saved = toForm(company);
+    return (Object.keys(form) as (keyof FormData)[]).some((k) => form[k] !== saved[k]);
   }, [form, company]);
 
-  function update(field: keyof FormData, value: string) {
-    setForm((prev) => ({ ...prev, [field]: value }));
+  function update<K extends keyof FormData>(field: K, value: FormData[K]) {
+    setForm((prev) => (prev ? { ...prev, [field]: value } : prev));
   }
 
   async function handleSave() {
-    if (!company) return;
+    if (!company || !form) return;
+    const parsed = companyProfileSchema.safeParse(form);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Check the company profile");
+      return;
+    }
     setSaving(true);
     const payload = {
-      name: form.name,
-      code: form.code,
+      ...parsed.data,
       logo_url: form.logo_url || null,
       address: form.address || null,
       phone: form.phone || null,
       email: form.email || null,
       website: form.website || null,
-      tax_id: form.tax_id || null,
-      description: form.description || null,
       date_format: form.date_format,
     };
     const { error } = await updateCompanyById(payload, company.id);
     if (error) {
       toast.error(error.message);
     } else {
-      setCompany((prev) => prev ? { ...prev, ...payload } : null);
+      const next = { ...company, ...payload };
+      setCompany(next);
+      setForm(toForm(next));
       toast.success("Company profile updated");
     }
     setSaving(false);
@@ -125,6 +125,10 @@ export function CompanyProfilePage() {
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
+  }
+
+  if (!form) {
+    return <p className="text-sm text-muted-foreground">No company record found.</p>;
   }
 
   return (
@@ -141,52 +145,79 @@ export function CompanyProfilePage() {
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <Field label="Company Name" required>
-              <input
-                value={form.name}
-                onChange={(e) => update("name", e.target.value)}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
-              />
+              <input value={form.name} onChange={(e) => update("name", e.target.value)} className={inputClass} />
             </Field>
             <Field label="Company Code" required>
               <input
                 value={form.code}
                 onChange={(e) => update("code", e.target.value.toUpperCase())}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono outline-hidden focus:border-primary"
+                className={`${inputClass} font-mono`}
               />
             </Field>
+            <Field label="Legal Name">
+              <input
+                value={form.legal_name}
+                onChange={(e) => update("legal_name", e.target.value)}
+                placeholder="As registered"
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Trading Name">
+              <input value={form.trading_name} onChange={(e) => update("trading_name", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Tax ID / VAT TIN">
+              <input value={form.tax_id} onChange={(e) => update("tax_id", e.target.value)} className={inputClass} />
+            </Field>
+            <Field label="Status" required>
+              <select
+                value={form.status}
+                onChange={(e) => update("status", e.target.value as FormData["status"])}
+                className={inputClass}
+              >
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </Field>
           </div>
-          <Field label="Tax ID / Registration No.">
-            <input
-              value={form.tax_id}
-              onChange={(e) => update("tax_id", e.target.value)}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
-            />
-          </Field>
           <Field label="Description">
             <textarea
               value={form.description}
               onChange={(e) => update("description", e.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary resize-none"
+              className={`${inputClass} resize-none`}
             />
           </Field>
+          <div className="border-t border-border pt-4">
+            <h3 className="text-sm font-medium text-muted-foreground mb-3">Numbering</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Document Prefix">
+                <input
+                  value={form.document_prefix}
+                  onChange={(e) => update("document_prefix", e.target.value.toUpperCase())}
+                  placeholder="OPC"
+                  className={`${inputClass} font-mono`}
+                />
+                <span className="mt-1 block text-xs text-muted-foreground">Starts company document codes, e.g. OPC-QS-TMP-001.</span>
+              </Field>
+              <Field label="Project ID Prefix" required>
+                <input
+                  value={form.project_code_prefix}
+                  onChange={(e) => update("project_code_prefix", e.target.value.toUpperCase())}
+                  placeholder="DCOS"
+                  className={`${inputClass} font-mono`}
+                />
+                <span className="mt-1 block text-xs text-muted-foreground">Starts project IDs, e.g. DCOS-2026-001.</span>
+              </Field>
+            </div>
+          </div>
           <div className="border-t border-border pt-4">
             <h3 className="text-sm font-medium text-muted-foreground mb-3">Contact Information</h3>
             <div className="grid grid-cols-2 gap-4">
               <Field label="Email">
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => update("email", e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
-                />
+                <input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} className={inputClass} />
               </Field>
               <Field label="Phone">
-                <input
-                  value={form.phone}
-                  onChange={(e) => update("phone", e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
-                />
+                <input value={form.phone} onChange={(e) => update("phone", e.target.value)} className={inputClass} />
               </Field>
             </div>
             <div className="mt-4">
@@ -195,17 +226,13 @@ export function CompanyProfilePage() {
                   value={form.address}
                   onChange={(e) => update("address", e.target.value)}
                   rows={2}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary resize-none"
+                  className={`${inputClass} resize-none`}
                 />
               </Field>
             </div>
             <div className="mt-4">
               <Field label="Website">
-                <input
-                  value={form.website}
-                  onChange={(e) => update("website", e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
-                />
+                <input value={form.website} onChange={(e) => update("website", e.target.value)} className={inputClass} />
               </Field>
             </div>
           </div>
@@ -215,31 +242,50 @@ export function CompanyProfilePage() {
                 value={form.logo_url}
                 onChange={(e) => update("logo_url", e.target.value)}
                 placeholder="https://example.com/logo.png"
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
+                className={inputClass}
               />
             </Field>
           </div>
           <div className="border-t border-border pt-4">
             <h3 className="text-sm font-medium text-muted-foreground mb-3">Regional</h3>
-            <Field label="Date format">
-              <select
-                value={form.date_format}
-                onChange={(e) => update("date_format", e.target.value)}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
-              >
-                {DATE_FORMAT_PRESETS.map((p) => (
-                  <option key={p.id} value={p.id}>{p.label}</option>
-                ))}
-              </select>
-              <span className="mt-1 block text-xs text-muted-foreground">
-                Default date display across the app. Anyone can override this for themselves from the schedule&apos;s Columns menu.
-              </span>
-            </Field>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Base Currency" required>
+                <select value={form.base_currency} onChange={(e) => update("base_currency", e.target.value)} className={inputClass}>
+                  {withCurrent(COMPANY_CURRENCIES, form.base_currency).map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Time Zone" required>
+                <select value={form.timezone} onChange={(e) => update("timezone", e.target.value)} className={inputClass}>
+                  {withCurrent(COMPANY_TIMEZONES, form.timezone).map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <div className="mt-4">
+              <Field label="Date format">
+                <select value={form.date_format} onChange={(e) => update("date_format", e.target.value)} className={inputClass}>
+                  {DATE_FORMAT_PRESETS.map((p) => (
+                    <option key={p.id} value={p.id}>{p.label}</option>
+                  ))}
+                </select>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  Default date display across the app. Anyone can override this for themselves from the schedule&apos;s Columns menu.
+                </span>
+              </Field>
+            </div>
           </div>
         </div>
       </div>
     </div>
   );
+}
+
+/** Keep a stored value selectable even when it is not in the short list. */
+function withCurrent(options: readonly string[], current: string): string[] {
+  return current && !options.includes(current) ? [current, ...options] : [...options];
 }
 
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
