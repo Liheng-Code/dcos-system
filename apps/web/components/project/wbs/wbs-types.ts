@@ -162,7 +162,9 @@ export type WbsTaskAlertType =
   | "cross_dept_rejected"
   | "leave_pending_approval"
   | "leave_request_approved"
-  | "leave_request_rejected";
+  | "leave_request_rejected"
+  | "wbs_revision_submitted"
+  | "wbs_revision_decided";
 
 export interface WbsTaskAlertRecord {
   id: string;

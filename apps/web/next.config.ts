@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { disabledRoutes, parseEnabledModules } from "./module-deployment.mjs";
 
@@ -13,6 +14,9 @@ if (enabledModules) {
 }
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
+  outputFileTracingRoot: path.join(__dirname, "../.."),
   // The license contract shared with DCOS HQ ships as TypeScript source.
   transpilePackages: ["@dcos/licensing", "@dcos/scheduling-engine"],
   env: {

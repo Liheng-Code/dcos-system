@@ -207,24 +207,34 @@ export default function PlanningPage() {
   }, [tasks]);
 
   return (
-    <PlanPageShell title="Planning & Scheduling" description="Schedule management, Gantt, CPM, resource loading" icon={GanttChartSquare}>
+    <PlanPageShell
+      title="Planning & Scheduling"
+      description="Schedule management, Gantt, CPM, resource loading"
+      icon={GanttChartSquare}
+      headerActions={selectedProjectId && (
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => runRefresh(true)}
+            disabled={refreshing}
+            aria-label="Refresh dashboard"
+            title="Refresh dashboard"
+          >
+            {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            {refreshing
+              ? "Refreshing…"
+              : lastRefreshedAt
+                ? <>Updated <strong className="text-foreground">{timeAgo(lastRefreshedAt)}</strong></>
+                : "Loading…"}
+          </span>
+        </div>
+      )}
+    >
       <div className="space-y-6">
-        {selectedProjectId && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-border px-4 py-2.5">
-            <span className="text-xs text-muted-foreground">
-              {refreshing
-                ? "Refreshing…"
-                : lastRefreshedAt
-                  ? <>Showing data as of last refresh — <strong className="text-foreground">{timeAgo(lastRefreshedAt)}</strong></>
-                  : "Loading…"}
-            </span>
-            <Button variant="outline" size="sm" onClick={() => runRefresh(true)} disabled={refreshing}>
-              {refreshing ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1.5 h-4 w-4" />}
-              Refresh
-            </Button>
-          </div>
-        )}
-
         {/* Schedule Health (Completion Plan 1.4 / 1.5) */}
         {selectedProjectId && kpis && (
           <div>

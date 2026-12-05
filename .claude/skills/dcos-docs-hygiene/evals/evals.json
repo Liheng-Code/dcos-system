@@ -1,0 +1,23 @@
+{
+  "skill_name": "dcos-docs-hygiene",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Please review docs/02-Modules/02-02-Project/02-02-01-Project-Setup using 5S. I want to know whether the folders and filenames are clean and scalable. Do not change any files.",
+      "expected_output": "A concise, read-only 5S review grounded in the folder contents and current naming standard. It distinguishes the 12 core documents from supplemental material, identifies evidenced naming or navigation conflicts, proposes only minimal changes, notes reference impact, and confirms that no files were changed.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I want to add the next approved revision of controlled document DCOS-MDM-STD-001 under docs/01-Master-Data-Standards. What filename and location should it use under our current rules? Please only advise; don't create or rename anything.",
+      "expected_output": "Checks the canonical documentation standard and existing files, notices the current document with that ID, preserves the formal ID without a duplicate hierarchy prefix, advises how to distinguish a revision from a duplicate, and makes no file changes.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Can you proofread docs/02-Modules/02-02-Project/02-02-01-Project-Setup/02-02-01-01-Business-Requirement.md for grammar only? Don't review its folder structure or filenames.",
+      "expected_output": "Recognizes that this is a content-only proofreading task, does not expand it into a 5S folder audit, and directs the request to the appropriate documentation-writing workflow.",
+      "files": []
+    }
+  ]
+}

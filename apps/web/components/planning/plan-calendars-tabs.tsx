@@ -2,7 +2,6 @@
 
 import { useSearchParams } from "next/navigation";
 import { PlanCalendarList } from "@/components/planning/plan-calendar-list";
-import { PlanCalendarExceptions } from "@/components/planning/plan-calendar-exceptions";
 import { PlanTaskCalendar } from "@/components/planning/plan-task-calendar";
 import { PlanProgressReviewSettings } from "@/components/planning/plan-progress-review-settings";
 
@@ -16,14 +15,13 @@ export function PlanCalendarsTabs() {
 
   if (tab === "settings") {
     return (
-      <div className="space-y-8">
+      <div className="space-y-5">
         <PlanCalendarList />
-        <div className="border-t pt-8">
-          <h2 className="text-lg font-semibold mb-4">Calendar Exceptions</h2>
-          <PlanCalendarExceptions />
-        </div>
-        <div className="border-t pt-8">
-          <h2 className="text-lg font-semibold mb-4">Schedule Settings</h2>
+        <div className="border-t pt-5">
+          <div className="mb-3">
+            <h2 className="text-sm font-semibold">Schedule Settings</h2>
+            <p className="text-xs text-muted-foreground">Configure progress review behavior for this project.</p>
+          </div>
           <PlanProgressReviewSettings />
         </div>
       </div>

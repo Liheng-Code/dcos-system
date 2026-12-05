@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { HardHat, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ModuleSettingsProvider } from "@/contexts/module-settings-context";
 import { ProjectProvider } from "@/components/dashboard/project-context";
@@ -99,10 +99,8 @@ export default function ModulesPage() {
             </div>
 
             <header className="relative z-10 grid h-24 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border bg-card/85 px-6 backdrop-blur-sm sm:h-28 md:px-10">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary shadow-sm">
-                  <HardHat className="h-5 w-5 text-primary-foreground" />
-                </div>
+              <div className="flex items-center gap-2">
+                <img src="/dcos-mark.png" alt="" className="h-10 w-10 object-contain" />
                 <span className="text-lg font-semibold tracking-tight text-slate-900">DCOS</span>
               </div>
 

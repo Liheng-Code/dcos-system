@@ -57,7 +57,7 @@ export interface ModuleManifest {
   key: string;
   // Construction-DCOS master instruction module codes (M00-M15) this module
   // implements. Labels only: the module key above stays the identifier.
-  // See docs/00-System/ADR-001-Construction-DCOS-Deployment-and-v1.0.md.
+  // See docs/00-System/00-18-ADR-001-Construction-DCOS-Deployment-and-v1.0.md.
   mcodes: MCode[];
   // Sidebar heading.
   name: string;

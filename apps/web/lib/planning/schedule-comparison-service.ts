@@ -11,6 +11,7 @@ export interface ComparisonSourceOption {
   key: string;
   label: string;
   source: ComparisonSource;
+  colorKind: "baseline" | "internal" | "external" | "other";
 }
 
 export interface TaskSnapshot {
@@ -62,14 +63,14 @@ export interface ScheduleStream {
 /** Every schedule a project can be compared from: Live, every saved baseline, every stream revision. */
 export async function listComparisonSources(projectId: string): Promise<ComparisonSourceOption[]> {
   const supabase = createClient();
-  const out: ComparisonSourceOption[] = [{ key: "live", label: "Live / Current", source: { kind: "live" } }];
+  const out: ComparisonSourceOption[] = [{ key: "live", label: "Live / Current", source: { kind: "live" }, colorKind: "other" }];
 
   // listBaselines and the revisions query are independent — run concurrently.
   const [baselines, { data, error }] = await Promise.all([
     listBaselines(projectId),
     supabase
       .from("plan_schedule_revisions")
-      .select("id, revision_number, plan_schedule_streams!inner(name, project_id)")
+      .select("id, revision_number, plan_schedule_streams!inner(name, stream_type, project_id)")
       .eq("plan_schedule_streams.project_id", projectId)
       .order("revision_number"),
   ]);
@@ -79,15 +80,17 @@ export async function listComparisonSources(projectId: string): Promise<Comparis
       key: `baseline:${b.baseline_number}`,
       label: b.baseline_name + (b.is_active ? " (active)" : ""),
       source: { kind: "baseline", baselineNumber: b.baseline_number },
+      colorKind: "baseline",
     });
   }
   if (error) throw new Error(error.message);
   for (const r of data ?? []) {
-    const stream = r.plan_schedule_streams as unknown as { name: string };
+    const stream = r.plan_schedule_streams as unknown as { name: string; stream_type: string };
     out.push({
       key: `revision:${r.id}`,
       label: `${stream.name} — Rev ${r.revision_number}`,
       source: { kind: "revision", revisionId: r.id as string },
+      colorKind: stream.stream_type === "internal" ? "internal" : stream.stream_type === "external" ? "external" : "other",
     });
   }
   return out;

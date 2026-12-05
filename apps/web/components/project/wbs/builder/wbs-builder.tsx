@@ -13,10 +13,13 @@ import { ApplyWbsTemplateDialog } from "@/components/project/wbs/templates/apply
 import { SaveAsWbsTemplateDialog } from "@/components/project/wbs/templates/save-as-wbs-template-dialog";
 import { MasterWbsImportDialog } from "@/components/project/wbs/master-wbs-import-dialog";
 import { useWbsBuilderData } from "./use-wbs-builder-data";
-import { DEFAULT_VIEW, upgradeSavedView, type BuilderProject, type WbsBuilderNode, type WbsBuilderRow, type WbsViewPrefs } from "./wbs-builder-types";
+import { DEFAULT_VIEW, upgradeSavedView, type BuilderProject, type WbsBuilderLayout, type WbsBuilderNode, type WbsBuilderRow, type WbsViewPrefs } from "./wbs-builder-types";
 import { useProjectCalendar, useWbsActivities, useWbsCodeMask } from "./use-wbs-activities";
 import { ScheduleWbsDialog } from "./schedule-wbs-dialog";
 import { WbsBuilderViewMenu } from "./wbs-builder-view-menu";
+import { WbsBuilderTreeView } from "./wbs-builder-tree-view";
+import { WbsGovernancePanel } from "./wbs-governance-panel";
+import { useWbsGovernance } from "./use-wbs-governance";
 
 const VIEW_KEY = "dcos_wbs_builder_view";
 
@@ -48,7 +51,14 @@ export function WbsBuilder({
   onDataChanged,
 }: WbsBuilderProps) {
   const isManager = useIsWbsManager();
-  const data = useWbsBuilderData(projectId, project, isManager);
+  const governance = useWbsGovernance(projectId);
+  const data = useWbsBuilderData(
+    projectId,
+    project,
+    isManager,
+    governance.draftRevision?.id ?? null,
+    governance.structureReadOnly,
+  );
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   const [versionsOpen, setVersionsOpen] = useState(false);
   const treeApiRef = useRef<TreeApi<WbsBuilderRow> | null>(null);
@@ -110,6 +120,7 @@ export function WbsBuilder({
   // View settings (depth, activity rows, columns), remembered per user in this browser.
   // Start from the default so SSR and the first client render match, then hydrate.
   const [view, setView] = useState<WbsViewPrefs>(DEFAULT_VIEW);
+  const [layout, setLayout] = useState<WbsBuilderLayout>("tree");
   const [depthNonce, setDepthNonce] = useState(0);
   useEffect(() => {
     try {
@@ -122,6 +133,7 @@ export function WbsBuilder({
       /* ignore — private mode, blocked storage, bad JSON */
     }
   }, []);
+  const changeLayout = useCallback((next: WbsBuilderLayout) => setLayout(next), []);
   const changeView = useCallback((next: WbsViewPrefs) => {
     setView(next);
     setDepthNonce((n) => n + 1);
@@ -147,6 +159,14 @@ export function WbsBuilder({
 
   return (
     <div className="flex flex-col gap-2">
+      <WbsGovernancePanel
+        state={governance}
+        onDraftReady={() => {
+          void data.reload();
+          onDataChanged?.();
+        }}
+        currentDraftSnapshot={data.draftSnapshot}
+      />
       <WbsBuilderToolbar
         nodeCount={data.nodeCount}
         selectedRowId={selectedRowId}
@@ -156,14 +176,23 @@ export function WbsBuilder({
         onOutdent={() => selectedRowId && data.actions.outdentRow(selectedRowId)}
         onExpandAll={() => changeView({ ...view, depth: "all" })}
         onCollapseAll={() => changeView({ ...view, depth: 1 })}
-        viewMenu={<WbsBuilderViewMenu view={view} onChange={changeView} />}
+        viewMenu={layout === "builder" ? <WbsBuilderViewMenu view={view} onChange={changeView} /> : undefined}
         onOpenVersions={() => setVersionsOpen(true)}
-        onAddLevels={defaultBuildingId ? () => setLevelsFor(defaultBuildingId) : undefined}
-        onAddChainage={defaultRouteId ? () => setChainageFor(defaultRouteId) : undefined}
-        onApplyWbsTemplate={() => setWbsTemplateDialog("apply")}
+        onAddLevels={!data.structureReadOnly && defaultBuildingId ? () => setLevelsFor(defaultBuildingId) : undefined}
+        onAddChainage={!data.structureReadOnly && defaultRouteId ? () => setChainageFor(defaultRouteId) : undefined}
+        onApplyWbsTemplate={() => {
+          if (data.structureReadOnly) return;
+          setWbsTemplateDialog("apply");
+        }}
         onSaveWbsTemplate={() => setWbsTemplateDialog("save")}
-        onImportFile={() => setWbsTemplateDialog("import")}
+        onImportFile={() => {
+          if (data.structureReadOnly) return;
+          setWbsTemplateDialog("import");
+        }}
         onSchedule={() => setWbsTemplateDialog("schedule")}
+        layout={layout}
+        onLayoutChange={changeLayout}
+        structureReadOnly={data.structureReadOnly}
       />
       {wbsTemplateDialog === "apply" && (
         <ApplyWbsTemplateDialog
@@ -204,20 +233,36 @@ export function WbsBuilder({
           onOpenChange={(open) => { if (!open) setWbsTemplateDialog(null); }}
         />
       )}
-      <WbsBuilderGrid
-        data={data}
-        isManager={isManager}
-        selectedRowId={selectedRowId}
-        onSelectedRowChange={setSelectedRowId}
-        registerTree={registerTree}
-        onOpenDetails={onOpenDetails}
-        onRowSelected={onRowSelected}
-        view={view}
-        depthNonce={depthNonce}
-        codeMask={codeMask}
-        calendar={calendar}
-        activities={activities}
-      />
+      {layout === "builder" ? (
+        <WbsBuilderGrid
+          data={data}
+          structureReadOnly={data.structureReadOnly}
+          selectedRowId={selectedRowId}
+          onSelectedRowChange={setSelectedRowId}
+          registerTree={registerTree}
+          onOpenDetails={onOpenDetails}
+          onRowSelected={onRowSelected}
+          view={view}
+          depthNonce={depthNonce}
+          codeMask={codeMask}
+          calendar={calendar}
+          activities={activities}
+        />
+      ) : (
+        <WbsBuilderTreeView
+          data={data}
+          selectedRowId={selectedRowId}
+          onSelectedRowChange={setSelectedRowId}
+          registerTree={registerTree}
+          onOpenDetails={onOpenDetails}
+          onRowSelected={onRowSelected}
+          view={view}
+          depthNonce={depthNonce}
+          codeMask={codeMask}
+          calendar={calendar}
+          activities={activities}
+        />
+      )}
       {chainageFor && (
         <ChainageSectionsDialog
           routes={routes}
@@ -247,6 +292,11 @@ export function WbsBuilder({
         <WbsVersionsDialog
           onClose={() => setVersionsOpen(false)}
           projectId={projectId}
+          restoreDisabledReason={
+            governance.governance || governance.draftRevision || governance.pendingRevision
+              ? "WBS versions cannot bypass the approval workflow; create or submit an amendment instead."
+              : undefined
+          }
           onChanged={() => {
             data.reload();
             onDataChanged?.();

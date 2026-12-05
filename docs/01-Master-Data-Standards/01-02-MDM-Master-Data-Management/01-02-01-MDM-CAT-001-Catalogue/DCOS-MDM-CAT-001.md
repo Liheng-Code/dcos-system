@@ -5,8 +5,8 @@
 | Document ID | DCOS-MDM-CAT-001 |
 | Version | 1.0 Draft for Owner Review |
 | Status | Draft for Standardization |
-| Parent standard | [DCOS-MDM-STD-001](../DCOS-MDM-STD-001/DCOS-MDM-STD-001.md) |
-| Related standard | [DCOS-MDM-COD-001](../DCOS-MDM-COD-001/DCOS-MDM-COD-001.md) |
+| Parent standard | [DCOS-MDM-STD-001](../01-02-03-MDM-STD-001-Standard/DCOS-MDM-STD-001.md) |
+| Related standard | [DCOS-MDM-COD-001](../01-02-02-MDM-COD-001-Coding/DCOS-MDM-COD-001.md) |
 | Owner | DCOS Enterprise Architecture / Data Governance |
 
 > This catalogue defines the entities DCOS recognizes as master or controlled reference data. â€œCandidate/current sourceâ€ records existing repository evidence and does not certify deployed schema or approve a migration. Domain owners shall ratify ownership and first-release scope.

@@ -174,6 +174,13 @@ export function WbsLookaheadTimeline({ tasks, float }: WbsLookaheadTimelineProps
             todayX={showTodayMarker ? todayX : -1}
           />
           <div className="relative" style={{ width: chartW, height: bodyHeight }}>
+            {showTodayMarker && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 z-20 border-l border-dashed border-red-500/80"
+                style={{ left: todayX }}
+              />
+            )}
             {tasks.map((t, i) => {
               const g = ganttTasks[i];
               const es = t.start_date ?? dateRange.min.toISOString().slice(0, 10);

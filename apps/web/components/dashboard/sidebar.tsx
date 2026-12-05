@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { HardHat, ArrowLeft, ChevronDown, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { createClient } from "@/lib/supabase/client";
 import { useTaskAlerts } from "@/components/dashboard/task-alerts-provider";
@@ -19,7 +19,7 @@ interface SidebarProps {
   onToggle: () => void;
 }
 
-export function Sidebar({ collapsed }: SidebarProps) {
+export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
   const { selectedProject } = useProject();
   const isPrecontract = selectedProject?.project_type === "tender";
@@ -217,10 +217,38 @@ export function Sidebar({ collapsed }: SidebarProps) {
 
   return (
     <aside className={cn(
-      "flex h-full flex-col border-r border-sidebar-border bg-sidebar transition-all duration-300",
+      "relative flex h-full flex-col border-r border-sidebar-border bg-sidebar transition-all duration-300",
       collapsed ? "w-16" : "w-64",
     )}>
-      {/* Logo → back to module hub; the hard hat turns into a back arrow on hover */}
+      {/* Floating edge collapse toggle button */}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              onClick={onToggle}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className={cn(
+                "absolute -right-3 top-1/2 -translate-y-1/2 z-30",
+                "flex h-7 w-5 items-center justify-center rounded-r-md border border-l-0 border-sidebar-border",
+                "bg-sidebar text-sidebar-foreground/70 shadow-sm transition-all duration-200",
+                "hover:w-6 hover:bg-sidebar-accent hover:text-sidebar-foreground hover:shadow-md",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              )}
+            />
+          }
+        >
+          {collapsed ? (
+            <ChevronRight className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronLeft className="h-3.5 w-3.5" />
+          )}
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          {collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        </TooltipContent>
+      </Tooltip>
+
+      {/* Logo → back to module hub; the mark turns into a back arrow on hover */}
       <Tooltip>
         <TooltipTrigger
           render={
@@ -231,8 +259,8 @@ export function Sidebar({ collapsed }: SidebarProps) {
             />
           }
         >
-          <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary shadow-sm ring-1 ring-primary/20">
-            <HardHat className="h-5 w-5 text-primary-foreground transition-all duration-200 group-hover:scale-75 group-hover:opacity-0 group-focus-visible:scale-75 group-focus-visible:opacity-0" />
+          <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
+            <img src="/dcos-mark.png" alt="" className="h-8 w-8 object-contain transition-all duration-200 group-hover:scale-75 group-hover:opacity-0 group-focus-visible:scale-75 group-focus-visible:opacity-0" />
             <ArrowLeft className="absolute h-5 w-5 scale-75 text-primary-foreground opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100" />
           </div>
           {!collapsed && <span className="text-base font-semibold tracking-tight text-sidebar-foreground">DCOS</span>}

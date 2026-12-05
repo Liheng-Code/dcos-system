@@ -15,7 +15,6 @@ import {
   Info,
   Layers,
   Lock,
-  LockOpen,
   Puzzle,
   Trash2,
   TriangleAlert,
@@ -265,7 +264,6 @@ interface WbsBuilderRowProps {
   editKey: number;
   gfa: NodeGfa;
   lock: NodeLock;
-  isManager: boolean;
   onActivateCell: (rowId: string, field: WbsBuilderField) => void;
   onStartEdit: (rowId: string, field: WbsBuilderField) => void;
   onCommitCell: (raw: string, nav: CellNav) => void;
@@ -274,7 +272,6 @@ interface WbsBuilderRowProps {
   onDeleteRow: (nodeId: string) => void;
   onSetGfa: (nodeId: string, value: number) => void;
   onClearGfa: (nodeId: string) => void;
-  onToggleLock: (nodeId: string, locked: boolean) => void;
   /** Columns to render (View › Columns). */
   columns: WbsBuilderColumn[];
   /** Activities under this node (count + % complete). */
@@ -300,7 +297,6 @@ export function WbsBuilderRowView({
   editKey,
   gfa,
   lock,
-  isManager,
   onActivateCell,
   onStartEdit,
   onCommitCell,
@@ -309,7 +305,6 @@ export function WbsBuilderRowView({
   onDeleteRow,
   onSetGfa,
   onClearGfa,
-  onToggleLock,
   columns,
   rollup,
   onOpenActivity,
@@ -364,7 +359,7 @@ export function WbsBuilderRowView({
       {columns.map((col) => {
         const active =
           activeCell?.rowId === row.id && activeCell.field === (col.field as WbsBuilderField);
-        const editable = !readOnly;
+        const editable = !isProjectRow && (!readOnly || col.field === "status");
 
         if (col.field === "gfa") {
           return (
@@ -405,56 +400,18 @@ export function WbsBuilderRowView({
                   >
                     <Info className="h-3.5 w-3.5" />
                   </button>
-                  {lock.locked && !lock.self ? (
-                    <span
-                      className="p-1 text-amber-500/70"
-                      title="Locked by a parent node — unlock that node"
-                    >
-                      <Lock className="h-3.5 w-3.5" />
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={!isManager}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleLock(data.id, !lock.self);
-                      }}
-                      title={
-                        !isManager
-                          ? "Admin / project manager only"
-                          : lock.self
-                            ? "Unlock this subtree"
-                            : "Lock this subtree (Planning backbone)"
-                      }
-                      aria-label={lock.self ? "Unlock WBS subtree" : "Lock WBS subtree"}
-                      className={cn(
-                        "rounded p-1",
-                        lock.self
-                          ? "text-amber-600 hover:bg-amber-100"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                        !isManager && "cursor-not-allowed opacity-40 hover:bg-transparent",
-                      )}
-                    >
-                      {lock.self ? (
-                        <Lock className="h-3.5 w-3.5" />
-                      ) : (
-                        <LockOpen className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  )}
                   <button
                     type="button"
-                    disabled={lock.locked}
+                    disabled={lock.locked || readOnly}
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteRow(data.id);
                     }}
-                    title={lock.locked ? "Unlock first" : `Delete ${data.wbs_name}`}
+                    title={readOnly ? "Create an amendment to remove nodes" : lock.locked ? "Unlock first" : `Delete ${data.wbs_name}`}
                     aria-label={`Delete ${data.wbs_name}`}
                     className={cn(
                       "rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
-                      lock.locked && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-muted-foreground",
+                      (lock.locked || readOnly) && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-muted-foreground",
                     )}
                   >
                     <Trash2 className="h-3.5 w-3.5" />

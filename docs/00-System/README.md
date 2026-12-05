@@ -1,29 +1,38 @@
-# DCOS System & Platform Architecture
+# DCOS System Documentation
 
-> **Master Architecture, System Roadmap, Developer Conventions & Licensing Control Plane**
+Core platform, development, governance, and deployment documentation for DCOS.
 
-Welcome to the core system documentation for the Digital Construction Operating System (DCOS).
+## System foundation
 
----
+- [00-01-DCOS-Vision.md](./00-01-DCOS-Vision.md) — Product vision and principles.
+- [00-02-DCOS-System-Architecture.md](./00-02-DCOS-System-Architecture.md) — Platform architecture.
+- [00-03-DCOS-Module-Map.md](./00-03-DCOS-Module-Map.md) — Module registry and boundaries.
+- [00-04-DCOS-System-Modules.md](./00-04-DCOS-System-Modules.md) — System module details.
+- [00-05-DCOS-Roadmap.md](./00-05-DCOS-Roadmap.md) — Delivery roadmap.
+- [00-08-DCOS-Modularisation-Plan.md](./00-08-DCOS-Modularisation-Plan.md) — Module isolation and enforcement.
 
-## 📂 Key Architecture Documents
+## Development and AI
 
-### 1. System Vision & Architecture
-* **[DCOS-Vision.md](./DCOS-Vision.md)**: Product vision, platform pillars, and design philosophy.
-* **[DCOS-System-Architecture.md](./DCOS-System-Architecture.md)**: Full Next.js 16, Supabase, RLS, and Tailwind v4 architecture.
-* **[DCOS-Roadmap.md](./DCOS-Roadmap.md)**: System feature delivery roadmap and milestones.
-* **[DCOS-Module-Map.md](./DCOS-Module-Map.md)**: Complete mapping of all system modules and cross-module boundaries.
+- [00-06-DCOS-Coding-Convention.md](./00-06-DCOS-Coding-Convention.md) — Coding conventions.
+- [00-07-DCOS-Developer-Onboarding.md](./00-07-DCOS-Developer-Onboarding.md) — Local setup and development guide.
+- [00-09-Agent-Architecture/](./00-09-Agent-Architecture/) — Agent architecture diagrams.
+- [00-10-DCOS-AI-Agent-Usage-Guide.md](./00-10-DCOS-AI-Agent-Usage-Guide.md) — AI agent usage guidance.
+- [00-17-DCOS-Documentation-Structure-and-Naming-Standard.md](./00-17-DCOS-Documentation-Structure-and-Naming-Standard.md) — Documentation structure and naming rules.
 
-### 2. Developer Standards & Conventions
-* **[DCOS-Coding-Convention.md](./DCOS-Coding-Convention.md)**: TypeScript, React 19, functional patterns, and folder rules.
-* **[DCOS-Developer-Onboarding.md](./DCOS-Developer-Onboarding.md)**: Local development setup, Supabase local instance, and testing guide.
-* **[DCOS-Modularisation-Plan.md](./DCOS-Modularisation-Plan.md)**: Architectural enforcement and boundaries.
+## Governance and deployment
 
-### 3. Security, Licensing & Governance
-* **[DCOS-Licensing-Control-Plane-Design.md](./DCOS-Licensing-Control-Plane-Design.md)**: Offline cryptographic token licensing, module manifests, and route entitlements.
-* **[DCOS-Governance-Framework.md](./DCOS-Governance-Framework.md)**: Data governance and system controls.
-* **[DCOS-RLS-Security-Remediation-Tracker.md](./DCOS-RLS-Security-Remediation-Tracker.md)**: Database Row-Level Security policies and verification.
+- [00-11-DCOS-Licensing-Control-Plane-Design.md](./00-11-DCOS-Licensing-Control-Plane-Design.md) — Licensing and entitlements.
+- [00-12-DCOS-Governance-Framework.md](./00-12-DCOS-Governance-Framework.md) — Data governance and platform controls.
+- [00-13-DCOS-RLS-Security-Remediation-Tracker.md](./00-13-DCOS-RLS-Security-Remediation-Tracker.md) — Database access remediation tracking.
+- [00-14-DCOS-Document-Control-Procedure.md](./00-14-DCOS-Document-Control-Procedure.md) — Document management procedure.
+- [00-15-DCOS-Deploy-Module-Selection-Prompt.md](./00-15-DCOS-Deploy-Module-Selection-Prompt.md) — Module deployment selection prompt.
+- [00-16-DCOS-Repository-Structure-and-Deployment-Readiness-Plan.md](./00-16-DCOS-Repository-Structure-and-Deployment-Readiness-Plan.md) — Repository and deployment readiness plan.
 
-### 4. AI & Agent Architecture
-* **[`agent-architecture/`](./agent-architecture/)**: Multi-agent orchestration, agent team workflows, and prompt engineering guidelines.
-* **[DCOS-AI-Agent-Usage-Guide.md](./DCOS-AI-Agent-Usage-Guide.md)**: Antigravity/Codex agent guidelines and project context.
+## Construction-DCOS v1.0
+
+- [00-18-ADR-001-Construction-DCOS-Deployment-and-v1.0.md](./00-18-ADR-001-Construction-DCOS-Deployment-and-v1.0.md) — Deployment and v1.0 scope decision.
+- [00-19-Construction-DCOS-v1.0-Plan.md](./00-19-Construction-DCOS-v1.0-Plan.md) — System assessment and v1.0 implementation plan.
+
+## Supporting files
+
+- [00-02-DCOS-Reorganized-System-Architecture.pptx](./_assets/00-02-DCOS-Reorganized-System-Architecture.pptx) — Architecture presentation.

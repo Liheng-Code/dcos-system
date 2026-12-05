@@ -23,25 +23,47 @@ export default function DashboardPage() {
             {tab === "executive" ? "Project control room — actions, schedule and cost health" : tab === "cost" ? "Project-specific cost, cash flow, and commercial controls" : "Execution status, schedule health, and delivery priorities"}
           </p>
         </div>
-        <div className="inline-flex rounded-lg bg-slate-100 p-1">
+        <div
+          aria-label="Dashboard views"
+          className="inline-flex max-w-full overflow-x-auto rounded-lg border border-border bg-muted/50 p-1"
+          role="group"
+        >
           <button
             type="button"
             onClick={() => setTab("executive")}
-            className={cn("rounded-md px-3 py-1.5 text-xs font-medium transition-colors", tab === "executive" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-800")}
+            aria-pressed={tab === "executive"}
+            className={cn(
+              "shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              tab === "executive"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+            )}
           >
             Executive Dashboard
           </button>
           <button
             type="button"
             onClick={() => setTab("cost")}
-            className={cn("rounded-md px-3 py-1.5 text-xs font-medium transition-colors", tab === "cost" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-800")}
+            aria-pressed={tab === "cost"}
+            className={cn(
+              "shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              tab === "cost"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+            )}
           >
             Cost Dashboard
           </button>
           <button
             type="button"
             onClick={() => setTab("progress")}
-            className={cn("rounded-md px-3 py-1.5 text-xs font-medium transition-colors", tab === "progress" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-800")}
+            aria-pressed={tab === "progress"}
+            className={cn(
+              "shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              tab === "progress"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+            )}
           >
             Progress Dashboard
           </button>

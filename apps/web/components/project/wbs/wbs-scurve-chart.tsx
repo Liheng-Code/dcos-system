@@ -36,6 +36,21 @@ function fmtMonth(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", year: "2-digit" });
 }
 
+const SCHEDULE_COLORS = {
+  baseline: { line: "#475569", swatch: "bg-slate-600", active: "border-slate-500 bg-slate-50", dot: "border-slate-600 bg-slate-300", label: "Baseline" },
+  internal: { line: "#7c3aed", swatch: "bg-violet-600", active: "border-violet-500 bg-violet-50", dot: "border-violet-600 bg-violet-300", label: "Internal" },
+  external: { line: "#d97706", swatch: "bg-amber-600", active: "border-amber-500 bg-amber-50", dot: "border-amber-600 bg-amber-300", label: "External" },
+  other: { line: "#0891b2", swatch: "bg-cyan-600", active: "border-cyan-500 bg-cyan-50", dot: "border-cyan-600 bg-cyan-300", label: "Other schedule" },
+} as const;
+
+function scheduleColorKind(
+  options: ComparisonSourceOption[],
+  key: string,
+  fallback: keyof typeof SCHEDULE_COLORS,
+): keyof typeof SCHEDULE_COLORS {
+  return options.find((option) => option.key === key)?.colorKind ?? fallback;
+}
+
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /**
@@ -335,6 +350,9 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
   const view = useSourceCurve(projectId, viewKey, compareOptions, series);
   const cmpA = useSourceCurve(projectId, compareKeyA, compareOptions, series);
   const cmpB = useSourceCurve(projectId, compareKeyB, compareOptions, series);
+  const viewColorKind = scheduleColorKind(compareOptions, viewKey, "baseline");
+  const compareColorKindA = scheduleColorKind(compareOptions, compareKeyA, "other");
+  const compareColorKindB = scheduleColorKind(compareOptions, compareKeyB, "other");
 
   const curveUsable = (c: ComparisonCurve | null) =>
     !!c && c.planned.length >= 2 && (effectiveMode === "pct" || c.hasCost);
@@ -384,7 +402,7 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
       {
         dataKey: "planned",
         name: viewActive ? `Plan: ${view.label}` : "Planned",
-        color: "#94a3b8",
+        color: SCHEDULE_COLORS[viewActive ? viewColorKind : "baseline"].line,
         strokeDasharray: "5 3",
       },
       { dataKey: "actual", name: "Actual", color: "#16a34a" },
@@ -393,7 +411,7 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
       s.push({
         dataKey: "compareA",
         name: cmpA.label || "Compare A",
-        color: "#2563eb",
+        color: SCHEDULE_COLORS[compareColorKindA].line,
         strokeDasharray: "2 3",
       });
     }
@@ -401,12 +419,12 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
       s.push({
         dataKey: "compareB",
         name: cmpB.label || "Compare B",
-        color: "#7c3aed",
+        color: SCHEDULE_COLORS[compareColorKindB].line,
         strokeDasharray: "2 3",
       });
     }
     return s;
-  }, [viewActive, view.label, showA, cmpA.label, showB, cmpB.label]);
+  }, [viewActive, viewColorKind, view.label, showA, cmpA.label, compareColorKindA, showB, cmpB.label, compareColorKindB]);
 
   // ── Current EVM position (as of today) — measured against the View plan.
   const evm = useMemo(() => {
@@ -484,40 +502,40 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
           {!noBaseline && (
             <>
               <SourcePill
-                swatch="h-2 bg-slate-400"
-                activeClass="border-slate-400 bg-slate-100"
+                swatch={`h-2 ${SCHEDULE_COLORS[viewColorKind].swatch}`}
+                activeClass={SCHEDULE_COLORS[viewColorKind].active}
                 active={!!viewKey}
                 value={viewKey}
                 onChange={setViewKey}
                 disabled={pickDisabled}
                 loading={view.loading}
-                title="Which schedule defines the grey Planned curve and the SPI / SV tiles"
+                title={`Which schedule defines the ${SCHEDULE_COLORS[viewColorKind].label} Planned curve and the SPI / SV tiles`}
                 noneLabel="View: Baseline (active)"
                 prefix="View: "
                 options={compareOptions}
               />
               <SourcePill
-                swatch="border border-dashed border-blue-600 bg-blue-300"
-                activeClass="border-blue-500 bg-blue-50"
+                swatch={`border border-dashed ${SCHEDULE_COLORS[compareColorKindA].dot}`}
+                activeClass={SCHEDULE_COLORS[compareColorKindA].active}
                 active={!!compareKeyA}
                 value={compareKeyA}
                 onChange={setCompareKeyA}
                 disabled={pickDisabled}
                 loading={cmpA.loading}
-                title="Overlay a schedule's planned S-curve (blue dotted line)"
+                title={`Overlay a schedule's planned S-curve (${SCHEDULE_COLORS[compareColorKindA].label.toLowerCase()} dotted line)`}
                 noneLabel="Compare A: none"
                 prefix="Compare A: "
                 options={compareOptions.filter((o) => o.key !== compareKeyB)}
               />
               <SourcePill
-                swatch="border border-dashed border-violet-600 bg-violet-300"
-                activeClass="border-violet-500 bg-violet-50"
+                swatch={`border border-dashed ${SCHEDULE_COLORS[compareColorKindB].dot}`}
+                activeClass={SCHEDULE_COLORS[compareColorKindB].active}
                 active={!!compareKeyB}
                 value={compareKeyB}
                 onChange={setCompareKeyB}
                 disabled={pickDisabled}
                 loading={cmpB.loading}
-                title="Overlay a second schedule's planned S-curve (violet dotted line)"
+                title={`Overlay a second schedule's planned S-curve (${SCHEDULE_COLORS[compareColorKindB].label.toLowerCase()} dotted line)`}
                 noneLabel="Compare B: none"
                 prefix="Compare B: "
                 options={compareOptions.filter((o) => o.key !== compareKeyA)}
@@ -652,7 +670,7 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
                   label={cmpA.label}
                   data={compareEvmA}
                   hasCost={hasCost}
-                  dotClass="border-blue-600 bg-blue-300"
+                  dotClass={SCHEDULE_COLORS[compareColorKindA].dot}
                 />
               )}
               {compareEvmB && (
@@ -660,7 +678,7 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
                   label={cmpB.label}
                   data={compareEvmB}
                   hasCost={hasCost}
-                  dotClass="border-violet-600 bg-violet-300"
+                  dotClass={SCHEDULE_COLORS[compareColorKindB].dot}
                 />
               )}
             </div>

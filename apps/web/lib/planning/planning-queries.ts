@@ -315,7 +315,7 @@ export function listProfiles(columns: string) {
 
 // @table profiles
 export function listProfilesOrderedByFullName() {
-  return db().from("profiles").select("id, full_name, email").order("full_name", { ascending: true });
+  return db().from("profiles").select("id, full_name, email, job_title").order("full_name", { ascending: true });
 }
 
 // ── project_members ───────────────────────────────────────────────────────────

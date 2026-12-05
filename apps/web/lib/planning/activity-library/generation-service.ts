@@ -165,7 +165,7 @@ function firstOf(key: QuantityProviderKey, list: QuantityProvider[]): QuantityPr
   return { key, get: async (nodeId, metric) => { for (const p of list) { const v = await p.get(nodeId, metric); if (v) return v; } return null; } };
 }
 
-interface ExistingTask { task_code: string; wbs_node_id: string | null; activity_master_id: string | null }
+interface ExistingTask { id?: string; task_code: string; wbs_node_id: string | null; activity_master_id: string | null }
 
 /** Maps a WBS node to the target node (level / section / site) it sits on or under; null = none. Memoised. */
 export function targetResolver(targetIds: string[], tree: { id: string; parent_id: string | null }[]): (nodeId: string) => string | null {
@@ -231,6 +231,24 @@ export function existingMasterKeys(
   return out;
 }
 
+/** Existing task per `${targetId}|${masterCode}` (the first by task code), so generated logic can link to it. */
+export function existingMasterTaskIds(
+  targetIds: string[],
+  tree: { id: string; parent_id: string | null }[],
+  tasks: Pick<ExistingTask, "id" | "task_code" | "wbs_node_id" | "activity_master_id">[],
+  codeById: Map<string, string>,
+): Map<string, string> {
+  const resolve = targetResolver(targetIds, tree);
+  const out = new Map<string, string>();
+  for (const t of [...tasks].sort((a, b) => a.task_code.localeCompare(b.task_code, undefined, { numeric: true }))) {
+    const code = t.activity_master_id ? codeById.get(t.activity_master_id) : undefined;
+    if (!code || !t.wbs_node_id || !t.id) continue;
+    const target = resolve(t.wbs_node_id);
+    if (target && !out.has(`${target}|${code}`)) out.set(`${target}|${code}`, t.id);
+  }
+  return out;
+}
+
 export interface GenerationRequest {
   projectId: string;
   templateId: string;
@@ -270,7 +288,7 @@ interface ProjectState {
 async function loadProjectState(db: Db, projectId: string): Promise<ProjectState> {
   const [allNodes, existingRows, tree, last] = await Promise.all([
     listLevelNodes(db, projectId, { includeSite: true }),
-    allPages<ExistingTask>((from, to) => db.from("wbs_tasks").select("task_code, wbs_node_id, activity_master_id").eq("project_id", projectId).order("id").range(from, to)),
+    allPages<ExistingTask>((from, to) => db.from("wbs_tasks").select("id, task_code, wbs_node_id, activity_master_id").eq("project_id", projectId).order("id").range(from, to)),
     allPages<{ id: string; parent_id: string | null }>((from, to) => db.from("wbs_nodes").select("id, parent_id").eq("project_id", projectId).order("id").range(from, to)),
     db.from("wbs_tasks").select("sort_order").eq("project_id", projectId).order("sort_order", { ascending: false }).limit(1),
   ]);
@@ -283,7 +301,7 @@ async function loadProjectState(db: Db, projectId: string): Promise<ProjectState
 }
 
 /** Activities planned earlier in the same kit preview: treated as existing so a later template does not repeat them. */
-interface PlannedSoFar { codes: Set<string>; masters: Set<string>; sortBase: number }
+interface PlannedSoFar { codes: Set<string>; masters: Set<string>; masterTasks: Map<string, string>; codeTasks: Map<string, string>; sortBase: number }
 
 export async function previewGeneration(db: Db, req: GenerationRequest): Promise<GenerationPreview> {
   return buildPreview(db, req, await loadProjectState(db, req.projectId));
@@ -328,6 +346,9 @@ async function buildPreview(db: Db, req: GenerationRequest, state: ProjectState,
 
   const existingMasters = existingMasterKeys(nodes.map((n) => n.id), state.tree, state.existingRows, state.codeById);
   for (const k of sofar?.masters ?? []) existingMasters.add(k);
+  const existingMasterTasks = existingMasterTaskIds(nodes.map((n) => n.id), state.tree, state.existingRows, state.codeById);
+  for (const [k, id] of sofar?.masterTasks ?? []) if (!existingMasterTasks.has(k)) existingMasterTasks.set(k, id);
+  const existingTaskIds = new Map([...state.existingRows.filter((r) => r.id).map((r) => [r.task_code, r.id!] as const), ...(sofar?.codeTasks ?? [])]);
 
   const applicability = evaluateApplicability(detail.applicability, req.attributes);
 
@@ -335,7 +356,7 @@ async function buildPreview(db: Db, req: GenerationRequest, state: ProjectState,
     template: { id: detail.template.id, version: detail.template.version },
     items: detail.items, dependencies: detail.dependencies, nodes, contexts, quantities,
     existingTaskCodes: new Set([...state.existingRows.map((r) => r.task_code), ...(sofar?.codes ?? [])]),
-    existingMasters,
+    existingMasters, existingMasterTasks, existingTaskIds,
     templateApplicable: applicability.applicable,
     interLevel: detail.template.inter_level_from_seq != null && detail.template.inter_level_to_seq != null && req.linkLevels !== false
       ? { from_seq: detail.template.inter_level_from_seq, to_seq: detail.template.inter_level_to_seq, relation: detail.template.inter_level_relation, lag_days: Number(detail.template.inter_level_lag_days) }
@@ -395,7 +416,7 @@ export async function previewKitGeneration(db: Db, req: KitGenerationRequest): P
   }
   const order = [...byTemplate.entries()].sort((a, b) => a[1].first - b[1].first || a[1].rank - b[1].rank);
 
-  const sofar: PlannedSoFar = { codes: new Set(), masters: new Set(), sortBase: state.sortBase };
+  const sofar: PlannedSoFar = { codes: new Set(), masters: new Set(), masterTasks: new Map(), codeTasks: new Map(), sortBase: state.sortBase };
   const groups: GenerationPreview[] = [];
   for (const [templateId, g] of order) {
     const nodeIds = [...g.nodeIds].sort((a, b) => position.get(a)! - position.get(b)!);
@@ -405,8 +426,12 @@ export async function previewKitGeneration(db: Db, req: KitGenerationRequest): P
     groups.push(p);
     for (const t of p.result.tasks) {
       sofar.codes.add(t.task_code);
+      sofar.codeTasks.set(t.task_code, t.id);
       const code = p.input.contexts[t.activity_master_id]?.master.code;
-      if (code) sofar.masters.add(`${t.wbs_node_id}|${code}`);
+      if (code) {
+        sofar.masters.add(`${t.wbs_node_id}|${code}`);
+        if (!sofar.masterTasks.has(`${t.wbs_node_id}|${code}`)) sofar.masterTasks.set(`${t.wbs_node_id}|${code}`, t.id);
+      }
       sofar.sortBase = Math.max(sofar.sortBase, t.sort_order);
     }
   }

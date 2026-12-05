@@ -128,6 +128,18 @@ export function canAcceptCrossRequests(viewer: TaskViewer | null): boolean {
   );
 }
 
+export function canApproveTasks(viewer: TaskViewer | null): boolean {
+  return (
+    !!viewer &&
+    (hasPermission(viewer.permissions.permissions, TASKS_MODULE, "approve_task", "approve") ||
+      hasPermission(viewer.permissions.permissions, TASKS_MODULE, "approve_task", "reject"))
+  );
+}
+
+export function canMonitorTeam(viewer: TaskViewer | null): boolean {
+  return canViewDepartmentTasks(viewer) && (viewer.isDeptHead || canPlanTeam(viewer));
+}
+
 export function isActiveTask(task: { status: string }): boolean {
   return !["closed", "cancelled", "completed", "rejected"].includes(task.status);
 }

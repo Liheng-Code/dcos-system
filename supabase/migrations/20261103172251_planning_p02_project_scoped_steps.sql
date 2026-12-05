@@ -1,4 +1,4 @@
--- doc 22 P0.2 / P0.3 gaps found by the release checks (supabase/tests/planning/planning_release_checks.sql):
+-- doc 22 P0.2 / P0.3 gaps found by the release checks (supabase/tests/planning_release_checks.test.sql):
 -- 1. Step writes need project access, not only the permission (P0.2 design: insert / update / delete =
 --    schedule edit AND project access). Reading stays as it was: a project member, or Planning schedule view.
 -- 2. Someone who records progress through Tasks update-progress (not Planning schedule edit) may change a step's

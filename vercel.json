@@ -1,7 +1,0 @@
-{
-  "installCommand": "pnpm install --no-frozen-lockfile",
-  "framework": "nextjs",
-  "regions": [
-    "icn1"
-  ]
-}
