@@ -130,7 +130,7 @@ export default function ClassifyEmployeesPage() {
       <EmployeesTabs />
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Classify Employees</h1>
+          <h1 className="text-2xl font-semibold">Classify employees</h1>
           <p className="text-sm text-muted-foreground">
             Set employment category and labor category once. Assignment rules match on these, so every employee needs both.
             Tip: filter by department or job title, tick the rows, set the values below, then save.
@@ -195,7 +195,7 @@ export default function ClassifyEmployeesPage() {
             <tbody>
               {visible.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No employees match the filters.</td></tr>}
               {visible.map((e) => (
-                <tr key={e.id} className={`border-b last:border-0 ${edits[e.id] ? "bg-amber-50/60 dark:bg-amber-950/20" : ""}`}>
+                <tr key={e.id} className={`border-b last:border-0 ${edits[e.id] ? "bg-status-atrisk-bg/60" : ""}`}>
                   <td className="p-3"><input type="checkbox" aria-label={`Select ${e.full_name}`} checked={selected.has(e.id)} onChange={() => toggle(e.id)} /></td>
                   <td className="p-3"><div className="font-medium">{e.full_name}</div><div className="text-xs text-muted-foreground">{e.employee_id}</div></td>
                   <td className="p-3 text-muted-foreground">{e.department ?? "-"}</td>

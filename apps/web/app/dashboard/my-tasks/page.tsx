@@ -58,10 +58,10 @@ export default function MyTasksPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-slate-200 bg-white px-4 pt-2">
+      <div className="border-b border-line-hairline bg-surface-card px-4 pt-2">
         <Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)}>
           <TabsList>
-            <TabsTrigger value="work">My Work</TabsTrigger>
+            <TabsTrigger value="work">My work</TabsTrigger>
             {showApprovals && <TabsTrigger value="approvals">Overview &amp; approvals</TabsTrigger>}
             {showTeam && <TabsTrigger value="team">Team</TabsTrigger>}
           </TabsList>

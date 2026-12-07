@@ -33,14 +33,14 @@ interface LeaveType {
 
 // ── Status config ───────────────────────────────────────────────
 const STATUS_OPTIONS = [
-  { value: "", label: "All Statuses" },
+  { value: "", label: "All statuses" },
   { value: "approved", label: "Approved" },
   { value: "submitted", label: "Submitted" },
 ] as const;
 
 const STATUS_BADGE: Record<string, string> = {
-  approved: "bg-green-100 text-green-700",
-  submitted: "bg-amber-100 text-amber-700",
+  approved: "bg-status-complete-bg text-status-complete-fg",
+  submitted: "bg-status-live-bg text-status-live-fg",
 };
 
 // ── Page ────────────────────────────────────────────────────────
@@ -131,7 +131,7 @@ export default function WhoIsOnLeavePage() {
     <div className="space-y-6">
       <div className="leave-page-header">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Who's on Leave</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Who's on leave</h2>
           <p className="text-muted-foreground">
             Employees on leave from {format(new Date(startDate), "dd MMM yyyy")} to {format(new Date(endDate), "dd MMM yyyy")}
           </p>
@@ -163,19 +163,19 @@ export default function WhoIsOnLeavePage() {
               onChange={(e) => setDeptFilter(e.target.value)}
               className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <option value="">All Departments</option>
+              <option value="">All departments</option>
               {departments.map((d) => (
                 <option key={d} value={d}>{d}</option>
               ))}
             </select>
           </Field>
-          <Field label="Leave Type">
+          <Field label="Leave type">
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <option value="">All Types</option>
+              <option value="">All types</option>
               {leaveTypes.map((lt) => (
                 <option key={lt.id} value={lt.id}>{lt.leave_name}</option>
               ))}
@@ -192,7 +192,7 @@ export default function WhoIsOnLeavePage() {
               ))}
             </select>
           </Field>
-          <Button variant="outline" size="sm" className="border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100" onClick={() => { setStartDate(today); setEndDate(today); setDeptFilter(""); setTypeFilter(""); setStatusFilter("approved"); }}>
+          <Button variant="outline" size="sm" className="border-status-complete-line bg-surface-info-soft text-tone-info-fg hover:bg-tone-info-bg" onClick={() => { setStartDate(today); setEndDate(today); setDeptFilter(""); setTypeFilter(""); setStatusFilter("approved"); }}>
             Reset
           </Button>
         </CardContent>
@@ -220,7 +220,7 @@ export default function WhoIsOnLeavePage() {
       <Card>
         <CardContent className="pt-4">
           {error ? (
-            <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+            <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-4 py-3 text-sm text-status-blocked-fg">
               {error}
             </div>
           ) : loading ? (
@@ -240,7 +240,7 @@ export default function WhoIsOnLeavePage() {
                   <tr>
                     <th className="px-4 py-3 text-left font-medium text-muted-foreground">Employee</th>
                     <th className="px-4 py-3 text-left font-medium text-muted-foreground">Department</th>
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Leave Type</th>
+                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Leave type</th>
                     <th className="px-4 py-3 text-left font-medium text-muted-foreground">From</th>
                     <th className="px-4 py-3 text-left font-medium text-muted-foreground">To</th>
                     <th className="px-4 py-3 text-left font-medium text-muted-foreground">Days</th>
@@ -274,7 +274,7 @@ export default function WhoIsOnLeavePage() {
                         {e.is_half_day ? `${e.days_requested} (${e.half_day_period === "morning" ? "AM" : "PM"})` : e.days_requested}
                       </td>
                       <td className="px-4 py-3">
-                        <Badge className={cn("text-xs", STATUS_BADGE[e.status] || "bg-gray-100 text-gray-700")}>
+                        <Badge className={cn("text-xs", STATUS_BADGE[e.status] || "bg-surface-sunken text-text-body")}>
                           {e.status.toUpperCase()}
                         </Badge>
                       </td>

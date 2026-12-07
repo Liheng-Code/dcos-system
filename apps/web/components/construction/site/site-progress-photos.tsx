@@ -285,13 +285,13 @@ export function SiteProgressPhotos() {
 
       {/* Upload Form Card */}
       {showForm && (
-        <Card className="border-primary/20 bg-card shadow-sm">
+        <Card className="border-primary/20 bg-card shadow-ds-1">
           <CardContent className="pt-5">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* File picker / drop area */}
                 <div className="col-span-full">
-                  <Label className="text-xs font-semibold">Photo File</Label>
+                  <Label className="text-xs font-semibold">Photo file</Label>
                   <div className="mt-1 flex items-center gap-4">
                     <div
                       onClick={() => fileInputRef.current?.click()}
@@ -339,7 +339,7 @@ export function SiteProgressPhotos() {
 
                 {/* Caption */}
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Caption / Description</Label>
+                  <Label className="text-xs font-semibold">Caption / description</Label>
                   <Input
                     placeholder="e.g. Level 4 Slab Rebar inspection completed"
                     value={caption}
@@ -351,11 +351,11 @@ export function SiteProgressPhotos() {
 
                 {/* Linked WBS Task */}
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Linked Schedule Activity</Label>
+                  <Label className="text-xs font-semibold">Linked schedule activity</Label>
                   <select
                     value={wbsTaskId}
                     onChange={(e) => setWbsTaskId(e.target.value)}
-                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                   >
                     <option value="">(None - General Site Photo)</option>
                     {tasks.map((t) => (
@@ -368,7 +368,7 @@ export function SiteProgressPhotos() {
 
                 {/* Location */}
                 <div className="space-y-1">
-                  <Label className="text-xs">Location / Grid / Level</Label>
+                  <Label className="text-xs">Location / grid / level</Label>
                   <Input
                     placeholder="e.g. Block A, 3rd Floor, Grid C-D"
                     value={photoLocation}
@@ -379,7 +379,7 @@ export function SiteProgressPhotos() {
 
                 {/* Taken By */}
                 <div className="space-y-1">
-                  <Label className="text-xs">Taken By</Label>
+                  <Label className="text-xs">Taken by</Label>
                   <Input
                     placeholder="e.g. John Doe (Site Inspector)"
                     value={takenBy}
@@ -390,7 +390,7 @@ export function SiteProgressPhotos() {
 
                 {/* Taken Date */}
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Date Taken</Label>
+                  <Label className="text-xs font-semibold">Date taken</Label>
                   <Input
                     type="date"
                     value={takenAt}
@@ -429,7 +429,7 @@ export function SiteProgressPhotos() {
         {filteredRows.map((r) => (
           <Card
             key={r.id}
-            className="group relative overflow-hidden border border-border bg-card shadow-sm hover:shadow-md transition-shadow"
+            className="group relative overflow-hidden border border-border bg-card shadow-ds-1 hover:shadow-ds-2 transition-shadow"
           >
             <div
               className="aspect-video bg-muted/60 relative cursor-pointer overflow-hidden flex items-center justify-center"
@@ -439,7 +439,7 @@ export function SiteProgressPhotos() {
                 <img
                   src={r.photo_url}
                   alt={r.caption || "Progress photo"}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-300"
                   loading="lazy"
                 />
               ) : (
@@ -449,7 +449,7 @@ export function SiteProgressPhotos() {
                 <Button
                   size="icon"
                   variant="secondary"
-                  className="h-7 w-7 rounded-full bg-white/90 text-slate-800 hover:bg-white"
+                  className="h-7 w-7 rounded-full bg-white/90 text-text-strong hover:bg-surface-card"
                   onClick={(e) => {
                     e.stopPropagation();
                     setSelectedPhoto(r);
@@ -477,7 +477,7 @@ export function SiteProgressPhotos() {
               </div>
 
               {r.wbs_tasks && (
-                <div className="flex items-center gap-1 text-[11px] text-blue-600 font-medium truncate">
+                <div className="flex items-center gap-1 text-[11px] text-text-link font-medium truncate">
                   <Layers className="h-3 w-3 shrink-0" />
                   <span className="truncate">
                     {r.wbs_tasks.task_code} {r.wbs_tasks.task_name}
@@ -519,7 +519,7 @@ export function SiteProgressPhotos() {
           onClick={() => setSelectedPhoto(null)}
         >
           <div
-            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-xl bg-background shadow-2xl flex flex-col"
+            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-xl bg-background shadow-ds-overlay flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b px-4 py-3 bg-muted/30">
@@ -562,7 +562,7 @@ export function SiteProgressPhotos() {
 
             {selectedPhoto.wbs_tasks && (
               <div className="px-4 py-2 bg-muted/20 border-t flex items-center gap-2 text-xs">
-                <span className="font-semibold text-muted-foreground">Linked Activity:</span>
+                <span className="font-semibold text-muted-foreground">Linked activity:</span>
                 <Badge variant="outline" className="font-mono text-xs">
                   {selectedPhoto.wbs_tasks.task_code}
                 </Badge>

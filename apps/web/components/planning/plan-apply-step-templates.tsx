@@ -35,17 +35,17 @@ const FILTERS: { key: Filter; label: string }[] = [
 ];
 
 const MATCH_BADGE: Record<MatchKind, { label: string; cls: string; title: string }> = {
-  remembered: { label: "Remembered", cls: "bg-violet-100 text-violet-700", title: "You picked this template for this activity name before" },
-  exact: { label: "Exact", cls: "bg-emerald-100 text-emerald-700", title: "Same name once level prefixes are ignored" },
-  partial: { label: "Close", cls: "bg-sky-100 text-sky-700", title: "Every word of the activity name is in the template name. Check it" },
-  ambiguous: { label: "Choose", cls: "bg-amber-100 text-amber-700", title: "Several templates fit. Pick one" },
+  remembered: { label: "Remembered", cls: "bg-tone-neutral-bg text-tone-neutral-fg", title: "You picked this template for this activity name before" },
+  exact: { label: "Exact", cls: "bg-tone-neutral-bg text-tone-neutral-fg", title: "Same name once level prefixes are ignored" },
+  partial: { label: "Close", cls: "bg-status-atrisk-bg text-status-atrisk-fg", title: "Every word of the activity name is in the template name. Check it" },
+  ambiguous: { label: "Choose", cls: "bg-status-atrisk-bg text-status-atrisk-fg", title: "Several templates fit. Pick one" },
   none: { label: "—", cls: "text-muted-foreground", title: "No template matches this name" },
 };
 
 const STATUS_LABEL: Record<StepActivityStatus, { label: string; cls: string }> = {
   no_steps: { label: "No steps", cls: "text-muted-foreground" },
-  has_steps: { label: "Has steps", cls: "text-sky-700" },
-  in_progress: { label: "In progress (locked)", cls: "text-amber-700" },
+  has_steps: { label: "Has steps", cls: "text-tone-neutral-fg" },
+  in_progress: { label: "In progress (locked)", cls: "text-status-ontrack-fg" },
   milestone: { label: "Milestone", cls: "text-muted-foreground" },
 };
 
@@ -148,9 +148,9 @@ function ActivityPicker({
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
                     <span className="truncate font-medium">{a.task_name}</span>
-                    {rank(a) === 0 && <span className="rounded bg-emerald-100 px-1 text-[9px] font-semibold text-emerald-700">match</span>}
-                    {status === "has_steps" && <span className="rounded bg-sky-100 px-1 text-[9px] font-semibold text-sky-700">has steps</span>}
-                    {status === "in_progress" && <span className="rounded bg-amber-100 px-1 text-[9px] font-semibold text-amber-700">in progress</span>}
+                    {rank(a) === 0 && <span className="rounded bg-status-ontrack-bg px-1 text-[9px] font-semibold text-status-ontrack-fg">match</span>}
+                    {status === "has_steps" && <span className="rounded bg-tone-info-bg px-1 text-[9px] font-semibold text-tone-info-fg">has steps</span>}
+                    {status === "in_progress" && <span className="rounded bg-status-atrisk-bg px-1 text-[9px] font-semibold text-status-atrisk-fg">in progress</span>}
                   </span>
                   <span className="block truncate text-[10px] text-muted-foreground">
                     {[a.wbs_code, a.wbs_name].filter(Boolean).join(" · ")}
@@ -487,7 +487,7 @@ export function PlanApplyStepTemplates() {
       <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full min-w-[900px] text-xs">
           <thead className="sticky top-0 z-10 bg-muted/80 backdrop-blur">
-            <tr className="border-b border-border text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <tr className="border-b border-border text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
               <th className="w-8 px-2 py-1.5 text-center">
                 <input
                   type="checkbox"
@@ -558,13 +558,13 @@ export function PlanApplyStepTemplates() {
                       disabled={readOnly || status === "milestone" || status === "in_progress"}
                     />
                     {kind === "ambiguous" && !overridden && sug && sug.alternatives.length > 0 && (
-                      <div className="mt-0.5 truncate text-[9px] text-amber-700">
+                      <div className="mt-0.5 truncate text-[9px] text-status-atrisk-fg">
                         Also fits: {sug.alternatives.map((id) => templateById.get(id)?.template_name).filter(Boolean).join(", ")}
                       </div>
                     )}
                   </td>
                   <td className="px-2 py-1">
-                    <span title={overridden ? "Your choice" : badge.title} className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-semibold", overridden ? "bg-slate-100 text-slate-700" : badge.cls)}>
+                    <span title={overridden ? "Your choice" : badge.title} className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-semibold", overridden ? "bg-surface-sunken text-text-body" : badge.cls)}>
                       {overridden ? "Your choice" : badge.label}
                     </span>
                   </td>

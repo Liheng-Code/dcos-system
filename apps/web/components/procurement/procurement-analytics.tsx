@@ -109,10 +109,10 @@ export function ProcurementAnalytics() {
   const avgSpend = poCount > 0 ? Math.round(totalSpend / poCount) : 0;
 
   const kpis: KPI[] = [
-    { label: "Total Spend", value: `$${totalSpend.toLocaleString()}`, icon: DollarSign, color: "text-emerald-600", sub: `Across ${poCount} POs` },
-    { label: "Pending Approvals", value: String(pendingPRs), icon: Clock, color: "text-amber-600", sub: `${prCount} total PRs` },
-    { label: "On-Time Delivery", value: `${onTimeRate}%`, icon: CheckCircle, color: onTimeRate >= 80 ? "text-emerald-600" : "text-red-600", sub: `${deliveredOnTime} of ${deliveredOnTime + deliveredLate} deliveries` },
-    { label: "Active Suppliers", value: String(qualifiedSuppliers), icon: Truck, color: "text-blue-600", sub: `${overduePOs} overdue POs` },
+    { label: "Total spend", value: `$${totalSpend.toLocaleString()}`, icon: DollarSign, color: "text-status-ontrack-fg", sub: `Across ${poCount} POs` },
+    { label: "Pending approvals", value: String(pendingPRs), icon: Clock, color: "text-status-atrisk-fg", sub: `${prCount} total PRs` },
+    { label: "On-time delivery", value: `${onTimeRate}%`, icon: CheckCircle, color: onTimeRate >= 80 ? "text-status-ontrack-fg" : "text-status-blocked-fg", sub: `${deliveredOnTime} of ${deliveredOnTime + deliveredLate} deliveries` },
+    { label: "Active suppliers", value: String(qualifiedSuppliers), icon: Truck, color: "text-text-link", sub: `${overduePOs} overdue POs` },
   ];
 
   return (
@@ -137,7 +137,7 @@ export function ProcurementAnalytics() {
       <div className="grid grid-cols-2 gap-4">
         <Card>
           <CardContent className="pt-5">
-            <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><TrendingUp className="h-4 w-4" /> Top Suppliers by Spend</h3>
+            <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><TrendingUp className="h-4 w-4" /> Top suppliers by spend</h3>
             {topSuppliers.length === 0 ? (
               <p className="text-sm text-muted-foreground py-4 text-center">No spend data.</p>
             ) : (
@@ -163,22 +163,22 @@ export function ProcurementAnalytics() {
 
         <Card>
           <CardContent className="pt-5">
-            <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><AlertTriangle className="h-4 w-4" /> Quick Insights</h3>
+            <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><AlertTriangle className="h-4 w-4" /> Quick insights</h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between items-center pb-2 border-b">
-                <span>PRs Approved Rate</span>
+                <span>PRs approved rate</span>
                 <span className="font-semibold">{approveRate}%</span>
               </div>
               <div className="flex justify-between items-center pb-2 border-b">
-                <span>POs Delivered</span>
+                <span>POs delivered</span>
                 <span className="font-semibold">{deliverRate}%</span>
               </div>
               <div className="flex justify-between items-center pb-2 border-b">
-                <span>Overdue Deliveries</span>
-                <span className="font-semibold text-red-600">{overduePOs}</span>
+                <span>Overdue deliveries</span>
+                <span className="font-semibold text-status-blocked-fg">{overduePOs}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span>Avg Spend per PO</span>
+                <span>Avg spend per PO</span>
                 <span className="font-semibold">${avgSpend.toLocaleString()}</span>
               </div>
             </div>

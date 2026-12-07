@@ -51,12 +51,12 @@ interface SubmissionItem {
 // ── Status Config ────────────────────────────────────────────────────────────
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string; icon: React.ReactNode }> = {
-  submitted: { label: "Submitted", color: "text-blue-600", bgColor: "bg-blue-50 border-blue-200", icon: <Clock className="h-3.5 w-3.5" /> },
-  responsive: { label: "Responsive", color: "text-emerald-600", bgColor: "bg-emerald-50 border-emerald-200", icon: <CheckCircle2 className="h-3.5 w-3.5" /> },
-  non_responsive: { label: "Non-Responsive", color: "text-red-600", bgColor: "bg-red-50 border-red-200", icon: <XCircle className="h-3.5 w-3.5" /> },
-  evaluated: { label: "Evaluated", color: "text-purple-600", bgColor: "bg-purple-50 border-purple-200", icon: <Eye className="h-3.5 w-3.5" /> },
-  shortlisted: { label: "Shortlisted", color: "text-amber-600", bgColor: "bg-amber-50 border-amber-200", icon: <AlertTriangle className="h-3.5 w-3.5" /> },
-  withdrawn: { label: "Withdrawn", color: "text-gray-600", bgColor: "bg-gray-50 border-gray-200", icon: <XCircle className="h-3.5 w-3.5" /> },
+  submitted: { label: "Submitted", color: "text-status-live-fg", bgColor: "bg-surface-info-soft border-status-complete-line", icon: <Clock className="h-3.5 w-3.5" /> },
+  responsive: { label: "Responsive", color: "text-status-complete-fg", bgColor: "bg-status-ontrack-bg border-status-ontrack-line", icon: <CheckCircle2 className="h-3.5 w-3.5" /> },
+  non_responsive: { label: "Non-Responsive", color: "text-status-blocked-fg", bgColor: "bg-status-blocked-bg border-status-blocked-line", icon: <XCircle className="h-3.5 w-3.5" /> },
+  evaluated: { label: "Evaluated", color: "text-status-live-fg", bgColor: "bg-trade-finishes/10 border-trade-finishes/40", icon: <Eye className="h-3.5 w-3.5" /> },
+  shortlisted: { label: "Shortlisted", color: "text-status-live-fg", bgColor: "bg-status-atrisk-bg border-status-atrisk-line", icon: <AlertTriangle className="h-3.5 w-3.5" /> },
+  withdrawn: { label: "Withdrawn", color: "text-text-muted", bgColor: "bg-surface-page border-line-hairline", icon: <XCircle className="h-3.5 w-3.5" /> },
 };
 
 const STATUS_OPTIONS = ["submitted", "responsive", "non_responsive", "evaluated", "shortlisted", "withdrawn"];
@@ -196,7 +196,7 @@ export default function SubmissionsPage() {
 
       {/* Tender Selector */}
       <div className="flex items-center gap-3">
-        <label className="text-xs font-medium shrink-0">Select Tender:</label>
+        <label className="text-xs font-medium shrink-0">Select tender:</label>
         <select
           value={selectedTenderId}
           onChange={(e) => { setSelectedTenderId(e.target.value); setDetailSub(null); }}
@@ -218,12 +218,12 @@ export default function SubmissionsPage() {
         <>
           {/* KPIs */}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            <KpiCard label="Total" value={kpis.total.toString()} icon={<DollarSign className="h-4 w-4" />} color="text-blue-600 bg-blue-50" />
-            <KpiCard label="Responsive" value={kpis.responsive.toString()} icon={<CheckCircle2 className="h-4 w-4" />} color="text-emerald-600 bg-emerald-50" />
-            <KpiCard label="Evaluated" value={kpis.evaluated.toString()} icon={<Eye className="h-4 w-4" />} color="text-purple-600 bg-purple-50" />
-            <KpiCard label="Total Value" value={`$${kpis.totalValue.toLocaleString()}`} icon={<DollarSign className="h-4 w-4" />} color="text-amber-600 bg-amber-50" />
-            <KpiCard label="Lowest Bid" value={kpis.lowest > 0 ? `$${kpis.lowest.toLocaleString()}` : "—"} icon={<ArrowUpDown className="h-4 w-4" />} color="text-cyan-600 bg-cyan-50" />
-            <KpiCard label="Highest Bid" value={kpis.highest > 0 ? `$${kpis.highest.toLocaleString()}` : "—"} icon={<ArrowUpDown className="h-4 w-4" />} color="text-rose-600 bg-rose-50" />
+            <KpiCard label="Total" value={kpis.total.toString()} icon={<DollarSign className="h-4 w-4" />} color="text-text-link bg-surface-info-soft" />
+            <KpiCard label="Responsive" value={kpis.responsive.toString()} icon={<CheckCircle2 className="h-4 w-4" />} color="text-status-ontrack-fg bg-status-ontrack-bg" />
+            <KpiCard label="Evaluated" value={kpis.evaluated.toString()} icon={<Eye className="h-4 w-4" />} color="text-trade-finishes bg-trade-finishes/10" />
+            <KpiCard label="Total value" value={`$${kpis.totalValue.toLocaleString()}`} icon={<DollarSign className="h-4 w-4" />} color="text-status-atrisk-fg bg-status-atrisk-bg" />
+            <KpiCard label="Lowest bid" value={kpis.lowest > 0 ? `$${kpis.lowest.toLocaleString()}` : "—"} icon={<ArrowUpDown className="h-4 w-4" />} color="text-text-link bg-surface-info-soft" />
+            <KpiCard label="Highest bid" value={kpis.highest > 0 ? `$${kpis.highest.toLocaleString()}` : "—"} icon={<ArrowUpDown className="h-4 w-4" />} color="text-status-blocked-fg bg-status-blocked-bg" />
           </div>
 
           <div className="flex gap-6">
@@ -267,7 +267,7 @@ export default function SubmissionsPage() {
                         key={sub.id}
                         className={cn(
                           "rounded-lg border p-3 transition-all cursor-pointer",
-                          isSelected ? "border-primary bg-primary/5 shadow-sm" : "border-border hover:border-primary/30 hover:shadow-sm",
+                          isSelected ? "border-primary bg-primary/5 shadow-ds-1" : "border-border hover:border-primary/30 hover:shadow-ds-1",
                         )}
                         onClick={() => loadDetail(sub)}
                       >
@@ -279,7 +279,7 @@ export default function SubmissionsPage() {
                             <div className="flex items-center gap-2">
                               <p className="text-sm font-semibold truncate">{sub.bidder_name}</p>
                               {sub.is_alternative && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium">ALT</span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-status-atrisk-bg text-status-atrisk-fg font-medium">ALT</span>
                               )}
                             </div>
                             <p className="text-xs text-muted-foreground">
@@ -343,7 +343,7 @@ export default function SubmissionsPage() {
                     {/* Summary */}
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">Bid Amount</span>
+                        <span className="text-muted-foreground">Bid amount</span>
                         <span className="font-bold font-mono">${Number(detailSub.bid_amount).toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between text-sm">
@@ -357,15 +357,15 @@ export default function SubmissionsPage() {
                       {detailSub.is_alternative && (
                         <div className="flex justify-between text-sm">
                           <span className="text-muted-foreground">Alternative</span>
-                          <span className="text-amber-600 font-medium">Yes</span>
+                          <span className="text-status-atrisk-fg font-medium">Yes</span>
                         </div>
                       )}
                     </div>
 
                     {detailSub.alternative_details && (
-                      <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-                        <p className="text-xs font-medium text-amber-800 mb-1">Alternative Details</p>
-                        <p className="text-xs text-amber-700">{detailSub.alternative_details}</p>
+                      <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3">
+                        <p className="text-xs font-medium text-status-atrisk-fg mb-1">Alternative details</p>
+                        <p className="text-xs text-status-atrisk-fg">{detailSub.alternative_details}</p>
                       </div>
                     )}
 
@@ -378,7 +378,7 @@ export default function SubmissionsPage() {
 
                     {/* Pricing Items */}
                     <div>
-                      <p className="text-xs font-medium text-muted-foreground mb-2">Pricing Items</p>
+                      <p className="text-xs font-medium text-muted-foreground mb-2">Pricing items</p>
                       {loadingDetail ? (
                         <div className="flex items-center justify-center py-4">
                           <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
@@ -424,7 +424,7 @@ export default function SubmissionsPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        className="text-status-blocked-fg hover:text-status-blocked-fg hover:bg-status-blocked-bg"
                         onClick={() => deleteSubmission(detailSub.id)}
                         disabled={deletingId === detailSub.id}
                       >
@@ -474,7 +474,7 @@ function KpiCard({
         </div>
         <div>
           <p className="text-lg font-bold">{value}</p>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</p>
+          <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.09em]">{label}</p>
         </div>
       </CardContent>
     </Card>

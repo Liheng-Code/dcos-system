@@ -274,7 +274,7 @@ export function BoqProgrammeView() {
                           <TableCell><div className="flex flex-wrap gap-1">{l.reasons.map((r) => <Badge key={r} variant={r === l.primary ? "default" : "secondary"}>{REASON_LABEL[r]}</Badge>)}</div></TableCell>
                           <TableCell className="text-right">
                             {kind === "location" ? (
-                              <Button size="sm" variant="outline" render={<Link href={QS_BRIDGE_HREF} />}>Open QS Bridge</Button>
+                              <Button size="sm" variant="outline" render={<Link href={QS_BRIDGE_HREF} />}>Open QS bridge</Button>
                             ) : kind === "mapping" && effectiveSource === "contract" ? (
                               <span className="text-xs text-muted-foreground">Map it in the QS BOQ</span>
                             ) : (

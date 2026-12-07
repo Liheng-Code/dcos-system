@@ -61,7 +61,7 @@ export function PlanTaskWorkCsvDialog({ taskIdByCode, onClose, onImported }: Pro
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative flex max-h-[88vh] w-full max-w-[720px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+      <div className="relative flex max-h-[88vh] w-full max-w-[720px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-ds-overlay">
         <div className="flex items-start gap-3 border-b border-border bg-muted px-4 py-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-bold text-foreground">Import quantities from CSV</h2>
@@ -86,14 +86,14 @@ export function PlanTaskWorkCsvDialog({ taskIdByCode, onClose, onImported }: Pro
           ) : (
             <div className="space-y-3">
               <p className="text-muted-foreground">
-                <strong className="text-foreground">{fileName}</strong> · <strong className="text-emerald-400">{rows.length}</strong> row{rows.length === 1 ? "" : "s"} ready
-                {errors.length > 0 && <> · <strong className="text-amber-400">{errors.length}</strong> skipped</>}
+                <strong className="text-foreground">{fileName}</strong> · <strong className="text-status-ontrack-dot">{rows.length}</strong> row{rows.length === 1 ? "" : "s"} ready
+                {errors.length > 0 && <> · <strong className="text-status-atrisk-dot">{errors.length}</strong> skipped</>}
               </p>
               {rows.length > 0 && (
                 <div className="max-h-48 overflow-y-auto rounded-lg border border-border">
                   {rows.map((r) => (
                     <div key={r.line} className="flex items-center gap-2 border-b border-border px-2 py-1 last:border-0">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-status-ontrack-dot" />
                       <span className="w-32 shrink-0 font-medium">{r.taskCode}</span>
                       <span className="text-muted-foreground">{r.quantity.toLocaleString()} {r.unit}</span>
                     </div>
@@ -101,11 +101,11 @@ export function PlanTaskWorkCsvDialog({ taskIdByCode, onClose, onImported }: Pro
                 </div>
               )}
               {errors.length > 0 && (
-                <div className="max-h-40 overflow-y-auto rounded-lg border border-amber-500/30 bg-amber-500/5">
+                <div className="max-h-40 overflow-y-auto rounded-lg border border-status-atrisk-dot/30 bg-status-atrisk-dot/5">
                   {errors.map((e, i) => (
-                    <div key={i} className="flex items-start gap-2 border-b border-amber-500/20 px-2 py-1 last:border-0">
-                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-                      <span className="text-amber-300">Line {e.line}{e.taskCode ? ` (${e.taskCode})` : ""}: {e.message}</span>
+                    <div key={i} className="flex items-start gap-2 border-b border-status-atrisk-dot/20 px-2 py-1 last:border-0">
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-atrisk-dot" />
+                      <span className="text-status-atrisk-dot">Line {e.line}{e.taskCode ? ` (${e.taskCode})` : ""}: {e.message}</span>
                     </div>
                   ))}
                 </div>

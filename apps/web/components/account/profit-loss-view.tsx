@@ -83,12 +83,12 @@ export function ProfitLossView() {
           filename="profit-loss"
         />
       </div>
-      <SectionTable title="Income / Revenue" data={income} total={totalIncome} />
+      <SectionTable title="Income / revenue" data={income} total={totalIncome} />
       <SectionTable title="Expenses / COGS" data={expenses} total={totalExpense} />
       <div className="rounded-lg border bg-primary/5">
         <div className="px-4 py-3 flex items-center justify-between text-sm font-semibold">
           <span>Net {netIncome >= 0 ? "Income" : "Loss"}</span>
-          <span className={`font-mono text-lg ${netIncome >= 0 ? "text-green-600" : "text-red-600"}`}>
+          <span className={`font-mono text-lg ${netIncome >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
             ${Math.abs(netIncome).toFixed(2)}
           </span>
         </div>

@@ -4,7 +4,7 @@ import { Palette } from "lucide-react";
 
 export default function Page() {
   return (
-    <DesignPageShell title="Finish Schedule" description="Floor, wall, and ceiling finishes" icon={<Palette className="h-5 w-5 text-blue-600" />} iconBg="bg-blue-50">
+    <DesignPageShell title="Finish Schedule" description="Floor, wall, and ceiling finishes" icon={<Palette className="h-5 w-5 text-text-link" />} iconBg="bg-surface-info-soft">
       <ArcFinishSchedule />
     </DesignPageShell>
   );

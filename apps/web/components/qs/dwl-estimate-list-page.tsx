@@ -440,7 +440,7 @@ export default function DwlEstimateListPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Direct Works Cost Library — Quick Estimate</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Direct works cost library — quick estimate</h1>
           <p className="text-sm text-muted-foreground">
             Level 4: pick a parametric model, enter building parameters, view the live elemental
             estimate, apply markups, and issue a permanent snapshot before tender submission.
@@ -469,8 +469,8 @@ export default function DwlEstimateListPage() {
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "models" | "projects")}>
         <TabsList>
-          <TabsTrigger value="models">Quantity Models</TabsTrigger>
-          <TabsTrigger value="projects">Quick Estimate Projects</TabsTrigger>
+          <TabsTrigger value="models">Quantity models</TabsTrigger>
+          <TabsTrigger value="projects">Quick estimate projects</TabsTrigger>
         </TabsList>
 
         {/* ───────────────────────── Models tab ───────────────────────── */}
@@ -527,7 +527,7 @@ export default function DwlEstimateListPage() {
                     <TableHeader className="sticky top-0 bg-background">
                       <TableRow>
                         <TableHead className="w-32">Code</TableHead>
-                        <TableHead>Type / Description</TableHead>
+                        <TableHead>Type / description</TableHead>
                         <TableHead className="w-16 text-right">Factors</TableHead>
                         <TableHead className="w-10" />
                       </TableRow>
@@ -614,7 +614,7 @@ export default function DwlEstimateListPage() {
                   ) : (
                     <>
                       {factorNote && (
-                        <p className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800">
+                        <p className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-2.5 py-1.5 text-xs text-status-atrisk-fg">
                           {factorNote}
                         </p>
                       )}
@@ -623,7 +623,7 @@ export default function DwlEstimateListPage() {
                           <TableHeader>
                             <TableRow>
                               <TableHead className="w-28">Assembly</TableHead>
-                              <TableHead>Description / Basis</TableHead>
+                              <TableHead>Description / basis</TableHead>
                               <TableHead className="w-24">Driver</TableHead>
                               <TableHead className="w-20 text-right">Factor</TableHead>
                               <TableHead className="w-24 text-right">Rate</TableHead>
@@ -667,7 +667,7 @@ export default function DwlEstimateListPage() {
                                       <button
                                         onClick={() => void handleDeleteFactor(line)}
                                         disabled={deletingFactorId === line.factor.id}
-                                        className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                        className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-status-blocked-bg hover:text-status-blocked-fg disabled:opacity-50"
                                       >
                                         {deletingFactorId === line.factor.id ? (
                                           <Loader2 className="h-3 w-3 animate-spin" />
@@ -870,7 +870,7 @@ export default function DwlEstimateListPage() {
                             {groupedEstimate.map(({ group, rows, subtotal }) => (
                               <Fragment key={group}>
                                 <TableRow className="bg-muted/40">
-                                  <TableCell colSpan={5} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                  <TableCell colSpan={5} className="font-mono text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
                                     {group}
                                   </TableCell>
                                   <TableCell className="text-right font-mono text-xs font-semibold">{formatMoney(subtotal)}</TableCell>
@@ -929,7 +929,7 @@ export default function DwlEstimateListPage() {
                         <span className="font-mono">{formatMoney(markupAmount)}</span>
                       </div>
                       <div className="flex justify-between text-sm font-semibold">
-                        <span>Estimated Total</span>
+                        <span>Estimated total</span>
                         <span className="font-mono">{formatMoney(totalEstimate)}</span>
                       </div>
                     </div>
@@ -967,7 +967,7 @@ export default function DwlEstimateListPage() {
                                 className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-accent"
                               >
                                 {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                                <Lock className="h-3 w-3 text-amber-600" />
+                                <Lock className="h-3 w-3 text-status-atrisk-fg" />
                                 <span className="font-medium">{s.label}</span>
                                 <span className="ml-auto text-muted-foreground">{new Date(s.snapped_at).toLocaleString()}</span>
                                 <span className="font-mono font-medium">{formatMoney(s.payload.total)}</span>

@@ -32,13 +32,13 @@ const STATUS_CONFIG: Record<
   string,
   { label: string; badge: string; icon: typeof Clock }
 > = {
-  draft: { label: "Draft", badge: "bg-slate-100 text-slate-700 border-slate-200", icon: Clock },
-  submitted: { label: "Submitted", badge: "bg-blue-50 text-blue-700 border-blue-200", icon: Clock },
-  scheduled: { label: "Scheduled", badge: "bg-amber-50 text-amber-700 border-amber-200", icon: Calendar },
-  inspected: { label: "Inspected", badge: "bg-purple-50 text-purple-700 border-purple-200", icon: ClipboardCheck },
-  passed: { label: "Passed", badge: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: CheckCircle2 },
-  failed: { label: "Failed", badge: "bg-rose-50 text-rose-700 border-rose-200", icon: XCircle },
-  closed: { label: "Closed", badge: "bg-slate-100 text-slate-500 border-slate-200", icon: CheckCircle2 },
+  draft: { label: "Draft", badge: "bg-status-draft-bg text-status-draft-fg border-status-draft-line", icon: Clock },
+  submitted: { label: "Submitted", badge: "bg-status-live-bg text-status-live-fg border-status-live-line", icon: Clock },
+  scheduled: { label: "Scheduled", badge: "bg-status-draft-bg text-status-draft-fg border-status-draft-line", icon: Calendar },
+  inspected: { label: "Inspected", badge: "bg-status-complete-bg text-status-complete-fg border-status-complete-line", icon: ClipboardCheck },
+  passed: { label: "Passed", badge: "bg-status-complete-bg text-status-complete-fg border-status-complete-line", icon: CheckCircle2 },
+  failed: { label: "Failed", badge: "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line", icon: XCircle },
+  closed: { label: "Closed", badge: "bg-status-complete-bg text-status-complete-fg border-status-complete-line", icon: CheckCircle2 },
 };
 
 interface InspectionRow {
@@ -214,7 +214,7 @@ export function SiteInspections() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+            className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
           >
             <option value="all">All Statuses ({rows.length})</option>
             {Object.keys(STATUS_CONFIG).map((s) => (
@@ -252,7 +252,7 @@ export function SiteInspections() {
 
       {/* Create / Edit Form */}
       {showForm && (
-        <Card className="border-primary/20 bg-card shadow-sm">
+        <Card className="border-primary/20 bg-card shadow-ds-1">
           <CardContent className="pt-5">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="flex items-center justify-between border-b pb-3">
@@ -271,7 +271,7 @@ export function SiteInspections() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">IR Number *</Label>
+                  <Label className="text-xs font-semibold">IR number *</Label>
                   <Input
                     value={irNumber}
                     onChange={(e) => setIrNumber(e.target.value)}
@@ -282,11 +282,11 @@ export function SiteInspections() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Linked Schedule Activity</Label>
+                  <Label className="text-xs font-semibold">Linked schedule activity</Label>
                   <select
                     value={wbsTaskId}
                     onChange={(e) => setWbsTaskId(e.target.value)}
-                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                   >
                     <option value="">(None - General Inspection)</option>
                     {tasks.map((t) => (
@@ -298,7 +298,7 @@ export function SiteInspections() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Inspection Date</Label>
+                  <Label className="text-xs font-semibold">Inspection date</Label>
                   <Input
                     type="date"
                     value={inspectionDate}
@@ -309,7 +309,7 @@ export function SiteInspections() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Inspector / Consultant Name</Label>
+                  <Label className="text-xs">Inspector / consultant name</Label>
                   <Input
                     value={inspectorName}
                     onChange={(e) => setInspectorName(e.target.value)}
@@ -319,7 +319,7 @@ export function SiteInspections() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Location / Grid / Level</Label>
+                  <Label className="text-xs">Location / grid / level</Label>
                   <Input
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
@@ -331,7 +331,7 @@ export function SiteInspections() {
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">Status</Label>
                   <select
-                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
                   >
@@ -347,7 +347,7 @@ export function SiteInspections() {
                   <Label className="text-xs">Inspection Scope & Notes</Label>
                   <textarea
                     rows={3}
-                    className="w-full rounded-md border border-input bg-background p-2.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background p-2.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                     placeholder="Specify pre-pour checklists, rebar spacing, embedments, testing requirements..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
@@ -385,16 +385,16 @@ export function SiteInspections() {
       )}
 
       {/* Inspections Table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
+      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-ds-1">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead>
-              <tr className="border-b border-border bg-muted/40 font-semibold text-muted-foreground uppercase tracking-wider text-[11px]">
+              <tr className="border-b border-border bg-muted/40 font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r text-[11px]">
                 <th className="px-4 py-3">IR #</th>
-                <th className="px-4 py-3">Linked Activity</th>
+                <th className="px-4 py-3">Linked activity</th>
                 <th className="px-4 py-3">Location</th>
                 <th className="px-4 py-3">Inspector</th>
-                <th className="px-4 py-3">Inspection Date</th>
+                <th className="px-4 py-3">Inspection date</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -403,7 +403,7 @@ export function SiteInspections() {
               {filtered.map((r) => {
                 const conf = STATUS_CONFIG[r.status] || {
                   label: r.status,
-                  badge: "bg-slate-100 text-slate-700 border-slate-200",
+                  badge: "bg-surface-sunken text-text-body border-line-hairline",
                 };
                 return (
                   <tr key={r.id} className="hover:bg-muted/30 transition-colors">
@@ -412,7 +412,7 @@ export function SiteInspections() {
                     </td>
                     <td className="px-4 py-3">
                       {r.wbs_tasks ? (
-                        <div className="flex items-center gap-1.5 font-medium text-blue-600">
+                        <div className="flex items-center gap-1.5 font-medium text-text-link">
                           <Layers className="h-3 w-3 shrink-0" />
                           <span className="truncate max-w-[200px]" title={r.wbs_tasks.task_name}>
                             {r.wbs_tasks.task_code} {r.wbs_tasks.task_name}

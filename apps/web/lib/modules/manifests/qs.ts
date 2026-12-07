@@ -15,7 +15,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 export const qsModule: ModuleManifest = {
   key: "qs",
   mcodes: ["M02", "M08"],
-  name: "Quantity Surveying",
+  name: "Quantity surveying",
   rbacModules: ["qs", "tender"],
   roleGoverned: true,
   routePrefixes: [
@@ -37,12 +37,12 @@ export const qsModule: ModuleManifest = {
     qto: Ruler,
   },
   hub: {
-    title: "Quantity Surveying",
+    title: "Quantity surveying",
     description: "Tenders, cost control, and contract admin",
     href: "/dashboard/qs",
     precontractHref: "/dashboard/tenders/register",
     icon: Calculator,
-    gradient: "from-cyan-500 to-sky-600",
+    gradient: "bg-surface-sunken",
     order: 7,
   },
 };

@@ -102,30 +102,30 @@ export function ProgrammeProjection({ projectId }: { projectId: string }) {
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Card><CardContent className="flex items-center gap-3 pt-5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-600"><CalendarClock className="h-5 w-5" /></div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg text-status-ontrack-fg"><CalendarClock className="h-5 w-5" /></div>
               <div>
-                <div className="text-xs text-muted-foreground">Programme Start</div>
+                <div className="text-xs text-muted-foreground">Programme start</div>
                 <div className="text-base font-semibold">{snapshot.earliestStart ? new Date(snapshot.earliestStart).toLocaleDateString() : "—"}</div>
               </div>
             </CardContent></Card>
             <Card><CardContent className="flex items-center gap-3 pt-5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><CalendarClock className="h-5 w-5" /></div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-atrisk-bg text-status-atrisk-fg"><CalendarClock className="h-5 w-5" /></div>
               <div>
-                <div className="text-xs text-muted-foreground">Programme Finish</div>
+                <div className="text-xs text-muted-foreground">Programme finish</div>
                 <div className="text-base font-semibold">{snapshot.latestFinish ? new Date(snapshot.latestFinish).toLocaleDateString() : "—"}</div>
               </div>
             </CardContent></Card>
             <Card><CardContent className="flex items-center gap-3 pt-5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600"><Layers className="h-5 w-5" /></div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-info-soft text-text-link"><Layers className="h-5 w-5" /></div>
               <div>
                 <div className="text-xs text-muted-foreground">Activities</div>
                 <div className="text-base font-semibold">{snapshot.tasks.length}{snapshot.milestoneCount > 0 ? ` · ${snapshot.milestoneCount} milestones` : ""}</div>
               </div>
             </CardContent></Card>
             <Card><CardContent className="flex items-center gap-3 pt-5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"><Wallet className="h-5 w-5" /></div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg text-status-ontrack-fg"><Wallet className="h-5 w-5" /></div>
               <div>
-                <div className="text-xs text-muted-foreground">Scheduled Budget</div>
+                <div className="text-xs text-muted-foreground">Scheduled budget</div>
                 <div className="text-base font-semibold">{snapshot.totalBudget.toLocaleString()}</div>
               </div>
             </CardContent></Card>
@@ -153,7 +153,7 @@ export function ProgrammeProjection({ projectId }: { projectId: string }) {
                           {label?.task_code && <span className="ml-2 font-mono text-xs text-muted-foreground">{label.task_code}</span>}
                         </td>
                         <td className="px-4 py-2.5">
-                          {label?.is_milestone ? <Badge className="bg-purple-100 text-purple-700">Milestone</Badge> : <Badge variant="outline">Task</Badge>}
+                          {label?.is_milestone ? <Badge className="bg-trade-finishes/10 text-trade-finishes">Milestone</Badge> : <Badge variant="outline">Task</Badge>}
                         </td>
                         <td className="px-4 py-2.5 text-muted-foreground">{t.start_date ? new Date(t.start_date).toLocaleDateString() : "—"}</td>
                         <td className="px-4 py-2.5 text-muted-foreground">{t.end_date ? new Date(t.end_date).toLocaleDateString() : "—"}</td>

@@ -6,6 +6,7 @@
 // library's direct installed cost; the tender's own margins apply.
 
 import { useEffect, useMemo, useState } from "react";
+import { nativeSelectClass } from "@/components/ui/native-select";
 import { AlertTriangle, Loader2, Lock, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { listTenderBoqItemsByTenderId } from "@/lib/qs/qs-queries";
@@ -39,7 +40,7 @@ import {
 type LibraryItem = Awaited<ReturnType<typeof getCostLibraryItems>>[number];
 
 const fmt = (n: number) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const selectCls = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
+const selectCls = nativeSelectClass;
 
 export interface AssignLibraryToBoqDialogProps {
   open: boolean;
@@ -210,14 +211,14 @@ function AssignLibraryToBoqBody({ open, onOpenChange, tenderId: fixedTenderId, p
                 ))}
               </select>
               {tenderLocked && (
-                <p className="flex items-center gap-1 text-xs text-amber-700"><Lock className="h-3 w-3" /> Pricing for this tender is locked.</p>
+                <p className="flex items-center gap-1 text-xs text-status-atrisk-fg"><Lock className="h-3 w-3" /> Pricing for this tender is locked.</p>
               )}
             </div>
           )}
           <div className="space-y-1">
             <label className="text-xs font-medium">Level</label>
             <select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} className={selectCls} disabled={!tenderId}>
-              <option value="All">All — Unallocated</option>
+              <option value="All">All — unallocated</option>
               {levels.map((l) => <option key={l.id} value={l.wbs_code}>{l.wbs_code} — {l.wbs_name}</option>)}
             </select>
           </div>
@@ -252,7 +253,7 @@ function AssignLibraryToBoqBody({ open, onOpenChange, tenderId: fixedTenderId, p
               <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search cost items by code or name..." className="pl-8" />
             </div>
             <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} className="h-9 rounded-lg border border-border bg-background px-2.5 text-sm">
-              <option value="all">All Categories</option>
+              <option value="all">All categories</option>
               {groups.map((g) => <option key={g} value={g}>{g}</option>)}
             </select>
           </div>
@@ -271,7 +272,7 @@ function AssignLibraryToBoqBody({ open, onOpenChange, tenderId: fixedTenderId, p
                   <th className="px-2 py-2">Code</th>
                   <th className="px-2 py-2">Description</th>
                   <th className="px-2 py-2">Unit</th>
-                  <th className="px-2 py-2 text-right">Installed Cost</th>
+                  <th className="px-2 py-2 text-right">Installed cost</th>
                   <th className="w-24 px-2 py-2 text-right">Qty</th>
                   <th className="px-2 py-2 text-right">Rate</th>
                   <th className="px-2 py-2 text-right">Amount</th>
@@ -291,7 +292,7 @@ function AssignLibraryToBoqBody({ open, onOpenChange, tenderId: fixedTenderId, p
                       <td className="max-w-0 w-full px-2 py-1.5">
                         <span className="block truncate" title={r.description}>{r.description.split(" — ")[0]}</span>
                         <span className="flex gap-1">
-                          {noCost && <Badge variant="outline" className="border-amber-300 text-[10px] text-amber-700"><AlertTriangle className="mr-0.5 h-2.5 w-2.5" />No cost</Badge>}
+                          {noCost && <Badge variant="outline" className="border-status-atrisk-line text-[10px] text-status-atrisk-fg"><AlertTriangle className="mr-0.5 h-2.5 w-2.5" />No cost</Badge>}
                           {tenderId && alreadyInBoq(r.assembly_id) && <Badge variant="outline" className="text-[10px]">Already in BOQ</Badge>}
                         </span>
                       </td>

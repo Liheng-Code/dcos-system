@@ -14,6 +14,7 @@ Core platform, development, governance, and deployment documentation for DCOS.
 ## Development and AI
 
 - [00-06-DCOS-Coding-Convention.md](./00-06-DCOS-Coding-Convention.md) — Coding conventions.
+- [00-25-DCOS-Design-System-Rules.md](./00-25-DCOS-Design-System-Rules.md) — Design system rules: tokens, light/dark, components, writing style.
 - [00-07-DCOS-Developer-Onboarding.md](./00-07-DCOS-Developer-Onboarding.md) — Local setup and development guide.
 - [00-09-Agent-Architecture/](./00-09-Agent-Architecture/) — Agent architecture diagrams.
 - [00-10-DCOS-AI-Agent-Usage-Guide.md](./00-10-DCOS-AI-Agent-Usage-Guide.md) — AI agent usage guidance.

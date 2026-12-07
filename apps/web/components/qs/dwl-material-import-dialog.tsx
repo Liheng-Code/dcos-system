@@ -30,12 +30,12 @@ import {
 import { dwlCreateMaterial, insertDwlMaterialAttribute, insertDwlResourcePrice, updateDwlMaterialAttributesByResourceId, updateDwlResourceById } from "@/lib/qs/qs-queries";
 
 const STATUS_CLASS: Record<MaterialRowStatus, string> = {
-  new: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  update: "border-violet-200 bg-violet-50 text-violet-700",
-  incomplete: "border-sky-200 bg-sky-50 text-sky-700",
-  possible_duplicate: "border-amber-200 bg-amber-50 text-amber-700",
+  new: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
+  update: "border-line-hairline bg-tone-neutral-bg text-tone-neutral-fg",
+  incomplete: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  possible_duplicate: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",
   unchanged: "border-border bg-muted text-muted-foreground",
-  invalid: "border-red-200 bg-red-50 text-red-700",
+  invalid: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
 };
 
 const CHANGE_KIND_LABEL: Record<CellChange["kind"], string> = { fill: "fills empty", change: "overwrites", price: "new price" };
@@ -478,7 +478,7 @@ export function DwlMaterialImportDialog({ open, onOpenChange, tenantId, userId, 
 
         <div className="space-y-4">
           <div className="rounded-lg border border-border p-3">
-            <p className="text-sm font-medium">Download Standardized Template</p>
+            <p className="text-sm font-medium">Download standardized template</p>
             <p className="text-xs text-muted-foreground">
               Material Register columns: {TEMPLATE_COLUMNS.join(", ")}. Code is optional (auto-assigned); Category is required for a new material.
             </p>
@@ -496,12 +496,12 @@ export function DwlMaterialImportDialog({ open, onOpenChange, tenantId, userId, 
             </div>
           </div>
 
-          <div className="rounded-lg border border-violet-200 bg-violet-50/60 p-3">
+          <div className="rounded-lg border border-trade-finishes/40 bg-trade-finishes/60 p-3">
             <div className="flex items-start gap-3">
-              <Badge className="mt-0.5 shrink-0 bg-violet-600 text-white">CL-001 – CL-025</Badge>
+              <Badge className="mt-0.5 shrink-0 bg-trade-finishes text-white">CL-001 – CL-025</Badge>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-violet-900">Ceiling Systems Reference Matrix (25 Assemblies)</p>
-                <p className="text-xs text-violet-700/80">
+                <p className="text-sm font-medium text-trade-finishes">Ceiling Systems Reference Matrix (25 Assemblies)</p>
+                <p className="text-xs text-trade-finishes/80">
                   Pre-mapped with Gypsum, Acoustic Tiles, Metal Lay-In/Clip-In, Baffles, Wood Slats, Stretch Ceilings & Exposed MEP.
                 </p>
               </div>
@@ -515,7 +515,7 @@ export function DwlMaterialImportDialog({ open, onOpenChange, tenantId, userId, 
               </Button>
               <Button
                 size="sm"
-                className="bg-violet-600 hover:bg-violet-700"
+                
                 disabled={matrixLoading || !tenantId}
                 onClick={() => void instantLoadMatrix()}
               >
@@ -556,10 +556,10 @@ export function DwlMaterialImportDialog({ open, onOpenChange, tenantId, userId, 
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-7">
                 {([
                   ["all", "Rows in file", classified.length + invalidRowCount, "text-foreground", "All valid rows"],
-                  ["new", "New", counts.new, "text-emerald-700", "Not in the catalog — will be created with an auto-assigned code"],
-                  ["update", "Has updates", counts.update, "text-violet-700", `${changedCellCount} changed cell(s), ${priceChangeCount} new price(s) — tick the cells to apply`],
-                  ["incomplete", "Record missing", counts.incomplete, "text-sky-700", "Code exists, Material Master record will be added"],
-                  ["possible_duplicate", "Possible duplicate", counts.possible_duplicate, "text-amber-700", "Same name under another code — skipped unless ticked"],
+                  ["new", "New", counts.new, "text-status-ontrack-fg", "Not in the catalog — will be created with an auto-assigned code"],
+                  ["update", "Has updates", counts.update, "text-trade-finishes", `${changedCellCount} changed cell(s), ${priceChangeCount} new price(s) — tick the cells to apply`],
+                  ["incomplete", "Record missing", counts.incomplete, "text-tone-info-fg", "Code exists, Material Master record will be added"],
+                  ["possible_duplicate", "Possible duplicate", counts.possible_duplicate, "text-status-atrisk-fg", "Same name under another code — skipped unless ticked"],
                   ["unchanged", "Unchanged", counts.unchanged, "text-muted-foreground", "Every filled cell already matches the catalog"],
                   ["invalid", "Invalid", counts.invalid, "text-destructive", "Failed validation, no usable Category, or a repeat of an earlier row — skipped"],
                 ] as const).map(([key, label, n, color, hint]) => (
@@ -691,7 +691,7 @@ export function DwlMaterialImportDialog({ open, onOpenChange, tenantId, userId, 
           {result && (
             <div className="rounded-lg border border-border p-3 text-sm">
               <p className="flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Import report
+                <CheckCircle2 className="h-3.5 w-3.5 text-status-ontrack-fg" /> Import report
               </p>
               <p className="mt-1 text-muted-foreground">
                 {result.resourcesInserted} new material{result.resourcesInserted === 1 ? "" : "s"}, {result.attrsInserted} record{result.attrsInserted === 1 ? "" : "s"} enriched,{" "}
@@ -719,7 +719,7 @@ export function DwlMaterialImportDialog({ open, onOpenChange, tenantId, userId, 
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="button" className="bg-emerald-600 hover:bg-emerald-700" disabled={!canConfirm} onClick={() => void confirmImport()}>
+          <Button type="button"  disabled={!canConfirm} onClick={() => void confirmImport()}>
             {importing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Import ({confirmLabel})
           </Button>

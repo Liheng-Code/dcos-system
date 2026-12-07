@@ -166,7 +166,7 @@ export default function DwlMaterialDetailPage() {
         <AlertTriangle className="h-8 w-8 text-destructive/60" />
         <p className="text-sm text-muted-foreground">{errorMsg ?? "Material not found."}</p>
         <Button size="sm" variant="outline" onClick={() => router.push("/dashboard/qs/dwl-materials")}>
-          Back to Materials
+          Back to materials
         </Button>
       </div>
     );
@@ -254,7 +254,7 @@ export default function DwlMaterialDetailPage() {
               ["Spec reference", material.spec_reference],
             ] as [string, string | null][]).map(([k, v]) => (
               <div key={k} className="border-b border-border/50 py-1.5">
-                <dt className="text-xs uppercase tracking-wide text-muted-foreground">{k}</dt>
+                <dt className="font-mono text-xs uppercase tracking-[0.09em] text-muted-foreground">{k}</dt>
                 <dd>{v || "—"}</dd>
               </div>
             ))}
@@ -311,8 +311,8 @@ export default function DwlMaterialDetailPage() {
                         <TableHead className="w-16">Rev</TableHead>
                         <TableHead className="w-28">Effective</TableHead>
                         <TableHead className="w-28">Expiry</TableHead>
-                        <TableHead>Standard / Grade</TableHead>
-                        <TableHead>Dimension / Thickness</TableHead>
+                        <TableHead>Standard / grade</TableHead>
+                        <TableHead>Dimension / thickness</TableHead>
                         <TableHead className="w-24">Status</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -360,7 +360,7 @@ export default function DwlMaterialDetailPage() {
                   <TableRow>
                     <TableHead>Supplier</TableHead>
                     <TableHead>Product code</TableHead>
-                    <TableHead>Brand / Mfr</TableHead>
+                    <TableHead>Brand / mfr</TableHead>
                     <TableHead className="w-20 text-right">MOQ</TableHead>
                     <TableHead className="w-24 text-right">Lead (d)</TableHead>
                     <TableHead className="w-20">Active</TableHead>
@@ -391,8 +391,8 @@ export default function DwlMaterialDetailPage() {
         {/* Price History */}
         <TabsContent value="prices" className="space-y-4 pt-4">
           {submissions.length > 0 && (
-            <div className="rounded-lg border border-amber-300/60 bg-amber-50/50 p-3">
-              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-amber-700">
+            <div className="rounded-lg border border-status-atrisk-line/60 bg-status-atrisk-bg/50 p-3">
+              <p className="font-mono mb-2 text-xs font-medium uppercase tracking-[0.09em] text-status-atrisk-fg">
                 Pending / in-workflow submissions
               </p>
               <Table>
@@ -417,7 +417,7 @@ export default function DwlMaterialDetailPage() {
                   ))}
                 </TableBody>
               </Table>
-              <p className="mt-1.5 text-[11px] text-amber-700/80">
+              <p className="mt-1.5 text-[11px] text-status-atrisk-fg/80">
                 Verify / approve these from{" "}
                 <Link href="/dashboard/qs/dwl-price-approvals" className="underline">Price Approvals</Link>.
               </p>
@@ -548,7 +548,7 @@ export default function DwlMaterialDetailPage() {
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-lg border border-border p-3">
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="font-mono text-xs uppercase tracking-[0.09em] text-muted-foreground">{label}</p>
       <p className="mt-1 truncate text-lg font-semibold" title={value}>{value}</p>
       {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
     </div>

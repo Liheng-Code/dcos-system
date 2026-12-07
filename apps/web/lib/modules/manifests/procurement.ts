@@ -20,7 +20,7 @@ export const procurementModule: ModuleManifest = {
     description: "BOQ, suppliers, RFQs, and purchase orders",
     href: "/dashboard/procurement",
     icon: ShoppingCart,
-    gradient: "from-amber-500 to-orange-600",
+    gradient: "bg-surface-sunken",
     order: 6,
   },
 };

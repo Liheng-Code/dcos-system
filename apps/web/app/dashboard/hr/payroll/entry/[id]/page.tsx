@@ -51,10 +51,10 @@ function fmt(n: number) {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-600",
-  reviewed: "bg-indigo-100 text-indigo-700",
-  approved: "bg-emerald-100 text-emerald-700",
-  paid: "bg-emerald-100 text-emerald-800",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  reviewed: "bg-status-complete-bg text-status-complete-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg",
+  paid: "bg-status-complete-bg text-status-complete-fg",
 };
 
 export default function PayrollEntryDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -109,7 +109,7 @@ export default function PayrollEntryDetailPage({ params }: { params: Promise<{ i
     return (
       <div className="py-20 text-center space-y-3">
         <p className="text-sm text-muted-foreground">Payroll entry not found, or you do not have access to it.</p>
-        <Button asChild size="sm" variant="outline"><Link href="/dashboard/hr/payroll">Back to Payroll</Link></Button>
+        <Button asChild size="sm" variant="outline"><Link href="/dashboard/hr/payroll">Back to payroll</Link></Button>
       </div>
     );
   }
@@ -124,7 +124,7 @@ export default function PayrollEntryDetailPage({ params }: { params: Promise<{ i
         <div className="-ml-56">
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-bold tracking-tight">{entry.employee_name}</h2>
-            <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize", STATUS_COLORS[entry.status] ?? "bg-gray-100 text-gray-600")}>
+            <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize", STATUS_COLORS[entry.status] ?? "bg-surface-sunken text-text-body")}>
               {entry.status}
             </span>
           </div>
@@ -146,8 +146,8 @@ export default function PayrollEntryDetailPage({ params }: { params: Promise<{ i
       <div className="grid grid-cols-3 gap-3">
         {[
           { label: "Gross", value: fmt(entry.gross_salary), color: "text-foreground" },
-          { label: "Deductions", value: fmt(entry.total_deductions), color: "text-red-600" },
-          { label: "Net Pay", value: fmt(entry.net_salary), color: "text-emerald-600" },
+          { label: "Deductions", value: fmt(entry.total_deductions), color: "text-status-blocked-fg" },
+          { label: "Net pay", value: fmt(entry.net_salary), color: "text-status-ontrack-fg" },
         ].map((kpi) => (
           <Card key={kpi.label}>
             <CardContent className="py-4 text-center">
@@ -164,11 +164,11 @@ export default function PayrollEntryDetailPage({ params }: { params: Promise<{ i
           <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Attendance</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
-          <div><p className="text-xs text-muted-foreground">Working Days</p><p className="font-semibold">{entry.working_days}</p></div>
+          <div><p className="text-xs text-muted-foreground">Working days</p><p className="font-semibold">{entry.working_days}</p></div>
           <div><p className="text-xs text-muted-foreground">Present</p><p className="font-semibold">{entry.present_days}</p></div>
-          <div><p className="text-xs text-muted-foreground">Leave Days</p><p className="font-semibold">{entry.leave_days}</p></div>
-          <div><p className="text-xs text-muted-foreground">Unpaid Leave</p><p className={cn("font-semibold", entry.unpaid_leave_days > 0 && "text-red-600")}>{entry.unpaid_leave_days}</p></div>
-          <div><p className="text-xs text-muted-foreground">OT Hours</p><p className="font-semibold">{Number(entry.ot_hours).toFixed(1)}</p></div>
+          <div><p className="text-xs text-muted-foreground">Leave days</p><p className="font-semibold">{entry.leave_days}</p></div>
+          <div><p className="text-xs text-muted-foreground">Unpaid leave</p><p className={cn("font-semibold", entry.unpaid_leave_days > 0 && "text-status-blocked-fg")}>{entry.unpaid_leave_days}</p></div>
+          <div><p className="text-xs text-muted-foreground">OT hours</p><p className="font-semibold">{Number(entry.ot_hours).toFixed(1)}</p></div>
         </CardContent>
       </Card>
 
@@ -189,7 +189,7 @@ export default function PayrollEntryDetailPage({ params }: { params: Promise<{ i
               </div>
             ))}
             <div className="flex justify-between text-sm font-bold border-t border-border pt-1.5">
-              <span>Gross Total</span><span className="tabular-nums">{fmt(entry.gross_salary)}</span>
+              <span>Gross total</span><span className="tabular-nums">{fmt(entry.gross_salary)}</span>
             </div>
           </CardContent>
         </Card>
@@ -206,11 +206,11 @@ export default function PayrollEntryDetailPage({ params }: { params: Promise<{ i
                   <span>{l.name}</span>
                   {l.note && <p className="text-[10px] text-muted-foreground">{l.note}</p>}
                 </div>
-                <span className="tabular-nums font-medium text-red-600">-{fmt(l.amount)}</span>
+                <span className="tabular-nums font-medium text-status-blocked-fg">-{fmt(l.amount)}</span>
               </div>
             ))}
             <div className="flex justify-between text-sm font-bold border-t border-border pt-1.5">
-              <span>Total Deductions</span><span className="tabular-nums text-red-600">-{fmt(entry.total_deductions)}</span>
+              <span>Total deductions</span><span className="tabular-nums text-status-blocked-fg">-{fmt(entry.total_deductions)}</span>
             </div>
           </CardContent>
         </Card>
@@ -222,11 +222,11 @@ export default function PayrollEntryDetailPage({ params }: { params: Promise<{ i
           <CardHeader className="pb-2"><CardTitle className="text-xs font-medium text-muted-foreground">Tax on Salary (TOS)</CardTitle></CardHeader>
           <CardContent className="space-y-1 text-sm">
             {entry.tax_relief_khr > 0 && (
-              <div className="flex justify-between text-emerald-600 text-xs"><span>Dependent Relief</span><span>-{entry.tax_relief_khr.toLocaleString()} KHR</span></div>
+              <div className="flex justify-between text-status-ontrack-fg text-xs"><span>Dependent relief</span><span>-{entry.tax_relief_khr.toLocaleString()} KHR</span></div>
             )}
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Taxable Income</span><span className="tabular-nums">{fmt(entry.taxable_income)}</span></div>
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Exchange Rate</span><span>{entry.exchange_rate.toLocaleString()} KHR/USD</span></div>
-            <div className="flex justify-between font-bold border-t border-border pt-1"><span>TOS</span><span className="tabular-nums text-red-600">-{fmt(entry.total_tos)}</span></div>
+            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Taxable income</span><span className="tabular-nums">{fmt(entry.taxable_income)}</span></div>
+            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Exchange rate</span><span>{entry.exchange_rate.toLocaleString()} KHR/USD</span></div>
+            <div className="flex justify-between font-bold border-t border-border pt-1"><span>TOS</span><span className="tabular-nums text-status-blocked-fg">-{fmt(entry.total_tos)}</span></div>
           </CardContent>
         </Card>
 
@@ -234,8 +234,8 @@ export default function PayrollEntryDetailPage({ params }: { params: Promise<{ i
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-xs font-medium text-muted-foreground">NSSF</CardTitle></CardHeader>
           <CardContent className="space-y-1 text-sm">
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Employee</span><span className="tabular-nums text-red-600">-{fmt(entry.total_nssf_ee)}</span></div>
-            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Employer</span><span className="tabular-nums text-amber-600">{fmt(entry.total_nssf_er)}</span></div>
+            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Employee</span><span className="tabular-nums text-status-blocked-fg">-{fmt(entry.total_nssf_ee)}</span></div>
+            <div className="flex justify-between text-xs"><span className="text-muted-foreground">Employer</span><span className="tabular-nums text-status-atrisk-fg">{fmt(entry.total_nssf_er)}</span></div>
           </CardContent>
         </Card>
 
@@ -247,7 +247,7 @@ export default function PayrollEntryDetailPage({ params }: { params: Promise<{ i
           <CardContent className="space-y-1 text-sm">
             {entry.total_seniority > 0 ? (
               <>
-                <div className="flex justify-between font-bold"><span>Payment</span><span className="tabular-nums text-violet-600">{fmt(entry.total_seniority)}</span></div>
+                <div className="flex justify-between font-bold"><span>Payment</span><span className="tabular-nums text-trade-finishes">{fmt(entry.total_seniority)}</span></div>
                 <p className="text-[10px] text-muted-foreground">Exempt from TOS (Cambodia Labor Law)</p>
               </>
             ) : (

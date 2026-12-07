@@ -33,10 +33,10 @@ function rowState(r: { workItemId: string | null; status: MappingStatus | null }
 }
 
 const STATE_UI: Record<RowState, { label: string; cls: string }> = {
-  confirmed: { label: "Confirmed", cls: "border-green-300 bg-green-50 text-green-700" },
-  linked: { label: "Linked", cls: "border-green-300 bg-green-50 text-green-700" },
-  auto: { label: "Needs review", cls: "border-amber-400 bg-amber-50 text-amber-800" },
-  rejected: { label: "Rejected", cls: "border-red-300 bg-red-50 text-red-700" },
+  confirmed: { label: "Confirmed", cls: "border-status-complete-line bg-status-complete-bg text-status-complete-fg" },
+  linked: { label: "Linked", cls: "border-status-complete-line bg-status-complete-bg text-status-complete-fg" },
+  auto: { label: "Needs review", cls: "border-line-hairline bg-tone-neutral-bg text-tone-neutral-fg" },
+  rejected: { label: "Rejected", cls: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg" },
   unmapped: { label: "Unmapped", cls: "text-muted-foreground" },
 };
 
@@ -276,7 +276,7 @@ export function BoqItemMappingTab({ tenderId, isLocked = false }: { tenderId: st
   return (
     <div className="space-y-4">
       {isLocked && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+        <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-2 text-xs text-status-atrisk-fg dark:border-status-atrisk-fg dark:bg-status-atrisk-fg/40 dark:text-status-atrisk-line">
           The tender BOQ is locked; mappings can be viewed but not changed.
         </div>
       )}
@@ -284,10 +284,10 @@ export function BoqItemMappingTab({ tenderId, isLocked = false }: { tenderId: st
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
         <Stat label="Lines mapped" value={pct(lineCov)} sub={`${coverage.mapped} of ${coverage.total}`} />
         <Stat label="Value mapped" value={pct(valueCov)} sub={`${fmt(coverage.mappedValue)} of ${fmt(coverage.value)}`} />
-        <Stat label="Confirmed" value={String(coverage.confirmed)} tone="text-green-700" />
-        <Stat label="Needs review" value={String(coverage.auto)} tone="text-amber-700" />
+        <Stat label="Confirmed" value={String(coverage.confirmed)} tone="text-status-ontrack-fg" />
+        <Stat label="Needs review" value={String(coverage.auto)} tone="text-status-atrisk-fg" />
         <Stat label="Unmapped" value={String(coverage.unmapped)} />
-        <Stat label="Rejected" value={String(coverage.rejected)} tone="text-red-700" />
+        <Stat label="Rejected" value={String(coverage.rejected)} tone="text-status-blocked-fg" />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -482,8 +482,8 @@ export function BoqItemMappingTab({ tenderId, isLocked = false }: { tenderId: st
           {preview && (
             <div className="space-y-3">
               <div className="grid grid-cols-3 gap-3">
-                <Stat label="Auto (clear winner)" value={String(preview.auto)} tone="text-green-700" />
-                <Stat label="Review manually" value={String(preview.review)} tone="text-amber-700" />
+                <Stat label="Auto (clear winner)" value={String(preview.auto)} tone="text-status-ontrack-fg" />
+                <Stat label="Review manually" value={String(preview.review)} tone="text-status-atrisk-fg" />
                 <Stat label="No match" value={String(preview.none)} />
               </div>
               {preview.mapped.length > 0 ? (

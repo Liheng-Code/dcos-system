@@ -111,9 +111,9 @@ interface ValidationIssue {
 const WORKFLOW_STEPS = [
   { key: "open",               label: "Open",              shortLabel: "Open" },
   { key: "calculated",         label: "Calculated",        shortLabel: "Calc'd" },
-  { key: "hr_reviewed",        label: "HR Reviewed",       shortLabel: "HR Rev" },
-  { key: "finance_verified",   label: "Finance Verified",  shortLabel: "Finance" },
-  { key: "director_approved",  label: "Dir. Approved",     shortLabel: "Dir." },
+  { key: "hr_reviewed",        label: "HR reviewed",       shortLabel: "HR Rev" },
+  { key: "finance_verified",   label: "Finance verified",  shortLabel: "Finance" },
+  { key: "director_approved",  label: "Dir. approved",     shortLabel: "Dir." },
   { key: "locked",             label: "Locked",            shortLabel: "Locked" },
   { key: "exported",           label: "Exported",          shortLabel: "Exp'd" },
   { key: "paid",               label: "Paid",              shortLabel: "Paid" },
@@ -130,9 +130,9 @@ function getStepIndex(status: string) {
 
 const STEP_GROUPS = [
   { key: "calculate",   label: "Calculate",       statuses: ["open", "draft"] },
-  { key: "review",      label: "Review & Submit", statuses: ["calculated", "hr_reviewed", "finance_verified"] },
-  { key: "lock_export", label: "Lock & Export",   statuses: ["director_approved", "locked"] },
-  { key: "mark_paid",   label: "Mark Paid",       statuses: ["exported", "paid"] },
+  { key: "review",      label: "Review & submit", statuses: ["calculated", "hr_reviewed", "finance_verified"] },
+  { key: "lock_export", label: "Lock & export",   statuses: ["director_approved", "locked"] },
+  { key: "mark_paid",   label: "Mark paid",       statuses: ["exported", "paid"] },
 ] as const;
 
 type StepGroupKey = typeof STEP_GROUPS[number]["key"];
@@ -149,17 +149,17 @@ function fmt(n: number) {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  open: "bg-gray-100 text-gray-600",
-  draft: "bg-gray-100 text-gray-600",
-  calculated: "bg-blue-100 text-blue-700",
-  hr_reviewed: "bg-indigo-100 text-indigo-700",
-  finance_verified: "bg-violet-100 text-violet-700",
-  director_approved: "bg-amber-100 text-amber-700",
-  locked: "bg-orange-100 text-orange-700",
-  exported: "bg-cyan-100 text-cyan-700",
-  paid: "bg-emerald-100 text-emerald-800",
-  processing: "bg-blue-100 text-blue-700",
-  approved: "bg-emerald-100 text-emerald-700",
+  open: "bg-status-ontrack-bg text-status-ontrack-fg",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  calculated: "bg-status-complete-bg text-status-complete-fg",
+  hr_reviewed: "bg-status-complete-bg text-status-complete-fg",
+  finance_verified: "bg-status-complete-bg text-status-complete-fg",
+  director_approved: "bg-status-complete-bg text-status-complete-fg",
+  locked: "bg-status-live-bg text-status-live-fg",
+  exported: "bg-status-complete-bg text-status-complete-fg",
+  paid: "bg-status-complete-bg text-status-complete-fg",
+  processing: "bg-status-live-bg text-status-live-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg",
 };
 
 // ─── Workflow status bar ───────────────────────────────────────────────────────
@@ -175,8 +175,8 @@ function WorkflowBar({ status }: { status: string }) {
           <div key={step.key} className="flex items-center">
             <div className={cn(
               "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
-              done && "bg-emerald-100 text-emerald-700",
-              current && "bg-primary text-primary-foreground shadow-sm",
+              done && "bg-status-ontrack-bg text-status-ontrack-fg",
+              current && "bg-primary text-primary-foreground shadow-ds-1",
               !done && !current && "bg-muted/50 text-muted-foreground",
             )}>
               {done ? <CheckCircle2 className="h-3 w-3" /> : null}
@@ -206,7 +206,7 @@ function StepIndicator({ status }: { status: string }) {
           <div key={step.key} className="flex items-center gap-1.5">
             <div className={cn(
               "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap",
-              done && "bg-emerald-600 text-white",
+              done && "bg-status-ontrack-dot text-white",
               current && "bg-primary text-primary-foreground",
               !done && !current && "bg-muted text-muted-foreground",
             )}>
@@ -219,7 +219,7 @@ function StepIndicator({ status }: { status: string }) {
               {step.label}
             </div>
             {idx < STEP_GROUPS.length - 1 && (
-              <div className={cn("h-px w-4 shrink-0", done ? "bg-emerald-600" : "bg-border")} />
+              <div className={cn("h-px w-4 shrink-0", done ? "bg-status-ontrack-dot" : "bg-border")} />
             )}
           </div>
         );
@@ -235,22 +235,22 @@ function ValidationPanel({ issues }: { issues: ValidationIssue[] }) {
   const criticals = issues.filter((i) => i.severity === "critical");
   const warnings = issues.filter((i) => i.severity === "warning");
   return (
-    <Card className={cn("border", criticals.length > 0 ? "border-red-200 bg-red-50/30" : "border-amber-200 bg-amber-50/30")}>
+    <Card className={cn("border", criticals.length > 0 ? "border-status-blocked-line bg-status-blocked-bg/30" : "border-status-atrisk-line bg-status-atrisk-bg/30")}>
       <CardHeader className="pb-2">
-        <CardTitle className={cn("text-sm font-semibold flex items-center gap-2", criticals.length > 0 ? "text-red-700" : "text-amber-700")}>
+        <CardTitle className={cn("text-sm font-semibold flex items-center gap-2", criticals.length > 0 ? "text-status-blocked-fg" : "text-status-atrisk-fg")}>
           {criticals.length > 0 ? <AlertCircle className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
           Payroll Validation — {criticals.length > 0 ? `${criticals.length} critical issue${criticals.length > 1 ? "s" : ""}` : `${warnings.length} warning${warnings.length > 1 ? "s" : ""}`}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-1.5">
         {criticals.map((issue, i) => (
-          <div key={i} className="flex items-start gap-2 text-sm text-red-700">
+          <div key={i} className="flex items-start gap-2 text-sm text-status-blocked-fg">
             <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
             <span>{issue.message}</span>
           </div>
         ))}
         {warnings.map((issue, i) => (
-          <div key={i} className="flex items-start gap-2 text-sm text-amber-700">
+          <div key={i} className="flex items-start gap-2 text-sm text-status-atrisk-fg">
             <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
             <span>{issue.message}</span>
           </div>
@@ -293,9 +293,9 @@ function CalculatePanel({ calculating, canCalculate, onCalculate, hasPreview, sa
 }
 
 const REVIEW_STAGE_MAP: Record<string, { label: string; toStatus: string; action: string }> = {
-  calculated:       { label: "Submit for HR Review", toStatus: "hr_reviewed",       action: "submitted_for_hr_review" },
-  hr_reviewed:      { label: "Submit to Finance",    toStatus: "finance_verified",  action: "submitted_to_finance" },
-  finance_verified: { label: "Submit to Director",   toStatus: "director_approved", action: "submitted_to_director" },
+  calculated:       { label: "Submit for HR review", toStatus: "hr_reviewed",       action: "submitted_for_hr_review" },
+  hr_reviewed:      { label: "Submit to finance",    toStatus: "finance_verified",  action: "submitted_to_finance" },
+  finance_verified: { label: "Submit to director",   toStatus: "director_approved", action: "submitted_to_director" },
 };
 
 interface ReviewPanelProps {
@@ -324,7 +324,7 @@ function ReviewPanel({
     <Card>
       <CardContent className="pt-5 pb-5 space-y-4">
         {periodStatus === "calculated" && rejectionComment && (
-          <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="flex items-start gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg px-4 py-3 text-sm text-status-blocked-fg">
             <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold">Payroll was rejected and returned for correction</p>
@@ -334,10 +334,10 @@ function ReviewPanel({
         )}
 
         {showRejectForm ? (
-          <div className="space-y-2 rounded-lg border border-red-200 bg-red-50/50 p-3">
-            <p className="text-sm font-medium text-red-700">Reason for rejection</p>
+          <div className="space-y-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg/50 p-3">
+            <p className="text-sm font-medium text-status-blocked-fg">Reason for rejection</p>
             <textarea
-              className="w-full rounded-md border border-red-200 bg-white px-3 py-2 text-sm resize-none"
+              className="w-full rounded-md border border-status-blocked-line bg-surface-card px-3 py-2 text-sm resize-none"
               rows={3}
               value={rejectComment}
               onChange={(e) => onRejectCommentChange(e.target.value)}
@@ -345,11 +345,11 @@ function ReviewPanel({
               autoFocus
             />
             <div className="flex gap-2">
-              <Button
+              <Button variant="destructive"
                 size="sm"
                 onClick={onConfirmReject}
                 disabled={transitioning || !rejectComment.trim()}
-                className="gap-2 bg-red-600 hover:bg-red-700"
+                className="gap-2"
               >
                 {transitioning ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
                 Confirm Rejection
@@ -369,14 +369,14 @@ function ReviewPanel({
               {transitioning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {stage.label}
               {periodStatus === "calculated" && criticalCount > 0 && (
-                <Badge className="bg-red-600 text-white ml-1">{criticalCount} issues</Badge>
+                <Badge className="bg-status-blocked-dot text-white ml-1">{criticalCount} issues</Badge>
               )}
             </Button>
             <Button
               variant="outline"
               onClick={onOpenReject}
               disabled={transitioning}
-              className="gap-2 text-red-600 border-red-200 hover:bg-red-50"
+              className="gap-2 text-status-blocked-fg border-status-blocked-line hover:bg-status-blocked-bg"
             >
               <XCircle className="h-4 w-4" />
               Reject
@@ -400,7 +400,7 @@ function LockExportPanel({ periodStatus, transitioning, onAdvance }: LockExportP
       <CardContent className="pt-5 pb-5">
         <div className="flex items-center gap-2 flex-wrap">
           {periodStatus === "director_approved" && (
-            <Button onClick={() => onAdvance("locked", "payroll_locked")} disabled={transitioning} className="gap-2 bg-orange-600 hover:bg-orange-700">
+            <Button onClick={() => onAdvance("locked", "payroll_locked")} disabled={transitioning} className="gap-2">
               {transitioning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
               Lock Payroll
             </Button>
@@ -428,7 +428,7 @@ function MarkPaidPanel({ periodStatus, transitioning, onAdvance }: MarkPaidPanel
   return (
     <Card>
       <CardContent className="pt-5 pb-5">
-        <Button onClick={() => onAdvance("paid", "payroll_marked_paid")} disabled={transitioning} className="gap-2 bg-emerald-600 hover:bg-emerald-700">
+        <Button onClick={() => onAdvance("paid", "payroll_marked_paid")} disabled={transitioning} className="gap-2">
           {transitioning ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
           Mark as Paid
         </Button>
@@ -443,7 +443,7 @@ function EmployeeDrawer({ row, onClose }: { row: PreviewRow; onClose: () => void
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <button type="button" className="absolute inset-0 bg-black/30" onClick={onClose} aria-label="Close" />
-      <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-background border-l border-border shadow-xl">
+      <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-background border-l border-border shadow-ds-3">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background px-5 py-4">
           <div>
             <h3 className="font-semibold">{row.full_name}</h3>
@@ -459,8 +459,8 @@ function EmployeeDrawer({ row, onClose }: { row: PreviewRow; onClose: () => void
           <div className="grid grid-cols-3 gap-3">
             {[
               { label: "Gross", value: fmt(row.totalEarnings), color: "text-foreground" },
-              { label: "Deductions", value: fmt(row.totalDeductions), color: "text-red-600" },
-              { label: "Net Pay", value: fmt(row.netSalary), color: "text-emerald-600" },
+              { label: "Deductions", value: fmt(row.totalDeductions), color: "text-status-blocked-fg" },
+              { label: "Net pay", value: fmt(row.netSalary), color: "text-status-ontrack-fg" },
             ].map((kpi) => (
               <div key={kpi.label} className="rounded-lg border border-border p-3 text-center">
                 <p className="text-[10px] text-muted-foreground">{kpi.label}</p>
@@ -471,17 +471,17 @@ function EmployeeDrawer({ row, onClose }: { row: PreviewRow; onClose: () => void
 
           {/* Attendance */}
           <section className="rounded-lg border border-border p-3">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1 mb-2">
+            <h4 className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em] flex items-center gap-1 mb-2">
               <Users className="h-3 w-3" /> Attendance
             </h4>
             <div className="grid grid-cols-3 gap-2 text-xs">
-              <div><p className="text-muted-foreground">Working Days</p><p className="font-semibold">{row.attendanceSummary.working}</p></div>
+              <div><p className="text-muted-foreground">Working days</p><p className="font-semibold">{row.attendanceSummary.working}</p></div>
               <div><p className="text-muted-foreground">Present</p><p className="font-semibold">{row.attendanceSummary.present}</p></div>
-              <div><p className="text-muted-foreground">Leave Days</p><p className="font-semibold">{row.attendanceSummary.leave}</p></div>
+              <div><p className="text-muted-foreground">Leave days</p><p className="font-semibold">{row.attendanceSummary.leave}</p></div>
             </div>
             {row.attendanceSummary.ot > 0 && (
               <div className="mt-2 text-xs">
-                <p className="text-muted-foreground">OT Hours</p>
+                <p className="text-muted-foreground">OT hours</p>
                 <p className="font-semibold">{row.attendanceSummary.ot.toFixed(1)} hrs</p>
               </div>
             )}
@@ -489,7 +489,7 @@ function EmployeeDrawer({ row, onClose }: { row: PreviewRow; onClose: () => void
 
           {/* Earnings */}
           <section className="rounded-lg border border-border p-3">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1 mb-2">
+            <h4 className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em] flex items-center gap-1 mb-2">
               <DollarSign className="h-3 w-3" /> Earnings
             </h4>
             <div className="space-y-1">
@@ -500,7 +500,7 @@ function EmployeeDrawer({ row, onClose }: { row: PreviewRow; onClose: () => void
                 </div>
               ))}
               <div className="flex justify-between text-xs font-bold border-t border-border pt-1 mt-1">
-                <span>Gross Total</span>
+                <span>Gross total</span>
                 <span className="tabular-nums">{fmt(row.totalEarnings)}</span>
               </div>
             </div>
@@ -508,80 +508,80 @@ function EmployeeDrawer({ row, onClose }: { row: PreviewRow; onClose: () => void
 
           {/* TOS Calculation */}
           <section className="rounded-lg border border-border p-3">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Tax on Salary (TOS)</h4>
+            <h4 className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em] mb-2">Tax on Salary (TOS)</h4>
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Residency</span>
                 <span className="capitalize font-medium">{row.taxResidency === "non_resident" ? "Non-Resident (flat 20%)" : "Resident"}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Gross Income</span>
+                <span className="text-muted-foreground">Gross income</span>
                 <span className="tabular-nums">{fmt(row.totalEarnings)}</span>
               </div>
               {row.taxReliefKHR > 0 && (
-                <div className="flex justify-between text-emerald-600">
-                  <span>Dependent Relief</span>
+                <div className="flex justify-between text-status-ontrack-fg">
+                  <span>Dependent relief</span>
                   <span className="tabular-nums">-{row.taxReliefKHR.toLocaleString()} KHR</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Taxable Income</span>
+                <span className="text-muted-foreground">Taxable income</span>
                 <span className="tabular-nums">{fmt(row.taxableIncome)}</span>
               </div>
               <div className="flex justify-between font-bold border-t border-border pt-1">
                 <span>TOS</span>
-                <span className="tabular-nums text-red-600">-{fmt(row.tos)}</span>
+                <span className="tabular-nums text-status-blocked-fg">-{fmt(row.tos)}</span>
               </div>
             </div>
           </section>
 
           {/* NSSF */}
           <section className="rounded-lg border border-border p-3">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">NSSF</h4>
+            <h4 className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em] mb-2">NSSF</h4>
             <div className="space-y-1 text-xs">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Employee Contribution</span>
-                <span className="tabular-nums text-red-600">-{fmt(row.nssfEE)}</span>
+                <span className="text-muted-foreground">Employee contribution</span>
+                <span className="tabular-nums text-status-blocked-fg">-{fmt(row.nssfEE)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Employer Contribution</span>
-                <span className="tabular-nums text-amber-600">{fmt(row.nssfER)}</span>
+                <span className="text-muted-foreground">Employer contribution</span>
+                <span className="tabular-nums text-status-atrisk-fg">{fmt(row.nssfER)}</span>
               </div>
             </div>
           </section>
 
           {/* Deductions */}
           <section className="rounded-lg border border-border p-3">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">All Deductions</h4>
+            <h4 className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em] mb-2">All deductions</h4>
             <div className="space-y-1">
               {row.deductionsBreakdown.map((d, i) => (
                 <div key={i} className="flex justify-between text-xs">
                   <span className="text-muted-foreground">{d.label}</span>
-                  <span className="tabular-nums text-red-600">-{fmt(d.amount)}</span>
+                  <span className="tabular-nums text-status-blocked-fg">-{fmt(d.amount)}</span>
                 </div>
               ))}
               <div className="flex justify-between text-xs font-bold border-t border-border pt-1">
-                <span>Total Deductions</span>
-                <span className="tabular-nums text-red-600">-{fmt(row.totalDeductions)}</span>
+                <span>Total deductions</span>
+                <span className="tabular-nums text-status-blocked-fg">-{fmt(row.totalDeductions)}</span>
               </div>
             </div>
           </section>
 
           {/* Net */}
-          <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 flex items-center justify-between">
-            <span className="text-sm font-semibold text-emerald-800">Net Salary</span>
-            <span className="text-lg font-bold text-emerald-700 tabular-nums">{fmt(row.netSalary)}</span>
+          <div className="rounded-lg bg-status-ontrack-bg border border-status-ontrack-line p-3 flex items-center justify-between">
+            <span className="text-sm font-semibold text-status-ontrack-fg">Net salary</span>
+            <span className="text-lg font-bold text-status-ontrack-fg tabular-nums">{fmt(row.netSalary)}</span>
           </div>
 
           {/* Validation issues for this employee */}
           {row.validationIssues.length > 0 && (
-            <section className="rounded-lg border border-amber-200 bg-amber-50/40 p-3">
-              <h4 className="text-xs font-semibold text-amber-700 mb-2 flex items-center gap-1">
+            <section className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg/40 p-3">
+              <h4 className="text-xs font-semibold text-status-atrisk-fg mb-2 flex items-center gap-1">
                 <AlertTriangle className="h-3 w-3" /> Issues ({row.validationIssues.length})
               </h4>
               <div className="space-y-1">
                 {row.validationIssues.map((issue, i) => (
-                  <p key={i} className={cn("text-xs", issue.severity === "critical" ? "text-red-700" : "text-amber-700")}>
+                  <p key={i} className={cn("text-xs", issue.severity === "critical" ? "text-status-blocked-fg" : "text-status-atrisk-fg")}>
                     {issue.severity === "critical" ? "⚠ " : "• "}{issue.message}
                   </p>
                 ))}
@@ -912,8 +912,8 @@ function RunPayrollInner() {
       if (otEarnings > 0) earningsBreakdown.push({ label: "Overtime", amount: Math.round(otEarnings * 100) / 100 });
 
       const deductionsBreakdown = [
-        ...(tos > 0 ? [{ label: "Tax on Salary (TOS)", amount: tos }] : []),
-        ...(nssfEE > 0 ? [{ label: "NSSF Employee", amount: nssfEE }] : []),
+        ...(tos > 0 ? [{ label: "Tax on salary (TOS)", amount: tos }] : []),
+        ...(nssfEE > 0 ? [{ label: "NSSF employee", amount: nssfEE }] : []),
         ...(deductionUSD > 0 ? [{ label: "Unpaid leave / absence", amount: Math.round(deductionUSD * 100) / 100 }] : []),
         ...empStructure
           .filter((s: { payroll_component_types: { category: string; is_system: boolean } }) => s.payroll_component_types?.category === "deduction" && !s.payroll_component_types?.is_system)
@@ -1108,12 +1108,12 @@ function RunPayrollInner() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Run Payroll</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Run payroll</h2>
           <p className="text-muted-foreground text-sm">Calculate and process monthly salary</p>
         </div>
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard/hr/payroll/runs"><ChevronLeft className="h-4 w-4 mr-1" />All Runs</Link>
+            <Link href="/dashboard/hr/payroll/runs"><ChevronLeft className="h-4 w-4 mr-1" />All runs</Link>
           </Button>
         </div>
       </div>
@@ -1121,10 +1121,10 @@ function RunPayrollInner() {
       {periods.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center space-y-3">
-            <AlertCircle className="h-8 w-8 mx-auto text-amber-500" />
+            <AlertCircle className="h-8 w-8 mx-auto text-status-atrisk-fg" />
             <p className="text-sm text-muted-foreground">No open periods available. Create a period first.</p>
             <Button asChild size="sm" variant="outline">
-              <Link href="/dashboard/hr/payroll/periods">Create Period</Link>
+              <Link href="/dashboard/hr/payroll/periods">Create period</Link>
             </Button>
           </CardContent>
         </Card>
@@ -1135,7 +1135,7 @@ function RunPayrollInner() {
             <CardContent className="pt-5 pb-5 space-y-4">
               <div className="flex items-end gap-4 flex-wrap">
                 <div className="flex-1 min-w-48">
-                  <label className="text-xs font-medium text-muted-foreground block mb-1.5">Payroll Period</label>
+                  <label className="text-xs font-medium text-muted-foreground block mb-1.5">Payroll period</label>
                   <select
                     value={selectedPeriodId}
                     onChange={(e) => onPeriodChange(e.target.value)}
@@ -1150,7 +1150,7 @@ function RunPayrollInner() {
                 </div>
                 {selectedPeriod && (
                   <div className="flex items-center gap-2">
-                    <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium capitalize", STATUS_COLORS[periodStatus] ?? "bg-gray-100 text-gray-600")}>
+                    <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium capitalize", STATUS_COLORS[periodStatus] ?? "bg-surface-sunken text-text-body")}>
                       {periodStatus.replace(/_/g, " ")}
                     </span>
                     <span className="text-xs text-muted-foreground">
@@ -1214,9 +1214,9 @@ function RunPayrollInner() {
                   Payroll Entries — {preview.length} employees
                 </CardTitle>
                 <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                  <span>Net: <span className="font-semibold text-emerald-600">{fmt(preview.reduce((s, r) => s + r.netSalary, 0))}</span></span>
-                  <span>TOS: <span className="font-semibold text-red-600">{fmt(preview.reduce((s, r) => s + r.tos, 0))}</span></span>
-                  <span>NSSF EE: <span className="font-semibold text-red-600">{fmt(preview.reduce((s, r) => s + r.nssfEE, 0))}</span></span>
+                  <span>Net: <span className="font-semibold text-status-ontrack-fg">{fmt(preview.reduce((s, r) => s + r.netSalary, 0))}</span></span>
+                  <span>TOS: <span className="font-semibold text-status-blocked-fg">{fmt(preview.reduce((s, r) => s + r.tos, 0))}</span></span>
+                  <span>NSSF EE: <span className="font-semibold text-status-blocked-fg">{fmt(preview.reduce((s, r) => s + r.nssfEE, 0))}</span></span>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
@@ -1230,7 +1230,7 @@ function RunPayrollInner() {
                         <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">TOS</th>
                         <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">NSSF EE</th>
                         <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">NSSF ER</th>
-                        <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">Net Pay</th>
+                        <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">Net pay</th>
                         <th className="px-4 py-2.5 text-center font-medium text-muted-foreground">Issues</th>
                         <th className="px-4 py-2.5" />
                       </tr>
@@ -1247,31 +1247,31 @@ function RunPayrollInner() {
                             <p className="text-xs text-muted-foreground capitalize">{r.department}</p>
                           </td>
                           <td className="px-4 py-3 text-right tabular-nums">{fmt(r.totalEarnings)}</td>
-                          <td className="px-4 py-3 text-right tabular-nums text-blue-600">
+                          <td className="px-4 py-3 text-right tabular-nums text-text-link">
                             {r.otEarnings > 0 ? fmt(r.otEarnings) : "—"}
                           </td>
-                          <td className="px-4 py-3 text-right tabular-nums text-red-600">
+                          <td className="px-4 py-3 text-right tabular-nums text-status-blocked-fg">
                             {r.tos > 0 ? `-${fmt(r.tos)}` : "—"}
                           </td>
-                          <td className="px-4 py-3 text-right tabular-nums text-red-600">
+                          <td className="px-4 py-3 text-right tabular-nums text-status-blocked-fg">
                             {r.nssfEE > 0 ? `-${fmt(r.nssfEE)}` : "—"}
                           </td>
-                          <td className="px-4 py-3 text-right tabular-nums text-amber-600">
+                          <td className="px-4 py-3 text-right tabular-nums text-status-atrisk-fg">
                             {r.nssfER > 0 ? fmt(r.nssfER) : "—"}
                           </td>
-                          <td className="px-4 py-3 text-right tabular-nums font-semibold text-emerald-600">
+                          <td className="px-4 py-3 text-right tabular-nums font-semibold text-status-ontrack-fg">
                             {fmt(r.netSalary)}
                           </td>
                           <td className="px-4 py-3 text-center">
                             {r.validationIssues.length > 0 ? (
                               <span className={cn("inline-flex items-center gap-1 text-xs font-medium",
-                                r.validationIssues.some((i) => i.severity === "critical") ? "text-red-600" : "text-amber-600"
+                                r.validationIssues.some((i) => i.severity === "critical") ? "text-status-blocked-fg" : "text-status-atrisk-fg"
                               )}>
                                 <AlertTriangle className="h-3.5 w-3.5" />
                                 {r.validationIssues.length}
                               </span>
                             ) : (
-                              <CheckCircle2 className="h-4 w-4 text-emerald-500 mx-auto" />
+                              <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg mx-auto" />
                             )}
                           </td>
                           <td className="px-4 py-3 text-right">
@@ -1284,13 +1284,13 @@ function RunPayrollInner() {
                       <tr className="border-t-2 border-border bg-muted/30 font-semibold">
                         <td className="px-4 py-2.5 text-sm">Total ({preview.length})</td>
                         <td className="px-4 py-2.5 text-right tabular-nums">{fmt(preview.reduce((s, r) => s + r.totalEarnings, 0))}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums text-blue-600">{fmt(preview.reduce((s, r) => s + r.otEarnings, 0))}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums text-red-600">-{fmt(preview.reduce((s, r) => s + r.tos, 0))}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums text-red-600">-{fmt(preview.reduce((s, r) => s + r.nssfEE, 0))}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums text-amber-600">{fmt(preview.reduce((s, r) => s + r.nssfER, 0))}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums text-emerald-600">{fmt(preview.reduce((s, r) => s + r.netSalary, 0))}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-text-link">{fmt(preview.reduce((s, r) => s + r.otEarnings, 0))}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">-{fmt(preview.reduce((s, r) => s + r.tos, 0))}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">-{fmt(preview.reduce((s, r) => s + r.nssfEE, 0))}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-status-atrisk-fg">{fmt(preview.reduce((s, r) => s + r.nssfER, 0))}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-status-ontrack-fg">{fmt(preview.reduce((s, r) => s + r.netSalary, 0))}</td>
                         <td className="px-4 py-2.5 text-center text-xs text-muted-foreground">
-                          {criticalCount > 0 ? <span className="text-red-600">{criticalCount} critical</span> : "✓ All clear"}
+                          {criticalCount > 0 ? <span className="text-status-blocked-fg">{criticalCount} critical</span> : "✓ All clear"}
                         </td>
                         <td />
                       </tr>
@@ -1303,15 +1303,15 @@ function RunPayrollInner() {
 
           {/* Read-only message once past the Calculate step and nothing is loaded in this session */}
           {stepKey !== "calculate" && preview.length === 0 && (
-            <Card className="border-orange-200 bg-orange-50/20">
+            <Card className="border-status-atrisk-line bg-status-atrisk-bg/20">
               <CardContent className="py-8 text-center">
-                <Lock className="h-8 w-8 mx-auto text-orange-500 mb-2" />
+                <Lock className="h-8 w-8 mx-auto text-status-atrisk-fg mb-2" />
                 <p className="text-sm text-muted-foreground">
                   This payroll is <strong>{periodStatus.replace(/_/g, " ")}</strong> and cannot be recalculated.
                 </p>
                 <Button asChild size="sm" variant="outline" className="mt-3">
                   <Link href={`/dashboard/hr/payroll?period=${selectedPeriod?.id}`}>
-                    View Payroll Dashboard
+                    View payroll dashboard
                   </Link>
                 </Button>
               </CardContent>

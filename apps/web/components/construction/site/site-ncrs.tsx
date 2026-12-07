@@ -35,18 +35,18 @@ const SEVERITY_CONFIG: Record<
 > = {
   minor: {
     label: "Minor",
-    badge: "bg-blue-50 text-blue-700 border-blue-200",
-    dot: "bg-blue-500",
+    badge: "bg-surface-info-soft text-tone-info-fg border-status-complete-line",
+    dot: "bg-blueprint-50",
   },
   major: {
     label: "Major",
-    badge: "bg-amber-50 text-amber-700 border-amber-200",
-    dot: "bg-amber-500",
+    badge: "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line",
+    dot: "bg-status-atrisk-dot",
   },
   critical: {
     label: "Critical",
-    badge: "bg-rose-50 text-rose-700 border-rose-200",
-    dot: "bg-rose-500",
+    badge: "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line",
+    dot: "bg-status-blocked-dot",
   },
 };
 
@@ -54,19 +54,19 @@ const STATUS_CONFIG: Record<
   string,
   { label: string; badge: string }
 > = {
-  open: { label: "Open", badge: "bg-rose-50 text-rose-700 border-rose-200" },
-  corrective_action: { label: "Corrective Action", badge: "bg-amber-50 text-amber-700 border-amber-200" },
-  reinspection: { label: "Re-inspection", badge: "bg-purple-50 text-purple-700 border-purple-200" },
-  closed: { label: "Closed", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  voided: { label: "Voided", badge: "bg-slate-100 text-slate-500 border-slate-200" },
+  open: { label: "Open", badge: "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line" },
+  corrective_action: { label: "Corrective action", badge: "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line" },
+  reinspection: { label: "Re-inspection", badge: "bg-status-live-bg text-status-live-fg border-status-live-line" },
+  closed: { label: "Closed", badge: "bg-status-complete-bg text-status-complete-fg border-status-complete-line" },
+  voided: { label: "Voided", badge: "bg-status-draft-bg text-status-draft-fg border-status-draft-line" },
 };
 
 const BACK_CHARGE_CATEGORIES = [
-  { value: "defect_rectification", label: "Defect Rectification (Rework)" },
-  { value: "damage", label: "Damage to Site Works / Materials" },
-  { value: "extra_service", label: "Main Contractor Cleanup / Equipment Supply" },
-  { value: "penalty", label: "Contractual Non-Compliance Penalty" },
-  { value: "other", label: "Other Remedial Expense" },
+  { value: "defect_rectification", label: "Defect rectification (rework)" },
+  { value: "damage", label: "Damage to site works / materials" },
+  { value: "extra_service", label: "Main contractor cleanup / equipment supply" },
+  { value: "penalty", label: "Contractual non-compliance penalty" },
+  { value: "other", label: "Other remedial expense" },
 ];
 
 interface NcrRow {
@@ -279,7 +279,7 @@ export function SiteNcrs() {
             raised_at: new Date().toISOString(),
           });
         if (error) throw error;
-        toast.success("Non-Conformance Report (NCR) created");
+        toast.success("Non-conformance report (NCR) created");
       }
 
       setShowForm(false);
@@ -330,9 +330,9 @@ export function SiteNcrs() {
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+            className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
           >
-            <option value="all">All Severities</option>
+            <option value="all">All severities</option>
             {Object.keys(SEVERITY_CONFIG).map((s) => (
               <option key={s} value={s}>
                 {SEVERITY_CONFIG[s].label}
@@ -343,7 +343,7 @@ export function SiteNcrs() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+            className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
           >
             <option value="all">All Statuses ({rows.length})</option>
             {Object.keys(STATUS_CONFIG).map((s) => (
@@ -381,12 +381,12 @@ export function SiteNcrs() {
 
       {/* Form Card */}
       {showForm && (
-        <Card className="border-rose-200 bg-card shadow-sm">
+        <Card className="border-status-blocked-line bg-card shadow-ds-1">
           <CardContent className="pt-5">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="flex items-center justify-between border-b pb-3">
                 <div className="flex items-center gap-2">
-                  <ShieldAlert className="h-4 w-4 text-rose-600" />
+                  <ShieldAlert className="h-4 w-4 text-status-blocked-fg" />
                   <h3 className="text-sm font-semibold">
                     {editing ? `Edit ${editing.ncr_number}` : "Issue Non-Conformance Report (NCR)"}
                   </h3>
@@ -400,7 +400,7 @@ export function SiteNcrs() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">NCR Number *</Label>
+                  <Label className="text-xs font-semibold">NCR number *</Label>
                   <Input
                     value={ncrNumber}
                     onChange={(e) => setNcrNumber(e.target.value)}
@@ -413,7 +413,7 @@ export function SiteNcrs() {
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">Severity</Label>
                   <select
-                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                     value={severity}
                     onChange={(e) => setSeverity(e.target.value as "minor" | "major" | "critical")}
                   >
@@ -426,10 +426,10 @@ export function SiteNcrs() {
                 </div>
 
                 <div className="col-span-full space-y-1">
-                  <Label className="text-xs font-semibold">Non-Conformance Description *</Label>
+                  <Label className="text-xs font-semibold">Non-conformance description *</Label>
                   <textarea
                     rows={3}
-                    className="w-full rounded-md border border-input bg-background p-2.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background p-2.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                     placeholder="Describe specific defect, deviation from approved drawings, or failed test specification..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -438,7 +438,7 @@ export function SiteNcrs() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Responsible Subcontractor / Trade</Label>
+                  <Label className="text-xs">Responsible subcontractor / trade</Label>
                   <Input
                     value={responsibleParty}
                     onChange={(e) => setResponsibleParty(e.target.value)}
@@ -448,7 +448,7 @@ export function SiteNcrs() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Rectification Due Date</Label>
+                  <Label className="text-xs">Rectification due date</Label>
                   <Input
                     type="date"
                     value={dueDate}
@@ -460,7 +460,7 @@ export function SiteNcrs() {
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">Status</Label>
                   <select
-                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
                   >
@@ -473,7 +473,7 @@ export function SiteNcrs() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Closure Comment / Verification Note</Label>
+                  <Label className="text-xs">Closure comment / verification note</Label>
                   <Input
                     value={closureComment}
                     onChange={(e) => setClosureComment(e.target.value)}
@@ -513,16 +513,16 @@ export function SiteNcrs() {
       )}
 
       {/* NCRs Table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
+      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-ds-1">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead>
-              <tr className="border-b border-border bg-muted/40 font-semibold text-muted-foreground uppercase tracking-wider text-[11px]">
+              <tr className="border-b border-border bg-muted/40 font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r text-[11px]">
                 <th className="px-4 py-3">NCR #</th>
                 <th className="px-4 py-3">Description</th>
                 <th className="px-4 py-3">Severity</th>
-                <th className="px-4 py-3">Responsible Subcontractor</th>
-                <th className="px-4 py-3">Due Date</th>
+                <th className="px-4 py-3">Responsible subcontractor</th>
+                <th className="px-4 py-3">Due date</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -531,12 +531,12 @@ export function SiteNcrs() {
               {filtered.map((r) => {
                 const sev = SEVERITY_CONFIG[r.severity] || {
                   label: r.severity,
-                  badge: "bg-slate-100 text-slate-700 border-slate-200",
-                  dot: "bg-slate-500",
+                  badge: "bg-surface-sunken text-text-body border-line-hairline",
+                  dot: "bg-graphite-50",
                 };
                 const stat = STATUS_CONFIG[r.status] || {
                   label: r.status,
-                  badge: "bg-slate-100 text-slate-700 border-slate-200",
+                  badge: "bg-surface-sunken text-text-body border-line-hairline",
                 };
                 return (
                   <tr key={r.id} className="hover:bg-muted/30 transition-colors">
@@ -548,7 +548,7 @@ export function SiteNcrs() {
                         {r.description}
                       </p>
                       {r.closure_comment && (
-                        <p className="text-[11px] text-emerald-600 mt-0.5 truncate">
+                        <p className="text-[11px] text-status-ontrack-fg mt-0.5 truncate">
                           Closed: {r.closure_comment}
                         </p>
                       )}
@@ -594,10 +594,10 @@ export function SiteNcrs() {
                             variant="outline"
                             size="sm"
                             onClick={() => openBackCharge(r)}
-                            title="Issue Subcontractor Back-Charge Ticket"
-                            className="h-7 px-2 text-[10px] font-semibold text-rose-700 border-rose-200 hover:bg-rose-50 gap-1"
+                            title="Issue subcontractor back-charge ticket"
+                            className="h-7 px-2 text-[10px] font-semibold text-status-blocked-fg border-status-blocked-line hover:bg-status-blocked-bg gap-1"
                           >
-                            <DollarSign className="h-3 w-3 text-rose-600" /> Back-Charge
+                            <DollarSign className="h-3 w-3 text-status-blocked-fg" /> Back-Charge
                           </Button>
                         )}
                         <Button
@@ -619,7 +619,7 @@ export function SiteNcrs() {
 
         {!filtered.length && (
           <div className="py-12 text-center text-sm text-muted-foreground">
-            <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500/40 mb-2" />
+            <CheckCircle2 className="mx-auto h-8 w-8 text-status-ontrack-fg/40 mb-2" />
             <p className="font-medium text-foreground">No non-conformance reports recorded</p>
             <p className="text-xs text-muted-foreground mt-1">
               All quality inspections are adhering to project specifications.
@@ -635,15 +635,15 @@ export function SiteNcrs() {
           onClick={() => setBackChargeNcr(null)}
         >
           <div
-            className="relative w-full max-w-lg rounded-xl bg-card border border-border shadow-2xl p-6"
+            className="relative w-full max-w-lg rounded-xl bg-card border border-border shadow-ds-overlay p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b pb-3 mb-4">
               <div className="flex items-center gap-2">
-                <Receipt className="h-5 w-5 text-rose-600" />
+                <Receipt className="h-5 w-5 text-status-blocked-fg" />
                 <div>
                   <h3 className="text-sm font-bold text-foreground">
-                    Issue Subcontractor Back-Charge Ticket
+                    Issue subcontractor back-charge ticket
                   </h3>
                   <p className="text-xs text-muted-foreground">
                     Direct remedial cost recovery against {backChargeNcr.ncr_number}
@@ -661,11 +661,11 @@ export function SiteNcrs() {
 
             <form onSubmit={handleCreateBackCharge} className="space-y-4">
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Subcontractor Contract *</Label>
+                <Label className="text-xs font-semibold">Subcontractor contract *</Label>
                 <select
                   value={bcSubcontractId}
                   onChange={(e) => setBcSubcontractId(e.target.value)}
-                  className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                   required
                 >
                   <option value="">(Select Trade Subcontract)</option>
@@ -697,18 +697,18 @@ export function SiteNcrs() {
                     placeholder="e.g. 1500.00"
                     value={bcAmount}
                     onChange={(e) => setBcAmount(e.target.value)}
-                    className="text-xs font-mono font-bold text-rose-600"
+                    className="text-xs font-mono font-bold text-status-blocked-fg"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Back-Charge Category</Label>
+                <Label className="text-xs font-semibold">Back-charge category</Label>
                 <select
                   value={bcCategory}
                   onChange={(e) => setBcCategory(e.target.value)}
-                  className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                 >
                   {BACK_CHARGE_CATEGORIES.map((c) => (
                     <option key={c.value} value={c.value}>
@@ -724,7 +724,7 @@ export function SiteNcrs() {
                   rows={2}
                   value={bcDescription}
                   onChange={(e) => setBcDescription(e.target.value)}
-                  className="w-full rounded-md border border-input bg-background p-2.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  className="w-full rounded-md border border-input bg-background p-2.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                   required
                 />
               </div>
@@ -738,8 +738,8 @@ export function SiteNcrs() {
                 />
               </div>
 
-              <div className="rounded-lg bg-rose-50/70 border border-rose-200 p-2.5 text-[11px] text-rose-800">
-                This ticket will immediately appear in the <strong>Quantity Surveying</strong> Subcontractor Payment register to deduct from the subcontractor&apos;s upcoming progress claim (IPC).
+              <div className="rounded-lg bg-status-blocked-bg/70 border border-status-blocked-line p-2.5 text-[11px] text-status-blocked-fg">
+                This ticket will immediately appear in the <strong>Quantity surveying</strong> Subcontractor Payment register to deduct from the subcontractor&apos;s upcoming progress claim (IPC).
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t">
@@ -751,11 +751,11 @@ export function SiteNcrs() {
                 >
                   Cancel
                 </Button>
-                <Button
+                <Button variant="destructive"
                   type="submit"
                   size="sm"
                   disabled={savingBc}
-                  className="bg-rose-600 hover:bg-rose-700 text-white"
+                  
                 >
                   {savingBc ? (
                     <>

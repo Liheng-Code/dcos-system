@@ -73,13 +73,13 @@ export function PlanPrintDialog({
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <Printer className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold leading-tight">Print / Export PDF</h2>
+            <h2 className="text-sm font-bold leading-tight">Print / export PDF</h2>
             <p className="text-[11px] text-white/70">Paginated programme printout for client or record submission</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-md p-1 text-white/70 hover:bg-white/10">
@@ -167,7 +167,7 @@ export function PlanPrintDialog({
               </div>
             )}
             {customRangeInvalid && (
-              <p className="mt-1 text-[11px] text-red-600">Pick a start and finish date, with start before finish.</p>
+              <p className="mt-1 text-[11px] text-status-blocked-fg">Pick a start and finish date, with start before finish.</p>
             )}
           </div>
 
@@ -212,7 +212,7 @@ export function PlanPrintDialog({
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             <Printer className="h-3.5 w-3.5" />
-            Print / Save as PDF
+            Print / save as PDF
           </button>
         </div>
       </div>

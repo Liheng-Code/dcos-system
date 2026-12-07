@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 import { ListChecks, Loader2 } from "lucide-react";
 
 const TABS = [
-  { key: "library", label: "Template Library" },
-  { key: "apply", label: "Apply to Activities" },
+  { key: "library", label: "Template library" },
+  { key: "apply", label: "Apply to activities" },
 ] as const;
 
 function ActivityStepTemplatesPageContent() {
@@ -21,7 +21,7 @@ function ActivityStepTemplatesPageContent() {
 
   return (
     <PlanPageShell
-      title="Activity Step Templates"
+      title="Activity step templates"
       description="Reusable, weighted step breakdowns (e.g. Blockwork, Plastering). Apply them to a project's activities to roll up % Complete and spread each activity's duration over its steps"
       icon={ListChecks}
       contentClassName="flex min-h-0 flex-1 flex-col overflow-hidden p-0"

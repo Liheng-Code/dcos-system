@@ -225,9 +225,9 @@ export function ControlRoom({
 
   if (error) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-red-200 bg-red-50/50 py-16 text-center">
-        <AlertTriangle className="h-6 w-6 text-red-500" />
-        <p className="text-sm text-red-700">{error}</p>
+      <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-status-blocked-line bg-status-blocked-bg/50 py-16 text-center">
+        <AlertTriangle className="h-6 w-6 text-status-blocked-fg" />
+        <p className="text-sm text-status-blocked-fg">{error}</p>
         <Button variant="outline" size="sm" onClick={load}>
           <RefreshCw className="mr-2 h-3.5 w-3.5" /> Retry
         </Button>

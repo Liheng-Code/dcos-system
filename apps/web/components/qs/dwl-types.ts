@@ -24,7 +24,7 @@ export const DWL_CATEGORIES: { value: DwlCategory; label: string; codePrefix: st
 export const DWL_SOURCE_TYPES: { value: DwlSourceType; label: string }[] = [
   { value: "quotation", label: "Quotation" },
   { value: "purchase", label: "Purchase (actual)" },
-  { value: "market_survey", label: "Market Survey" },
+  { value: "market_survey", label: "Market survey" },
   { value: "estimate", label: "Estimate" },
 ];
 
@@ -1078,6 +1078,8 @@ export interface DwlSupplierRow {
   notes: string | null;
   updated_at: string | null;
   materials_linked: number;
+  /** The Procurement supplier (party master) this company is (ADR-QS-001 D1). */
+  procurement_supplier_id?: string | null;
 }
 
 // public.dwl_subcon_attributes row (1:1 companion to dwl_resources,

@@ -231,14 +231,14 @@ export function DwlMaterialPriceDialog({
         <div className="space-y-3">
           {resourceId == null && (
             <div className="space-y-1">
-              <Label>Material Master *</Label>
+              <Label>Material master *</Label>
               {pickedResource ? (
                 <div className="flex flex-col gap-1 rounded-lg border border-input px-2.5 py-2 text-sm">
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-mono text-xs font-medium">{pickedResource.code}</span>
                     <button
                       type="button"
-                      className="shrink-0 text-xs text-blue-600 hover:underline"
+                      className="shrink-0 text-xs text-text-link hover:underline"
                       onClick={() => setPickedResource(null)}
                     >
                       Change
@@ -297,7 +297,7 @@ export function DwlMaterialPriceDialog({
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1">
-              <Label>Source Type *</Label>
+              <Label>Source type *</Label>
               <select value={form.source_type}
                 onChange={(e) => set("source_type", e.target.value as DwlSourceType)}
                 className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm">
@@ -308,7 +308,7 @@ export function DwlMaterialPriceDialog({
               <Label>Supplier</Label>
               <select value={form.supplier_id} onChange={(e) => set("supplier_id", e.target.value)}
                 className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm">
-                <option value="">— None —</option>
+                <option value="">— none —</option>
                 {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 <option value={NEW_SUPPLIER_VALUE}>+ Add new supplier…</option>
               </select>
@@ -317,14 +317,14 @@ export function DwlMaterialPriceDialog({
 
           {form.supplier_id === NEW_SUPPLIER_VALUE && (
             <div className="space-y-1">
-              <Label>New Supplier Name *</Label>
+              <Label>New supplier name *</Label>
               <Input value={form.new_supplier_name} onChange={(e) => set("new_supplier_name", e.target.value)} />
             </div>
           )}
 
           <div className="grid grid-cols-4 gap-3">
             <div className="space-y-1">
-              <Label>Basic Unit Price * <span className="text-muted-foreground">/{effectiveResourceUnit}</span></Label>
+              <Label>Basic unit price * <span className="text-muted-foreground">/{effectiveResourceUnit}</span></Label>
               <Input inputMode="decimal" value={form.unit_price} onChange={(e) => set("unit_price", e.target.value)} />
             </div>
             <div className="space-y-1">
@@ -374,15 +374,15 @@ export function DwlMaterialPriceDialog({
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1">
-              <Label>Effective Date *</Label>
+              <Label>Effective date *</Label>
               <Input type="date" value={form.valid_from} onChange={(e) => set("valid_from", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Quote Valid Until</Label>
+              <Label>Quote valid until</Label>
               <Input type="date" value={form.quote_valid_until} onChange={(e) => set("quote_valid_until", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Quotation Date</Label>
+              <Label>Quotation date</Label>
               <Input type="date" value={form.quotation_date} onChange={(e) => set("quotation_date", e.target.value)} />
             </div>
             <div className="space-y-1">
@@ -390,7 +390,7 @@ export function DwlMaterialPriceDialog({
               <Input value={form.quotation_ref} onChange={(e) => set("quotation_ref", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Project Code</Label>
+              <Label>Project code</Label>
               <Input value={form.project_code} onChange={(e) => set("project_code", e.target.value)} />
             </div>
             <div className="space-y-1">
@@ -406,7 +406,7 @@ export function DwlMaterialPriceDialog({
               <Input value={form.delivery_terms} onChange={(e) => set("delivery_terms", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Source Document</Label>
+              <Label>Source document</Label>
               <Input value={form.source_document} onChange={(e) => set("source_document", e.target.value)} />
             </div>
           </div>

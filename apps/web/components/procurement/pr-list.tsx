@@ -23,21 +23,21 @@ interface PR {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-500/10 text-gray-500 border-gray-200",
-  submitted: "bg-blue-500/10 text-blue-600 border-blue-200",
-  under_budget_review: "bg-amber-500/10 text-amber-600 border-amber-200",
-  approved: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  returned: "bg-orange-500/10 text-orange-600 border-orange-200",
-  rejected: "bg-red-500/10 text-red-600 border-red-200",
-  closed: "bg-slate-500/10 text-slate-600 border-slate-200",
-  cancelled: "bg-gray-500/10 text-gray-500 border-gray-200",
+  draft: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  submitted: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  under_budget_review: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  returned: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  rejected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  closed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+  cancelled: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  normal: "bg-gray-100 text-gray-600",
-  high: "bg-amber-100 text-amber-600",
-  urgent: "bg-red-100 text-red-600",
-  emergency: "bg-red-100 text-red-600",
+  normal: "bg-surface-sunken text-text-body",
+  high: "bg-status-atrisk-bg text-status-atrisk-fg",
+  urgent: "bg-status-blocked-bg text-status-blocked-fg",
+  emergency: "bg-status-blocked-bg text-status-blocked-fg",
 };
 
 export function PRList() {
@@ -123,10 +123,10 @@ export function PRList() {
             <Input className="pl-9" placeholder="Search PRs..." value={search} onChange={e => setSearch(e.target.value)} />
           </div>
           <select className="flex h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-            <option value="">All Statuses</option>
+            <option value="">All statuses</option>
             <option value="draft">Draft</option>
             <option value="submitted">Submitted</option>
-            <option value="under_budget_review">Budget Review</option>
+            <option value="under_budget_review">Budget review</option>
             <option value="approved">Approved</option>
             <option value="returned">Returned</option>
             <option value="rejected">Rejected</option>
@@ -137,7 +137,7 @@ export function PRList() {
         <div className="flex items-center gap-2">
           {selected.size > 0 && (
             <>
-              <Button size="sm" variant="outline" className="text-slate-600" onClick={bulkClose} disabled={bulkLoading === "close"}>
+              <Button size="sm" variant="outline" className="text-text-body" onClick={bulkClose} disabled={bulkLoading === "close"}>
                 {bulkLoading === "close" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <XCircle className="h-4 w-4 mr-1" />}
                 Close ({selected.size})
               </Button>

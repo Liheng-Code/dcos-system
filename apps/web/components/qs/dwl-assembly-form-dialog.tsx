@@ -168,7 +168,7 @@ export function DwlAssemblyFormDialog({
               {errors.code && <p className="text-xs text-destructive">{errors.code.message}</p>}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="element_group">Element Group *</Label>
+              <Label htmlFor="element_group">Element group *</Label>
               <Input id="element_group" placeholder="wall / slab / roof / door / finish…" {...register("element_group")} />
               {errors.element_group && (
                 <p className="text-xs text-destructive">{errors.element_group.message}</p>
@@ -205,7 +205,7 @@ export function DwlAssemblyFormDialog({
               {errors.unit && <p className="text-xs text-destructive">{errors.unit.message}</p>}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="measurement_rule">Measurement Rule *</Label>
+              <Label htmlFor="measurement_rule">Measurement rule *</Label>
               <Input id="measurement_rule" placeholder="Net area, openings deducted" {...register("measurement_rule")} />
               {errors.measurement_rule && (
                 <p className="text-xs text-destructive">{errors.measurement_rule.message}</p>

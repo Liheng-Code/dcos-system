@@ -12,7 +12,7 @@ export function AuditHistoryTab({ c }: { c: LoadedEmployeeDetail }) {
     <TabsContent value="audit" className="mt-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-semibold">User Management Audit Log</CardTitle>
+          <CardTitle className="text-sm font-semibold">User management audit log</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {auditLogs.length === 0 ? (
@@ -69,7 +69,7 @@ export function AuditHistoryTab({ c }: { c: LoadedEmployeeDetail }) {
       </Card>
       <Card className="mt-4">
         <CardHeader>
-          <CardTitle className="text-sm font-semibold">Employee Master HR History</CardTitle>
+          <CardTitle className="text-sm font-semibold">Employee master HR history</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {hrHistoryLogs.length === 0 ? (

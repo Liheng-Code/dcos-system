@@ -13,7 +13,7 @@ export function PayslipsTab({ c }: { c: LoadedEmployeeDetail }) {
     <TabsContent value="payslips" className="mt-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-semibold">Payslip History</CardTitle>
+          <CardTitle className="text-sm font-semibold">Payslip history</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {payslips.length === 0 ? (
@@ -25,7 +25,7 @@ export function PayslipsTab({ c }: { c: LoadedEmployeeDetail }) {
                   <th className="px-4 py-2.5 text-left font-medium">Period</th>
                   <th className="px-4 py-2.5 text-right font-medium">Gross</th>
                   <th className="px-4 py-2.5 text-right font-medium">Deductions</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Net Pay</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Net pay</th>
                   <th className="px-4 py-2.5 text-center font-medium">Status</th>
                   <th className="px-4 py-2.5" />
                 </tr>
@@ -35,10 +35,10 @@ export function PayslipsTab({ c }: { c: LoadedEmployeeDetail }) {
                   <tr key={ps.id} className="hover:bg-muted/20">
                     <td className="px-4 py-3 font-medium">{ps.period}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{fmtMoney(ps.gross)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-red-600">-{fmtMoney(ps.deductions)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums font-semibold text-emerald-600">{fmtMoney(ps.net)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-status-blocked-fg">-{fmtMoney(ps.deductions)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums font-semibold text-status-ontrack-fg">{fmtMoney(ps.net)}</td>
                     <td className="px-4 py-3 text-center">
-                      <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium capitalize", PAYROLL_STATUS[ps.status] ?? "bg-gray-100 text-gray-600")}>
+                      <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium capitalize", PAYROLL_STATUS[ps.status] ?? "bg-surface-sunken text-text-body")}>
                         {ps.status}
                       </span>
                     </td>

@@ -115,15 +115,15 @@ export default function OTApprovalsPage() {
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h1 className="text-2xl font-bold tracking-tight">OT Approvals</h1>
+        <h1 className="text-2xl font-bold tracking-tight">OT approvals</h1>
         <p className="text-muted-foreground">Review and respond to pending overtime requests</p>
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-lg">Pending Approvals</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg">Pending approvals</CardTitle></CardHeader>
         <CardContent>
           {errorMessage ? (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="rounded-lg border border-status-blocked-line bg-status-blocked-bg px-4 py-3 text-sm text-status-blocked-fg">
               {errorMessage}
             </div>
           ) : null}
@@ -183,7 +183,7 @@ export default function OTApprovalsPage() {
                           variant="outline"
                           onClick={() => setRejectId(req.id)}
                           disabled={actionId === req.id}
-                          className="gap-1 text-red-600 border-red-200 hover:bg-red-50"
+                          className="gap-1 text-status-blocked-fg border-status-blocked-line hover:bg-status-blocked-bg"
                         >
                           <XCircle className="h-4 w-4" />Reject
                         </Button>

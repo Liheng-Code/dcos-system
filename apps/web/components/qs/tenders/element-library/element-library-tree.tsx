@@ -68,22 +68,22 @@ export default function ElementLibraryTree({
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="bg-muted/30">
-                          <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                          <th className="font-mono px-3 py-2 text-left text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
                             Sub Section
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                            Sub Element
+                          <th className="font-mono px-3 py-2 text-left text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
+                            Sub element
                           </th>
-                          <th className="w-[70px] px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                          <th className="font-mono w-[70px] px-3 py-2 text-left text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
                             Unit
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                          <th className="font-mono px-3 py-2 text-left text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
                             Budget Code
                           </th>
-                          <th className="w-[140px] px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                          <th className="font-mono w-[140px] px-3 py-2 text-left text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
                             Descriptions
                           </th>
-                          <th className="w-[90px] px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                          <th className="font-mono w-[90px] px-3 py-2 text-left text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
                             Active
                           </th>
                         </tr>
@@ -97,7 +97,7 @@ export default function ElementLibraryTree({
                               key={r.id}
                               onClick={() => onSelectItem(r)}
                               className={`cursor-pointer border-t border-border transition-colors ${
-                                selected ? "bg-blue-50 dark:bg-blue-950/30" : "hover:bg-muted/30"
+                                selected ? "bg-surface-info-soft" : "hover:bg-muted/30"
                               }`}
                             >
                               <td className="px-3 py-2 text-sm">{r.sub_section}</td>
@@ -113,8 +113,8 @@ export default function ElementLibraryTree({
                               </td>
                               <td className="px-3 py-2">
                                 <span
-                                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                                    r.is_active ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
+                                  className={`inline-flex items-center rounded-sm px-2.5 py-0.5 text-xs font-medium ${
+                                    r.is_active ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-status-blocked-bg text-status-blocked-fg"
                                   }`}
                                 >
                                   {r.is_active ? "Active" : "Inactive"}

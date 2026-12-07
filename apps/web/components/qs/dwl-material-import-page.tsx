@@ -142,7 +142,7 @@ export default function DwlMaterialImportPage() {
               ["Submissions", summary.submissions], ["Quotations", summary.quotations], ["Quote items", summary.quotationItems],
             ] as [string, number][]).map(([k, v]) => (
               <div key={k} className="rounded-lg border border-border p-2.5">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{k}</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-muted-foreground">{k}</p>
                 <p className="text-lg font-semibold">{v}</p>
               </div>
             ))}
@@ -171,7 +171,7 @@ export default function DwlMaterialImportPage() {
       {phase === "done" && (
         <div className="rounded-lg border border-border">
           <div className="flex items-center gap-2 border-b border-border px-3 py-2 text-sm font-medium">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Import report
+            <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg" /> Import report
           </div>
           <Table>
             <TableHeader>

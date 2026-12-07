@@ -155,18 +155,18 @@ export function MasterDocumentRegisterPage() {
       const actual = new Date(row.actual_submission_date).getTime();
       const diffDays = Math.round((actual - planned) / (1000 * 60 * 60 * 24));
       if (diffDays > 0) {
-        return { label: `+${diffDays}d Late`, color: "bg-red-500/10 text-red-600 border-red-200", days: diffDays };
+        return { label: `+${diffDays}d Late`, color: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line", days: diffDays };
       } else if (diffDays < 0) {
-        return { label: `${diffDays}d Early`, color: "bg-emerald-500/10 text-emerald-600 border-emerald-200", days: diffDays };
+        return { label: `${diffDays}d Early`, color: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line", days: diffDays };
       }
-      return { label: "On Time", color: "bg-blue-500/10 text-blue-600 border-blue-200", days: 0 };
+      return { label: "On time", color: "bg-blueprint-50/10 text-text-link border-status-complete-line", days: 0 };
     }
 
     // Not submitted yet
     const now = new Date(today).getTime();
     const diffDays = Math.round((now - planned) / (1000 * 60 * 60 * 24));
     if (diffDays > 0) {
-      return { label: `Overdue +${diffDays}d`, color: "bg-red-500/15 text-red-700 border-red-300 font-bold", days: diffDays };
+      return { label: `Overdue +${diffDays}d`, color: "bg-status-blocked-dot/15 text-status-blocked-fg border-status-blocked-line font-bold", days: diffDays };
     }
     return { label: `Planned (${-diffDays}d left)`, color: "bg-muted text-muted-foreground border-border", days: diffDays };
   }
@@ -331,7 +331,7 @@ export function MasterDocumentRegisterPage() {
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight">Master Document Register (MDR)</h1>
             <span className="rounded-full bg-primary/10 text-primary border border-primary/20 px-2.5 py-0.5 text-xs font-semibold">
-              ISO 19650 Living Ledger
+              ISO 19650 living ledger
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -358,7 +358,7 @@ export function MasterDocumentRegisterPage() {
             disabled={filteredRows.length === 0}
             className="flex items-center gap-1.5 text-xs"
           >
-            <Download className="h-3.5 w-3.5 text-emerald-600" />
+            <Download className="h-3.5 w-3.5 text-status-ontrack-fg" />
             Export MDR (CSV)
           </Button>
 
@@ -368,7 +368,7 @@ export function MasterDocumentRegisterPage() {
             className="flex items-center gap-1.5 text-xs shadow-xs"
           >
             <FileSpreadsheet className="h-3.5 w-3.5" />
-            Bulk Document Ingestion
+            Bulk document ingestion
           </Button>
         </div>
       </div>
@@ -378,8 +378,8 @@ export function MasterDocumentRegisterPage() {
         {/* Total Registered */}
         <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Total Registered</span>
-            <Layers className="h-4 w-4 text-blue-500" />
+            <span className="text-xs font-medium text-muted-foreground">Total registered</span>
+            <Layers className="h-4 w-4 text-text-link" />
           </div>
           <p className="text-2xl font-bold mt-1">{stats.total}</p>
           <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-0.5">
@@ -390,13 +390,13 @@ export function MasterDocumentRegisterPage() {
         {/* Overdue */}
         <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Overdue / Delayed</span>
-            <AlertTriangle className="h-4 w-4 text-red-500" />
+            <span className="text-xs font-medium text-muted-foreground">Overdue / delayed</span>
+            <AlertTriangle className="h-4 w-4 text-status-blocked-fg" />
           </div>
-          <p className={cn("text-2xl font-bold mt-1", stats.overdueCount > 0 ? "text-red-600" : "text-foreground")}>
+          <p className={cn("text-2xl font-bold mt-1", stats.overdueCount > 0 ? "text-status-blocked-fg" : "text-foreground")}>
             {stats.overdueCount}
           </p>
-          <div className="flex items-center gap-1 text-[11px] text-red-600/80 mt-0.5">
+          <div className="flex items-center gap-1 text-[11px] text-status-blocked-fg/80 mt-0.5">
             <span>Past planned milestone</span>
           </div>
         </div>
@@ -405,9 +405,9 @@ export function MasterDocumentRegisterPage() {
         <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Code A (Approved)</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg" />
           </div>
-          <p className="text-2xl font-bold mt-1 text-emerald-600">{stats.codeACount}</p>
+          <p className="text-2xl font-bold mt-1 text-status-ontrack-fg">{stats.codeACount}</p>
           <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-0.5">
             <span>No remarks</span>
           </div>
@@ -417,9 +417,9 @@ export function MasterDocumentRegisterPage() {
         <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Code B (w/ Comments)</span>
-            <Clock className="h-4 w-4 text-teal-500" />
+            <Clock className="h-4 w-4 text-status-ontrack-fg" />
           </div>
-          <p className="text-2xl font-bold mt-1 text-teal-600">{stats.codeBCount}</p>
+          <p className="text-2xl font-bold mt-1 text-status-ontrack-fg">{stats.codeBCount}</p>
           <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-0.5">
             <span>Proceed to site</span>
           </div>
@@ -428,10 +428,10 @@ export function MasterDocumentRegisterPage() {
         {/* Issued for Construction */}
         <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">IFC Construction</span>
-            <FileCheck className="h-4 w-4 text-indigo-500" />
+            <span className="text-xs font-medium text-muted-foreground">IFC construction</span>
+            <FileCheck className="h-4 w-4 text-text-link" />
           </div>
-          <p className="text-2xl font-bold mt-1 text-indigo-600">{stats.ifcCount}</p>
+          <p className="text-2xl font-bold mt-1 text-text-link">{stats.ifcCount}</p>
           <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-0.5">
             <span>Site execution ready</span>
           </div>
@@ -459,7 +459,7 @@ export function MasterDocumentRegisterPage() {
             onChange={(e) => setSelectedDiscipline(e.target.value)}
             className="h-8 rounded-lg border border-border bg-background px-2.5 outline-hidden focus:border-primary"
           >
-            <option value="all">All Disciplines</option>
+            <option value="all">All disciplines</option>
             {disciplines.map((d) => (
               <option key={d} value={d}>
                 {d}
@@ -473,7 +473,7 @@ export function MasterDocumentRegisterPage() {
             onChange={(e) => setSelectedStatus(e.target.value)}
             className="h-8 rounded-lg border border-border bg-background px-2.5 outline-hidden focus:border-primary"
           >
-            <option value="all">All Statuses</option>
+            <option value="all">All statuses</option>
             <option value="draft">Draft</option>
             <option value="submitted">Submitted</option>
             <option value="under_review">Under Review</option>
@@ -490,12 +490,12 @@ export function MasterDocumentRegisterPage() {
             onChange={(e) => setSelectedReviewCode(e.target.value)}
             className="h-8 rounded-lg border border-border bg-background px-2.5 outline-hidden focus:border-primary"
           >
-            <option value="all">All Review Codes</option>
+            <option value="all">All review codes</option>
             <option value="code_a">Code A (Approved)</option>
             <option value="code_b">Code B (Approved w/ Comment)</option>
             <option value="code_c">Code C (Revise & Resubmit)</option>
             <option value="code_d">Code D (Rejected)</option>
-            <option value="pending">Review Pending</option>
+            <option value="pending">Review pending</option>
           </select>
 
           {/* Schedule Health */}
@@ -504,10 +504,10 @@ export function MasterDocumentRegisterPage() {
             onChange={(e) => setScheduleFilter(e.target.value as typeof scheduleFilter)}
             className="h-8 rounded-lg border border-border bg-background px-2.5 outline-hidden focus:border-primary font-medium"
           >
-            <option value="all">All Schedule Statuses</option>
-            <option value="delayed">⚠️ Overdue / Delayed Only</option>
-            <option value="on_track">🟢 On Track / Early</option>
-            <option value="completed">Completed Submissions</option>
+            <option value="all">All schedule statuses</option>
+            <option value="delayed"> Overdue / delayed only</option>
+            <option value="on_track"> On track / early</option>
+            <option value="completed">Completed submissions</option>
           </select>
         </div>
       </div>
@@ -516,17 +516,17 @@ export function MasterDocumentRegisterPage() {
       <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-muted/50 text-muted-foreground border-b border-border uppercase tracking-wider text-[10px]">
+            <thead className="bg-muted/50 text-muted-foreground border-b border-border font-mono uppercase tracking-[0.09em]r text-[10px]">
               <tr>
-                <th className="px-4 py-3 font-semibold">Document No. / Package</th>
+                <th className="px-4 py-3 font-semibold">Document No. / package</th>
                 <th className="px-4 py-3 font-semibold">Title</th>
-                <th className="px-4 py-3 font-semibold">Rev / Suitability</th>
+                <th className="px-4 py-3 font-semibold">Rev / suitability</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Review Code</th>
-                <th className="px-4 py-3 font-semibold">Planned Date</th>
-                <th className="px-4 py-3 font-semibold">Actual Date</th>
-                <th className="px-4 py-3 font-semibold">Schedule Variance</th>
-                <th className="px-4 py-3 font-semibold text-center">Controlled Copies</th>
+                <th className="px-4 py-3 font-semibold">Review code</th>
+                <th className="px-4 py-3 font-semibold">Planned date</th>
+                <th className="px-4 py-3 font-semibold">Actual date</th>
+                <th className="px-4 py-3 font-semibold">Schedule variance</th>
+                <th className="px-4 py-3 font-semibold text-center">Controlled copies</th>
                 <th className="px-4 py-3 font-semibold text-right">Actions</th>
               </tr>
             </thead>
@@ -535,7 +535,7 @@ export function MasterDocumentRegisterPage() {
                 <tr>
                   <td colSpan={10} className="py-12 text-center text-muted-foreground">
                     <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
-                    Loading Master Document Register...
+                    Loading master document register...
                   </td>
                 </tr>
               ) : filteredRows.length === 0 ? (
@@ -598,11 +598,11 @@ export function MasterDocumentRegisterPage() {
                           className={cn(
                             "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium uppercase border",
                             row.status === "approved" || row.status === "ifc"
-                              ? "bg-emerald-500/10 text-emerald-600 border-emerald-200"
+                              ? "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line"
                               : row.status === "under_review" || row.status === "submitted"
-                              ? "bg-amber-500/10 text-amber-600 border-amber-200"
+                              ? "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line"
                               : row.status === "rejected"
-                              ? "bg-red-500/10 text-red-600 border-red-200"
+                              ? "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line"
                               : "bg-muted text-muted-foreground border-border"
                           )}
                         >
@@ -617,12 +617,12 @@ export function MasterDocumentRegisterPage() {
                             className={cn(
                               "inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[11px] font-bold border",
                               row.review_code === "code_a"
-                                ? "bg-emerald-500/10 text-emerald-700 border-emerald-300"
+                                ? "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line"
                                 : row.review_code === "code_b"
-                                ? "bg-teal-500/10 text-teal-700 border-teal-300"
+                                ? "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line"
                                 : row.review_code === "code_c"
-                                ? "bg-amber-500/15 text-amber-800 border-amber-300"
-                                : "bg-red-500/15 text-red-800 border-red-300"
+                                ? "bg-status-atrisk-dot/15 text-status-atrisk-fg border-status-atrisk-line"
+                                : "bg-status-blocked-dot/15 text-status-blocked-fg border-status-blocked-line"
                             )}
                           >
                             {row.review_code.replace("_", " ").toUpperCase()}
@@ -670,7 +670,7 @@ export function MasterDocumentRegisterPage() {
                       {/* Controlled Copies Printed */}
                       <td className="px-4 py-3 whitespace-nowrap text-center">
                         {row.printed_copies_count && row.printed_copies_count > 0 ? (
-                          <span className="inline-flex items-center gap-1 font-mono font-semibold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-200">
+                          <span className="inline-flex items-center gap-1 font-mono font-semibold text-status-atrisk-fg bg-status-atrisk-dot/10 px-2 py-0.5 rounded-sm border border-status-atrisk-line">
                             <Printer className="h-3 w-3" />
                             {row.printed_copies_count} on site
                           </span>
@@ -709,7 +709,7 @@ export function MasterDocumentRegisterPage() {
                                 setEditPlannedDate(row.planned_submission_date || "");
                                 setEditActualDate(row.actual_submission_date || "");
                               }}
-                              title="Edit Milestone Dates"
+                              title="Edit milestone dates"
                               className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground"
                             >
                               <Calendar className="h-3.5 w-3.5" />
@@ -717,15 +717,15 @@ export function MasterDocumentRegisterPage() {
                             <button
                               type="button"
                               onClick={() => setSelectedDocForStamp(row as unknown as DocumentRecord)}
-                              title="Stamp Controlled Copy"
-                              className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-amber-600"
+                              title="Stamp controlled copy"
+                              className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-status-atrisk-fg"
                             >
                               <Printer className="h-3.5 w-3.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => setSelectedDocForWorkflow(row as unknown as DocumentRecord)}
-                              title="View Document Workflow"
+                              title="View document workflow"
                               className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-primary"
                             >
                               <ChevronRight className="h-4 w-4" />

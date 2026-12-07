@@ -48,12 +48,12 @@ interface Props {
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
-const selectCls = "h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs outline-none disabled:bg-slate-50 disabled:text-slate-500";
+const selectCls = "h-8 w-full rounded-lg border border-line-hairline bg-surface-card px-2 text-xs outline-none disabled:bg-surface-page disabled:text-text-muted";
 const LEVEL: Record<string, { label: string; cls: string; bar: string }> = {
-  ok: { label: "OK", cls: "bg-emerald-50 text-emerald-700", bar: "bg-emerald-500" },
-  warn: { label: "High", cls: "bg-amber-50 text-amber-700", bar: "bg-amber-500" },
-  over: { label: "Over capacity", cls: "bg-red-50 text-red-700", bar: "bg-red-500" },
-  unknown: { label: "No data", cls: "bg-slate-100 text-slate-600", bar: "bg-slate-300" },
+  ok: { label: "OK", cls: "bg-status-ontrack-bg text-status-ontrack-fg", bar: "bg-status-ontrack-dot" },
+  warn: { label: "High", cls: "bg-status-atrisk-bg text-status-atrisk-fg", bar: "bg-status-atrisk-dot" },
+  over: { label: "Over capacity", cls: "bg-status-blocked-bg text-status-blocked-fg", bar: "bg-status-blocked-dot" },
+  unknown: { label: "No data", cls: "bg-status-draft-bg text-status-draft-fg", bar: "bg-status-draft-bg" },
 };
 
 export function ManagerPlanPanel({ tasks, members, projectId, departmentId, viewer, onChanged }: Props) {
@@ -120,7 +120,7 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
   }
 
   if (!projectId || !departmentId) {
-    return <div className="py-10 text-center text-sm text-slate-500">Select a project to plan and publish a team plan.</div>;
+    return <div className="py-10 text-center text-sm text-text-muted">Select a project to plan and publish a team plan.</div>;
   }
 
   const status = plan?.status ?? null;
@@ -183,14 +183,14 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-400" />}
+          {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-text-faint" />}
           {plan ? (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+            <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-[11px] font-semibold text-text-body">
               Plan {status}
               {revisionNo > 0 ? ` · revision ${revisionNo}` : ""}
             </span>
           ) : (
-            <span className="text-[11px] text-slate-500">No saved plan for this week. Save one in Team Planning first.</span>
+            <span className="text-[11px] text-text-muted">No saved plan for this week. Save one in Team Planning first.</span>
           )}
           {plan && (status === "submitted" || status === "approved") && canPlan && (
             <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" disabled={busy} onClick={() => run(() => setWeeklyPlanStatus(supabase, plan.id, "draft"), "Plan returned to draft")}>
@@ -208,7 +208,7 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
             </Button>
           )}
           {plan && status !== "published" && (
-            <Button size="sm" className="h-7 gap-1 bg-slate-900 text-xs" disabled={busy || !canPublish} onClick={() => setPublishOpen(true)}>
+            <Button size="sm" variant="secondary" className="h-7 gap-1 text-xs" disabled={busy || !canPublish} onClick={() => setPublishOpen(true)}>
               {revisionNo > 0 ? "Publish revision" : "Publish plan"}
             </Button>
           )}
@@ -221,7 +221,7 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
       </div>
 
       {plan && status !== "published" && !canPublish && items.length > 0 && (
-        <p className="text-xs text-amber-700">
+        <p className="text-xs text-status-atrisk-fg">
           {stale.length > 0
             ? `${stale.length} task(s) have a different owner than the saved plan. Save the plan again in Team Planning.`
             : status === "draft" || status === "submitted"
@@ -231,11 +231,11 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
       )}
 
       {/* Team capacity */}
-      <section className="rounded-xl border border-slate-200">
-        <div className="border-b border-slate-100 px-3 py-2 text-sm font-semibold">Team capacity this week</div>
+      <section className="rounded-xl border border-line-hairline">
+        <div className="border-b border-line-hairline px-3 py-2 text-sm font-semibold">Team capacity this week</div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="bg-slate-50 text-left text-slate-500">
+            <thead className="bg-surface-page text-left text-text-muted">
               <tr>
                 <th className="px-3 py-1.5">Member</th>
                 <th className="px-3 py-1.5">Available</th>
@@ -244,7 +244,7 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
                 <th className="px-3 py-1.5">Notes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line-hairline">
               {members.map((m) => {
                 const c = capacity.get(m.id);
                 const lv = LEVEL[c?.level ?? "unknown"];
@@ -253,13 +253,13 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
                   <tr key={m.id}>
                     <td className="px-3 py-1.5">
                       <div className="font-medium">{m.full_name}</div>
-                      <div className="text-[10px] text-slate-500">{m.job_title}</div>
+                      <div className="text-[10px] text-text-muted">{m.job_title}</div>
                     </td>
                     <td className="px-3 py-1.5 tabular-nums">{c ? `${c.availableHours}h` : "—"}</td>
                     <td className="px-3 py-1.5 tabular-nums">{c ? `${c.plannedHours}h` : "—"}</td>
                     <td className="px-3 py-1.5">
                       <div className="flex items-center gap-2">
-                        <div className="h-2 flex-1 rounded-full bg-slate-100">
+                        <div className="h-2 flex-1 rounded-full bg-surface-sunken">
                           <div className={cn("h-2 rounded-full", lv.bar)} style={{ width: `${Math.min(100, pct)}%` }} />
                         </div>
                         <span className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-medium", lv.cls)}>
@@ -267,13 +267,13 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
                         </span>
                       </div>
                     </td>
-                    <td className="px-3 py-1.5 text-[10px] text-slate-500">{c?.limitations.join(" ")}</td>
+                    <td className="px-3 py-1.5 text-[10px] text-text-muted">{c?.limitations.join(" ")}</td>
                   </tr>
                 );
               })}
               {members.length === 0 && (
                 <tr>
-                  <td className="px-3 py-4 text-center text-slate-500" colSpan={5}>
+                  <td className="px-3 py-4 text-center text-text-muted" colSpan={5}>
                     No team members in this department yet.
                   </td>
                 </tr>
@@ -285,14 +285,14 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
 
       {/* Plan items */}
       {plan && (
-        <section className="rounded-xl border border-slate-200">
-          <div className="border-b border-slate-100 px-3 py-2 text-sm font-semibold">
+        <section className="rounded-xl border border-line-hairline">
+          <div className="border-b border-line-hairline px-3 py-2 text-sm font-semibold">
             Plan tasks ({items.length}){!editable && status !== "published" ? " · return to draft to edit" : ""}
             {status === "published" ? " · published, reopen to edit" : ""}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 text-left text-slate-500">
+              <thead className="bg-surface-page text-left text-text-muted">
                 <tr>
                   <th className="px-3 py-1.5">Task</th>
                   <th className="px-3 py-1.5">Responsible</th>
@@ -303,12 +303,12 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
                   <th className="px-3 py-1.5">Finish</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line-hairline">
                 {rowsInPlan.map(({ item, task }) => (
                   <tr key={item.id}>
                     <td className="px-3 py-1.5">
                       <div className="font-medium">{task?.task_code ?? "Task"}</div>
-                      <div className="max-w-56 truncate text-[10px] text-slate-500">{task?.task_name}</div>
+                      <div className="max-w-56 truncate text-[10px] text-text-muted">{task?.task_name}</div>
                     </td>
                     <td className="px-3 py-1.5">
                       <select
@@ -374,7 +374,7 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
                 ))}
                 {items.length === 0 && (
                   <tr>
-                    <td className="px-3 py-4 text-center text-slate-500" colSpan={7}>
+                    <td className="px-3 py-4 text-center text-text-muted" colSpan={7}>
                       The saved plan has no tasks. Assign tasks in Team Planning and save the plan.
                     </td>
                   </tr>
@@ -387,11 +387,11 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
 
       {/* History */}
       {history && (history.revisions.length > 0 || history.overrides.length > 0) && (
-        <section className="rounded-xl border border-slate-200 p-3 text-xs">
+        <section className="rounded-xl border border-line-hairline p-3 text-xs">
           <div className="mb-2 text-sm font-semibold">Plan history</div>
           {history.revisions.map((r) => (
             <div key={r.id} className="py-0.5">
-              <span className="text-slate-400">{r.created_at.slice(0, 16).replace("T", " ")}</span>{" "}
+              <span className="text-text-faint">{r.created_at.slice(0, 16).replace("T", " ")}</span>{" "}
               <span className="font-medium">
                 {r.action === "published" ? `Published (revision ${r.revision_no})` : r.action === "reopened" ? "Reopened" : r.action}
               </span>
@@ -399,7 +399,7 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
             </div>
           ))}
           {history.overrides.map((o) => (
-            <div key={o.id} className="py-0.5 text-amber-700">
+            <div key={o.id} className="py-0.5 text-status-atrisk-fg">
               Capacity override · {memberById.get(o.profile_id)?.full_name ?? "Member"} {o.utilization_pct != null ? `${Math.round(o.utilization_pct)}%` : ""} — {o.reason}
             </div>
           ))}
@@ -417,8 +417,8 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
           </DialogHeader>
           <div className="space-y-3 text-sm">
             {flagged.length > 0 && (
-              <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50/60 p-3">
-                <div className="font-medium text-amber-800">Capacity warnings — a reason is required for each person</div>
+              <div className="space-y-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg/60 p-3">
+                <div className="font-medium text-status-atrisk-fg">Capacity warnings — a reason is required for each person</div>
                 {flagged.map((id) => {
                   const c = capacity.get(id)!;
                   return (
@@ -443,7 +443,7 @@ export function ManagerPlanPanel({ tasks, members, projectId, departmentId, view
                 <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="What changed and why" />
               </div>
             )}
-            {flagged.length === 0 && !needsReason && <p className="text-xs text-slate-600">No capacity warnings for this plan.</p>}
+            {flagged.length === 0 && !needsReason && <p className="text-xs text-text-body">No capacity warnings for this plan.</p>}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPublishOpen(false)}>Cancel</Button>

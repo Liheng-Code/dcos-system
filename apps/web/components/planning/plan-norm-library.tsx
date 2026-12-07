@@ -13,9 +13,9 @@ import { PlanNormDwlImportDialog } from "./plan-norm-dwl-import-dialog";
 import { PlanCalibrateNormDialog } from "./plan-calibrate-norm-dialog";
 
 const STATUS_STYLE: Record<string, string> = {
-  draft: "border-amber-500/30 bg-amber-500/15 text-amber-400",
-  approved: "border-emerald-500/30 bg-emerald-500/15 text-emerald-400",
-  retired: "border-zinc-500/30 bg-zinc-500/15 text-zinc-400",
+  draft: "border-status-draft-dot bg-status-draft-dot/15 text-status-draft-dot",
+  approved: "border-status-complete-dot bg-status-complete-dot/15 text-status-complete-dot",
+  retired: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
 };
 
 /** Filter value for norms with no discipline / trade set. */
@@ -186,7 +186,7 @@ export function PlanNormLibrary() {
                         <button type="button" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground" title="Propose calibrated norm from site logs" onClick={() => setCalibrating(n)}><FlaskConical className="h-4 w-4" /></button>
                       )}
                       {canDelete && n.status !== "approved" && (
-                        <button type="button" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-red-400" title="Delete" onClick={() => remove(n)}><Trash2 className="h-4 w-4" /></button>
+                        <button type="button" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-status-blocked-dot" title="Delete" onClick={() => remove(n)}><Trash2 className="h-4 w-4" /></button>
                       )}
                     </div>
                   </td>

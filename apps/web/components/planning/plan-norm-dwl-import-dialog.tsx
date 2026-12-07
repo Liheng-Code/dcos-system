@@ -100,10 +100,10 @@ export function PlanNormDwlImportDialog({ projectId, existingCodes, canConfigure
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative flex max-h-[92vh] w-full max-w-[820px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+      <div className="relative flex max-h-[92vh] w-full max-w-[820px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-ds-overlay">
         <div className="flex items-start gap-3 border-b border-border bg-muted px-4 py-3">
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold text-foreground">Import norms from the Direct Works Library</h2>
+            <h2 className="text-sm font-bold text-foreground">Import norms from the direct works library</h2>
             <p className="text-[11px] text-muted-foreground">
               Only recipes with real labour time (days or hours per unit) and assemblies with a crew and daily output can be imported.
               Placeholder rows are shown as blocked. Everything imported is a <strong>draft</strong> for you to review.
@@ -134,11 +134,11 @@ export function PlanNormDwlImportDialog({ projectId, existingCodes, canConfigure
                           {" "}· crew {r.norm.crew.map((x) => `${x.workersPerCrew} ${x.roleLabel}`).join(" + ")}
                         </span>
                         {r.norm.legacyUnvalidated && (
-                          <span className="mt-0.5 flex items-center gap-1 text-amber-400"><AlertTriangle className="h-3 w-3" /> Legacy library value — provenance unknown, never validated</span>
+                          <span className="mt-0.5 flex items-center gap-1 text-status-atrisk-dot"><AlertTriangle className="h-3 w-3" /> Legacy library value — provenance unknown, never validated</span>
                         )}
                         {c.exists && <span className="text-muted-foreground">Already in the library (same code)</span>}
                       </span>
-                      {!c.exists && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />}
+                      {!c.exists && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-ontrack-dot" />}
                     </label>
                   );
                 })}

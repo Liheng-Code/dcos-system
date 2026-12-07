@@ -286,7 +286,7 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Button type="button" variant="ghost" size="sm" onClick={() => router.back()}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button>
-          <h1 className="text-2xl font-semibold tracking-tight">Budget Confirmation</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Budget confirmation</h1>
         </div>
         <Button type="submit" disabled={saving} className="gap-2">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
@@ -299,7 +299,7 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
           <h3 className="font-semibold text-sm">Header</h3>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>PR Reference</Label>
+              <Label>PR reference</Label>
               <div className="flex items-center rounded-md border border-border bg-muted/30 px-3 py-2 text-sm font-mono">{pr.pr_number}</div>
             </div>
             <div className="space-y-1.5">
@@ -321,7 +321,7 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
               <Input value={form.cc} onChange={e => updateForm("cc", e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>BC Type</Label>
+              <Label>BC type</Label>
               <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={form.bc_type} onChange={e => updateForm("bc_type", e.target.value)}>
                 <option value="ARC">ARC</option>
                 <option value="STR">STR</option>
@@ -330,11 +330,11 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
               </select>
             </div>
             <div className="space-y-1.5 col-span-2">
-              <Label>BC Title</Label>
+              <Label>BC title</Label>
               <Input value={form.bc_title} onChange={e => updateForm("bc_title", e.target.value)} placeholder="Subject of this budget confirmation" />
             </div>
             <div className="space-y-1.5">
-              <Label>AI Ref No.</Label>
+              <Label>AI ref No.</Label>
               <Input value={form.ai_ref_no} onChange={e => updateForm("ai_ref_no", e.target.value)} />
             </div>
             <div className="space-y-1.5">
@@ -351,7 +351,7 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
 
       <Card>
         <CardContent className="pt-5 space-y-3">
-          <h3 className="font-semibold text-sm">Reason of Budget Confirmation</h3>
+          <h3 className="font-semibold text-sm">Reason of budget confirmation</h3>
           <div className="grid grid-cols-2 gap-2">
             {REASON_OPTIONS.map(opt => (
               <label key={opt.key} className="flex items-center gap-2 text-sm">
@@ -370,8 +370,8 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
       <Card>
         <CardContent className="pt-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-sm">Summary Items Budget</h3>
-            <Button type="button" variant="outline" size="sm" onClick={addItem} className="gap-1"><Plus className="h-3 w-3" /> Add Item</Button>
+            <h3 className="font-semibold text-sm">Summary items budget</h3>
+            <Button type="button" variant="outline" size="sm" onClick={addItem} className="gap-1"><Plus className="h-3 w-3" /> Add item</Button>
           </div>
 
           {items.map((item, idx) => (
@@ -379,17 +379,17 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-muted-foreground">Item {idx + 1}</span>
                 {items.length > 1 && (
-                  <Button type="button" variant="ghost" size="sm" onClick={() => removeItem(item.key)}><Trash2 className="h-3 w-3 text-red-500" /></Button>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => removeItem(item.key)}><Trash2 className="h-3 w-3 text-status-blocked-fg" /></Button>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
-                  <Label className="text-xs">Budget Group</Label>
+                  <Label className="text-xs">Budget group</Label>
                   {item.is_auto_linked ? (
                     <div className="h-8 flex items-center rounded-md border border-border bg-muted/30 px-2 text-xs font-medium">{item.budget_group_label}</div>
                   ) : (
                     <select className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 text-xs" value={item.budget_code} onChange={e => updateBudgetGroup(item.key, e.target.value)}>
-                      <option value="">— Select —</option>
+                      <option value="">— select —</option>
                       {budgetGroups.map(g => (
                         <option key={g.code_letter} value={g.code_letter}>{g.code_letter} — {g.name}</option>
                       ))}
@@ -405,7 +405,7 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
                 <div className="space-y-1">
                   <Label className="text-xs">
                     Contract Target Budget (A)
-                    {item.is_baseline_provisional && <span className="ml-1 text-amber-600">· Not yet baselined</span>}
+                    {item.is_baseline_provisional && <span className="ml-1 text-status-atrisk-fg">· Not yet baselined</span>}
                   </Label>
                   <Input className="h-8 text-xs" type="number" step="0.01" value={item.contract_target_budget} onChange={e => updateItem(item.key, "contract_target_budget", parseFloat(e.target.value) || 0)} />
                 </div>
@@ -415,7 +415,7 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs">Remain Budget Amount (C=A-B)</Label>
-                  <div className={`h-8 flex items-center text-base font-bold ${remainingWork(item) >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                  <div className={`h-8 flex items-center text-base font-bold ${remainingWork(item) >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
                     ${remainingWork(item).toLocaleString()}
                   </div>
                 </div>
@@ -427,13 +427,13 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
 
       <Card>
         <CardContent className="pt-5 space-y-4">
-          <h3 className="font-semibold text-sm">Budget Confirmation Status</h3>
+          <h3 className="font-semibold text-sm">Budget confirmation status</h3>
           <div className="flex items-center gap-3">
             <Badge
               variant="outline"
               className={`text-2xl font-bold px-6 py-3 ${computedBudgetStatus() === "over_budget"
-                ? "bg-red-500/10 text-red-600 border-red-200"
-                : "bg-emerald-500/10 text-emerald-600 border-emerald-200"}`}
+                ? "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line"
+                : "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line"}`}
             >
               {computedBudgetStatus() === "over_budget" ? "Over Budget" : "Under Budget"}
             </Badge>
@@ -444,7 +444,7 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
           <p className="text-xs text-muted-foreground">Auto-determined from the items above — Under Budget when total Remain Budget Amount (C) is 0 or more; Over Budget once it goes negative.</p>
           {computedBudgetStatus() === "over_budget" && (
             <div className="space-y-1.5">
-              <Label>Reason Over Budget *</Label>
+              <Label>Reason over budget *</Label>
               <Input value={form.reason_over_budget} onChange={e => updateForm("reason_over_budget", e.target.value)} />
             </div>
           )}

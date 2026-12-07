@@ -25,6 +25,21 @@ export function getContractRegisterByProjectIdWithStatusActiveDraft(projectId: s
     .maybeSingle();
 }
 
+// The project's current head contract, which owns projects.contract_value (ADR-QS-001 D2;
+// same rule as public.project_head_contract_value in the database).
+// @table contract_register
+export function getHeadContractByProjectId(projectId: string) {
+  return db()
+    .from("contract_register")
+    .select("id, contract_no, contract_value, status")
+    .eq("project_id", projectId)
+    .eq("contract_type", "head_contract")
+    .not("status", "in", "(terminated,expired)")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+}
+
 // @table contract_register
 export function insertContractRegister(row: object) {
   return db().from("contract_register").insert([row]);

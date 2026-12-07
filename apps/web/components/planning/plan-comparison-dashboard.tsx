@@ -33,7 +33,7 @@ function diffDays(fromISO: string, toISO: string): number {
 function VarianceBadge({ value, unit }: { value: number | null; unit: "d" | "cost" }) {
   if (value === null) return <span className="text-muted-foreground">—</span>;
   const Icon = value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus;
-  const cls = value > 0 ? "text-red-600" : value < 0 ? "text-green-600" : "";
+  const cls = value > 0 ? "text-status-blocked-fg" : value < 0 ? "text-status-ontrack-fg" : "";
   return (
     <span className={cn("inline-flex items-center gap-0.5", cls)}>
       <Icon className="h-3 w-3" />
@@ -180,8 +180,8 @@ export function PlanComparisonDashboard() {
               disabled={loadingSources}
               className="w-56 rounded-md border border-border bg-background px-2.5 py-1.5 text-sm outline-none"
             >
-              {slot === "C" && <option value="">— None —</option>}
-              {slot !== "C" && !selection[slot] && <option value="">— Select —</option>}
+              {slot === "C" && <option value="">— none —</option>}
+              {slot !== "C" && !selection[slot] && <option value="">— select —</option>}
               {sourceOptions.map((o) => (
                 <option key={o.key} value={o.key}>
                   {o.label}
@@ -214,18 +214,18 @@ export function PlanComparisonDashboard() {
             <Card>
               <CardContent className="p-4 text-center">
                 <p className="text-2xl font-bold">{stats.total}</p>
-                <p className="text-xs text-muted-foreground">Total Tasks</p>
+                <p className="text-xs text-muted-foreground">Total tasks</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <p className="text-2xl font-bold text-green-600">{stats.onTime}</p>
-                <p className="text-xs text-muted-foreground">On Time</p>
+                <p className="text-2xl font-bold text-status-ontrack-fg">{stats.onTime}</p>
+                <p className="text-xs text-muted-foreground">On time</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <p className="text-2xl font-bold text-red-600">{stats.delayed}</p>
+                <p className="text-2xl font-bold text-status-blocked-fg">{stats.delayed}</p>
                 <p className="text-xs text-muted-foreground">Delayed</p>
               </CardContent>
             </Card>
@@ -240,7 +240,7 @@ export function PlanComparisonDashboard() {
                 <p
                   className={cn(
                     "text-2xl font-bold",
-                    stats.totalCostVariance > 0 ? "text-red-600" : stats.totalCostVariance < 0 ? "text-green-600" : "",
+                    stats.totalCostVariance > 0 ? "text-status-blocked-fg" : stats.totalCostVariance < 0 ? "text-status-ontrack-fg" : "",
                   )}
                 >
                   {stats.totalCostVariance > 0 ? "+" : ""}
@@ -268,13 +268,13 @@ export function PlanComparisonDashboard() {
                     </th>
                   ))}
                   <th rowSpan={2} className="border-l px-3 py-2 text-center font-medium align-bottom">
-                    Finish Var
+                    Finish var
                     <div className="font-normal text-[10px] text-muted-foreground">
                       last vs. first
                     </div>
                   </th>
                   <th rowSpan={2} className="px-3 py-2 text-center font-medium align-bottom">
-                    Cost Var
+                    Cost var
                   </th>
                 </tr>
                 <tr className="border-b bg-muted/50">
@@ -292,7 +292,7 @@ export function PlanComparisonDashboard() {
               </thead>
               <tbody>
                 {enriched.map((r) => (
-                  <tr key={r.task_id} className={cn("border-b last:border-0", (r.finishVarianceDays ?? 0) > 0 && "bg-red-50")}>
+                  <tr key={r.task_id} className={cn("border-b last:border-0", (r.finishVarianceDays ?? 0) > 0 && "bg-status-blocked-bg")}>
                     <td className="px-3 py-2 font-medium">
                       {r.task_code}
                       <span className="ml-1 text-muted-foreground">{r.task_name}</span>

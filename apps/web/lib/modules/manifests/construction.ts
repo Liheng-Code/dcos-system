@@ -19,7 +19,7 @@ export const constructionModule: ModuleManifest = {
     description: "Daily reports, inspections, and HSE",
     href: "/dashboard/site",
     icon: HardHat,
-    gradient: "from-orange-500 to-red-600",
+    gradient: "bg-surface-sunken",
     order: 8,
   },
 };

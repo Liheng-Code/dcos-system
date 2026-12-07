@@ -74,7 +74,7 @@ export function TaskAlertsMenu() {
       <DropdownMenuTrigger className="relative flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
         <Bell className="h-5 w-5" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-4 text-white">
+          <span className="absolute -right-1 -top-1 flex min-w-4 items-center justify-center rounded-sm bg-action-danger px-1 font-mono text-[10px] font-medium leading-4 text-text-inverse">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -82,7 +82,7 @@ export function TaskAlertsMenu() {
       <DropdownMenuContent align="end" className="w-96 p-0">
         <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
           <div>
-            <p className="text-sm font-semibold">Task Alerts</p>
+            <p className="text-sm font-semibold">Task alerts</p>
             <p className="text-xs text-muted-foreground">{unreadCount} unread</p>
           </div>
           <button
@@ -108,18 +108,18 @@ export function TaskAlertsMenu() {
               <DropdownMenuItem
                 key={alert.id}
                 onClick={() => void openAlert(alert)}
-                className={cn("items-start gap-3 px-3 py-3", unread && "bg-blue-50/70")}
+                className={cn("items-start gap-3 px-3 py-3", unread && "bg-surface-info-soft/70")}
               >
-                <span className={cn("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full", unread ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-500")}>
+                <span className={cn("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full", unread ? "bg-tone-info-bg text-tone-info-fg" : "bg-surface-sunken text-text-muted")}>
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
-                    <span className={cn("truncate text-sm", unread ? "font-semibold text-foreground" : "font-medium text-slate-700")}>{alert.title}</span>
+                    <span className={cn("truncate text-sm", unread ? "font-semibold text-foreground" : "font-medium text-text-body")}>{alert.title}</span>
                     <span className="shrink-0 text-[10px] text-muted-foreground">{formatRelativeTime(alert.created_at)}</span>
                   </span>
                   {(alert.task_code || alert.task_name) && (
-                    <span className="mt-0.5 block truncate text-xs font-medium text-slate-700">{alert.task_code} - {alert.task_name}</span>
+                    <span className="mt-0.5 block truncate text-xs font-medium text-text-body">{alert.task_code} - {alert.task_name}</span>
                   )}
                   {alert.body && <span className="mt-0.5 block line-clamp-2 text-xs text-muted-foreground">{alert.body}</span>}
                   {alert.actor_name && <span className="mt-1 block text-[10px] text-muted-foreground">From {alert.actor_name}</span>}

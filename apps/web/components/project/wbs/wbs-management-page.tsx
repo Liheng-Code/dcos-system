@@ -165,21 +165,21 @@ export function WbsManagementPage() {
 
   return (
     <div className="flex flex-col gap-2.5">
-      <header className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 shadow-xs">
+      <header className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line-hairline bg-surface-card px-3.5 py-2 shadow-xs">
         <div className="flex flex-wrap items-baseline gap-2">
-          <h1 className="text-sm font-bold tracking-tight text-slate-900">Project Breakdown Builder</h1>
-          <span className="text-[11px] font-medium text-slate-400">DCOS / WBS Management</span>
+          <h1 className="text-sm font-bold tracking-tight text-text-strong">Project breakdown builder</h1>
+          <span className="text-[11px] font-medium text-text-faint">DCOS / WBS management</span>
         </div>
         {selectedProject && (
-          <div className="flex items-center gap-2.5 rounded-md border border-slate-200/80 bg-slate-50 px-2.5 py-1">
-            <span className="shrink-0 text-[11px] font-medium text-slate-600">Project Progress</span>
-            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200">
+          <div className="flex items-center gap-2.5 rounded-md border border-line-hairline/80 bg-surface-page px-2.5 py-1">
+            <span className="shrink-0 text-[11px] font-medium text-text-body">Project progress</span>
+            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-line-hairline">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all"
+                className="h-full rounded-full bg-status-ontrack-dot transition-all"
                 style={{ width: `${selectedProject.progress_percentage ?? 0}%` }}
               />
             </div>
-            <span className="text-[11px] font-semibold tabular-nums text-slate-700">
+            <span className="text-[11px] font-semibold tabular-nums text-text-body">
               {selectedProject.progress_percentage ?? 0}%
             </span>
           </div>
@@ -192,7 +192,7 @@ export function WbsManagementPage() {
           panelOpen && "xl:grid-cols-[minmax(0,1fr)_440px]",
         )}
       >
-        <section className="flex min-w-0 flex-col overflow-x-auto rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+        <section className="flex min-w-0 flex-col overflow-x-auto rounded-xl border border-line-hairline bg-surface-card p-3 shadow-ds-1">
           <WbsBuilder
             projectId={selectedProjectId}
             project={selectedProject}
@@ -208,8 +208,8 @@ export function WbsManagementPage() {
         </section>
 
         {panelOpen && (
-          <aside className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-2.5">
+          <aside className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-line-hairline bg-surface-card shadow-ds-1">
+            <div className="flex shrink-0 items-center justify-between border-b border-line-hairline px-4 py-2.5">
               <h2 className="text-sm font-semibold">Node details</h2>
               <button
                 type="button"
@@ -231,7 +231,7 @@ export function WbsManagementPage() {
                   locked={detailLocked}
                 />
               ) : (
-                <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+                <div className="flex flex-col items-center justify-center py-16 text-text-faint">
                   <FolderTree className="mb-2 h-10 w-10" />
                   <p className="text-xs">That node is no longer available.</p>
                 </div>

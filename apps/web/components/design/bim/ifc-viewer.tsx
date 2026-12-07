@@ -1489,7 +1489,7 @@ export function IfcViewer({ fileUrl, modelId, onModelLoaded, onReady }: IfcViewe
       <div ref={containerRef} className="h-full w-full" />
       {hoverTooltip && (
         <div
-          className="pointer-events-none fixed z-50 max-w-xs truncate rounded-md border px-2 py-1 text-xs font-medium text-gray-900 shadow-lg"
+          className="pointer-events-none fixed z-50 max-w-xs truncate rounded-md border px-2 py-1 text-xs font-medium text-text-strong shadow-ds-3"
           style={{
             left: hoverTooltip.x + 14,
             top: hoverTooltip.y + 14,
@@ -1515,7 +1515,7 @@ export function IfcViewer({ fileUrl, modelId, onModelLoaded, onReady }: IfcViewe
       )}
       {modifierBadge && (
         <div
-          className="pointer-events-none fixed z-50 flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white shadow-lg"
+          className="pointer-events-none fixed z-50 flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white shadow-ds-3"
           style={{
             left: modifierBadge.x + 12,
             top: modifierBadge.y - 20,

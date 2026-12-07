@@ -115,13 +115,13 @@ export interface WbsBuilderColumn {
 /** The 8 node types shown in the picker — verbatim from wbs-node-edit-sheet.tsx. */
 export const NODE_TYPE_OPTIONS = [
   { value: "phase", label: "Phase" },
-  { value: "building", label: "Building / Area" },
+  { value: "building", label: "Building / area" },
   { value: "level", label: "Level" },
   { value: "zone", label: "Zone" },
-  { value: "room", label: "Room / Space" },
+  { value: "room", label: "Room / space" },
   { value: "element", label: "Element" },
   { value: "discipline", label: "Discipline" },
-  { value: "task_group", label: "Task Group" },
+  { value: "task_group", label: "Task group" },
 ];
 
 /** Matches the wbs_nodes.status CHECK constraint. */

@@ -87,13 +87,13 @@ export function PlanBarStyleDialog({ style, onClose, onSave }: Props) {
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex w-full max-w-[520px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex w-full max-w-[520px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <Palette className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold leading-tight">Format Bar</h2>
+            <h2 className="text-sm font-bold leading-tight">Format bar</h2>
             <p className="text-[11px] text-white/70">Applies to every task bar of that kind on this chart — like MS Project&apos;s Bar Styles</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-md p-1 text-white/70 hover:bg-white/10">
@@ -104,8 +104,8 @@ export function PlanBarStyleDialog({ style, onClose, onSave }: Props) {
         <div className="max-h-[70vh] overflow-y-auto p-4 text-xs">
           <Tabs defaultValue="shape">
             <TabsList>
-              <TabsTrigger value="shape">Bar Shape</TabsTrigger>
-              <TabsTrigger value="text">Bar Text</TabsTrigger>
+              <TabsTrigger value="shape">Bar shape</TabsTrigger>
+              <TabsTrigger value="text">Bar text</TabsTrigger>
             </TabsList>
 
             <TabsContent value="shape" className="mt-3 space-y-2">

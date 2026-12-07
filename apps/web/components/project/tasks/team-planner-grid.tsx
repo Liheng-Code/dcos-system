@@ -263,12 +263,12 @@ export function TeamPlannerGrid({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {planLoading ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-400" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-text-faint" />
           ) : activePlan ? (
             <span
               className={cn(
                 "rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                activePlan.status === "draft" ? "bg-slate-100 text-slate-600" : "bg-blue-50 text-blue-700",
+                activePlan.status === "draft" ? "bg-surface-sunken text-text-body" : "bg-surface-info-soft text-tone-info-fg",
               )}
             >
               Plan {activePlan.status}
@@ -321,25 +321,25 @@ export function TeamPlannerGrid({
       </div>
 
       <div className="flex min-h-0 flex-1 gap-3">
-        <div className="min-w-0 flex-1 overflow-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="min-w-0 flex-1 overflow-auto rounded-xl border border-line-hairline bg-surface-card shadow-ds-1">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70">
-                <th className="sticky left-0 z-10 w-48 border-r border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold">Member</th>
+              <tr className="border-b border-line-hairline bg-surface-page/70">
+                <th className="sticky left-0 z-10 w-48 border-r border-line-hairline bg-surface-page px-3 py-2 text-xs font-semibold">Member</th>
                 {days.map((day) => (
                   <th key={day.toISOString()} className={cn("px-2 py-2 text-center text-[11px] font-medium",
-                    isSameDay(day, new Date()) ? "bg-indigo-50 text-indigo-700" : "text-slate-500")}>
+                    isSameDay(day, new Date()) ? "bg-surface-info-soft text-tone-info-fg" : "text-text-muted")}>
                     <div>{format(day, "EEE")}</div>
                     <div className="text-[10px] font-normal">{format(day, "dd MMM")}</div>
                   </th>
                 ))}
-                <th className="w-28 border-l border-slate-200 px-2 py-2 text-center text-[11px] font-medium text-slate-500">Load</th>
+                <th className="w-28 border-l border-line-hairline px-2 py-2 text-center text-[11px] font-medium text-text-muted">Load</th>
               </tr>
             </thead>
             <tbody>
               {members.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-10 text-center text-xs text-slate-400">
+                  <td colSpan={9} className="px-4 py-10 text-center text-xs text-text-faint">
                     No members found in your department
                   </td>
                 </tr>
@@ -348,17 +348,17 @@ export function TeamPlannerGrid({
                   const load = weeklyHours.get(member.id) ?? 0;
                   const overCapacity = load > WEEK_CAPACITY_HOURS;
                   return (
-                    <tr key={member.id} className="border-b border-slate-100 last:border-0">
-                      <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-3 py-2">
+                    <tr key={member.id} className="border-b border-line-hairline last:border-0">
+                      <td className="sticky left-0 z-10 border-r border-line-hairline bg-surface-card px-3 py-2">
                         <div className="truncate text-xs font-medium">{member.full_name}</div>
-                        {member.job_title && <div className="truncate text-[10px] text-slate-400">{member.job_title}</div>}
+                        {member.job_title && <div className="truncate text-[10px] text-text-faint">{member.job_title}</div>}
                       </td>
                       {days.map((day, dayIndex) => (
                         <td
                           key={day.toISOString()}
-                          className={cn("border-r border-slate-100 p-1 align-top last:border-r-0",
-                            isSameDay(day, new Date()) && "bg-indigo-50/40",
-                            isSameDay(day, new Date()) === false && (dayIndex >= 5) && "bg-slate-50/60")}
+                          className={cn("border-r border-line-hairline p-1 align-top last:border-r-0",
+                            isSameDay(day, new Date()) && "bg-surface-info-soft/40",
+                            isSameDay(day, new Date()) === false && (dayIndex >= 5) && "bg-surface-page/60")}
                           onDragOver={(e) => { if (editable && dragTaskId) e.preventDefault(); }}
                           onDrop={() => { if (editable) void applyDrop(member.id, dayIndex); }}
                         >
@@ -374,10 +374,10 @@ export function TeamPlannerGrid({
                                 }}
                                 onClick={() => onOpenTask(task)}
                                 className={cn(
-                                  "truncate rounded-md border px-1.5 py-1 text-left text-[10px] leading-tight hover:shadow-sm",
+                                  "truncate rounded-md border px-1.5 py-1 text-left text-[10px] leading-tight hover:shadow-ds-1",
                                   task.priority === "critical" || task.priority === "high"
-                                    ? "border-amber-300 bg-amber-50 text-amber-900"
-                                    : "border-slate-200 bg-white text-slate-700",
+                                    ? "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg"
+                                    : "border-line-hairline bg-surface-card text-text-body",
                                   !editable ? "cursor-pointer" : "cursor-grab active:cursor-grabbing",
                                 )}
                                 title={`${task.task_code} · ${task.task_name}`}
@@ -389,15 +389,15 @@ export function TeamPlannerGrid({
                           </div>
                         </td>
                       ))}
-                      <td className="border-l border-slate-200 p-2 align-middle">
+                      <td className="border-l border-line-hairline p-2 align-middle">
                         <div className={cn("mb-1 flex items-center justify-center gap-1 text-[11px] font-semibold tabular-nums",
-                          overCapacity ? "text-red-600" : "text-slate-500")}>
+                          overCapacity ? "text-status-blocked-fg" : "text-text-muted")}>
                           {overCapacity && <AlertTriangle className="h-3 w-3" />}
                           ~{load}h
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-1.5 overflow-hidden rounded-full bg-surface-sunken">
                           <div
-                            className={cn("h-full rounded-full", overCapacity ? "bg-red-500" : "bg-emerald-500")}
+                            className={cn("h-full rounded-full", overCapacity ? "bg-status-blocked-dot" : "bg-status-ontrack-dot")}
                             style={{ width: `${Math.min((load / WEEK_CAPACITY_HOURS) * 100, 100)}%` }}
                           />
                         </div>
@@ -410,15 +410,15 @@ export function TeamPlannerGrid({
           </table>
         </div>
 
-        <aside className="flex w-60 shrink-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2.5">
-            <Inbox className="h-4 w-4 text-slate-400" />
-            <span className="text-xs font-semibold">Backlog / Unassigned</span>
-            <span className="ml-auto rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">{backlog.length}</span>
+        <aside className="flex w-60 shrink-0 flex-col overflow-hidden rounded-xl border border-line-hairline bg-surface-card shadow-ds-1">
+          <div className="flex items-center gap-2 border-b border-line-hairline px-3 py-2.5">
+            <Inbox className="h-4 w-4 text-text-faint" />
+            <span className="text-xs font-semibold">Backlog / unassigned</span>
+            <span className="ml-auto rounded-full bg-surface-sunken px-1.5 py-0.5 text-[10px] font-semibold text-text-body">{backlog.length}</span>
           </div>
           <div className="min-h-0 flex-1 space-y-1.5 overflow-auto p-2">
             {backlog.length === 0 ? (
-              <div className="py-8 text-center text-[11px] text-slate-400">Everything is planned</div>
+              <div className="py-8 text-center text-[11px] text-text-faint">Everything is planned</div>
             ) : (
               backlog.map((task) => (
                 <button
@@ -431,13 +431,13 @@ export function TeamPlannerGrid({
                   }}
                   onClick={() => onOpenTask(task)}
                   className={cn(
-                    "w-full truncate rounded-lg border border-dashed border-slate-300 bg-slate-50 px-2 py-1.5 text-left text-[11px]",
-                    editable ? "cursor-grab hover:bg-white active:cursor-grabbing" : "",
+                    "w-full truncate rounded-lg border border-dashed border-line-strong bg-surface-page px-2 py-1.5 text-left text-[11px]",
+                    editable ? "cursor-grab hover:bg-surface-card active:cursor-grabbing" : "",
                   )}
                   title={`${task.task_code} · ${task.task_name}`}
                 >
-                  <span className="block truncate font-medium text-slate-700">{task.task_name}</span>
-                  <span className="text-[9px] text-slate-400">
+                  <span className="block truncate font-medium text-text-body">{task.task_name}</span>
+                  <span className="text-[9px] text-text-faint">
                     {task.task_code}{task.owner_id ? ` · ${task.owner_name}` : ""}{!task.start_date ? " · no dates" : ""}
                   </span>
                 </button>
@@ -445,7 +445,7 @@ export function TeamPlannerGrid({
             )}
           </div>
           {editable && (
-            <div className="border-t border-slate-100 px-3 py-2 text-[10px] leading-relaxed text-slate-400">
+            <div className="border-t border-line-hairline px-3 py-2 text-[10px] leading-relaxed text-text-faint">
               Drag a backlog item onto a member row to assign it.
             </div>
           )}

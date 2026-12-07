@@ -52,7 +52,7 @@ export function ToggleSwitch({ checked, onChange, label }: { checked: boolean; o
         checked ? "bg-primary" : "bg-input"
       )}
     >
-      <span className={cn("inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform", checked ? "translate-x-5" : "translate-x-0")} />
+      <span className={cn("inline-block h-4 w-4 rounded-full bg-surface-card shadow-ds-1 transition-transform", checked ? "translate-x-5" : "translate-x-0")} />
       <span className="sr-only">{label}</span>
     </button>
   );

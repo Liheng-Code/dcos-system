@@ -86,7 +86,7 @@ export function StepTemplateSelector({
   return (
     <div className="space-y-2 text-left">
       <div className="overflow-hidden rounded-lg border border-border bg-background">
-        <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-2 py-1 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
           <input
             type="checkbox"
             checked={allChecked}
@@ -116,7 +116,7 @@ export function StepTemplateSelector({
               ) : (
                 <span className="min-w-0 flex-1 truncate" title={d.step_name}>
                   {d.step_name}
-                  {d.inspection_hold_point && <span className="ml-1 rounded bg-amber-100 px-1 text-[9px] font-semibold text-amber-700">HOLD</span>}
+                  {d.inspection_hold_point && <span className="ml-1 rounded bg-status-atrisk-bg px-1 text-[9px] font-semibold text-status-atrisk-fg">HOLD</span>}
                 </span>
               )}
               {d.added ? (
@@ -154,7 +154,7 @@ export function StepTemplateSelector({
                 </span>
               )}
               {d.added ? (
-                <button type="button" onClick={() => setDrafts((list) => list!.filter((x) => x.key !== d.key))} className="w-4 text-muted-foreground hover:text-red-500" aria-label="Remove step">
+                <button type="button" onClick={() => setDrafts((list) => list!.filter((x) => x.key !== d.key))} className="w-4 text-muted-foreground hover:text-status-blocked-fg" aria-label="Remove step">
                   <X className="h-3.5 w-3.5" />
                 </button>
               ) : <span className="w-4" />}
@@ -177,7 +177,7 @@ export function StepTemplateSelector({
         type="button"
         disabled={busy || picked.length === 0}
         onClick={assign}
-        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-ds-1 hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
         {assignLabel} {picked.length} step{picked.length === 1 ? "" : "s"}

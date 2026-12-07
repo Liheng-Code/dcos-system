@@ -41,7 +41,7 @@ export default function EditOTRequestPage({ params }: { params: Promise<{ id: st
   if (error) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
           <AlertCircle className="h-4 w-4 shrink-0" />{error}
         </div>
         <button className="text-sm text-primary hover:underline" onClick={() => router.back()}>Go back</button>
@@ -52,7 +52,7 @@ export default function EditOTRequestPage({ params }: { params: Promise<{ id: st
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h1 className="text-2xl font-bold tracking-tight">Edit OT Request</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Edit OT request</h1>
         <p className="text-muted-foreground">Revise your overtime request and resubmit</p>
       </div>
       <OTEditForm requestId={id} initialData={requestData} onSuccess={() => router.push("/dashboard/hr/overtime/my-requests")} />
@@ -129,10 +129,10 @@ function OTEditForm({ requestId, initialData, onSuccess }: { requestId: string; 
   const OT_TYPES = [
     { value: "weekday", label: "Weekday OT" },
     { value: "weekend", label: "Weekend OT" },
-    { value: "public_holiday", label: "Public Holiday OT" },
-    { value: "night_shift", label: "Night Shift OT" },
+    { value: "public_holiday", label: "Public holiday OT" },
+    { value: "night_shift", label: "Night shift OT" },
     { value: "emergency", label: "Emergency OT" },
-    { value: "project_critical", label: "Project Critical OT" },
+    { value: "project_critical", label: "Project critical OT" },
   ];
 
   const OT_CATEGORIES = [
@@ -145,19 +145,19 @@ function OTEditForm({ requestId, initialData, onSuccess }: { requestId: string; 
   return (
     <div className="space-y-6">
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
           <AlertCircle className="h-4 w-4 shrink-0" />{error}
         </div>
       )}
 
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-        <p className="font-medium">Revision Requested</p>
-        <p className="mt-1 text-amber-700">This request was sent back for revision. Edit the details and resubmit.</p>
+      <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-4 text-sm text-status-atrisk-fg">
+        <p className="font-medium">Revision requested</p>
+        <p className="mt-1 text-status-atrisk-fg">This request was sent back for revision. Edit the details and resubmit.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-sm font-medium">OT Type</label>
+          <label className="text-sm font-medium">OT type</label>
           <select
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             value={form.ot_type}
@@ -180,7 +180,7 @@ function OTEditForm({ requestId, initialData, onSuccess }: { requestId: string; 
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Start Time</label>
+          <label className="text-sm font-medium">Start time</label>
           <input
             type="datetime-local"
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -192,7 +192,7 @@ function OTEditForm({ requestId, initialData, onSuccess }: { requestId: string; 
           />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">End Time</label>
+          <label className="text-sm font-medium">End time</label>
           <input
             type="datetime-local"
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
@@ -207,7 +207,7 @@ function OTEditForm({ requestId, initialData, onSuccess }: { requestId: string; 
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Total Hours</label>
+          <label className="text-sm font-medium">Total hours</label>
           <input
             type="number"
             step="0.5"

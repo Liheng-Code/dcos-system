@@ -271,7 +271,7 @@ export default function DwlCostItemLibraryListPage() {
                   onClick={() => setSelectedId(r.assembly_id)}
                   className={cn(
                     "rounded-lg border p-3 text-left transition-colors",
-                    r.assembly_id === selectedId ? "border-emerald-300 bg-emerald-50/60" : "border-border hover:bg-accent"
+                    r.assembly_id === selectedId ? "border-status-ontrack-line bg-status-ontrack-bg/60" : "border-border hover:bg-accent"
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -284,7 +284,7 @@ export default function DwlCostItemLibraryListPage() {
                   <p className="mt-1 line-clamp-1 text-sm font-medium">{r.description.split(" — ")[0]}</p>
                   <div className="mt-1.5 flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Direct: {formatMoney(r.direct_installed_cost)}/{r.unit}</span>
-                    <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-700">
+                    <span className="rounded bg-status-ontrack-bg px-1.5 py-0.5 font-medium text-status-ontrack-fg">
                       Tender Cost: {formatMoney(r.target_tender_rate)}/{r.unit}
                     </span>
                   </div>
@@ -308,9 +308,9 @@ export default function DwlCostItemLibraryListPage() {
 
       {showCompare && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-3xl overflow-x-auto rounded-lg border border-border bg-background p-5 shadow-lg">
+          <div className="w-full max-w-3xl overflow-x-auto rounded-lg border border-border bg-background p-5 shadow-ds-3">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-lg font-semibold">Compare Cost Items</h3>
+              <h3 className="text-lg font-semibold">Compare cost items</h3>
               <Button variant="outline" size="sm" onClick={() => setShowCompare(false)}>Close</Button>
             </div>
             <table className="w-full text-sm">
@@ -325,8 +325,8 @@ export default function DwlCostItemLibraryListPage() {
                   { label: "Material", get: (r: DwlAssemblyCostingSummaryRow) => formatMoney(r.material_total_cost) },
                   { label: "Labor", get: (r: DwlAssemblyCostingSummaryRow) => formatMoney(r.labor_cost_per_unit) },
                   { label: "Equipment", get: (r: DwlAssemblyCostingSummaryRow) => formatMoney(r.equipment_cost_per_unit) },
-                  { label: "Direct Installed Cost", get: (r: DwlAssemblyCostingSummaryRow) => formatMoney(r.direct_installed_cost) },
-                  { label: "Target Tender Rate", get: (r: DwlAssemblyCostingSummaryRow) => formatMoney(r.target_tender_rate) },
+                  { label: "Direct installed cost", get: (r: DwlAssemblyCostingSummaryRow) => formatMoney(r.direct_installed_cost) },
+                  { label: "Target tender rate", get: (r: DwlAssemblyCostingSummaryRow) => formatMoney(r.target_tender_rate) },
                 ].map((row) => (
                   <tr key={row.label} className="border-b border-border last:border-0">
                     <td className="py-1.5 pr-3 text-muted-foreground">{row.label}</td>

@@ -79,7 +79,7 @@ export function SectionFrame({ id, title, description, mode = {}, dirty, saving,
         {loading ? <div className="h-24 animate-pulse rounded-lg bg-muted" /> : children}
       </div>
       <div className="flex items-center justify-end gap-2 border-t px-5 py-3">
-        {dirty && !mode.guided && <span className="mr-auto text-xs text-amber-600">Unsaved changes</span>}
+        {dirty && !mode.guided && <span className="mr-auto text-xs text-status-atrisk-fg">Unsaved changes</span>}
         {dirty && !mode.guided && <Button variant="ghost" size="sm" onClick={onReset} disabled={saving}>Discard</Button>}
         <Button size="sm" onClick={onSave} disabled={loading || saving || (!dirty && !mode.guided)}>
           {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}

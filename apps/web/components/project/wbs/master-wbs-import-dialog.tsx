@@ -377,12 +377,12 @@ export function MasterWbsImportDialog({ projectId, onClose, onImported }: Master
                 <strong className="text-foreground">{rows.length}</strong> rows ·{" "}
                 <strong className="text-foreground">{fileName}</strong> · sheet{" "}
                 <strong className="text-foreground">{sheetUsed}</strong> ·{" "}
-                <span className="text-emerald-600">{stats.nodes} nodes</span>
+                <span className="text-status-ontrack-fg">{stats.nodes} nodes</span>
                 {" · "}
-                <span className="text-sky-600">{stats.tasks} activities</span>
-                {stats.skip > 0 && <> {" · "}<span className="text-slate-500">{stats.skip} already exist</span></>}
-                {stats.errors > 0 && <> {" · "}<span className="text-amber-600">{stats.errors} errors</span></>}
-                {stats.unticked > 0 && <> {" · "}<span className="text-slate-500">{stats.unticked} unticked</span></>}
+                <span className="text-text-link">{stats.tasks} activities</span>
+                {stats.skip > 0 && <> {" · "}<span className="text-text-muted">{stats.skip} already exist</span></>}
+                {stats.errors > 0 && <> {" · "}<span className="text-status-atrisk-fg">{stats.errors} errors</span></>}
+                {stats.unticked > 0 && <> {" · "}<span className="text-text-muted">{stats.unticked} unticked</span></>}
               </span>
               <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={() => fileInputRef.current?.click()}>
                 Change file
@@ -397,7 +397,7 @@ export function MasterWbsImportDialog({ projectId, onClose, onImported }: Master
             </div>
 
             {stats.projectSkipped && (
-              <div className="flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] text-sky-800">
+              <div className="flex items-start gap-2 rounded-lg border border-status-complete-line bg-surface-info-soft px-3 py-2 text-[11px] text-tone-info-fg">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>The sheet&apos;s Project row is skipped; its phases go under this project.</span>
               </div>
@@ -471,7 +471,7 @@ export function MasterWbsImportDialog({ projectId, onClose, onImported }: Master
                       key={r._row}
                       className={cn(
                         "border-t border-border/60",
-                        r.state === "error" && "bg-amber-50/60",
+                        r.state === "error" && "bg-status-atrisk-bg/60",
                         r.state === "skip" && "text-muted-foreground",
                         r.isProjectRow && "opacity-60",
                         isExcluded(r) && "opacity-40",
@@ -495,10 +495,10 @@ export function MasterWbsImportDialog({ projectId, onClose, onImported }: Master
                           className={cn(
                             "rounded px-1 py-0.5 text-[10px] font-medium",
                             r.isProjectRow
-                              ? "bg-slate-100 text-slate-500"
+                              ? "bg-surface-sunken text-text-muted"
                               : r.kind === "node"
-                                ? "bg-emerald-100 text-emerald-700"
-                                : "bg-sky-100 text-sky-700",
+                                ? "bg-status-ontrack-bg text-status-ontrack-fg"
+                                : "bg-tone-info-bg text-tone-info-fg",
                           )}
                         >
                           {r.isProjectRow ? "Project · skip" : r.kind === "node" ? (NODE_KIND_LABEL[r.nodeType] ?? "Node") : "Activity"}
@@ -517,17 +517,17 @@ export function MasterWbsImportDialog({ projectId, onClose, onImported }: Master
                       <td className="whitespace-nowrap px-2 py-1 tabular-nums">{r.finish ?? "—"}</td>
                       <td className="px-2 py-1">
                         {r.errors.length > 0 ? (
-                          <span className="inline-flex items-center gap-0.5 text-amber-600" title={r.errors.join("; ")}>
+                          <span className="inline-flex items-center gap-0.5 text-status-atrisk-fg" title={r.errors.join("; ")}>
                             <AlertTriangle className="h-3 w-3" />
                             {r.errors.length}
                           </span>
                         ) : r.warnings.length > 0 ? (
-                          <span className="inline-flex items-center gap-0.5 text-slate-400" title={r.warnings.join("; ")}>
+                          <span className="inline-flex items-center gap-0.5 text-text-faint" title={r.warnings.join("; ")}>
                             <Info className="h-3 w-3" />
                             {r.warnings.length}
                           </span>
                         ) : (
-                          <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                          <CheckCircle2 className="h-3 w-3 text-status-ontrack-fg" />
                         )}
                       </td>
                     </tr>
@@ -537,9 +537,9 @@ export function MasterWbsImportDialog({ projectId, onClose, onImported }: Master
             </div>
 
             {stats.errors > 0 && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5">
-                <p className="mb-1 text-[11px] font-semibold text-amber-800">Rows that will be skipped</p>
-                <ul className="list-inside list-disc space-y-0.5 text-[11px] text-amber-700">
+              <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-2.5">
+                <p className="mb-1 text-[11px] font-semibold text-status-atrisk-fg">Rows that will be skipped</p>
+                <ul className="list-inside list-disc space-y-0.5 text-[11px] text-status-atrisk-fg">
                   {rows
                     .filter((r) => r.state === "error")
                     .slice(0, 8)
@@ -548,7 +548,7 @@ export function MasterWbsImportDialog({ projectId, onClose, onImported }: Master
                         Row {r._row} ({r.rawCode || r.name || "?"}): {r.errors.join("; ")}
                       </li>
                     ))}
-                  {stats.errors > 8 && <li className="text-amber-500">…and {stats.errors - 8} more</li>}
+                  {stats.errors > 8 && <li className="text-status-atrisk-fg">…and {stats.errors - 8} more</li>}
                 </ul>
               </div>
             )}
@@ -576,7 +576,7 @@ export function MasterWbsImportDialog({ projectId, onClose, onImported }: Master
 
         {step === "done" && (
           <div className="flex flex-col items-center justify-center gap-2 py-8">
-            <CheckCircle2 className="h-9 w-9 text-emerald-500" />
+            <CheckCircle2 className="h-9 w-9 text-status-ontrack-fg" />
             <p className="text-sm font-semibold">Import complete</p>
             {summary && (
               <div className="mt-1 grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-muted-foreground">
@@ -595,7 +595,7 @@ export function MasterWbsImportDialog({ projectId, onClose, onImported }: Master
               </div>
             )}
             {summary && summary.warnings?.length > 0 && (
-              <div className="mt-2 max-h-28 w-full overflow-auto rounded-lg border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-700">
+              <div className="mt-2 max-h-28 w-full overflow-auto rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-2 text-[11px] text-status-atrisk-fg">
                 {summary.warnings.slice(0, 20).map((w, i) => (
                   <div key={i}>{w}</div>
                 ))}

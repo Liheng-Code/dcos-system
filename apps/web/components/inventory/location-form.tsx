@@ -92,7 +92,7 @@ export function LocationForm({ storeId, location, locations, open, onOpenChange,
           </div>
 
           <div className="space-y-1.5">
-            <Label>Location Type <span className="text-destructive">*</span></Label>
+            <Label>Location type <span className="text-destructive">*</span></Label>
             <select
               className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
               value={form.location_type}
@@ -103,7 +103,7 @@ export function LocationForm({ storeId, location, locations, open, onOpenChange,
           </div>
 
           <div className="space-y-1.5">
-            <Label>Parent Location</Label>
+            <Label>Parent location</Label>
             <select
               className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
               value={form.parent_id}
@@ -117,7 +117,7 @@ export function LocationForm({ storeId, location, locations, open, onOpenChange,
           </div>
 
           <div className="space-y-1.5">
-            <Label>Capacity Qty</Label>
+            <Label>Capacity qty</Label>
             <Input type="number" min="0" step="any" value={form.capacity_qty} onChange={e => update("capacity_qty", e.target.value)} />
           </div>
 

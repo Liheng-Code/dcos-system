@@ -198,7 +198,7 @@ export default function QsElementLibraryPage() {
           <button
             type="button"
             onClick={handleToggleExpandAll}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-sm hover:bg-muted transition-colors"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-ds-1 hover:bg-muted transition-colors"
           >
             <ChevronsUpDown className="h-3.5 w-3.5" />
             <span>{allExpanded ? "Collapse All" : "Expand All"}</span>
@@ -220,7 +220,7 @@ export default function QsElementLibraryPage() {
           onChange={(e) => handleSubSectionFilterChange(e.target.value)}
           className="rounded border border-border bg-background px-2 py-1.5 text-sm outline-hidden focus:border-primary"
         >
-          <option value="">All Sub Sections</option>
+          <option value="">All sub sections</option>
           {subSectionOptions.map((s) => (
             <option key={s} value={s}>{s}</option>
           ))}
@@ -230,7 +230,7 @@ export default function QsElementLibraryPage() {
           onChange={(e) => setSubElementFilter(e.target.value)}
           className="rounded border border-border bg-background px-2 py-1.5 text-sm outline-hidden focus:border-primary"
         >
-          <option value="">All Sub Elements</option>
+          <option value="">All sub elements</option>
           {subElementOptions.map((s) => (
             <option key={s} value={s}>{s}</option>
           ))}

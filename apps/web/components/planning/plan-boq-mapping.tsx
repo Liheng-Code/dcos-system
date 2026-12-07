@@ -109,14 +109,14 @@ export function PlanBoqMapping() {
           <p className="text-[11px] text-muted-foreground">Traceable to a BOQ line</p>
           <p className="text-xl font-bold tabular-nums">{totals.mapped} <span className="text-xs font-normal text-muted-foreground">({totals.total ? Math.round((totals.mapped / totals.total) * 100) : 0}%)</span></p>
         </div>
-        <div className={cn("rounded-lg border bg-card p-3", totals.suggested > 0 ? "border-amber-500/40" : "border-border")}>
+        <div className={cn("rounded-lg border bg-card p-3", totals.suggested > 0 ? "border-status-atrisk-dot/40" : "border-border")}>
           <p className="text-[11px] text-muted-foreground">Unmapped with a suggestion</p>
-          <p className={cn("text-xl font-bold tabular-nums", totals.suggested > 0 && "text-amber-400")}>{totals.suggested}</p>
+          <p className={cn("text-xl font-bold tabular-nums", totals.suggested > 0 && "text-status-atrisk-dot")}>{totals.suggested}</p>
         </div>
       </div>
 
       {candidates.length === 0 && (
-        <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+        <p className="rounded-lg border border-status-atrisk-dot/30 bg-status-atrisk-dot/10 px-3 py-2 text-xs text-status-atrisk-dot">
           This project has no BOQ lines with a measured quantity yet (neither its own BOQ nor a linked tender BOQ). Import one via CSV on the Task Work page, or ask QS to price the BOQ first.
         </p>
       )}
@@ -154,7 +154,7 @@ export function PlanBoqMapping() {
                   </td>
                   <td className="px-2 py-2">
                     {linkedCandidate ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                      <span className="inline-flex items-center gap-1 rounded-sm border border-status-ontrack-dot/30 bg-status-ontrack-dot/15 px-2 py-0.5 text-[10px] font-semibold text-status-ontrack-dot">
                         <Link2 className="h-3 w-3" /> {linkedCandidate.code ?? "—"} · {SOURCE_LABEL[linkedCandidate.source]}
                       </span>
                     ) : <span className="text-muted-foreground">— none —</span>}
@@ -176,7 +176,7 @@ export function PlanBoqMapping() {
                         {best && (
                           <button type="button" disabled={busyTaskId === task.id}
                             onClick={() => apply(task.id, best.candidate, defaultReason(best.candidate))}
-                            className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 font-semibold text-emerald-400 hover:bg-emerald-500/20 disabled:opacity-50">
+                            className="inline-flex items-center gap-1 rounded-md border border-status-ontrack-dot/40 bg-status-ontrack-dot/10 px-2 py-1 font-semibold text-status-ontrack-dot hover:bg-status-ontrack-dot/20 disabled:opacity-50">
                             {busyTaskId === task.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />} Apply
                           </button>
                         )}
@@ -229,7 +229,7 @@ function OverrideDialog({
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative flex max-h-[85vh] w-full max-w-[640px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+      <div className="relative flex max-h-[85vh] w-full max-w-[640px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-ds-overlay">
         <div className="border-b border-border bg-muted px-4 py-3">
           <h2 className="text-sm font-bold text-foreground">Choose a BOQ line for {taskLabel}</h2>
           <p className="text-[11px] text-muted-foreground">A manual pick is never applied silently — confirm below, with a reason.</p>

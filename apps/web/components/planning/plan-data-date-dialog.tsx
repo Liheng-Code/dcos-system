@@ -51,13 +51,13 @@ export function PlanDataDateDialog({ currentDataDate, tasks, onClose, onAdvance 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex w-full max-w-[520px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex w-full max-w-[520px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <CalendarClock className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold leading-tight">Advance Data Date</h2>
+            <h2 className="text-sm font-bold leading-tight">Advance data date</h2>
             <p className="text-[11px] text-white/70">
               Moves the schedule&apos;s as-of date forward and captures a progress snapshot
             </p>
@@ -99,13 +99,13 @@ export function PlanDataDateDialog({ currentDataDate, tasks, onClose, onAdvance 
           </div>
 
           {pushedTasks.length > 0 && (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800">
+            <div className="flex items-start gap-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-[11px] text-status-atrisk-fg">
               <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <div className="min-w-0">
                 <p className="font-medium">
                   {pushedTasks.length} un-started task{pushedTasks.length === 1 ? "" : "s"} planned to start before {newDate}
                 </p>
-                <p className="mt-0.5 max-h-24 overflow-y-auto text-amber-700">
+                <p className="mt-0.5 max-h-24 overflow-y-auto text-status-atrisk-fg">
                   {pushedTasks.slice(0, 8).map((t) => t.task_code).join(", ")}
                   {pushedTasks.length > 8 ? `, +${pushedTasks.length - 8} more` : ""}
                 </p>

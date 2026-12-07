@@ -110,7 +110,7 @@ export function ApprovalBandsSettings() {
     return (
       <Card>
         <CardContent className="pt-5 flex flex-col items-center gap-3 py-8">
-          <p className="text-sm text-red-600">{error}</p>
+          <p className="text-sm text-status-blocked-fg">{error}</p>
           <Button size="sm" variant="outline" onClick={reload}>
             <RefreshCw className="h-4 w-4 mr-1" /> Retry
           </Button>
@@ -138,7 +138,7 @@ export function ApprovalBandsSettings() {
           currency; a band holds amounts above its minimum up to and including its maximum. A PO with an award
           override, a single source or an over-budget flag needs one band higher (up to band 5).
         </p>
-        <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300 dark:border-amber-500/30">
+        <div className="flex gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-dot/10 p-3 text-xs text-status-atrisk-fg">
           <ShieldAlert className="h-4 w-4 shrink-0" />
           <span>Changes to approval bands are recorded in the audit log as critical.</span>
         </div>
@@ -191,7 +191,7 @@ export function ApprovalBandsSettings() {
           </table>
         </div>
 
-        {validation && canConfigure && <p className="text-sm text-red-600">{validation}</p>}
+        {validation && canConfigure && <p className="text-sm text-status-blocked-fg">{validation}</p>}
 
         {canConfigure && (
           <div className="flex justify-end gap-2">

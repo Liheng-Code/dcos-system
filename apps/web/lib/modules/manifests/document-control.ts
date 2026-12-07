@@ -19,7 +19,7 @@ export const documentControlModule: ModuleManifest = {
     description: "Documents, transmittals, and audit log",
     href: "/dashboard/documents",
     icon: FileText,
-    gradient: "from-sky-500 to-blue-600",
+    gradient: "bg-surface-sunken",
     order: 3,
   },
 };

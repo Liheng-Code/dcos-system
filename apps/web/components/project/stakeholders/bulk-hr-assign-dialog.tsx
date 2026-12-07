@@ -212,7 +212,7 @@ export function BulkHrAssignDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="relative flex max-h-[80vh] w-full max-w-lg flex-col rounded-lg border border-border bg-background shadow-lg">
+      <div className="relative flex max-h-[80vh] w-full max-w-lg flex-col rounded-lg border border-border bg-background shadow-ds-3">
         <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="flex items-center gap-2 text-base font-semibold">

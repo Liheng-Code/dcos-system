@@ -23,12 +23,12 @@ interface DeliveryNoteWithPO extends DeliveryNote {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-gray-500/10 text-gray-500 border-gray-200",
-  in_transit: "bg-blue-500/10 text-blue-600 border-blue-200",
-  delivered: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  partially_delivered: "bg-amber-500/10 text-amber-600 border-amber-200",
-  accepted: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  rejected: "bg-red-500/10 text-red-600 border-red-200",
+  pending: "bg-status-live-bg text-status-live-fg border-status-live-line",
+  in_transit: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  delivered: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  partially_delivered: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  accepted: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  rejected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
 };
 
 export function GoodsReceiptList() {
@@ -58,12 +58,12 @@ export function GoodsReceiptList() {
         <table className="w-full">
           <thead>
             <tr className="border-b bg-muted/50">
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">PO#</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">DN Ref</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Delivery Date</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Remarks</th>
-              <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Actions</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">PO#</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">DN ref</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Delivery date</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Status</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Remarks</th>
+              <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Actions</th>
             </tr>
           </thead>
           <tbody>

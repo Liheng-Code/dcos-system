@@ -149,7 +149,7 @@ export default function SeniorityRulesAdminPage() {
     <div className="space-y-6">
       <div className="flex items-start justify-between">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Seniority Rules</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Seniority rules</h2>
           <p className="text-muted-foreground">Leave entitlements based on years of service — applies to seniority-based leave types only</p>
         </div>
         <Button onClick={openCreate} size="sm" className="gap-1.5">
@@ -160,16 +160,16 @@ export default function SeniorityRulesAdminPage() {
       {loading ? (
         <p className="text-muted-foreground">Loading...</p>
       ) : (
-        <div className="relative overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+        <div className="relative overflow-hidden rounded-lg border border-border bg-card shadow-ds-1">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
           <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 border-b border-border">
               <tr>
-                <th className="text-left font-medium py-3 px-4">Leave Type</th>
-                <th className="text-center font-medium py-3 px-4">Min Years</th>
-                <th className="text-center font-medium py-3 px-4">Max Years</th>
-                <th className="text-center font-medium py-3 px-4">Days / Year</th>
+                <th className="text-left font-medium py-3 px-4">Leave type</th>
+                <th className="text-center font-medium py-3 px-4">Min years</th>
+                <th className="text-center font-medium py-3 px-4">Max years</th>
+                <th className="text-center font-medium py-3 px-4">Days / year</th>
                 <th className="text-center font-medium py-3 px-4"></th>
               </tr>
             </thead>
@@ -189,7 +189,7 @@ export default function SeniorityRulesAdminPage() {
                         <button onClick={() => openEdit(rule)} className="text-muted-foreground hover:text-foreground p-1 rounded hover:bg-muted" title="Edit">
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
-                        <button onClick={() => confirmDelete(rule)} className="text-muted-foreground hover:text-red-600 p-1 rounded hover:bg-red-50" title="Delete">
+                        <button onClick={() => confirmDelete(rule)} className="text-muted-foreground hover:text-status-blocked-fg p-1 rounded hover:bg-status-blocked-bg" title="Delete">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -206,11 +206,11 @@ export default function SeniorityRulesAdminPage() {
       {/* ── Delete modal ─────────────────────────────────────── */}
       {deletingRule && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-background rounded-xl shadow-2xl border border-border w-full max-w-sm">
+          <div className="bg-background rounded-xl shadow-ds-overlay border border-border w-full max-w-sm">
             <div className="px-6 py-5">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-100">
-                  <AlertTriangle className="h-5 w-5 text-red-600" />
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-status-blocked-bg">
+                  <AlertTriangle className="h-5 w-5 text-status-blocked-fg" />
                 </div>
                 <div>
                   <h3 className="text-base font-semibold">Delete seniority rule</h3>
@@ -219,11 +219,11 @@ export default function SeniorityRulesAdminPage() {
                   </p>
                 </div>
               </div>
-              {deleteError && <p className="mt-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{deleteError}</p>}
+              {deleteError && <p className="mt-3 text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2">{deleteError}</p>}
             </div>
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-border">
               <Button variant="outline" onClick={() => setDeletingRule(null)} disabled={deleteLoading}>Cancel</Button>
-              <Button onClick={doDelete} disabled={deleteLoading} className="bg-red-600 hover:bg-red-700 text-white">
+              <Button variant="destructive" onClick={doDelete} disabled={deleteLoading} >
                 {deleteLoading ? "Deleting..." : "Delete"}
               </Button>
             </div>
@@ -234,7 +234,7 @@ export default function SeniorityRulesAdminPage() {
       {/* ── Form modal ───────────────────────────────────────── */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="relative bg-background rounded-xl shadow-2xl border border-border w-full max-w-md max-h-[90vh] overflow-y-auto">
+          <div className="relative bg-background rounded-xl shadow-ds-overlay border border-border w-full max-w-md max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-6 py-4 border-b border-border sticky top-0 bg-background rounded-t-xl z-10">
               <h3 className="text-base font-semibold">{editingRule ? "Edit seniority rule" : "Add seniority rule"}</h3>
               <button onClick={() => setShowForm(false)} className="text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
@@ -263,7 +263,7 @@ export default function SeniorityRulesAdminPage() {
                 <label className={labelCls}>Days per year</label>
                 <input type="number" min={0} step={0.5} className={inputCls} value={form.days_per_year} onChange={(e) => setForm((f) => ({ ...f, days_per_year: e.target.value }))} />
               </div>
-              {formError && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{formError}</p>}
+              {formError && <p className="text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2">{formError}</p>}
             </div>
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-border sticky bottom-0 bg-background rounded-b-xl">
               <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>

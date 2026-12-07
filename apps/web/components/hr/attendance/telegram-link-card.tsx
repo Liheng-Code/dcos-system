@@ -88,7 +88,7 @@ export function TelegramLinkCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Send className="h-4 w-4" />
-          Telegram Check-in
+          Telegram check-in
         </CardTitle>
         <CardDescription>
           Link your Telegram account to check in and out via chat.
@@ -102,7 +102,7 @@ export function TelegramLinkCard() {
           </div>
         ) : linked ? (
           <div className="space-y-2">
-            <Badge className="bg-green-600 text-white border-0 hover:bg-green-600">
+            <Badge className="bg-status-ontrack-dot text-white border-0 hover:bg-status-ontrack-dot">
               <CheckCircle2 className="mr-1 h-3 w-3" />
               Telegram linked
             </Badge>

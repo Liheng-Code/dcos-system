@@ -149,7 +149,7 @@ export function GanttToolbar({
               onChange={(e) => onHighlightCriticalChange(e.target.checked)}
               className="h-3.5 w-3.5 rounded border-input accent-red-500"
             />
-            <span className="text-red-600">Critical</span>
+            <span className="text-status-blocked-fg">Critical</span>
           </label>
         )}
 

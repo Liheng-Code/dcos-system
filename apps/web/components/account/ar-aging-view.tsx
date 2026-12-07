@@ -39,7 +39,7 @@ export function ArAgingView() {
     count: filtered.filter(r => r.aging_bucket === b).length,
   }));
 
-  const bucketColors: Record<string, string> = { current: "bg-green-100 text-green-700", "1-30": "bg-yellow-100 text-yellow-700", "31-60": "bg-orange-100 text-orange-700", "61-90": "bg-red-100 text-red-700", "90+": "bg-red-200 text-red-800" };
+  const bucketColors: Record<string, string> = { current: "bg-status-ontrack-bg text-status-ontrack-fg", "1-30": "bg-status-atrisk-bg text-status-atrisk-fg", "31-60": "bg-status-atrisk-bg text-status-atrisk-fg", "61-90": "bg-status-blocked-bg text-status-blocked-fg", "90+": "bg-status-blocked-bg text-status-blocked-fg" };
 
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin" /></div>;
 

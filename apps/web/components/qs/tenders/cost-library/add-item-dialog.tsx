@@ -18,11 +18,11 @@ interface AddItemDialogProps {
 }
 
 const CATEGORY_OPTIONS: { value: PrelimLibraryItem["category"]; label: string }[] = [
-  { value: "early_work", label: "Early Works" },
-  { value: "temporary_works", label: "Temporary Works" },
-  { value: "staff", label: "Site Staff & Overheads" },
-  { value: "design", label: "Design Expenses" },
-  { value: "risk", label: "Risks & Opportunities" },
+  { value: "early_work", label: "Early works" },
+  { value: "temporary_works", label: "Temporary works" },
+  { value: "staff", label: "Site staff & overheads" },
+  { value: "design", label: "Design expenses" },
+  { value: "risk", label: "Risks & opportunities" },
 ];
 
 // Suggests the next sibling code under a parent, e.g. parent "Z.01.05" with
@@ -99,10 +99,10 @@ export default function AddItemDialog({ items, onClose, onCreated }: AddItemDial
   }
 
   return (
-    <Card className="border-blue-200 dark:border-blue-800">
+    <Card className="border-status-complete-line">
       <CardContent className="p-4 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold">Add Library Item</h3>
+          <h3 className="text-sm font-semibold">Add library item</h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xs">
             Cancel
           </button>
@@ -145,7 +145,7 @@ export default function AddItemDialog({ items, onClose, onCreated }: AddItemDial
               placeholder="e.g. Z.01.05.03"
               className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm font-mono"
             />
-            {codeExists && <p className="text-xs text-red-600">Code already exists</p>}
+            {codeExists && <p className="text-xs text-status-blocked-fg">Code already exists</p>}
           </div>
           <div className="space-y-1">
             <label className="text-xs font-medium text-muted-foreground">Unit</label>
@@ -170,7 +170,7 @@ export default function AddItemDialog({ items, onClose, onCreated }: AddItemDial
 
         <div className="grid grid-cols-3 gap-3">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">Calc Mode</label>
+            <label className="text-xs font-medium text-muted-foreground">Calc mode</label>
             <select
               value={calcMode}
               onChange={(e) => setCalcMode(e.target.value as PrelimLibraryItem["calc_mode"])}
@@ -183,7 +183,7 @@ export default function AddItemDialog({ items, onClose, onCreated }: AddItemDial
           </div>
           {calcMode !== "sum_children" && (
             <div className="space-y-1">
-              <label className="text-xs font-medium text-muted-foreground">Default Qty</label>
+              <label className="text-xs font-medium text-muted-foreground">Default qty</label>
               <input
                 type="number"
                 value={defaultQty}

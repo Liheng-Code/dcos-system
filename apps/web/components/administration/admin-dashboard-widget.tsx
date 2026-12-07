@@ -11,11 +11,11 @@ import { getProfileById, listUserRolesByUserId } from "@/lib/administration/admi
 const HR_ROLE_CODES = new Set(["HR_Manager", "admin"]);
 
 const STATUS_TILES: { key: keyof AccountSummary["counts"]; label: string; cls: string }[] = [
-  { key: "ACTIVE", label: "Active", cls: "text-emerald-600" },
-  { key: "INVITED", label: "Invited", cls: "text-amber-600" },
-  { key: "LOCKED", label: "Locked", cls: "text-red-600" },
-  { key: "SUSPENDED", label: "Suspended", cls: "text-orange-600" },
-  { key: "DISABLED", label: "Disabled", cls: "text-gray-500" },
+  { key: "ACTIVE", label: "Active", cls: "text-status-ontrack-fg" },
+  { key: "INVITED", label: "Invited", cls: "text-status-atrisk-fg" },
+  { key: "LOCKED", label: "Locked", cls: "text-status-blocked-fg" },
+  { key: "SUSPENDED", label: "Suspended", cls: "text-status-atrisk-fg" },
+  { key: "DISABLED", label: "Disabled", cls: "text-text-muted" },
 ];
 
 // USR-11 — Admin Dashboard Widget: compact counts-by-status tiles + a short recent-activity
@@ -63,7 +63,7 @@ export function AdminDashboardWidget() {
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-muted-foreground" />
-          <h3 className="text-sm font-semibold">Account Security</h3>
+          <h3 className="text-sm font-semibold">Account security</h3>
         </div>
         <Link href="/dashboard/administration/security" className="flex items-center gap-1 text-xs font-medium text-primary hover:underline">
           View all
@@ -85,7 +85,7 @@ export function AdminDashboardWidget() {
                 className="rounded-lg border border-border/70 px-2 py-2 text-center transition-colors hover:bg-muted/50"
               >
                 <p className={cn("text-lg font-bold tabular-nums", tile.cls)}>{data.counts[tile.key]}</p>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{tile.label}</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.09em] text-muted-foreground">{tile.label}</p>
               </Link>
             ))}
           </div>

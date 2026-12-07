@@ -60,11 +60,11 @@ interface CommonProps {
 // ── 1. Task status donut ─────────────────────────────────────────────────────
 const STATUS_ORDER = ["On Track", "At Risk", "Overdue", "Complete", "No Date"] as const;
 const STATUS_COLORS: Record<string, string> = {
-  "On Track": "#3b82f6",
-  "At Risk": "#eab308",
-  Overdue: "#ef4444",
-  Complete: "#22c55e",
-  "No Date": "#64748b",
+  "On Track": "var(--status-ontrack-dot)",
+  "At Risk": "var(--status-atrisk-dot)",
+  Overdue: "var(--status-blocked-dot)",
+  Complete: "var(--status-complete-dot)",
+  "No Date": "var(--status-draft-dot)",
 };
 
 export function TaskStatusDonutCard({
@@ -82,7 +82,7 @@ export function TaskStatusDonutCard({
 
   return (
     <ChartWrapper
-      title="Task Status"
+      title="Task status"
       description="All active tasks as of the project data date"
       loading={loading}
       empty={total === 0}
@@ -142,7 +142,7 @@ export function PhaseProgressCard({
 
   return (
     <ChartWrapper
-      title="Progress by WBS Phase"
+      title="Progress by WBS phase"
       description="% complete of each top-level WBS branch"
       loading={loading}
       empty={data.length === 0}
@@ -217,12 +217,12 @@ export function LookaheadBarsCard({
 
 // ── 3b. Float histogram ──────────────────────────────────────────────────────
 const FLOAT_BINS: { label: string; test: (f: number) => boolean; color: string }[] = [
-  { label: "< 0",    test: (f) => f < 0,              color: "#ef4444" },
-  { label: "0",      test: (f) => f === 0,            color: "#f97316" },
-  { label: "1–5",    test: (f) => f >= 1 && f <= 5,   color: "#eab308" },
-  { label: "6–10",   test: (f) => f >= 6 && f <= 10,  color: "#84cc16" },
-  { label: "11–20",  test: (f) => f >= 11 && f <= 20, color: "#22c55e" },
-  { label: "> 20",   test: (f) => f > 20,             color: "#14b8a6" },
+  { label: "< 0",    test: (f) => f < 0,              color: "var(--chart-4)" },
+  { label: "0",      test: (f) => f === 0,            color: "var(--status-atrisk-fg)" },
+  { label: "1–5",    test: (f) => f >= 1 && f <= 5,   color: "var(--chart-3)" },
+  { label: "6–10",   test: (f) => f >= 6 && f <= 10,  color: "var(--status-ontrack-fg)" },
+  { label: "11–20",  test: (f) => f >= 11 && f <= 20, color: "var(--chart-2)" },
+  { label: "> 20",   test: (f) => f > 20,             color: "var(--chart-1)" },
 ];
 
 export function FloatHistogramCard({
@@ -243,7 +243,7 @@ export function FloatHistogramCard({
 
   return (
     <ChartWrapper
-      title="Float Distribution"
+      title="Float distribution"
       description="Incomplete tasks by total float (working days)"
       loading={loading}
       empty={total === 0}
@@ -275,9 +275,9 @@ interface DelayRow {
 }
 
 const DELAY_STATUS: { key: DelayRow["status"]; name: string; color: string }[] = [
-  { key: "open",     name: "Open",     color: "#f59e0b" },
-  { key: "disputed", name: "Disputed", color: "#ef4444" },
-  { key: "resolved", name: "Resolved", color: "#22c55e" },
+  { key: "open",     name: "Open",     color: "var(--status-atrisk-dot)" },
+  { key: "disputed", name: "Disputed", color: "var(--status-blocked-dot)" },
+  { key: "resolved", name: "Resolved", color: "var(--status-complete-dot)" },
 ];
 
 export function DelaysByCauseCard({
@@ -318,7 +318,7 @@ export function DelaysByCauseCard({
 
   return (
     <ChartWrapper
-      title="Delays by Cause"
+      title="Delays by cause"
       description={
         rows.length > 0
           ? `${rows.length} delay events · ${totalDays} impact days · ${openCount} open`

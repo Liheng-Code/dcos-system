@@ -12,8 +12,8 @@ import { toast } from "sonner";
 
 const STATUSES = ["draft","reviewed","approved","superseded"];
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-700", reviewed: "bg-blue-100 text-blue-700",
-  approved: "bg-green-100 text-green-700", superseded: "bg-yellow-100 text-yellow-700",
+  draft: "bg-status-draft-bg text-status-draft-fg", reviewed: "bg-status-complete-bg text-status-complete-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg", superseded: "bg-status-draft-bg text-status-draft-fg",
 };
 
 export function HseRiskAssessments() {
@@ -98,7 +98,7 @@ export function HseRiskAssessments() {
                   {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
-              <div className="space-y-1.5"><Label>Review Date</Label><Input type="date" value={reviewDate} onChange={e => setReviewDate(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>Review date</Label><Input type="date" value={reviewDate} onChange={e => setReviewDate(e.target.value)} /></div>
               <div className="col-span-2 space-y-1.5"><Label>Notes</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={notes} onChange={e => setNotes(e.target.value)} /></div>
             </div>
             <div className="flex justify-end gap-2">
@@ -117,7 +117,7 @@ export function HseRiskAssessments() {
             <th className="px-3 py-2 text-left font-medium">Activity</th>
             <th className="px-3 py-2 text-left font-medium">Assessor</th>
             <th className="px-3 py-2 text-left font-medium">Status</th>
-            <th className="px-3 py-2 text-center font-medium">Review By</th>
+            <th className="px-3 py-2 text-center font-medium">Review by</th>
             <th className="px-3 py-2"></th>
           </tr></thead>
           <tbody>

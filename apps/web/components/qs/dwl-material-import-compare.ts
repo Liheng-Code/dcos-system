@@ -156,8 +156,8 @@ export const ATTRIBUTE_FIELDS = [
   { key: "dimension", label: "Size" },
   { key: "thickness", label: "Thickness" },
   { key: "density", label: "Density" },
-  { key: "compressive_strength", label: "Compressive Strength" },
-  { key: "color_finish", label: "Colour / Finish" },
+  { key: "compressive_strength", label: "Compressive strength" },
+  { key: "color_finish", label: "Colour / finish" },
   { key: "manufacturer", label: "Manufacturer" },
   { key: "effective_date", label: "Effective Date" },
 ] as const;
@@ -233,7 +233,7 @@ export function compareCells(row: SimpleMaterialRow, m: ExistingMaterial, snapsh
     const current = m.current_price;
     if (current == null || Math.abs(current - row.effective_cost) >= 0.005) {
       changes.push({
-        key: "effective_cost", label: "Effective Cost", file: formatPrice(row.effective_cost),
+        key: "effective_cost", label: "Effective cost", file: formatPrice(row.effective_cost),
         existing: current == null ? "—" : `${formatPrice(current)}${m.current_price_date ? ` (${m.current_price_date})` : ""}`,
         kind: "price", applicable: true,
       });

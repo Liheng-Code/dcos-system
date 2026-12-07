@@ -18,9 +18,9 @@ export const REASON_LABEL: Record<ExceptionReason, string> = {
 };
 
 const STYLE: Record<Confidence, string> = {
-  high: "bg-emerald-50 text-emerald-700",
-  review: "bg-amber-50 text-amber-700",
-  low: "bg-red-50 text-red-700",
+  high: "bg-status-ontrack-bg text-status-ontrack-fg",
+  review: "bg-status-live-bg text-status-live-fg",
+  low: "bg-status-blocked-bg text-status-blocked-fg",
 };
 
 export function ConfidencePill({ value }: { value: Confidence }) {

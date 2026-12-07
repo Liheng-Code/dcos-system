@@ -168,10 +168,10 @@ export function GoodsReceiptForm() {
       <div className="grid grid-cols-2 gap-4">
         <Card>
           <CardContent className="pt-5 space-y-4">
-            <h3 className="font-semibold text-sm">Delivery Information</h3>
+            <h3 className="font-semibold text-sm">Delivery information</h3>
 
             <div className="space-y-1.5">
-              <Label>Purchase Order *</Label>
+              <Label>Purchase order *</Label>
               <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={selectedPO} onChange={e => handlePOSelect(e.target.value)}>
                 <option value="">Select PO...</option>
                 {pos.map(p => <option key={p.id} value={p.id}>{p.po_number}</option>)}
@@ -179,12 +179,12 @@ export function GoodsReceiptForm() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Delivery Note Reference</Label>
+              <Label>Delivery note reference</Label>
               <Input value={deliveryNoteRef} onChange={e => setDeliveryNoteRef(e.target.value)} placeholder="Supplier DN #" />
             </div>
 
             <div className="space-y-1.5">
-              <Label>Delivery Date *</Label>
+              <Label>Delivery date *</Label>
               <Input type="date" value={deliveryDate} onChange={e => setDeliveryDate(e.target.value)} />
             </div>
 
@@ -197,7 +197,7 @@ export function GoodsReceiptForm() {
 
         <Card>
           <CardContent className="pt-5 space-y-4">
-            <h3 className="font-semibold text-sm">Items Received</h3>
+            <h3 className="font-semibold text-sm">Items received</h3>
             {items.length === 0 ? (
               <p className="text-sm text-muted-foreground py-6 text-center">Select a PO to load items.</p>
             ) : (
@@ -218,7 +218,7 @@ export function GoodsReceiptForm() {
                     </div>
                     <div className="space-y-1">
                       <Label className="text-xs">Rejected</Label>
-                      <div className="h-8 flex items-center text-xs font-medium text-red-600">{item.quantity_rejected}</div>
+                      <div className="h-8 flex items-center text-xs font-medium text-status-blocked-fg">{item.quantity_rejected}</div>
                     </div>
                     <div className="space-y-1">
                       <Label className="text-xs">Inspection</Label>

@@ -155,19 +155,19 @@ export function CommentResolutionSheet({ submittalId, revisionCode }: CommentRes
 
         <Button size="sm" onClick={() => setShowAddModal(true)}>
           <Plus className="mr-1.5 h-3.5 w-3.5" />
-          Add Consultant Comment
+          Add consultant comment
         </Button>
       </div>
 
       {/* Add Comment Inline / Modal Form */}
       {showAddModal && (
         <form onSubmit={handleAddComment} className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">
+          <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-primary">
             Record New Consultant Comment (Review Note)
           </p>
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-foreground">Item Reference</label>
+              <label className="text-xs font-medium text-foreground">Item reference</label>
               <input
                 value={newRef}
                 onChange={(e) => setNewRef(e.target.value)}
@@ -176,7 +176,7 @@ export function CommentResolutionSheet({ submittalId, revisionCode }: CommentRes
               />
             </div>
             <div className="space-y-1 col-span-2">
-              <label className="text-xs font-medium text-foreground">Consultant Comment Text *</label>
+              <label className="text-xs font-medium text-foreground">Consultant comment text *</label>
               <input
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
@@ -202,7 +202,7 @@ export function CommentResolutionSheet({ submittalId, revisionCode }: CommentRes
       {comments.length === 0 ? (
         <div className="text-center py-8 border border-dashed border-border rounded-lg">
           <MessageSquare className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
-          <p className="text-xs font-medium text-foreground">Clean Submittal Sheet</p>
+          <p className="text-xs font-medium text-foreground">Clean submittal sheet</p>
           <p className="text-xs text-muted-foreground mt-0.5">
             No consultant exceptions or revisions requested yet.
           </p>
@@ -214,7 +214,7 @@ export function CommentResolutionSheet({ submittalId, revisionCode }: CommentRes
               key={item.id}
               className={cn(
                 "rounded-lg border p-3.5 transition-colors",
-                item.resolved ? "border-emerald-200 bg-emerald-50/20" : "border-amber-200 bg-amber-50/20"
+                item.resolved ? "border-status-ontrack-line bg-status-ontrack-bg/20" : "border-status-atrisk-line bg-status-atrisk-bg/20"
               )}
             >
               <div className="flex items-start justify-between gap-3">
@@ -225,8 +225,8 @@ export function CommentResolutionSheet({ submittalId, revisionCode }: CommentRes
                     className={cn(
                       "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors",
                       item.resolved
-                        ? "border-emerald-600 bg-emerald-600 text-white"
-                        : "border-slate-300 hover:border-slate-400 bg-white"
+                        ? "border-status-ontrack-dot bg-status-ontrack-dot text-white"
+                        : "border-line-strong hover:border-line-strong bg-surface-card"
                     )}
                   >
                     {item.resolved && <Check className="h-3 w-3 stroke-[3]" />}
@@ -246,14 +246,14 @@ export function CommentResolutionSheet({ submittalId, revisionCode }: CommentRes
 
                     {/* Consultant Comment */}
                     <p className="text-xs text-foreground font-medium bg-background/60 p-2 rounded border border-border/50">
-                      <span className="font-semibold text-amber-700 mr-1.5">Consultant:</span>
+                      <span className="font-semibold text-status-atrisk-fg mr-1.5">Consultant:</span>
                       {item.consultant_comment}
                     </p>
 
                     {/* Contractor Response */}
                     {item.contractor_response ? (
-                      <div className="text-xs text-foreground bg-emerald-500/10 p-2 rounded border border-emerald-200/50">
-                        <span className="font-semibold text-emerald-800 mr-1.5">Contractor Response:</span>
+                      <div className="text-xs text-foreground bg-status-ontrack-dot/10 p-2 rounded border border-status-ontrack-line/50">
+                        <span className="font-semibold text-status-ontrack-fg mr-1.5">Contractor response:</span>
                         <span>{item.contractor_response}</span>
                         {item.responder?.full_name && (
                           <span className="text-[10px] text-muted-foreground ml-2">
@@ -303,7 +303,7 @@ export function CommentResolutionSheet({ submittalId, revisionCode }: CommentRes
                             onClick={() => handleSaveResponse(item.id)}
                             disabled={!editResponse.trim()}
                           >
-                            Save Response
+                            Save response
                           </Button>
                         </div>
                       </div>
@@ -316,8 +316,8 @@ export function CommentResolutionSheet({ submittalId, revisionCode }: CommentRes
                     className={cn(
                       "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold capitalize",
                       item.resolved
-                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                        : "bg-amber-100 text-amber-800 border border-amber-300"
+                        ? "bg-status-ontrack-bg text-status-ontrack-fg border border-status-ontrack-line"
+                        : "bg-status-atrisk-bg text-status-atrisk-fg border border-status-atrisk-line"
                     )}
                   >
                     {item.resolved ? "Addressed" : "Pending"}

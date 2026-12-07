@@ -141,9 +141,9 @@ export function WbsGovernancePanel({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2">
           {governance ? (
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-status-ontrack-fg" />
           ) : pendingRevision ? (
-            <FileClock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <FileClock className="mt-0.5 h-4 w-4 shrink-0 text-status-atrisk-fg" />
           ) : (
             <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           )}
@@ -342,7 +342,7 @@ export function WbsGovernancePanel({
             {revisions.map((revision) => (
               <li key={revision.id} className={cn(
                 "rounded-md border px-2 py-1.5 text-xs",
-                revision.id === governance?.active_revision_id && "border-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/20",
+                revision.id === governance?.active_revision_id && "border-status-ontrack-line bg-status-ontrack-bg/50",
               )}>
                 <div className="flex justify-between gap-2">
                   <span className="font-medium">Revision {revision.revision_number} · {revision.revision_type}</span>

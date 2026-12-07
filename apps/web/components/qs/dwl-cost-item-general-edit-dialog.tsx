@@ -30,7 +30,7 @@ const TEXTAREA_CLASS =
 
 function SectionHeading({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-2 border-b-2 border-emerald-200 pb-1 text-xs font-bold uppercase tracking-wide text-emerald-700">
+    <p className="font-mono mb-2 border-b-2 border-status-ontrack-line pb-1 text-xs font-medium uppercase tracking-[0.09em] text-status-ontrack-fg">
       {children}
     </p>
   );
@@ -83,14 +83,14 @@ export function EditableList({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <Label className={emphasize ? "text-xs font-bold uppercase tracking-wide text-emerald-700" : undefined}>
+        <Label className={emphasize ? "font-mono text-xs font-medium uppercase tracking-[0.09em] text-status-ontrack-fg" : undefined}>
           {label}
         </Label>
         <Button type="button" variant="outline" size="sm" onClick={() => onChange([...rows, ""])}>
           <Plus className="h-3 w-3" /> Add line
         </Button>
       </div>
-      {emphasize && <div className="border-b-2 border-emerald-200" />}
+      {emphasize && <div className="border-b-2 border-status-ontrack-line" />}
       {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
       <div className="space-y-1.5">
         {rows.length === 0 ? (
@@ -228,7 +228,7 @@ export function DwlCostItemGeneralEditDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Edit General Info</DialogTitle>
+          <DialogTitle>Edit general info</DialogTitle>
           <DialogDescription>
             Core scope, boundary/exclusions, estimating assumptions and field lessons for this cost item.
           </DialogDescription>
@@ -245,7 +245,7 @@ export function DwlCostItemGeneralEditDialog({
                   {...register("discipline")}
                   className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
                 >
-                  <option value="">— None —</option>
+                  <option value="">— none —</option>
                   {DWL_DISCIPLINES.map((d) => (
                     <option key={d} value={d}>{d}</option>
                   ))}
@@ -257,7 +257,7 @@ export function DwlCostItemGeneralEditDialog({
                 {errors.element_group && <p className="text-xs text-destructive">{errors.element_group.message}</p>}
               </div>
               <div className="space-y-1 sm:col-span-2">
-                <Label htmlFor="work_item_type">Work Item Type</Label>
+                <Label htmlFor="work_item_type">Work item type</Label>
                 <Input id="work_item_type" placeholder="e.g. Interior Ceiling Fitout" {...register("work_item_type")} />
               </div>
             </div>
@@ -265,7 +265,7 @@ export function DwlCostItemGeneralEditDialog({
 
           {isStandalone && (
             <div>
-              <SectionHeading>Standalone Pricing</SectionHeading>
+              <SectionHeading>Standalone pricing</SectionHeading>
               <div className="space-y-1">
                 <Label htmlFor="manual_direct_cost">Base Direct Cost ({"$"} / {summary?.unit ?? "unit"})</Label>
                 <Input id="manual_direct_cost" inputMode="decimal" placeholder="e.g. 85.00" {...register("manual_direct_cost")} />
@@ -278,7 +278,7 @@ export function DwlCostItemGeneralEditDialog({
           )}
 
           <div>
-            <SectionHeading>Smart Estimator Guardrail Note</SectionHeading>
+            <SectionHeading>Smart estimator guardrail note</SectionHeading>
             <textarea
               className={TEXTAREA_CLASS}
               placeholder="e.g. Selected assembly excludes decorative painting and plenum insulation..."
@@ -295,7 +295,7 @@ export function DwlCostItemGeneralEditDialog({
           />
 
           <div>
-            <SectionHeading>Key Estimating Assumptions</SectionHeading>
+            <SectionHeading>Key estimating assumptions</SectionHeading>
             <div className="space-y-1.5">
               <Label htmlFor="assumptions_intro">Intro</Label>
               <Input
@@ -310,7 +310,7 @@ export function DwlCostItemGeneralEditDialog({
           </div>
 
           <EditableList
-            label="Field Lessons &amp; Estimator Memory"
+            label="Field lessons &amp; estimator memory"
             hint="Each line renders as its own note box."
             rows={lessons}
             onChange={setLessons}
@@ -321,11 +321,11 @@ export function DwlCostItemGeneralEditDialog({
             <SectionHeading>Audit Trail &amp; Specification Governance</SectionHeading>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <Label htmlFor="version_label">Specification Version</Label>
+                <Label htmlFor="version_label">Specification version</Label>
                 <Input id="version_label" placeholder="e.g. v1.2" {...register("version_label")} />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="status">Current Status</Label>
+                <Label htmlFor="status">Current status</Label>
                 <select
                   id="status"
                   value={status}

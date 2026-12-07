@@ -25,13 +25,13 @@ interface Notification {
 }
 
 const EVENT_LABELS: Record<string, { label: string; color: string }> = {
-  request_submitted:        { label: "Submitted",      color: "bg-blue-100 text-blue-700" },
-  request_approved:         { label: "Approved",       color: "bg-green-100 text-green-700" },
-  request_rejected:         { label: "Rejected",       color: "bg-red-100 text-red-700" },
-  request_verified:         { label: "Verified",       color: "bg-purple-100 text-purple-700" },
-  request_paid:             { label: "Paid",           color: "bg-cyan-100 text-cyan-700" },
-  request_cancelled:        { label: "Cancelled",      color: "bg-gray-100 text-gray-700" },
-  request_needs_revision:   { label: "Needs Revision", color: "bg-amber-100 text-amber-700" },
+  request_submitted:        { label: "Submitted",      color: "bg-status-live-bg text-status-live-fg" },
+  request_approved:         { label: "Approved",       color: "bg-status-complete-bg text-status-complete-fg" },
+  request_rejected:         { label: "Rejected",       color: "bg-status-blocked-bg text-status-blocked-fg" },
+  request_verified:         { label: "Verified",       color: "bg-status-complete-bg text-status-complete-fg" },
+  request_paid:             { label: "Paid",           color: "bg-status-complete-bg text-status-complete-fg" },
+  request_cancelled:        { label: "Cancelled",      color: "bg-status-draft-bg text-status-draft-fg" },
+  request_needs_revision:   { label: "Needs revision", color: "bg-status-atrisk-bg text-status-atrisk-fg" },
 };
 
 export default function OtNotificationsPage() {
@@ -85,11 +85,11 @@ export default function OtNotificationsPage() {
           ) : (
             <div className="divide-y divide-border">
               {notifications.map((n) => {
-                const evt = EVENT_LABELS[n.event_type] || { label: n.event_type, color: "bg-gray-100 text-gray-600" };
+                const evt = EVENT_LABELS[n.event_type] || { label: n.event_type, color: "bg-surface-sunken text-text-body" };
                 const req = n.overtime_requests;
                 const isPending = !n.sent_at;
                 return (
-                  <div key={n.id} className={`flex gap-3 py-4 px-2 ${!n.is_read ? "bg-blue-50/40 border-l-2 border-l-blue-400" : ""}`}>
+                  <div key={n.id} className={`flex gap-3 py-4 px-2 ${!n.is_read ? "bg-surface-info-soft/40 border-l-2 border-l-status-complete-dot" : ""}`}>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <Badge className={`text-xs ${evt.color}`}>{evt.label}</Badge>
@@ -99,7 +99,7 @@ export default function OtNotificationsPage() {
                           </span>
                         )}
                         {isPending && (
-                          <Badge variant="outline" className="text-xs text-blue-600 border-blue-300">Queued</Badge>
+                          <Badge variant="outline" className="text-xs text-text-link border-status-complete-line">Queued</Badge>
                         )}
                       </div>
                       {n.subject && <p className="text-sm font-medium">{n.subject}</p>}
@@ -116,7 +116,7 @@ export default function OtNotificationsPage() {
                         </Link>
                       )}
                     </div>
-                    {isPending && <div className="mt-2 h-2 w-2 rounded-full bg-blue-500 flex-shrink-0" />}
+                    {isPending && <div className="mt-2 h-2 w-2 rounded-[1px] bg-blueprint-50 flex-shrink-0" />}
                   </div>
                 );
               })}

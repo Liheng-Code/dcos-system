@@ -100,7 +100,7 @@ export function GanttHeader({
       {/* Data date tag */}
       {dataDateX >= 0 && dataDateX <= chartW && (
         <div className="pointer-events-none absolute top-0 z-30" style={{ left: dataDateX }}>
-          <span className="inline-flex -translate-x-1/2 items-center gap-1 rounded-b-md bg-slate-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow">
+          <span className="inline-flex -translate-x-1/2 items-center gap-1 rounded-b-md bg-graphite-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-ds-1">
             Data
           </span>
         </div>
@@ -109,8 +109,8 @@ export function GanttHeader({
       {/* Today tag */}
       {todayX >= 0 && todayX <= chartW && (
         <div className="pointer-events-none absolute top-0 z-30" style={{ left: todayX }}>
-          <span className="inline-flex -translate-x-1/2 items-center gap-1 rounded-b-md bg-red-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow">
-            <span className="h-1 w-1 rounded-full bg-white" /> Today
+          <span className="inline-flex -translate-x-1/2 items-center gap-1 rounded-b-md bg-status-blocked-dot px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white shadow-ds-1">
+            <span className="h-1 w-1 rounded-full bg-surface-card" /> Today
           </span>
         </div>
       )}

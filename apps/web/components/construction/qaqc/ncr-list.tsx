@@ -9,17 +9,17 @@ import { type Ncr, getNcrs } from "@/lib/construction/qaqc-service";
 import { NcrCreateSheet } from "@/components/construction/qaqc/ncr-detail-sheet";
 
 const SEVERITY_COLORS: Record<Ncr["severity"], string> = {
-  minor:    "bg-slate-100 text-slate-600",
-  major:    "bg-amber-100 text-amber-700",
-  critical: "bg-red-100 text-red-700",
+  minor:    "bg-surface-sunken text-text-body",
+  major:    "bg-status-atrisk-bg text-status-atrisk-fg",
+  critical: "bg-status-blocked-bg text-status-blocked-fg",
 };
 
 const STATUS_COLORS: Record<Ncr["status"], string> = {
-  open:               "bg-red-100 text-red-700",
-  corrective_action:  "bg-amber-100 text-amber-700",
-  reinspection:       "bg-purple-100 text-purple-700",
-  closed:             "bg-emerald-100 text-emerald-700",
-  voided:             "bg-slate-200 text-slate-500",
+  open:               "bg-status-ontrack-bg text-status-ontrack-fg",
+  corrective_action:  "bg-status-atrisk-bg text-status-atrisk-fg",
+  reinspection:       "bg-status-live-bg text-status-live-fg",
+  closed:             "bg-status-complete-bg text-status-complete-fg",
+  voided:             "bg-line-hairline text-text-muted",
 };
 
 interface Props {
@@ -67,7 +67,7 @@ export function NcrList({ projectId, pendingIrId, onClearPending }: Props) {
   if (loading) {
     return (
       <div className="flex justify-center py-20">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+        <Loader2 className="h-6 w-6 animate-spin text-text-faint" />
       </div>
     );
   }
@@ -80,9 +80,9 @@ export function NcrList({ projectId, pendingIrId, onClearPending }: Props) {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="text-sm text-slate-500">{ncrs.length} NCR{ncrs.length !== 1 ? "s" : ""}</div>
+            <div className="text-sm text-text-muted">{ncrs.length} NCR{ncrs.length !== 1 ? "s" : ""}</div>
             {openCount > 0 && (
-              <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700">
+              <span className="rounded-sm bg-status-blocked-bg px-2 py-0.5 text-[10px] font-medium text-status-blocked-fg">
                 {openCount} open
               </span>
             )}
@@ -95,20 +95,20 @@ export function NcrList({ projectId, pendingIrId, onClearPending }: Props) {
 
         {/* NCR table */}
         {ncrs.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-center">
-            <AlertTriangle className="mb-2 h-8 w-8 text-slate-300" />
-            <p className="text-sm text-slate-400">No non-conformances raised. Good quality work!</p>
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-16 text-center">
+            <AlertTriangle className="mb-2 h-8 w-8 text-text-faint" />
+            <p className="text-sm text-text-faint">No non-conformances raised. Good quality work</p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
-                  <th className="px-3 py-2 text-left">NCR Number</th>
+                <tr className="border-b bg-surface-page text-[10px] font-mono uppercase tracking-[0.09em]r text-text-muted">
+                  <th className="px-3 py-2 text-left">NCR number</th>
                   <th className="px-3 py-2 text-left">Description</th>
                   <th className="px-3 py-2 text-center">Severity</th>
                   <th className="px-3 py-2 text-left">Responsible</th>
-                  <th className="px-3 py-2 text-center">Due Date</th>
+                  <th className="px-3 py-2 text-center">Due date</th>
                   <th className="px-3 py-2 text-center">Status</th>
                   <th className="px-3 py-2 text-left">Linked IR</th>
                 </tr>
@@ -117,16 +117,16 @@ export function NcrList({ projectId, pendingIrId, onClearPending }: Props) {
                 {ncrs.map((ncr) => {
                   const overdue = ncr.due_date && new Date(ncr.due_date) < new Date() && ncr.status !== "closed" && ncr.status !== "voided";
                   return (
-                    <tr key={ncr.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60">
-                      <td className="px-3 py-2 font-mono font-semibold text-slate-700">{ncr.ncr_number}</td>
-                      <td className="px-3 py-2 max-w-[240px] truncate text-slate-700">{ncr.description}</td>
+                    <tr key={ncr.id} className="border-b border-line-hairline last:border-0 hover:bg-surface-hover/60">
+                      <td className="px-3 py-2 font-mono font-semibold text-text-body">{ncr.ncr_number}</td>
+                      <td className="px-3 py-2 max-w-[240px] truncate text-text-body">{ncr.description}</td>
                       <td className="px-3 py-2 text-center">
                         <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium capitalize", SEVERITY_COLORS[ncr.severity])}>
                           {ncr.severity}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-slate-500">{ncr.responsible_party ?? "—"}</td>
-                      <td className={cn("px-3 py-2 text-center", overdue ? "font-semibold text-red-600" : "text-slate-500")}>
+                      <td className="px-3 py-2 text-text-muted">{ncr.responsible_party ?? "—"}</td>
+                      <td className={cn("px-3 py-2 text-center", overdue ? "font-semibold text-status-blocked-fg" : "text-text-muted")}>
                         {ncr.due_date ?? "—"}
                         {overdue && <span className="ml-1 text-[9px]">OVERDUE</span>}
                       </td>
@@ -135,7 +135,7 @@ export function NcrList({ projectId, pendingIrId, onClearPending }: Props) {
                           {ncr.status.replace(/_/g, " ")}
                         </span>
                       </td>
-                      <td className="px-3 py-2 font-mono text-slate-400">
+                      <td className="px-3 py-2 font-mono text-text-faint">
                         {(ncr.inspection_requests as any)?.ir_number ?? "—"}
                       </td>
                     </tr>

@@ -362,14 +362,14 @@ export function ViewCube() {
   };
 
   return (
-    <div className="rounded-lg bg-gray-800/90 p-1.5 shadow-lg border border-gray-700">
-      <div className="mb-1 text-center text-[11px] font-bold tracking-wide text-blue-300">
+    <div className="rounded-lg bg-surface-inverse-2/90 p-1.5 shadow-ds-3 border border-graphite-70">
+      <div className="mb-1 text-center text-[11px] font-bold tracking-wide text-text-link">
         {viewLabel || " "}
       </div>
       <div className="flex items-center gap-1">
         <button
           onClick={() => rotate90(-1)}
-          className="shrink-0 rounded p-1 text-gray-400 hover:text-white hover:bg-gray-700"
+          className="shrink-0 rounded p-1 text-text-faint hover:text-white hover:bg-surface-inverse-2"
           title="Rotate view left 90°"
         >
           <RotateCcw className="h-3.5 w-3.5" />
@@ -382,7 +382,7 @@ export function ViewCube() {
         />
         <button
           onClick={() => rotate90(1)}
-          className="shrink-0 rounded p-1 text-gray-400 hover:text-white hover:bg-gray-700"
+          className="shrink-0 rounded p-1 text-text-faint hover:text-white hover:bg-surface-inverse-2"
           title="Rotate view right 90°"
         >
           <RotateCw className="h-3.5 w-3.5" />
@@ -390,7 +390,7 @@ export function ViewCube() {
       </div>
       <button
         onClick={goHome}
-        className="mt-0.5 flex w-full items-center justify-center gap-1 text-center text-[10px] text-gray-400 hover:text-white py-0.5"
+        className="mt-0.5 flex w-full items-center justify-center gap-1 text-center text-[10px] text-text-faint hover:text-white py-0.5"
       >
         <Home className="h-3 w-3" />
         Home

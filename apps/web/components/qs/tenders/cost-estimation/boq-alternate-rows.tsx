@@ -14,7 +14,7 @@ export function formatDelta(delta: number): string {
 }
 
 export function deltaClass(delta: number): string {
-  return delta > 0 ? "text-amber-700" : delta < 0 ? "text-green-700" : "text-muted-foreground";
+  return delta > 0 ? "text-status-atrisk-fg" : delta < 0 ? "text-status-ontrack-fg" : "text-muted-foreground";
 }
 
 interface LineLike {
@@ -36,7 +36,7 @@ export function AlternateToggle({
       title={expanded ? "Hide alternates" : "Show alternates"}
     >
       {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-      <Badge variant="outline" className="border-violet-300 bg-violet-50 text-violet-700 text-[9px]">Alt {count}</Badge>
+      <Badge variant="outline" className="border-trade-finishes/40 bg-trade-finishes/10 text-trade-finishes text-[9px]">Alt {count}</Badge>
     </button>
   );
 }
@@ -78,7 +78,7 @@ export function AlternateSubRows({
     return (
       <td key="description" className={cn("px-3 py-1 text-xs", cls)}>
         <div className="flex items-baseline gap-1.5 pl-5">
-          <span className="font-medium not-italic text-violet-700 whitespace-nowrap">Alt {alt.alt_no}</span>
+          <span className="font-medium not-italic text-trade-finishes whitespace-nowrap">Alt {alt.alt_no}</span>
           <span className="truncate">{alt.description}</span>
         </div>
         <div className="pl-5 text-[10px]">
@@ -95,13 +95,13 @@ export function AlternateSubRows({
       <td className="px-2 py-1">
         {canEdit && (
           <div className="flex items-center justify-end gap-2">
-            <button type="button" onClick={() => onPromote(alt)} className="text-muted-foreground hover:text-violet-700" title="Make base rate">
+            <button type="button" onClick={() => onPromote(alt)} className="text-muted-foreground hover:text-trade-finishes" title="Make base rate">
               <ArrowUpToLine className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={() => onEdit(alt)} className="text-muted-foreground hover:text-blue-600" title="Edit alternate">
+            <button type="button" onClick={() => onEdit(alt)} className="text-muted-foreground hover:text-text-link" title="Edit alternate">
               <Pencil className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={() => onDelete(alt)} className="text-muted-foreground hover:text-red-600" title="Delete alternate">
+            <button type="button" onClick={() => onDelete(alt)} className="text-muted-foreground hover:text-status-blocked-fg" title="Delete alternate">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>

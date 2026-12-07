@@ -69,9 +69,9 @@ export function BankAccountList() {
       <div className="rounded-lg border">
         <table className="w-full">
           <thead>
-            <tr className="border-b bg-muted/20 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <tr className="border-b bg-muted/20 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">
               <th className="text-left px-4 py-2">Bank</th>
-              <th className="text-left px-4 py-2">Account Name</th>
+              <th className="text-left px-4 py-2">Account name</th>
               <th className="text-left px-4 py-2">Number</th>
               <th className="text-left px-4 py-2">Currency</th>
               <th className="text-right px-4 py-2">Balance</th>
@@ -90,13 +90,13 @@ export function BankAccountList() {
                 <td className="px-4 py-2"><Badge variant="outline" className="text-[10px]">{a.currency}</Badge></td>
                 <td className="px-4 py-2 text-right font-mono">${a.current_balance.toFixed(2)}</td>
                 <td className="px-4 py-2 text-center">
-                  {a.is_active ? <Badge className="bg-green-100 text-green-700 border-0 text-[10px]">Yes</Badge> : <Badge className="bg-gray-100 text-gray-500 border-0 text-[10px]">No</Badge>}
+                  {a.is_active ? <Badge className="bg-status-ontrack-bg text-status-ontrack-fg border-0 text-[10px]">Yes</Badge> : <Badge className="bg-surface-sunken text-text-muted border-0 text-[10px]">No</Badge>}
                 </td>
                 <td className="px-4 py-2 text-right">
                   <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => { setEditing(a); setShowForm(true); }}>
                     <Pencil className="h-3 w-3" />
                   </Button>
-                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-red-500" onClick={() => handleDelete(a.id)}>
+                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-status-blocked-fg" onClick={() => handleDelete(a.id)}>
                     <Trash2 className="h-3 w-3" />
                   </Button>
                 </td>
@@ -145,15 +145,15 @@ function BankAccountForm({ account, onSaved, onCancel }: { account: BankAccount 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>Bank Name</Label>
+                <Label>Bank name</Label>
                 <Input value={bankName} onChange={e => setBankName(e.target.value)} required />
               </div>
               <div className="space-y-1.5">
-                <Label>Account Name</Label>
+                <Label>Account name</Label>
                 <Input value={accName} onChange={e => setAccName(e.target.value)} required />
               </div>
               <div className="space-y-1.5">
-                <Label>Account Number</Label>
+                <Label>Account number</Label>
                 <Input value={accNumber} onChange={e => setAccNumber(e.target.value)} required />
               </div>
               <div className="space-y-1.5">
@@ -161,11 +161,11 @@ function BankAccountForm({ account, onSaved, onCancel }: { account: BankAccount 
                 <Input value={currency} onChange={e => setCurrency(e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <Label>Opening Balance</Label>
+                <Label>Opening balance</Label>
                 <Input type="number" step="0.01" value={openingBalance} onChange={e => setOpeningBalance(parseFloat(e.target.value) || 0)} />
               </div>
               <div className="space-y-1.5">
-                <Label>Current Balance</Label>
+                <Label>Current balance</Label>
                 <Input type="number" step="0.01" value={currentBalance} onChange={e => setCurrentBalance(parseFloat(e.target.value) || 0)} />
               </div>
             </div>
@@ -174,7 +174,7 @@ function BankAccountForm({ account, onSaved, onCancel }: { account: BankAccount 
               <Input value={notes} onChange={e => setNotes(e.target.value)} />
             </div>
             <div className="flex items-center gap-2">
-              <input type="checkbox" id="isActive" checked={isActive} onChange={e => setIsActive(e.target.checked)} className="rounded border-gray-300" />
+              <input type="checkbox" id="isActive" checked={isActive} onChange={e => setIsActive(e.target.checked)} className="rounded border-line-strong" />
               <Label htmlFor="isActive">Active</Label>
             </div>
             <div className="flex justify-end gap-2">

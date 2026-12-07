@@ -11,7 +11,7 @@ export function AssignmentsTab({ c }: { c: LoadedEmployeeDetail }) {
   return (
     <TabsContent value="assignments" className="mt-6">
       <Card>
-        <CardHeader><CardTitle className="text-sm font-semibold">Project / WBS Assignment</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm font-semibold">Project / WBS assignment</CardTitle></CardHeader>
         <CardContent className="p-0">
           {projectAssignments.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">No active project assignments.</p> : (
             <table className="w-full text-sm">

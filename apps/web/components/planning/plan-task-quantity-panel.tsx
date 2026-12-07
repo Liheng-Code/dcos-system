@@ -113,7 +113,7 @@ export function PlanTaskQuantityPanel({
   return (
     <div className="space-y-3 rounded-lg border border-border p-3 text-xs">
       <label className="block">
-        <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Progress method</span>
+        <span className="mb-1 block text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Progress method</span>
         <select
           value={stored ?? ""}
           onChange={(e) => void changeMethod(e.target.value)}
@@ -129,7 +129,7 @@ export function PlanTaskQuantityPanel({
 
       <div>
         <div className="mb-1 flex items-baseline justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Installed quantity</span>
+          <span className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Installed quantity</span>
           {hasScope && <span className="tabular-nums">{fmt(status.percent)}% of scope</span>}
         </div>
         {hasScope ? (
@@ -142,7 +142,7 @@ export function PlanTaskQuantityPanel({
             </div>
             <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-muted">
               <div className="h-full bg-primary" style={{ width: `${installedPct}%` }} />
-              <div className="h-full bg-amber-400/70" style={{ width: `${pendingPct}%` }} />
+              <div className="h-full bg-status-atrisk-dot/70" style={{ width: `${pendingPct}%` }} />
             </div>
           </>
         ) : (
@@ -185,15 +185,15 @@ export function PlanTaskQuantityPanel({
 
       {entries.length > 0 && (
         <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Quantity entries</p>
+          <p className="mb-1 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Quantity entries</p>
           <ul className="max-h-40 space-y-1 overflow-y-auto">
             {entries.map((e) => (
               <li key={e.id} className="flex items-center gap-2">
                 <span className="w-20 shrink-0 tabular-nums text-muted-foreground">{e.as_of}</span>
                 <span className="w-24 shrink-0 text-right tabular-nums font-medium">{fmt(e.quantity)}{e.unit ? ` ${e.unit}` : ""}</span>
                 <span className={cn("rounded px-1.5 text-[10px] font-semibold",
-                  e.status === "approved" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                    : e.status === "pending" ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                  e.status === "approved" ? "bg-status-ontrack-bg text-status-ontrack-fg"
+                    : e.status === "pending" ? "bg-status-atrisk-bg text-status-atrisk-fg"
                     : "bg-muted text-muted-foreground line-through")}>
                   {e.status}
                 </span>
@@ -206,7 +206,7 @@ export function PlanTaskQuantityPanel({
 
       {history.length > 0 && (
         <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Approved progress history</p>
+          <p className="mb-1 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Approved progress history</p>
           <ul className="max-h-40 space-y-1 overflow-y-auto">
             {history.map((h, i) => (
               <li key={i} className="flex items-center gap-2">

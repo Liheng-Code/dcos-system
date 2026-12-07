@@ -36,7 +36,7 @@ const TEMPLATE_COLUMNS = [
 // left blank to demonstrate the standalone (Base Direct Cost) path.
 const EXAMPLE_ROW: Omit<SimpleCostItemRow, "_row"> = {
   code: "ASM-TILE-001",
-  name: "Ceramic Floor Tile 600x600 Adhesive Fixed",
+  name: "Ceramic floor tile 600x600 adhesive fixed",
   short_description: "Ceramic tile flooring, thin-bed adhesive fixed with grout joints.",
   category_text: "CAT-TILE",
   discipline: "Architectural",
@@ -288,7 +288,7 @@ export function DwlCostItemImportDialog({ open, onOpenChange, tenantId, userId, 
 
         <div className="space-y-4">
           <div className="rounded-lg border border-border p-3">
-            <p className="text-sm font-medium">Download Standardized Template</p>
+            <p className="text-sm font-medium">Download standardized template</p>
             <p className="text-xs text-muted-foreground">
               One row per cost item. Only Code, Name and Unit are required — every other column can be left blank
               and filled in later on the item&apos;s own tabs. Assumptions/Inclusions/Exclusions/Field Lessons accept
@@ -348,7 +348,7 @@ export function DwlCostItemImportDialog({ open, onOpenChange, tenantId, userId, 
           {result && (
             <div className="rounded-lg border border-border p-3 text-sm">
               <p className="flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Import report
+                <CheckCircle2 className="h-3.5 w-3.5 text-status-ontrack-fg" /> Import report
               </p>
               <p className="mt-1 text-muted-foreground">
                 {result.inserted} new cost item{result.inserted === 1 ? "" : "s"} registered,{" "}
@@ -368,7 +368,7 @@ export function DwlCostItemImportDialog({ open, onOpenChange, tenantId, userId, 
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="button" className="bg-emerald-600 hover:bg-emerald-700" disabled={!canConfirm} onClick={() => void confirmImport()}>
+          <Button type="button"  disabled={!canConfirm} onClick={() => void confirmImport()}>
             {importing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Confirm Import ({rows.length} Record{rows.length === 1 ? "" : "s"})
           </Button>

@@ -34,19 +34,19 @@ const EVENT_TYPES = [
 ] as const;
 
 const EVENT_META: Record<string, { label: string; icon: typeof Clock; cls: string }> = {
-  account_invited: { label: "Account invited", icon: UserPlus, cls: "bg-blue-50 text-blue-600" },
-  account_activated: { label: "Account activated", icon: UserPlus, cls: "bg-emerald-50 text-emerald-600" },
-  password_changed: { label: "Password changed", icon: KeyRound, cls: "bg-sky-50 text-sky-600" },
-  password_reset_requested: { label: "Password reset requested", icon: Mail, cls: "bg-amber-50 text-amber-600" },
-  password_reset_completed: { label: "Password reset completed", icon: KeyRound, cls: "bg-emerald-50 text-emerald-600" },
-  force_reset_triggered: { label: "Force reset triggered", icon: KeyRound, cls: "bg-amber-50 text-amber-600" },
-  account_locked: { label: "Account locked", icon: Lock, cls: "bg-red-50 text-red-600" },
-  account_unlocked: { label: "Account unlocked", icon: Unlock, cls: "bg-emerald-50 text-emerald-600" },
-  account_suspended: { label: "Account suspended", icon: PauseCircle, cls: "bg-orange-50 text-orange-600" },
-  account_disabled: { label: "Account disabled", icon: Ban, cls: "bg-gray-100 text-gray-600" },
-  account_auto_disabled_inactivity: { label: "Auto-disabled (90-day inactivity)", icon: Ban, cls: "bg-gray-100 text-gray-600" },
-  session_revoked: { label: "Session revoked", icon: Lock, cls: "bg-red-50 text-red-600" },
-  employment_status_changed: { label: "Employment status changed", icon: History, cls: "bg-purple-50 text-purple-600" },
+  account_invited: { label: "Account invited", icon: UserPlus, cls: "bg-status-live-bg text-status-live-fg" },
+  account_activated: { label: "Account activated", icon: UserPlus, cls: "bg-tone-neutral-bg text-tone-neutral-fg" },
+  password_changed: { label: "Password changed", icon: KeyRound, cls: "bg-tone-neutral-bg text-tone-neutral-fg" },
+  password_reset_requested: { label: "Password reset requested", icon: Mail, cls: "bg-status-live-bg text-status-live-fg" },
+  password_reset_completed: { label: "Password reset completed", icon: KeyRound, cls: "bg-status-complete-bg text-status-complete-fg" },
+  force_reset_triggered: { label: "Force reset triggered", icon: KeyRound, cls: "bg-tone-neutral-bg text-tone-neutral-fg" },
+  account_locked: { label: "Account locked", icon: Lock, cls: "bg-status-live-bg text-status-live-fg" },
+  account_unlocked: { label: "Account unlocked", icon: Unlock, cls: "bg-status-live-bg text-status-live-fg" },
+  account_suspended: { label: "Account suspended", icon: PauseCircle, cls: "bg-status-atrisk-bg text-status-atrisk-fg" },
+  account_disabled: { label: "Account disabled", icon: Ban, cls: "bg-status-draft-bg text-status-draft-fg" },
+  account_auto_disabled_inactivity: { label: "Auto-disabled (90-day inactivity)", icon: Ban, cls: "bg-status-draft-bg text-status-draft-fg" },
+  session_revoked: { label: "Session revoked", icon: Lock, cls: "bg-tone-neutral-bg text-tone-neutral-fg" },
+  employment_status_changed: { label: "Employment status changed", icon: History, cls: "bg-tone-neutral-bg text-tone-neutral-fg" },
 };
 
 function summarizeValue(v: Record<string, unknown> | null): string | null {
@@ -133,7 +133,7 @@ export function AuditLogPage() {
           onChange={(e) => setEventType(e.target.value)}
           className="rounded-lg border border-border bg-background py-2 px-3 text-sm outline-hidden focus:border-primary"
         >
-          <option value="">All Event Types</option>
+          <option value="">All event types</option>
           {EVENT_TYPES.map((t) => (
             <option key={t} value={t}>{EVENT_META[t]?.label ?? t.replace(/_/g, " ")}</option>
           ))}
@@ -197,7 +197,7 @@ export function AuditLogPage() {
                   const summary = summarizeValue(entry.new_value) ?? summarizeValue(entry.old_value);
                   return (
                     <div key={entry.id} className="flex items-start gap-3 px-4 py-3 hover:bg-muted/30">
-                      <div className={cn("flex h-7 w-7 items-center justify-center rounded-lg shrink-0 mt-0.5", meta?.cls ?? "bg-gray-50 text-gray-600")}>
+                      <div className={cn("flex h-7 w-7 items-center justify-center rounded-lg shrink-0 mt-0.5", meta?.cls ?? "bg-surface-page text-text-body")}>
                         <Icon className="h-3.5 w-3.5" />
                       </div>
                       <div className="flex-1 min-w-0">

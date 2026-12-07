@@ -272,9 +272,9 @@ export default function SitesPage() {
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <QrCode className="h-3.5 w-3.5" />
                     {site.qr_token ? (
-                      <span className="text-green-600">QR ready</span>
+                      <span className="text-status-ontrack-fg">QR ready</span>
                     ) : (
-                      <span className="text-orange-500">QR not generated</span>
+                      <span className="text-status-atrisk-fg">QR not generated</span>
                     )}
                   </div>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -324,10 +324,10 @@ export default function SitesPage() {
       {/* Create site dialog */}
       <Dialog open={showCreate} onOpenChange={(open) => { setShowCreate(open); if (!open) setForm(DEFAULT_FORM); }}>
         <DialogContent className="sm:max-w-xl">
-          <DialogHeader><DialogTitle>Add Site Location</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Add site location</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label>Site Name</Label>
+              <Label>Site name</Label>
               <Input placeholder="e.g. HQ Office" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
             </div>
 
@@ -382,7 +382,7 @@ export default function SitesPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-[1fr_auto] gap-2">
               <div className="space-y-1.5">
-                <Label>Staff Member</Label>
+                <Label>Staff member</Label>
                 <select
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                   value={assignmentEmployeeId}

@@ -70,17 +70,17 @@ const TASK_COLS =
   "field_observation_notes";
 
 const DELAY_TYPE_COLOR: Record<string, string> = {
-  excusable: "bg-blue-100 text-blue-700",
-  non_excusable: "bg-red-100 text-red-700",
-  compensable: "bg-green-100 text-green-700",
-  non_compensable: "bg-gray-100 text-gray-700",
+  excusable: "bg-status-complete-bg text-status-complete-fg",
+  non_excusable: "bg-status-blocked-bg text-status-blocked-fg",
+  compensable: "bg-status-complete-bg text-status-complete-fg",
+  non_compensable: "bg-surface-sunken text-text-body",
 };
 
 function slip(n: number): string {
   return `${n > 0 ? "+" : ""}${n}d`;
 }
 function slipClass(n: number): string {
-  return n > 0 ? "text-red-600" : n < 0 ? "text-emerald-600" : "text-slate-500";
+  return n > 0 ? "text-status-blocked-fg" : n < 0 ? "text-status-ontrack-fg" : "text-text-muted";
 }
 
 export function PlanDelayAnalysis() {
@@ -329,13 +329,13 @@ export function PlanDelayAnalysis() {
               downstream_impacted: r.impactedCount,
             }))}
             columns={[
-              { key: "task_code", label: "Task Code" },
+              { key: "task_code", label: "Task code" },
               { key: "task_name", label: "Task Name" },
               { key: "discipline", label: "Discipline" },
               { key: "finish_slip_days", label: "Finish Slip (d)" },
               { key: "total_float_days", label: "Total Float (d)" },
-              { key: "on_critical_path", label: "On Critical Path" },
-              { key: "downstream_impacted", label: "Downstream Impacted" },
+              { key: "on_critical_path", label: "On critical path" },
+              { key: "downstream_impacted", label: "Downstream impacted" },
             ]}
             filename="delay-analysis"
           />
@@ -343,7 +343,7 @@ export function PlanDelayAnalysis() {
       </div>
 
       {!analysis.ok ? (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="flex items-start gap-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3 text-sm text-status-atrisk-fg">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <p className="font-medium">Analysis unavailable — the schedule has a dependency cycle.</p>
@@ -356,10 +356,10 @@ export function PlanDelayAnalysis() {
           </div>
         </div>
       ) : !hasBaseline ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 py-16 text-center">
-          <GitBranch className="mx-auto mb-3 h-8 w-8 text-slate-300" />
-          <p className="text-sm font-medium text-slate-600">No baseline to compare against</p>
-          <p className="mx-auto mt-1 max-w-sm text-xs text-slate-400">
+        <div className="rounded-xl border border-dashed border-line-strong bg-surface-page/60 py-16 text-center">
+          <GitBranch className="mx-auto mb-3 h-8 w-8 text-text-faint" />
+          <p className="text-sm font-medium text-text-body">No baseline to compare against</p>
+          <p className="mx-auto mt-1 max-w-sm text-xs text-text-faint">
             Set one in Planning ▸ Gantt Chart ▸ Project ▸ Set Baseline, then delayed activities and
             their cause chains appear here.
           </p>
@@ -391,12 +391,12 @@ export function PlanDelayAnalysis() {
                   <p
                     className={cn(
                       "text-xl font-bold tabular-nums",
-                      good === true ? "text-emerald-600" : good === false ? "text-red-600" : "text-slate-900",
+                      good === true ? "text-status-ontrack-fg" : good === false ? "text-status-blocked-fg" : "text-text-strong",
                     )}
                   >
                     {value}
                   </p>
-                  <p className="mt-0.5 text-[10px] uppercase tracking-wider text-slate-400">{label}</p>
+                  <p className="mt-0.5 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-faint">{label}</p>
                 </CardContent>
               </Card>
             ))}
@@ -439,21 +439,21 @@ export function PlanDelayAnalysis() {
                       <td
                         className={cn(
                           "px-3 py-2 text-center tabular-nums",
-                          r.totalFloatWd <= 0 ? "font-semibold text-red-600" : "text-slate-500",
+                          r.totalFloatWd <= 0 ? "font-semibold text-status-blocked-fg" : "text-text-muted",
                         )}
                       >
                         {r.totalFloatWd}d
                       </td>
                       <td className="px-3 py-2 text-center">
                         {r.critical ? (
-                          <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">
+                          <Badge variant="outline" className="border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg">
                             {r.becameCritical ? "now critical" : "critical"}
                           </Badge>
                         ) : (
                           <span className="text-muted-foreground">—</span>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-center tabular-nums text-slate-600">{r.impactedCount}</td>
+                      <td className="px-3 py-2 text-center tabular-nums text-text-body">{r.impactedCount}</td>
                       <td className="px-3 py-2">
                         {reg.length > 0 && (
                           <span className="text-[10px] font-medium text-muted-foreground">
@@ -477,12 +477,12 @@ export function PlanDelayAnalysis() {
 
           {/* Selected-activity analysis */}
           {selectedRow && (
-            <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="space-y-4 rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
               <div>
                 <p className="text-sm font-semibold">
                   {selectedRow.task_code} {selectedRow.task_name}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-600">
+                <p className="mt-0.5 text-xs text-text-body">
                   finish slipped{" "}
                   <span className={cn("font-semibold", slipClass(selectedRow.finishSlipWd))}>
                     {slip(selectedRow.finishSlipWd)}
@@ -491,7 +491,7 @@ export function PlanDelayAnalysis() {
                   <span
                     className={cn(
                       "font-semibold",
-                      selectedRow.totalFloatWd <= 0 ? "text-red-600" : "text-slate-700",
+                      selectedRow.totalFloatWd <= 0 ? "text-status-blocked-fg" : "text-text-body",
                     )}
                   >
                     {selectedRow.totalFloatWd}d
@@ -510,7 +510,7 @@ export function PlanDelayAnalysis() {
 
               {/* Cause chain */}
               <div>
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="mb-1.5 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-text-faint">
                   Cause chain — root cause → this activity
                 </p>
                 <div className="space-y-1">
@@ -519,14 +519,14 @@ export function PlanDelayAnalysis() {
                       key={h.taskId}
                       className={cn(
                         "flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md px-2 py-1 text-xs",
-                        h.isRoot ? "bg-amber-50" : "bg-slate-50",
+                        h.isRoot ? "bg-status-atrisk-bg" : "bg-surface-page",
                       )}
                       style={{ marginLeft: i * 14 }}
                     >
                       <span className="font-medium">{h.task_code}</span>
                       <span className="text-muted-foreground">{h.task_name}</span>
                       {h.linkType && (
-                        <span className="rounded bg-slate-200 px-1 text-[10px] font-semibold text-slate-700">
+                        <span className="rounded bg-line-hairline px-1 text-[10px] font-semibold text-text-body">
                           {getDependencyLabel(h.linkType)}
                           {h.lag ? (h.lag > 0 ? ` +${h.lag}d` : ` ${h.lag}d`) : ""}
                         </span>
@@ -534,10 +534,10 @@ export function PlanDelayAnalysis() {
                       <span className={cn("tabular-nums", slipClass(h.finishSlipWd))}>
                         slip {slip(h.finishSlipWd)}
                       </span>
-                      <span className="text-slate-400">·</span>
-                      <span className="tabular-nums text-slate-500">float {h.totalFloatWd}d</span>
+                      <span className="text-text-faint">·</span>
+                      <span className="tabular-nums text-text-muted">float {h.totalFloatWd}d</span>
                       {h.isRoot && (
-                        <span className="font-medium text-amber-700">
+                        <span className="font-medium text-status-atrisk-fg">
                           root cause — {h.rootReason}
                         </span>
                       )}
@@ -548,7 +548,7 @@ export function PlanDelayAnalysis() {
 
               {/* Downstream impact */}
               <div>
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="mb-1.5 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-text-faint">
                   Downstream impact
                 </p>
                 {impact.length === 0 ? (
@@ -579,7 +579,7 @@ export function PlanDelayAnalysis() {
                             </td>
                             <td className="px-3 py-1.5 text-center">
                               {n.nowCritical ? (
-                                <span className="font-semibold text-red-600">yes</span>
+                                <span className="font-semibold text-status-blocked-fg">yes</span>
                               ) : (
                                 <span className="text-muted-foreground">—</span>
                               )}
@@ -594,28 +594,28 @@ export function PlanDelayAnalysis() {
 
               {/* Narrative + delay register */}
               {(selectedTask?.delay_reason || selectedTask?.field_observation_notes) && (
-                <div className="rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                <div className="rounded-md bg-surface-page px-3 py-2 text-xs text-text-body">
                   {selectedTask?.delay_reason && (
                     <p>
-                      <span className="font-medium text-slate-700">Delay reason:</span>{" "}
+                      <span className="font-medium text-text-body">Delay reason:</span>{" "}
                       {selectedTask.delay_reason}
                     </p>
                   )}
                   {selectedTask?.field_observation_notes && (
                     <p className="mt-0.5">
-                      <span className="font-medium text-slate-700">Field notes:</span>{" "}
+                      <span className="font-medium text-text-body">Field notes:</span>{" "}
                       {selectedTask.field_observation_notes}
                     </p>
                   )}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+              <div className="flex flex-wrap items-center gap-2 border-t border-line-hairline pt-3">
                 {(regByTask.get(selectedRow.id) ?? []).map((r) => (
                   <Badge
                     key={r.id}
                     variant="outline"
-                    className={cn("gap-1", DELAY_TYPE_COLOR[r.delay_type] ?? "bg-slate-100 text-slate-700")}
+                    className={cn("gap-1", DELAY_TYPE_COLOR[r.delay_type] ?? "bg-surface-sunken text-text-body")}
                   >
                     {r.delay_code}
                     {r.impact_days != null && ` · ${r.impact_days}d`}
@@ -624,7 +624,7 @@ export function PlanDelayAnalysis() {
                 ))}
                 <Button size="sm" variant="outline" className="gap-1.5" onClick={() => void logToRegister()}>
                   <Plus className="h-3.5 w-3.5" />
-                  Log to Delay Register
+                  Log to delay register
                 </Button>
               </div>
             </div>

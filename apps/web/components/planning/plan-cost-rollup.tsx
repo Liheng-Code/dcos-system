@@ -99,9 +99,9 @@ export function PlanCostRollup() {
           <p className="text-[11px] text-muted-foreground">BOQ value (mapped tasks)</p>
           <p className="text-xl font-bold tabular-nums">{money(totals.boqValue)}</p>
         </div>
-        <div className={cn("rounded-lg border bg-card p-3 sm:col-span-2", totals.variance !== 0 && totals.boqValue > 0 ? "border-amber-500/40" : "border-border")}>
+        <div className={cn("rounded-lg border bg-card p-3 sm:col-span-2", totals.variance !== 0 && totals.boqValue > 0 ? "border-status-atrisk-dot/40" : "border-border")}>
           <p className="text-[11px] text-muted-foreground">Variance (planned resource cost − BOQ value)</p>
-          <p className={cn("text-xl font-bold tabular-nums", totals.variance < 0 ? "text-emerald-400" : totals.variance > 0 ? "text-amber-400" : "")}>
+          <p className={cn("text-xl font-bold tabular-nums", totals.variance < 0 ? "text-status-ontrack-dot" : totals.variance > 0 ? "text-status-atrisk-dot" : "")}>
             {totals.variance >= 0 ? "+" : ""}{money(totals.variance)}
           </p>
           <p className="text-[10px] text-muted-foreground">Only tasks linked to a BOQ line (Planning ▸ Productivity ▸ BOQ Mapping) count toward this.</p>
@@ -151,7 +151,7 @@ export function PlanCostRollup() {
                 <td className="px-2 py-1.5 text-right tabular-nums">{r && r.plannedCost > 0 ? money(r.plannedCost) : <span className="text-muted-foreground">—</span>}</td>
                 <td className="px-2 py-1.5 text-right tabular-nums text-muted-foreground">{r ? `${r.pricedTasks}/${r.totalTasks}` : "—"}</td>
                 <td className="px-2 py-1.5 text-right tabular-nums">{r && r.boqValue > 0 ? money(r.boqValue) : <span className="text-muted-foreground">—</span>}</td>
-                <td className={cn("px-2 py-1.5 text-right tabular-nums", r && r.boqValue > 0 && (r.variance < 0 ? "text-emerald-400" : r.variance > 0 ? "text-amber-400" : ""))}>
+                <td className={cn("px-2 py-1.5 text-right tabular-nums", r && r.boqValue > 0 && (r.variance < 0 ? "text-status-ontrack-dot" : r.variance > 0 ? "text-status-atrisk-dot" : ""))}>
                   {r && r.boqValue > 0 ? `${r.variance >= 0 ? "+" : ""}${money(r.variance)}` : <span className="text-muted-foreground">—</span>}
                 </td>
               </tr>

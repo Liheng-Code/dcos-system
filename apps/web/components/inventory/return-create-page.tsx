@@ -156,7 +156,7 @@ export function ReturnCreatePage() {
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
             <Undo2 className="h-5 w-5 text-muted-foreground" />
-            New Return to Store
+            New return to store
           </h1>
           <p className="text-sm text-muted-foreground">Return surplus, damaged, or scrap material back to the project store</p>
         </div>
@@ -164,7 +164,7 @@ export function ReturnCreatePage() {
 
       {/* Header form */}
       <Card>
-        <CardHeader><CardTitle className="text-base">Return Details</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Return details</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label>Store <span className="text-destructive">*</span></Label>
@@ -192,7 +192,7 @@ export function ReturnCreatePage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Return Date <span className="text-destructive">*</span></Label>
+            <Label>Return date <span className="text-destructive">*</span></Label>
             <Input type="date" value={returnDate} onChange={e => setReturnDate(e.target.value)} />
           </div>
         </CardContent>
@@ -200,7 +200,7 @@ export function ReturnCreatePage() {
 
       {/* Line items */}
       <Card>
-        <CardHeader><CardTitle className="text-base">Items to Return</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Items to return</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -211,7 +211,7 @@ export function ReturnCreatePage() {
               onChange={e => setItemSearch(e.target.value)}
             />
             {(searching || searchResults.length > 0) && (
-              <div className="absolute top-full left-0 right-0 z-10 mt-1 max-h-60 overflow-y-auto rounded-md border border-border bg-popover shadow-md">
+              <div className="absolute top-full left-0 right-0 z-10 mt-1 max-h-60 overflow-y-auto rounded-md border border-border bg-popover shadow-ds-2">
                 {searching ? (
                   <div className="py-3 text-center text-sm text-muted-foreground">Searching…</div>
                 ) : searchResults.map(item => (
@@ -242,7 +242,7 @@ export function ReturnCreatePage() {
                     <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Item</th>
                     <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">Quantity</th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground w-32">Condition</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">Unit Cost</th>
+                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">Unit cost</th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Remarks</th>
                     <th className="w-10" />
                   </tr>

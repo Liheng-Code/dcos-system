@@ -279,7 +279,7 @@ export function PlanResourceLoading() {
       const e = t.end_date || dateRange.max.toISOString().slice(0, 10);
       const x = Math.round((new Date(s).getTime() - dateRange.min.getTime()) / 86400000) * BAR_W;
       const w = daysBetween(s, e) * BAR_W;
-      const color = t.delay_status === "delayed" ? "bg-red-400" : t.delay_status === "risk" ? "bg-yellow-400" : "bg-blue-400";
+      const color = t.delay_status === "delayed" ? "bg-status-blocked-dot" : t.delay_status === "risk" ? "bg-status-atrisk-dot" : "bg-blueprint-50";
 
       return (
         <div key={t.id} className="flex border-b last:border-0 hover:bg-muted/20">
@@ -338,8 +338,8 @@ export function PlanResourceLoading() {
             const color = !row || row.total_allocation <= 0
               ? "bg-transparent"
               : row.is_overallocated
-                ? "bg-red-500"
-                : "bg-emerald-200";
+                ? "bg-status-blocked-dot"
+                : "bg-status-ontrack-bg";
             return (
               <div
                 key={i}
@@ -372,10 +372,10 @@ export function PlanResourceLoading() {
             const color = !point || point.demand <= 0
               ? "bg-transparent"
               : ratio > 1
-                ? "bg-red-500"
+                ? "bg-status-blocked-dot"
                 : ratio > 0.85
-                  ? "bg-amber-400"
-                  : "bg-emerald-300";
+                  ? "bg-status-atrisk-dot"
+                  : "bg-status-ontrack-dot";
             return (
               <div
                 key={i}
@@ -400,7 +400,7 @@ export function PlanResourceLoading() {
           <span className="truncate font-medium" title={trade}>{trade}</span>
           <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">avail {capacity / 100}</span>
           {shortageCount > 0 && (
-            <span className="shrink-0 rounded-full border border-red-500/30 bg-red-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-red-400" title={`${shortageCount} week${shortageCount === 1 ? "" : "s"} where required exceeds available`}>
+            <span className="shrink-0 rounded-sm border border-status-blocked-dot/30 bg-status-blocked-dot/15 px-1.5 py-0.5 text-[9px] font-semibold text-status-blocked-dot" title={`${shortageCount} week${shortageCount === 1 ? "" : "s"} where required exceeds available`}>
               {shortageCount} short
             </span>
           )}
@@ -414,10 +414,10 @@ export function PlanResourceLoading() {
             const color = !point || point.demand <= 0
               ? "bg-transparent"
               : ratio > 1
-                ? "bg-red-500"
+                ? "bg-status-blocked-dot"
                 : ratio > 0.85
-                  ? "bg-amber-400"
-                  : "bg-emerald-300";
+                  ? "bg-status-atrisk-dot"
+                  : "bg-status-ontrack-dot";
             return (
               <div
                 key={i}
@@ -444,7 +444,7 @@ export function PlanResourceLoading() {
           </CardContent></Card>
           <Card><CardContent className="p-4 text-center">
             <p className="text-2xl font-bold">{assignedTaskIds.size}</p>
-            <p className="text-xs text-muted-foreground">Assigned Tasks</p>
+            <p className="text-xs text-muted-foreground">Assigned tasks</p>
           </CardContent></Card>
           <Card><CardContent className="p-4 text-center">
             <p className="text-2xl font-bold">{legacyTasks.length}</p>
@@ -476,7 +476,7 @@ export function PlanResourceLoading() {
       <p className="text-xs text-muted-foreground">
         For team capacity planning across all of a person&apos;s assignments, see the{" "}
         <Link href="/dashboard/department" className="font-medium text-primary hover:underline">
-          Team Planner
+          Team planner
         </Link>.
       </p>
 
@@ -486,9 +486,9 @@ export function PlanResourceLoading() {
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm font-semibold">Resource Histogram (by type)</span>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-300" /> ≤85%</span>
-                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-amber-400" /> 85–100%</span>
-                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-red-500" /> Over capacity</span>
+                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-status-ontrack-dot" /> ≤85%</span>
+                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-status-atrisk-dot" /> 85–100%</span>
+                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-status-blocked-dot" /> Over capacity</span>
               </div>
             </div>
             <div className="overflow-x-auto">
@@ -510,13 +510,13 @@ export function PlanResourceLoading() {
                 <p className="text-[10px] text-muted-foreground">Required = crew from Task Work&apos;s quantity + norm. Available = active resources&apos; capacity. Numbers are workers, not percent.</p>
               </div>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-300" /> ≤85%</span>
-                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-amber-400" /> 85–100%</span>
-                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-red-500" /> Shortage</span>
+                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-status-ontrack-dot" /> ≤85%</span>
+                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-status-atrisk-dot" /> 85–100%</span>
+                <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-status-blocked-dot" /> Shortage</span>
               </div>
             </div>
             {shortageWeeks.length > 0 && (
-              <p className="mb-2 text-[11px] text-amber-400">{shortageWeeks.length} trade-week{shortageWeeks.length === 1 ? "" : "s"} where required exceeds available — see the &quot;short&quot; badges below.</p>
+              <p className="mb-2 text-[11px] text-status-atrisk-dot">{shortageWeeks.length} trade-week{shortageWeeks.length === 1 ? "" : "s"} where required exceeds available — see the &quot;short&quot; badges below.</p>
             )}
             <div className="overflow-x-auto">
               <div className="min-w-fit">
@@ -541,9 +541,9 @@ export function PlanResourceLoading() {
                 <Badge variant="outline" className="text-xs">{RESOURCE_TYPE_LABEL[resource.resource_type] ?? resource.resource_type}</Badge>
                 {resource.profile_id && (
                   <>
-                    <Badge variant="outline" className="border-blue-200 bg-blue-50 text-xs text-blue-700">Team Member</Badge>
+                    <Badge variant="outline" className="border-status-complete-line bg-surface-info-soft text-xs text-tone-info-fg">Team member</Badge>
                     <span
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[9px] font-semibold text-slate-600"
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-line-hairline text-[9px] font-semibold text-text-body"
                       title={resource.name}
                     >
                       {initials(resource.name)}
@@ -562,7 +562,7 @@ export function PlanResourceLoading() {
                   return (
                     <Badge
                       variant="outline"
-                      className={cn("text-xs", r.source === "qs" && "border-emerald-200 bg-emerald-50 text-emerald-700")}
+                      className={cn("text-xs", r.source === "qs" && "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg")}
                       title={qs ? `QS ${qs.code} ${qs.name}: ${rateLabel(qs)}` : "Manual rate (not linked to the QS cost library)"}
                     >
                       {rateLabel(r)} · {r.source === "qs" ? "QS rate" : r.source === "override" ? (qs ? "override" : "manual") : "QS not priced"}

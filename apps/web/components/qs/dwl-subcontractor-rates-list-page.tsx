@@ -172,7 +172,7 @@ export default function DwlSubcontractorRatesListPage() {
           )}
           <Button
             size="sm"
-            className="bg-emerald-600 hover:bg-emerald-700"
+            
             onClick={() => setShowRateForm(true)}
             disabled={!tenantId || !canCreate}
             title={!canCreate ? "You lack create permission on QS libraries" : undefined}
@@ -202,11 +202,11 @@ export default function DwlSubcontractorRatesListPage() {
           />
         </div>
         <select value={tradeFilter} onChange={(e) => setTradeFilter(e.target.value)} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
-          <option value="all">All Trades</option>
+          <option value="all">All trades</option>
           {trades.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
         <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
-          <option value="all">All Years</option>
+          <option value="all">All years</option>
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
       </div>
@@ -238,7 +238,7 @@ export default function DwlSubcontractorRatesListPage() {
                 <TableHead className="w-16">Year</TableHead>
                 <TableHead className="w-44">Subcontractor</TableHead>
                 <TableHead className="w-40">Trade</TableHead>
-                <TableHead>Scope Description</TableHead>
+                <TableHead>Scope description</TableHead>
                 <TableHead className="w-24">Rate Type</TableHead>
                 <TableHead className="w-16">Unit</TableHead>
                 <TableHead className="w-28 text-right">Commercial Rate</TableHead>
@@ -262,7 +262,7 @@ export default function DwlSubcontractorRatesListPage() {
                     {r.scope_notes && <span className="line-clamp-1 text-xs text-muted-foreground">{r.scope_notes}</span>}
                   </TableCell>
                   <TableCell>
-                    {r.rate_type ? <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">{r.rate_type}</Badge> : "—"}
+                    {r.rate_type ? <Badge variant="outline" className="border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg">{r.rate_type}</Badge> : "—"}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{r.unit}</TableCell>
                   <TableCell className="text-right font-mono text-sm font-medium">{formatMoney(r.rate, r.currency)}</TableCell>

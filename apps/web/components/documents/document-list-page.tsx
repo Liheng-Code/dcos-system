@@ -47,23 +47,23 @@ interface DocWithRelations extends DocumentRecord {
 }
 
 const REVIEW_CODE_BADGES: Record<string, { label: string; color: string }> = {
-  code_a: { label: "Code A", color: "bg-emerald-500/10 text-emerald-700 border-emerald-300" },
-  code_b: { label: "Code B", color: "bg-teal-500/10 text-teal-700 border-teal-300" },
-  code_c: { label: "Code C", color: "bg-amber-500/10 text-amber-700 border-amber-300" },
-  code_d: { label: "Code D", color: "bg-red-500/10 text-red-700 border-red-300" },
-  code_e: { label: "Code E", color: "bg-blue-500/10 text-blue-700 border-blue-300" },
+  code_a: { label: "Code A", color: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line" },
+  code_b: { label: "Code B", color: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line" },
+  code_c: { label: "Code C", color: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line" },
+  code_d: { label: "Code D", color: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line" },
+  code_e: { label: "Code E", color: "bg-status-draft-dot/10 text-status-draft-fg border-status-draft-line" },
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-500/10 text-gray-500 border-gray-200",
-  submitted: "bg-blue-500/10 text-blue-600 border-blue-200",
-  under_review: "bg-amber-500/10 text-amber-600 border-amber-200",
-  approved: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  approved_with_comment: "bg-teal-500/10 text-teal-600 border-teal-200",
-  rejected: "bg-red-500/10 text-red-600 border-red-200",
-  ifc: "bg-green-500/10 text-green-600 border-green-200",
-  superseded: "bg-purple-500/10 text-purple-600 border-purple-200",
-  archived: "bg-slate-500/10 text-slate-600 border-slate-200",
+  draft: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  submitted: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  under_review: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  approved_with_comment: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  rejected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  ifc: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  superseded: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  archived: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
 };
 
 const DISCIPLINES = [
@@ -197,7 +197,7 @@ export function DocumentListPage() {
           </p>
           <Button onClick={() => setShowCreate(true)} size="sm">
             <Plus className="mr-1.5 h-4 w-4" />
-            New Document
+            New document
           </Button>
         </div>
 
@@ -218,7 +218,7 @@ export function DocumentListPage() {
               onChange={(e) => setTypeFilter(e.target.value)}
               className="rounded-lg border border-border bg-background py-2 pl-7 pr-8 text-sm appearance-none outline-hidden focus:border-primary"
             >
-              <option value="">All Types</option>
+              <option value="">All types</option>
               {Array.from(docTypes.values()).map((t) => (
                 <option key={t.id} value={t.id}>{t.code} — {t.name}</option>
               ))}
@@ -229,7 +229,7 @@ export function DocumentListPage() {
             onChange={(e) => setDisciplineFilter(e.target.value)}
             className="rounded-lg border border-border bg-background py-2 px-3 text-sm appearance-none outline-hidden focus:border-primary"
           >
-            <option value="">All Disciplines</option>
+            <option value="">All disciplines</option>
             {DISCIPLINES.map((d) => (
               <option key={d} value={d}>{d}</option>
             ))}
@@ -239,7 +239,7 @@ export function DocumentListPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="rounded-lg border border-border bg-background py-2 px-3 text-sm appearance-none outline-hidden focus:border-primary"
           >
-            <option value="">All Status</option>
+            <option value="">All status</option>
             {allStatuses.map((s) => (
               <option key={s} value={s}>{s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</option>
             ))}
@@ -261,13 +261,13 @@ export function DocumentListPage() {
             <thead>
               <tr className="border-b border-border bg-muted/50">
                 <th className="w-8 px-2 py-2.5" />
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Document</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Project</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Type</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Discipline</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Rev</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2.5 text-right font-medium text-muted-foreground text-xs uppercase tracking-wider">Stamp / QR</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Document</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Project</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Type</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Discipline</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Rev</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Status</th>
+                <th className="px-3 py-2.5 text-right font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Stamp / QR</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -323,7 +323,7 @@ export function DocumentListPage() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className={cn(
                             "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium capitalize",
-                            STATUS_COLORS[d.status] ?? "bg-gray-500/10 text-gray-500 border-gray-200",
+                            STATUS_COLORS[d.status] ?? "bg-graphite-50/10 text-text-muted border-line-hairline",
                           )}>
                             {d.status.replace(/_/g, " ")}
                           </span>
@@ -340,7 +340,7 @@ export function DocumentListPage() {
                       <td className="px-3 py-2.5 text-right">
                         <button
                           type="button"
-                          title="Issue Stamped Controlled Copy & QR Code"
+                          title="Issue stamped controlled copy & QR code"
                           onClick={(e) => {
                             e.stopPropagation();
                             setStampDoc(d);
@@ -355,7 +355,7 @@ export function DocumentListPage() {
                       <tr key={`rev-${d.id}`}>
                         <td colSpan={8} className="bg-muted/20 px-3 py-3">
                           <div className="flex flex-col gap-2 pl-8">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Revision History</p>
+                            <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Revision history</p>
                             {(revisions.get(d.id) ?? []).length === 0 ? (
                               <p className="text-xs text-muted-foreground">No revisions yet</p>
                             ) : (
@@ -399,7 +399,7 @@ export function DocumentListPage() {
                                     )}
                                     <span className={cn(
                                       "inline-flex items-center rounded-full border px-1.5 py-0.5 capitalize",
-                                      STATUS_COLORS[rev.status] ?? "bg-gray-500/10 text-gray-500 border-gray-200",
+                                      STATUS_COLORS[rev.status] ?? "bg-graphite-50/10 text-text-muted border-line-hairline",
                                     )}>
                                       {rev.status.replace(/_/g, " ")}
                                     </span>

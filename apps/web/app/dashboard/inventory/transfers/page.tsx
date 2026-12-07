@@ -30,7 +30,7 @@ export default function TransferListPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Stock Transfers</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Stock transfers</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">
           Move stock between stores and projects
         </p>

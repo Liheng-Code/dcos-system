@@ -26,27 +26,27 @@ interface PlanSheetDetailPanelProps {
 
 function statusBadgeClass(status: string) {
   const map: Record<string, string> = {
-    open: "bg-slate-100 text-slate-700 border-slate-200",
-    assigned: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    in_progress: "bg-blue-50 text-blue-700 border-blue-200",
-    paused: "bg-amber-50 text-amber-700 border-amber-200",
-    blocked: "bg-red-50 text-red-700 border-red-200",
-    review: "bg-purple-50 text-purple-700 border-purple-200",
-    submitted: "bg-cyan-50 text-cyan-700 border-cyan-200",
-    approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    closed: "bg-emerald-100 text-emerald-800 border-emerald-300",
-    cancelled: "bg-gray-100 text-gray-500 border-gray-200",
-    completed: "bg-gray-100 text-gray-600 border-gray-200",
-    rejected: "bg-rose-50 text-rose-700 border-rose-200",
+    open: "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line",
+    assigned: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+    in_progress: "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line",
+    paused: "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line",
+    blocked: "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line",
+    review: "bg-status-live-bg text-status-live-fg border-status-live-line",
+    submitted: "bg-status-live-bg text-status-live-fg border-status-live-line",
+    approved: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+    closed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+    cancelled: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+    completed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+    rejected: "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line",
   };
-  return map[status] ?? "bg-slate-100 text-slate-700 border-slate-200";
+  return map[status] ?? "bg-surface-sunken text-text-body border-line-hairline";
 }
 
 function statusLabel(status: string) {
   return STATUS_LABELS[status] ?? status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-const fieldLabelCls = "text-[10px] font-semibold uppercase tracking-wider text-muted-foreground";
+const fieldLabelCls = "text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground";
 const selectCls =
   "mt-1 w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-xs outline-none focus:border-primary";
 
@@ -136,7 +136,7 @@ export function PlanSheetDetailPanel({ task, wbsPath, onUpdateField, onAssign }:
           <div className="mt-1 flex items-center justify-between gap-2 rounded-md border border-border bg-muted/20 px-2.5 py-1.5">
             {task.owner_name ? (
               <span className="flex min-w-0 items-center gap-1.5 text-xs">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[9px] font-medium text-slate-600">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-line-hairline text-[9px] font-medium text-text-body">
                   {task.owner_name.charAt(0).toUpperCase()}
                 </span>
                 <span className="truncate font-medium">{task.owner_name}</span>
@@ -157,7 +157,7 @@ export function PlanSheetDetailPanel({ task, wbsPath, onUpdateField, onAssign }:
           {showPicker && (
             <div className="mt-1.5 rounded-lg border border-border bg-background p-2">
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                   Pick a team member
                 </span>
                 <button
@@ -185,7 +185,7 @@ export function PlanSheetDetailPanel({ task, wbsPath, onUpdateField, onAssign }:
                       disabled={assigningId !== null}
                       className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted disabled:opacity-50"
                     >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[9px] font-medium text-slate-600">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-line-hairline text-[9px] font-medium text-text-body">
                         {p.full_name.charAt(0).toUpperCase()}
                       </span>
                       <span className="min-w-0 flex-1 truncate">
@@ -270,7 +270,7 @@ export function PlanSheetDetailPanel({ task, wbsPath, onUpdateField, onAssign }:
                 : "text-muted-foreground hover:bg-muted"
             )}
           >
-            Activity Steps
+            Activity steps
           </button>
           <button
             type="button"

@@ -5,7 +5,7 @@ import type { ModuleManifest } from "@/lib/modules/types";
 export const hrModule: ModuleManifest = {
   key: "hr",
   mcodes: ["M12"],
-  name: "HR Management",
+  name: "HR management",
   rbacModules: ["hr"],
   roleGoverned: true,
   routePrefixes: ["/dashboard/hr"],
@@ -15,11 +15,11 @@ export const hrModule: ModuleManifest = {
     time_payroll: Clock,
   },
   hub: {
-    title: "HR Management",
-    description: "Employee Master, Attendance, E-Leave, OT Management, Payroll, Employee Asset",
+    title: "HR management",
+    description: "Employee master, attendance, E-leave, OT management, payroll, employee asset",
     href: "/dashboard/hr",
     icon: Users,
-    gradient: "from-rose-500 to-pink-600",
+    gradient: "bg-surface-sunken",
     order: 9,
   },
 };

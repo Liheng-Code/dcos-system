@@ -205,7 +205,7 @@ export function PlanActivityGenerateKit() {
               {projectKind.buildingType && <> · <span className="font-medium">{buildingTypeLabel(projectKind.buildingType)}</span></>}
               <span className="block text-muted-foreground">From the project&apos;s settings.</span></>
           ) : (
-            <span className="text-amber-700">
+            <span className="text-status-atrisk-fg">
               This project has no sector or building type yet, so no kit can be recommended. Set them in the project&apos;s{" "}
               {selectedProject ? <Link className="font-medium underline" href={settingsHref(selectedProject.project_code)}>Settings</Link> : "Settings"}.
             </span>
@@ -215,7 +215,7 @@ export function PlanActivityGenerateKit() {
         <div>
           <div className="mb-1 flex items-center justify-between text-xs font-semibold text-muted-foreground">
             <span>Kit</span>
-            <Link href="/dashboard/planning/activity-library/kits" className="font-normal text-primary hover:underline">Open Kits</Link>
+            <Link href="/dashboard/planning/activity-library/kits" className="font-normal text-primary hover:underline">Open kits</Link>
           </div>
           <select className={selectCls} value={effectiveKitId} onChange={(e) => { setKitId(e.target.value); setOverrides({}); }}>
             {kits.length === 0 && <option value="">No kits</option>}
@@ -231,7 +231,7 @@ export function PlanActivityGenerateKit() {
             </p>
           )}
           {kit && kit.status !== "active" && kit.status !== "approved" && (
-            <p className="mt-1 text-xs text-amber-700">Draft kit: preview it now; a Planning Manager approves it (and its templates) before activities are generated.</p>
+            <p className="mt-1 text-xs text-status-atrisk-fg">Draft kit: preview it now; a Planning Manager approves it (and its templates) before activities are generated.</p>
           )}
         </div>
 
@@ -282,14 +282,14 @@ export function PlanActivityGenerateKit() {
                             {tids.map((tid) => {
                               const t = templateById.get(tid);
                               return (
-                                <span key={tid} className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px]", t && t.status === "draft" ? "border-amber-300 bg-amber-50 text-amber-800" : "border-border bg-background")}
+                                <span key={tid} className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px]", t && t.status === "draft" ? "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg" : "border-border bg-background")}
                                   title={t ? `${t.name} · v${t.version} ${t.status}` : tid}>
                                   {t?.code ?? "?"}
                                   <button type="button" aria-label="Remove template" onClick={() => setRow(n.id, tids.filter((x) => x !== tid))}><X className="h-3 w-3" /></button>
                                 </span>
                               );
                             })}
-                            {tids.length === 0 && <span className="text-[11px] text-amber-700">No template in the kit for this part</span>}
+                            {tids.length === 0 && <span className="text-[11px] text-status-atrisk-fg">No template in the kit for this part</span>}
                             <select className="h-6 rounded border border-input bg-background px-1 text-[11px]" value=""
                               onChange={(e) => { const t = e.target.value; if (t && !tids.includes(t)) setRow(n.id, [...tids, t]); }}>
                               <option value="">+ template</option>
@@ -316,7 +316,7 @@ export function PlanActivityGenerateKit() {
               <Button size="sm" variant="outline" className="h-6 px-2 text-[11px]" disabled={addingSite} onClick={() => void addSite()}>Add node</Button>
             </div>
           )}
-          {unassigned.length > 0 && <p className="mt-1 text-[11px] text-amber-700">{unassigned.length} ticked level{unassigned.length === 1 ? " has" : "s have"} no template and will be left out.</p>}
+          {unassigned.length > 0 && <p className="mt-1 text-[11px] text-status-atrisk-fg">{unassigned.length} ticked level{unassigned.length === 1 ? " has" : "s have"} no template and will be left out.</p>}
         </div>
 
         <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -350,9 +350,9 @@ export function PlanActivityGenerateKit() {
             <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
               {[
                 ["Activities", preview.counts.total, ""],
-                ["High confidence", preview.counts.high, "text-emerald-600"],
-                ["Review", preview.counts.review, "text-amber-600"],
-                ["Low / missing data", preview.counts.low, "text-red-600"],
+                ["High confidence", preview.counts.high, "text-status-ontrack-fg"],
+                ["Review", preview.counts.review, "text-status-atrisk-fg"],
+                ["Low / missing data", preview.counts.low, "text-status-blocked-fg"],
                 ["Skipped (already there)", preview.counts.warnings, "text-muted-foreground"],
               ].map(([l, v, c]) => (
                 <div key={l as string} className="rounded-lg border border-border bg-card p-3 text-center"><div className={`font-mono text-2xl font-bold ${c}`}>{v}</div><div className="text-xs text-muted-foreground">{l}</div></div>
@@ -372,12 +372,12 @@ export function PlanActivityGenerateKit() {
             </div>
 
             {preview.blockers.length > 0 && (
-              <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+              <div className="mb-4 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
                 Preview only: {preview.blockers.join("; ")}. A Planning Manager approves drafts in Activity Library › Kits and › Templates; then this scope can be generated.
               </div>
             )}
             {notApplicable.length > 0 && (
-              <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+              <div className="mb-4 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
                 Template conditions not met:{" "}
                 {notApplicable.map((g) => `${g.templateCode} needs ${describeUnmet(g.applicability.results, catalogue, (a, v) => valueLabel(a, v, catalogue)).join(", ")}`).join("; ")}.
                 Their activities are marked low confidence; set the planning choices on the left, or

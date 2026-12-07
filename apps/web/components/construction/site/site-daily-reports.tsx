@@ -171,7 +171,7 @@ export function SiteDailyReports() {
           >
             <option value="all">All statuses</option>
             <option value="draft">Drafts</option>
-            <option value="submitted">Submitted / Synced</option>
+            <option value="submitted">Submitted / synced</option>
             <option value="verified_by_pm">Verified by PM</option>
           </select>
         </div>
@@ -188,7 +188,7 @@ export function SiteDailyReports() {
           return (
             <Card
               key={r.id}
-              className="hover:border-slate-300 transition-all shadow-sm overflow-hidden"
+              className="hover:border-line-strong transition-all shadow-ds-1 overflow-hidden"
             >
               <CardContent className="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="space-y-2 flex-1 min-w-0">
@@ -202,8 +202,8 @@ export function SiteDailyReports() {
                       className={cn(
                         "text-[10px] capitalize px-2 py-0.5",
                         isSubmitted
-                          ? "bg-blue-600 text-white"
-                          : "border-amber-400 bg-amber-50 text-amber-700"
+                          ? "bg-blueprint-50 text-white"
+                          : "border-status-atrisk-dot bg-status-atrisk-bg text-status-atrisk-fg"
                       )}
                     >
                       {r.status === "submitted"
@@ -222,7 +222,7 @@ export function SiteDailyReports() {
 
                     {r.weather_conditions && (
                       <Badge variant="outline" className="text-[10px] text-muted-foreground">
-                        <CloudSun className="h-3 w-3 mr-1 text-amber-500" />
+                        <CloudSun className="h-3 w-3 mr-1 text-status-atrisk-fg" />
                         {r.weather_conditions}
                         {r.temperature_low != null && r.temperature_high != null && (
                           <span className="ml-1">
@@ -246,8 +246,8 @@ export function SiteDailyReports() {
                   )}
 
                   {r.issues_encountered && (
-                    <div className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/60 rounded px-2 py-1 line-clamp-1">
-                      <strong>Site Issues:</strong> {r.issues_encountered}
+                    <div className="text-[11px] text-status-atrisk-fg bg-status-atrisk-bg border border-status-atrisk-line/60 rounded px-2 py-1 line-clamp-1">
+                      <strong>Site issues:</strong> {r.issues_encountered}
                     </div>
                   )}
                 </div>
@@ -282,7 +282,7 @@ export function SiteDailyReports() {
                     variant="ghost"
                     size="sm"
                     onClick={() => handleDelete(r.id)}
-                    className="h-8 w-8 p-0 text-muted-foreground hover:text-red-500 hover:bg-red-50"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-status-blocked-fg hover:bg-status-blocked-bg"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>

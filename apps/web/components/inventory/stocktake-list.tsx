@@ -71,10 +71,10 @@ export function StocktakeList() {
           value={status}
           onChange={e => { setStatus(e.target.value); setPage(1) }}
         >
-          <option value="">All Statuses</option>
+          <option value="">All statuses</option>
           <option value="open">Open</option>
           <option value="counting">Counting</option>
-          <option value="pending_approval">Pending Approval</option>
+          <option value="pending_approval">Pending approval</option>
           <option value="completed">Completed</option>
           <option value="cancelled">Cancelled</option>
         </select>

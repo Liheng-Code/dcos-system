@@ -145,7 +145,7 @@ export function WbsBuilderToolbar({
       <div
         role="group"
         aria-label="Tree expansion controls"
-        className="flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50/70 p-1 dark:border-blue-900 dark:bg-blue-950/30"
+        className="flex items-center gap-1 rounded-md border border-status-complete-line bg-surface-info-soft/70 p-1"
       >
         <Button
           size="sm"
@@ -153,8 +153,8 @@ export function WbsBuilderToolbar({
           aria-pressed={expansionAction === "expand"}
           className={`h-7 gap-1 px-2 text-[11px] ${
             expansionAction === "expand"
-              ? "border-blue-600 bg-blue-600 text-white shadow-sm hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-600"
-              : "border-blue-300 bg-blue-100 text-blue-800 hover:bg-blue-200 dark:border-blue-800 dark:bg-blue-900/50 dark:text-blue-200 dark:hover:bg-blue-900"
+              ? "border-status-complete-dot bg-blueprint-50 text-white shadow-ds-1 hover:bg-blueprint-50"
+              : "border-status-complete-line bg-tone-info-bg text-tone-info-fg hover:bg-tone-info-bg"
           }`}
           onClick={() => {
             onExpandAll();
@@ -171,8 +171,8 @@ export function WbsBuilderToolbar({
           aria-pressed={expansionAction === "collapse"}
           className={`h-7 gap-1 px-2 text-[11px] ${
             expansionAction === "collapse"
-              ? "border-slate-700 bg-slate-700 text-white shadow-sm hover:bg-slate-800 dark:border-slate-400 dark:bg-slate-600 dark:hover:bg-slate-700"
-              : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              ? "border-graphite-70 bg-surface-inverse-2 text-white shadow-ds-1 hover:bg-surface-inverse-2"
+              : "border-line-strong bg-surface-card text-text-body hover:bg-surface-active"
           }`}
           onClick={() => {
             onCollapseAll();
@@ -213,7 +213,7 @@ export function WbsBuilderToolbar({
             aria-pressed={layout === "builder"}
             onClick={() => onLayoutChange("builder")}
             className={`rounded px-2 py-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-              layout === "builder" ? "bg-primary text-primary-foreground shadow-sm" : "hover:bg-background hover:text-foreground"
+              layout === "builder" ? "bg-primary text-primary-foreground shadow-ds-1" : "hover:bg-background hover:text-foreground"
             }`}
           >
             Builder
@@ -223,7 +223,7 @@ export function WbsBuilderToolbar({
             aria-pressed={layout === "tree"}
             onClick={() => onLayoutChange("tree")}
             className={`rounded px-2 py-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-              layout === "tree" ? "bg-primary text-primary-foreground shadow-sm" : "hover:bg-background hover:text-foreground"
+              layout === "tree" ? "bg-primary text-primary-foreground shadow-ds-1" : "hover:bg-background hover:text-foreground"
             }`}
           >
             Tree

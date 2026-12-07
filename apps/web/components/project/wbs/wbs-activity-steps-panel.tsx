@@ -109,7 +109,7 @@ export function TemplatePicker({
           ) : (
             filteredGroups.map(([group, list]) => (
               <div key={group} className="mb-1.5 last:mb-0">
-                <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{group}</div>
+                <div className="px-2 py-1 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">{group}</div>
                 {list.map((t) => (
                   <button
                     key={t.id}
@@ -439,14 +439,14 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center rounded-xl border-2 border-primary/15 bg-white py-6 shadow-sm">
+      <div className="flex items-center justify-center rounded-xl border-2 border-primary/15 bg-surface-card py-6 shadow-ds-1">
         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-2 rounded-xl border-2 border-primary/15 bg-white p-3 shadow-sm">
+    <div className="space-y-2 rounded-xl border-2 border-primary/15 bg-surface-card p-3 shadow-ds-1">
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
           <Layers className="h-3.5 w-3.5 text-primary" /> Activity Steps
@@ -463,7 +463,7 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
             <button
               type="button"
               onClick={() => void handleClearAll()}
-              className="rounded-md border border-border px-2 py-1 text-[11px] font-medium text-red-500 hover:bg-red-50"
+              className="rounded-md border border-border px-2 py-1 text-[11px] font-medium text-status-blocked-fg hover:bg-status-blocked-bg"
             >
               Clear all
             </button>
@@ -502,13 +502,13 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
               )}
             </span>
             {ctx.duration.source === "quantity" && ctx.duration.scheduledDays !== ctx.duration.days && (
-              <span className="text-amber-600">
+              <span className="text-status-atrisk-fg">
                 The schedule still has {ctx.duration.scheduledDays} {ctx.unit}; apply the duration in Task Work to move the activity.
               </span>
             )}
           </div>
           {stale && (
-            <div className="flex items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] text-amber-700">
+            <div className="flex items-center justify-between gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-2 py-1 text-[10px] text-status-atrisk-fg">
               <span>
                 {durationChanged
                   ? "The activity's duration changed since the steps were spread."
@@ -519,7 +519,7 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
                   type="button"
                   disabled={busy}
                   onClick={() => void respread(steps)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded border border-amber-300 bg-white px-1.5 py-0.5 font-semibold hover:bg-amber-100 disabled:opacity-50"
+                  className="inline-flex shrink-0 items-center gap-1 rounded border border-status-atrisk-line bg-surface-card px-1.5 py-0.5 font-semibold hover:bg-status-atrisk-bg disabled:opacity-50"
                 >
                   <RefreshCcw className="h-3 w-3" /> Re-spread
                 </button>
@@ -591,7 +591,7 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
                         {s.inspection_hold_point && (
                           <Tooltip>
                             <TooltipTrigger
-                              render={<ShieldAlert className="h-3 w-3 shrink-0 text-amber-500" aria-label="Inspection hold point" />}
+                              render={<ShieldAlert className="h-3 w-3 shrink-0 text-status-atrisk-fg" aria-label="Inspection hold point" />}
                             />
                             <TooltipContent>QA/QC inspection hold point — work should not proceed past this step without sign-off.</TooltipContent>
                           </Tooltip>
@@ -642,7 +642,7 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
                             : "Scaled: share of the activity's time after fixed steps. Click to make it fixed."}
                           className={cn(
                             "w-4 shrink-0 rounded text-[9px] font-bold disabled:opacity-60",
-                            s.duration_basis === "fixed" ? "bg-slate-200 text-slate-700" : "bg-primary/15 text-primary",
+                            s.duration_basis === "fixed" ? "bg-line-hairline text-text-body" : "bg-primary/15 text-primary",
                           )}
                         >
                           {s.duration_basis === "fixed" ? "F" : "S"}
@@ -679,7 +679,7 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
                         )}
                       </div>
                     </td>
-                    <td className={cn("px-1.5 py-1", outOfRange && "bg-amber-50")}>
+                    <td className={cn("px-1.5 py-1", outOfRange && "bg-status-atrisk-bg")}>
                       <input
                         type="date"
                         disabled={!canEdit}
@@ -689,7 +689,7 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
                         className="w-full rounded border border-transparent bg-transparent px-0.5 py-0.5 outline-none focus:border-border disabled:opacity-60"
                       />
                     </td>
-                    <td className={cn("px-1.5 py-1", outOfRange && "bg-amber-50")}>
+                    <td className={cn("px-1.5 py-1", outOfRange && "bg-status-atrisk-bg")}>
                       <div className="flex items-center gap-1">
                         <input
                           type="date"
@@ -701,7 +701,7 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
                         {outOfRange && (
                           <Tooltip>
                             <TooltipTrigger
-                              render={<AlertTriangle className="h-3 w-3 shrink-0 text-amber-500" aria-label="Outside the activity's own date range" />}
+                              render={<AlertTriangle className="h-3 w-3 shrink-0 text-status-atrisk-fg" aria-label="Outside the activity's own date range" />}
                             />
                             <TooltipContent>
                               This step&apos;s dates fall outside the activity&apos;s own {taskStart ?? "?"} – {taskEnd ?? "?"} window. Saved anyway — double-check it&apos;s intentional.
@@ -712,7 +712,7 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
                     </td>
                     <td className="px-1 py-1 text-center">
                       {canEdit && (
-                        <button type="button" onClick={() => void removeStep(s)} className="text-muted-foreground hover:text-red-500">
+                        <button type="button" onClick={() => void removeStep(s)} className="text-muted-foreground hover:text-status-blocked-fg">
                           <Trash2 className="h-3 w-3" />
                         </button>
                       )}
@@ -734,7 +734,7 @@ export function WbsActivityStepsPanel({ taskId, taskStart, taskEnd, canEdit, onS
 
           <div className={cn(
             "flex items-center justify-between gap-2 border-t border-border px-2 py-1.5 text-[10px]",
-            Math.round(weightTotal) === 100 ? "text-muted-foreground" : "text-amber-600",
+            Math.round(weightTotal) === 100 ? "text-muted-foreground" : "text-status-atrisk-fg",
           )}>
             <span className="inline-flex items-center gap-1"><Layers className="h-3 w-3" /> Weight total: {weightTotal}{Math.round(weightTotal) === 100 ? "" : " (should be 100)"}</span>
             <span className="font-semibold text-foreground">Computed progress: {computedProgress}%</span>

@@ -245,7 +245,7 @@ export function DwlResourceFormDialog({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="spec_reference">Spec Reference</Label>
+              <Label htmlFor="spec_reference">Spec reference</Label>
               <Input id="spec_reference" placeholder="e.g. ASTM C94" {...register("spec_reference")} />
             </div>
           </div>

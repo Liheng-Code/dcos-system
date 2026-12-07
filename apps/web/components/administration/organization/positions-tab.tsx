@@ -150,7 +150,7 @@ export function PositionsTab({ data }: { data: OrgData }) {
         </label>
         <Button onClick={openCreate} disabled={departments.length === 0}>
           <Plus className="mr-1.5 h-4 w-4" />
-          New Position
+          New position
         </Button>
       </div>
 
@@ -163,7 +163,7 @@ export function PositionsTab({ data }: { data: OrgData }) {
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border bg-muted/50 text-left text-xs font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                 <th className="px-3 py-2.5 font-medium">Position</th>
                 <th className="px-3 py-2.5 font-medium">Code</th>
                 <th className="px-3 py-2.5 font-medium">Department</th>
@@ -252,7 +252,7 @@ export function PositionsTab({ data }: { data: OrgData }) {
               <div className="space-y-1.5">
                 <Label htmlFor="department_id">Department</Label>
                 <select id="department_id" value={form.department_id} onChange={(e) => setForm({ ...form, department_id: e.target.value })} className={selectClass}>
-                  <option value="">— Choose —</option>
+                  <option value="">— choose —</option>
                   {departmentChoices.map(({ item, depth }) => (
                     <option key={item.id} value={item.id}>
                       {"  ".repeat(depth)}

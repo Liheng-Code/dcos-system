@@ -6,7 +6,7 @@ import { GitCompare } from "lucide-react";
 
 export default function ComparisonPage() {
   return (
-    <PlanPageShell title="Schedule Comparison" description="Baseline vs planned variance analysis" icon={GitCompare} iconColor="text-purple-600" iconBg="bg-purple-50">
+    <PlanPageShell title="Schedule comparison" description="Baseline vs planned variance analysis" icon={GitCompare} iconColor="text-trade-finishes" iconBg="bg-trade-finishes/10">
       <PlanComparisonDashboard />
     </PlanPageShell>
   );

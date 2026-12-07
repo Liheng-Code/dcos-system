@@ -13,7 +13,7 @@ import { PlanAiSuggestionList, useAskAi } from "./plan-ai-suggestions";
 
 const Row = ({ ok, children }: { ok: boolean; children: React.ReactNode }) => (
   <li className="flex items-center gap-2">
-    {ok ? <Check className="h-4 w-4 text-emerald-500" /> : <X className="h-4 w-4 text-red-500" />}
+    {ok ? <Check className="h-4 w-4 text-status-ontrack-fg" /> : <X className="h-4 w-4 text-status-blocked-fg" />}
     <span className={cn(!ok && "text-muted-foreground")}>{children}</span>
   </li>
 );
@@ -68,11 +68,11 @@ export function PlanActSiteHistory({ std, onCreated }: { std: ActProductivitySta
               {stats.medianPi != null && (
                 <p>
                   Productivity index (1.00 = as the standard): median <b>{stats.medianPi}</b>, range {stats.minPi}–{stats.maxPi}, spread {stats.spread}
-                  {stats.outliers.length > 0 && <span className="text-amber-500"> · {stats.outliers.length} outlier{stats.outliers.length === 1 ? "" : "s"} excluded ({stats.outliers.map((o) => o.pi).join(", ")})</span>}
+                  {stats.outliers.length > 0 && <span className="text-status-atrisk-fg"> · {stats.outliers.length} outlier{stats.outliers.length === 1 ? "" : "s"} excluded ({stats.outliers.map((o) => o.pi).join(", ")})</span>}
                   {stats.from && <span className="text-muted-foreground"> · {stats.from} to {stats.to}</span>}
                 </p>
               )}
-              {!stats.sufficient && <p className="text-amber-500">Not enough evidence to propose a change: {stats.shortfall.join("; ")}.</p>}
+              {!stats.sufficient && <p className="text-status-atrisk-fg">Not enough evidence to propose a change: {stats.shortfall.join("; ")}.</p>}
             </>
           )}
 
@@ -85,7 +85,7 @@ export function PlanActSiteHistory({ std, onCreated }: { std: ActProductivitySta
                   <tr><td className="text-muted-foreground">Crew output per day</td><td>{std.output_per_day ?? "—"}</td><td className="font-semibold">{proposal.output_per_day ?? "—"}</td><td>{pct(proposal.outputChangeFraction)}</td></tr>
                 </tbody>
               </table>
-              {proposal.flaggedLarge && <p className="mt-2 text-xs font-semibold text-amber-500">Large change (more than {Math.round(th.largeChange * 100)}%): check the logs before approving.</p>}
+              {proposal.flaggedLarge && <p className="mt-2 text-xs font-semibold text-status-atrisk-fg">Large change (more than {Math.round(th.largeChange * 100)}%): check the logs before approving.</p>}
               <p className="mt-2 text-xs text-muted-foreground">Creates a draft version. The current version stays in force until a Planning Manager approves the new one in the Norm Library. Existing runs keep the version they used.</p>
               <Button size="sm" className="mt-2" disabled={creating || std.status !== "approved"} title={std.status !== "approved" ? "Approve this standard first: only approved standards are calibrated" : undefined}
                 onClick={async () => {

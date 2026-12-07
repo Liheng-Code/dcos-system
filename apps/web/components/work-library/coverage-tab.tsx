@@ -10,10 +10,10 @@ import { COVERAGE_COLUMNS, coverageBand, coveragePct, totalCoverage, type Covera
 import { errorMessage } from "./work-library-shared";
 
 const BAND_CLS: Record<CoverageBand, string> = {
-  full: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
-  good: "bg-lime-50 text-lime-800 dark:bg-lime-950/40 dark:text-lime-300",
-  low: "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200",
-  none: "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300",
+  full: "bg-tone-neutral-bg text-tone-neutral-fg",
+  good: "bg-status-ontrack-bg text-status-ontrack-fg",
+  low: "bg-status-atrisk-bg text-status-atrisk-fg",
+  none: "bg-status-draft-bg text-status-draft-fg",
   na: "text-muted-foreground",
 };
 

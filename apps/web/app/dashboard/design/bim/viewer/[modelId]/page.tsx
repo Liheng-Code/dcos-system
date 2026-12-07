@@ -84,22 +84,22 @@ export default function ViewerPage() {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center bg-gray-900">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-400" />
+      <div className="flex h-full items-center justify-center bg-surface-inverse">
+        <Loader2 className="h-8 w-8 animate-spin text-text-link" />
       </div>
     );
   }
 
   if (error || !model) {
     return (
-      <div className="flex h-full flex-col items-center justify-center bg-gray-900 text-white">
+      <div className="flex h-full flex-col items-center justify-center bg-surface-inverse text-white">
         <p className="text-lg font-medium mb-2">Unable to load model</p>
-        <p className="text-sm text-gray-400">{error}</p>
+        <p className="text-sm text-text-faint">{error}</p>
         <button
           onClick={() => router.push("/dashboard/design/bim")}
-          className="mt-4 text-sm text-blue-400 hover:underline"
+          className="mt-4 text-sm text-text-link hover:underline"
         >
-          Back to Model Register
+          Back to model register
         </button>
       </div>
     );
@@ -136,7 +136,7 @@ export default function ViewerPage() {
                   {selectedItems.size > 0 || elementProperties ? (
                     <ElementProperties />
                   ) : (
-                    <div className="text-center text-sm text-gray-400 py-8">
+                    <div className="text-center text-sm text-text-faint py-8">
                       Click an element to view its properties
                     </div>
                   )}

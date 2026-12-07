@@ -6,8 +6,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2, Sparkles } from "lucide-react";
-import { deleteDwlSupplierById, insertDwlSupplierProfile, insertDwlSupplierReturning, listDwlSupplierProfilesByVendorKind, updateDwlSupplierById, updateDwlSupplierProfilesBySupplierId } from "@/lib/qs/qs-queries";
+import { deleteDwlSupplierById, insertDwlSupplierProfile, insertDwlSupplierReturning, listDwlSupplierProfilesByVendorKind, listProcurementSuppliersForLink, updateDwlSupplierById, updateDwlSupplierProfilesBySupplierId } from "@/lib/qs/qs-queries";
 import { cn } from "@/lib/utils";
+import { nativeSelectClass } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,9 +66,21 @@ interface DwlSupplierFormDialogProps {
   vendorKind?: DwlVendorKind;
 }
 
-const SELECT_CLASS = "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm";
+const SELECT_CLASS = nativeSelectClass;
 const TEXTAREA_CLASS =
   "w-full min-h-20 rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+
+interface ProcurementSupplierOption {
+  id: string;
+  supplier_code: string | null;
+  supplier_name: string;
+  contact_person: string | null;
+  phone: string | null;
+  email: string | null;
+  status: string | null;
+}
+
+const normaliseName = (v: string | null | undefined) => (v ?? "").trim().toLowerCase();
 
 function ratingBand(v: number): "A" | "B" | "C" {
   if (v >= 4.5) return "A";
@@ -89,6 +102,9 @@ export function DwlSupplierFormDialog({
   const codePrefix = isSubcon ? "SUB-" : "SUP-";
   const noun = isSubcon ? "Subcontractor" : "Supplier";
   const [suggesting, setSuggesting] = useState(false);
+  // ADR-QS-001 D1: the Procurement supplier register is the party master; link to it.
+  const [procurementSuppliers, setProcurementSuppliers] = useState<ProcurementSupplierOption[]>([]);
+  const [procurementId, setProcurementId] = useState<string>("");
 
   const {
     register,
@@ -96,6 +112,7 @@ export function DwlSupplierFormDialog({
     reset,
     setError,
     setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<SupplierFormValues>({
     resolver: zodResolver(supplierFormSchema),
@@ -115,6 +132,39 @@ export function DwlSupplierFormDialog({
       notes: "",
     },
   });
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    listProcurementSuppliersForLink().then(({ data }) => {
+      if (cancelled) return;
+      setProcurementSuppliers((data ?? []) as ProcurementSupplierOption[]);
+      // The picker is empty until this loads, so the row's link is set here too.
+      setProcurementId(editRow?.procurement_supplier_id ?? "");
+    });
+    return () => { cancelled = true; };
+  }, [open, editRow]);
+
+  /** Picking a Procurement supplier links it and fills the fields that are still empty. */
+  function pickProcurementSupplier(id: string) {
+    setProcurementId(id);
+    const p = procurementSuppliers.find((s) => s.id === id);
+    if (!p) return;
+    const current = getValues();
+    if (!current.name?.trim()) setValue("name", p.supplier_name, { shouldValidate: true });
+    if (!current.contact_person?.trim() && p.contact_person) setValue("contact_person", p.contact_person);
+    if (!current.phone?.trim() && p.phone) setValue("phone", p.phone);
+  }
+
+  /** A name typed that is already in the Procurement register links to it rather than duplicating it. */
+  function matchProcurementByName(name: string) {
+    if (procurementId) return;
+    const match = procurementSuppliers.find((s) => normaliseName(s.supplier_name) === normaliseName(name));
+    if (match) {
+      setProcurementId(match.id);
+      toast.info(`Linked to Procurement supplier ${match.supplier_code ?? match.supplier_name}`);
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -191,6 +241,11 @@ export function DwlSupplierFormDialog({
           contact: values.contact_person?.trim() || null,
           rating: overallRating != null ? ratingBand(overallRating) : editRow.rating,
           is_active: isActive,
+          // Only write the link when this row was loaded with it, so a caller that did not
+          // select the column can never clear an existing link.
+          ...(editRow.procurement_supplier_id !== undefined || procurementId
+            ? { procurement_supplier_id: procurementId || null }
+            : {}),
         }, editRow.supplier_id);
       if (supErr) {
         toast.error(supErr.message);
@@ -213,6 +268,7 @@ export function DwlSupplierFormDialog({
         contact: values.contact_person?.trim() || null,
         rating: overallRating != null ? ratingBand(overallRating) : "B",
         is_active: isActive,
+        procurement_supplier_id: procurementId || null,
         created_by: userId,
       });
     if (supErr || !supplier) {
@@ -257,6 +313,34 @@ export function DwlSupplierFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+          {/* DCOS Design System Select: 34px control, 3px radius, line-strong edge, CSS caret, signal focus ring. */}
+          <div className="flex flex-col gap-[5px]">
+            <Label htmlFor="procurement_supplier_id">Procurement supplier</Label>
+            <span className="relative flex items-center">
+              <select
+                id="procurement_supplier_id"
+                value={procurementId}
+                onChange={(e) => pickProcurementSupplier(e.target.value)}
+                aria-describedby="procurement_supplier_hint"
+                className="h-[34px] w-full cursor-pointer appearance-none rounded-md border border-input bg-card pl-2.5 pr-[30px] text-sm text-foreground outline-none transition-[border-color,box-shadow] duration-[90ms] focus:border-ring focus:shadow-ds-focus"
+              >
+                <option value="">Not linked</option>
+                {procurementSuppliers.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.supplier_code ? `${s.supplier_code} · ` : ""}{s.supplier_name}{s.status && s.status !== "active" ? ` · ${s.status}` : ""}
+                  </option>
+                ))}
+              </select>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 h-[7px] w-[7px] -translate-y-0.5 rotate-45 border-b-[1.5px] border-r-[1.5px] border-muted-foreground"
+              />
+            </span>
+            <span id="procurement_supplier_hint" className="text-xs leading-[1.35] text-muted-foreground">
+              Pick the company from the Procurement register so it is recorded once
+            </span>
+          </div>
+
           <div className={cn("grid gap-3", isSubcon ? "grid-cols-1" : "grid-cols-2")}>
             <div className="space-y-1">
               <Label htmlFor="supplier_code">{noun} Code *</Label>
@@ -278,7 +362,7 @@ export function DwlSupplierFormDialog({
 
             {!isSubcon && (
               <div className="space-y-1">
-                <Label htmlFor="supplier_type">Vendor Type</Label>
+                <Label htmlFor="supplier_type">Vendor type</Label>
                 <select id="supplier_type" {...register("supplier_type")} className={SELECT_CLASS}>
                   {DWL_SUPPLIER_TYPES.map((t) => (
                     <option key={t} value={t}>{t}</option>
@@ -289,18 +373,22 @@ export function DwlSupplierFormDialog({
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="name">Company Registered Name *</Label>
-            <Input id="name" placeholder="e.g. Siam City Cement (Cambodia) Ltd" {...register("name")} />
+            <Label htmlFor="name">Company registered name *</Label>
+            <Input
+              id="name"
+              placeholder="e.g. Siam City Cement (Cambodia) Ltd"
+              {...register("name", { onBlur: (e) => matchProcurementByName(e.target.value) })}
+            />
             {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="contact_person">Contact Person</Label>
+              <Label htmlFor="contact_person">Contact person</Label>
               <Input id="contact_person" {...register("contact_person")} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">Phone number</Label>
               <Input id="phone" {...register("phone")} />
             </div>
           </div>
@@ -322,9 +410,9 @@ export function DwlSupplierFormDialog({
               <Input id="lead_time_days" type="number" min="0" placeholder="7" {...register("lead_time_days")} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="price_competitiveness">Price Competitiveness</Label>
+              <Label htmlFor="price_competitiveness">Price competitiveness</Label>
               <select id="price_competitiveness" {...register("price_competitiveness")} className={SELECT_CLASS}>
-                <option value="">— None —</option>
+                <option value="">— none —</option>
                 {DWL_PRICE_COMPETITIVENESS.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}

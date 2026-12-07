@@ -19,9 +19,9 @@ function DiffSection({ title, diff }: { title: string; diff: ListDiff }) {
     <section>
       <h4 className="mb-1 text-sm font-semibold">{title}</h4>
       <ul className="space-y-0.5">
-        {diff.added.map((x) => row(`a${x.key}`, "+", "text-emerald-600", x.label, x.detail))}
-        {diff.removed.map((x) => row(`r${x.key}`, "−", "text-red-600", x.label, x.detail))}
-        {diff.changed.map((x) => row(`c${x.key}`, "~", "text-amber-600", x.label, x.detail))}
+        {diff.added.map((x) => row(`a${x.key}`, "+", "text-status-ontrack-fg", x.label, x.detail))}
+        {diff.removed.map((x) => row(`r${x.key}`, "−", "text-status-blocked-fg", x.label, x.detail))}
+        {diff.changed.map((x) => row(`c${x.key}`, "~", "text-status-atrisk-fg", x.label, x.detail))}
       </ul>
     </section>
   );

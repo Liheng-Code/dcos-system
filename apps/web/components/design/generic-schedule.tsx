@@ -231,7 +231,7 @@ export function GenericSchedule({ config }: { config: TableConfig }) {
       </div>
       <div className="overflow-x-auto rounded-lg border">
         <table className="w-full text-sm">
-          <thead><tr className="border-b bg-muted/20 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <thead><tr className="border-b bg-muted/20 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
             {config.fields.map((f) => <th key={f.key} className="px-3 py-2 text-left">{f.label}</th>)}
             {link && <th className="px-3 py-2 text-left">{link.label}</th>}
             <th className="px-3 py-2 text-right">Actions</th>

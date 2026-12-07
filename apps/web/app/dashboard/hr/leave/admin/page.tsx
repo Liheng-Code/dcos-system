@@ -21,24 +21,24 @@ export default function LeaveAdminPage() {
   const { activeSection, setActiveSection, loading, yearEndWizardOpen, setYearEndWizardOpen, yearEndPreview, confirmYearEnd } = c;
 
   const SECTIONS = [
-    { key: "leave_types"     as ActiveSection, label: "Leave Types",     icon: Settings   },
-    { key: "capacity"        as ActiveSection, label: "Team Capacity",   icon: Users      },
-    { key: "seniority"       as ActiveSection, label: "Seniority Rules", icon: TrendingUp },
+    { key: "leave_types"     as ActiveSection, label: "Leave types",     icon: Settings   },
+    { key: "capacity"        as ActiveSection, label: "Team capacity",   icon: Users      },
+    { key: "seniority"       as ActiveSection, label: "Seniority rules", icon: TrendingUp },
     { key: "year_end"        as ActiveSection, label: "Year-End",        icon: Calendar   },
-    { key: "public_holidays" as ActiveSection, label: "Public Holidays", icon: Globe      },
+    { key: "public_holidays" as ActiveSection, label: "Public holidays", icon: Globe      },
   ];
 
   return (
     <div className="space-y-6">
       <div className="leave-page-header">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Leave Admin Setup</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Leave admin setup</h2>
           <p className="text-muted-foreground">Configure leave types, approver chains, capacity limits, and year-end processing</p>
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-ds-1">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
 
         {/* Section tabs */}
         <div className="flex gap-1 border-b border-border px-4 pt-3">

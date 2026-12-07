@@ -12,7 +12,7 @@ export function HolidayFormDialog({ c }: { c: LeaveAdminController }) {
     <>
       {showHolidayForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-background rounded-xl shadow-2xl border border-border w-full max-w-md">
+          <div className="bg-background rounded-xl shadow-ds-overlay border border-border w-full max-w-md">
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <h3 className="text-base font-semibold">
                 {editingHoliday ? "Edit public holiday" : "Add public holiday"}
@@ -50,7 +50,7 @@ export function HolidayFormDialog({ c }: { c: LeaveAdminController }) {
 
               {/* Name */}
               <div>
-                <label className={labelCls}>Holiday Name</label>
+                <label className={labelCls}>Holiday name</label>
                 <input
                   className={inputCls}
                   value={holidayForm.holiday_name}
@@ -81,7 +81,7 @@ export function HolidayFormDialog({ c }: { c: LeaveAdminController }) {
               </div>
 
               {holidayError && (
-                <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{holidayError}</p>
+                <p className="text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2">{holidayError}</p>
               )}
             </div>
 

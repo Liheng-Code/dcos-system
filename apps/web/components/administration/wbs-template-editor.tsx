@@ -223,7 +223,7 @@ export function WbsTemplateEditor() {
         )}
         {groupTemplates(templates).map((g) => (
           <div key={g.label} className="space-y-2">
-            <p className="px-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{g.label}</p>
+            <p className="px-1 pt-1 text-[11px] font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">{g.label}</p>
         {g.items.map((t) => {
           const s = templateStats(t.doc);
           return (
@@ -285,7 +285,7 @@ export function WbsTemplateEditor() {
             <label className="space-y-1 text-xs font-medium">
               Default level template
               <select value={draft.default_level_template_id} onChange={(e) => patch({ default_level_template_id: e.target.value })} className={field}>
-                <option value="">— None —</option>
+                <option value="">— none —</option>
                 <TemplateOptions templates={levelTemplates} project={{ sector: draft.template_category, buildingType: draft.building_types[0] }} />
               </select>
             </label>
@@ -293,7 +293,7 @@ export function WbsTemplateEditor() {
               Generation kit
               <select value={draft.kit_code} onChange={(e) => patch({ kit_code: e.target.value })} className={field}
                 title="Activity Library › Generate suggests this kit for projects built from the template">
-                <option value="">— None —</option>
+                <option value="">— none —</option>
                 {kits.map((k) => <option key={k.code} value={k.code}>{k.code} · {k.name}</option>)}
               </select>
             </label>
@@ -368,10 +368,10 @@ function TemplateDocEditor({ doc, onChange }: { doc: WbsTemplateDoc; onChange: (
 
   return (
     <div className="space-y-3">
-      {gaps.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs">
+      {gaps.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded-md border border-status-atrisk-dot/30 bg-status-atrisk-dot/5 px-3 py-2 text-xs">
         <span className="font-medium">Work Library links</span>
         <span
-          className={cn("rounded-full px-2 py-0.5 tabular-nums", gaps.length ? "bg-amber-500/15 text-amber-800 dark:text-amber-300" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300")}
+          className={cn("rounded-full px-2 py-0.5 tabular-nums", gaps.length ? "bg-status-atrisk-dot/15 text-status-atrisk-fg" : "bg-status-ontrack-dot/15 text-status-ontrack-fg")}
           title="Construction activities (Construction phase and floor blocks) that point at a Work Library activity. Design, procurement, T&C, milestones and non-work disciplines may stay free."
         >
           Construction {coveragePercent(coverage)}% linked ({coverage.linked}/{coverage.mustLink})
@@ -406,7 +406,7 @@ function TemplateDocEditor({ doc, onChange }: { doc: WbsTemplateDoc; onChange: (
           >
             {id === "sections" ? "Fixed sections" : `${FLOOR_BLOCK_LABELS[id]} block`}
             <span className="ml-1 text-muted-foreground">({getPart(doc, id)?.tasks.length ?? 0})</span>
-            {gaps.some((g) => g.part === id) && <span className="ml-1 text-amber-700 dark:text-amber-300">· {gaps.filter((g) => g.part === id).length} to link</span>}
+            {gaps.some((g) => g.part === id) && <span className="ml-1 text-status-atrisk-fg">· {gaps.filter((g) => g.part === id).length} to link</span>}
           </button>
         ))}
         {missingBlocks.length > 0 && (
@@ -552,8 +552,8 @@ function TemplateDocEditor({ doc, onChange }: { doc: WbsTemplateDoc; onChange: (
                           </select>
                           {(() => {
                             const st = taskLinkStatus(t, activePart, phaseKeys, knownCodes);
-                            if (st === "missing") return <span className="mt-0.5 block text-[11px] text-amber-700 dark:text-amber-300">Link required (construction)</span>;
-                            if (st === "unknown_activity") return <span className="mt-0.5 block text-[11px] text-destructive">Not in the Work Library</span>;
+                            if (st === "missing") return <span className="mt-0.5 block text-[11px] text-status-atrisk-fg">Link required (construction)</span>;
+                            if (st === "unknown_activity") return <span className="mt-0.5 block text-[11px] text-destructive">Not in the work library</span>;
                             if (st === "free") return <span className="mt-0.5 block text-[11px] text-muted-foreground">Free (no activity needed)</span>;
                             return null;
                           })()}

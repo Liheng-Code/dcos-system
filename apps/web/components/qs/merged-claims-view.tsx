@@ -20,11 +20,11 @@ const fmt = (n: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const STATUS_CLS: Record<QsPaymentVoucher["status"], string> = {
-  draft:     "bg-slate-100 text-slate-600",
-  submitted: "bg-blue-100 text-blue-700",
-  approved:  "bg-amber-100 text-amber-700",
-  paid:      "bg-emerald-100 text-emerald-700",
-  cancelled: "bg-red-100 text-red-700",
+  draft:     "bg-status-draft-bg text-status-draft-fg",
+  submitted: "bg-status-live-bg text-status-live-fg",
+  approved:  "bg-status-complete-bg text-status-complete-fg",
+  paid:      "bg-status-complete-bg text-status-complete-fg",
+  cancelled: "bg-status-draft-bg text-status-draft-fg",
 };
 
 interface SubIpc {
@@ -51,9 +51,9 @@ const EMPTY_SUB_IPC_FORM = {
 };
 
 const SUB_IPC_AMOUNT_FIELDS: { key: keyof typeof EMPTY_SUB_IPC_FORM; label: string }[] = [
-  { key: "claimed_amount", label: "Claimed Amount" },
-  { key: "certified_amount", label: "Certified Amount" },
-  { key: "retention_deducted", label: "Retention Deducted" },
+  { key: "claimed_amount", label: "Claimed amount" },
+  { key: "certified_amount", label: "Certified amount" },
+  { key: "retention_deducted", label: "Retention deducted" },
   { key: "advance_recovery_deducted", label: "Advance Recovery" },
   { key: "back_charges_deducted", label: "Back Charges" },
 ];
@@ -109,7 +109,7 @@ function SubIpcList({ projectId }: { projectId: string }) {
   }
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-text-faint" /></div>;
   }
 
   return (
@@ -143,12 +143,12 @@ function SubIpcList({ projectId }: { projectId: string }) {
                 <input value="draft" disabled className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Period Start *</label>
+                <label className="text-xs font-medium">Period start *</label>
                 <input type="date" value={form.period_start} onChange={(e) => setField("period_start", e.target.value)}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Period End *</label>
+                <label className="text-xs font-medium">Period end *</label>
                 <input type="date" value={form.period_end} onChange={(e) => setField("period_end", e.target.value)}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
@@ -178,15 +178,15 @@ function SubIpcList({ projectId }: { projectId: string }) {
       )}
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-center">
-          <DollarSign className="mb-2 h-8 w-8 text-slate-300" />
-          <p className="text-sm text-slate-400">No subcontractor IPCs found</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-16 text-center">
+          <DollarSign className="mb-2 h-8 w-8 text-text-faint" />
+          <p className="text-sm text-text-faint">No subcontractor IPCs found</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-line-hairline shadow-ds-1">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
+              <tr className="font-mono bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-faint">
                 <th className="px-3 py-2 text-left">IPC No.</th>
                 <th className="px-3 py-2 text-left">Subcontract</th>
                 <th className="px-3 py-2 text-left">Period</th>
@@ -195,29 +195,29 @@ function SubIpcList({ projectId }: { projectId: string }) {
                 <th className="px-3 py-2 text-right">Retention</th>
                 <th className="px-3 py-2 text-right">Advance</th>
                 <th className="px-3 py-2 text-right">Back Charges</th>
-                <th className="px-3 py-2 text-right">Net Payable</th>
+                <th className="px-3 py-2 text-right">Net payable</th>
                 <th className="px-3 py-2 text-center">Status</th>
               </tr>
             </thead>
             <tbody>
               {items.map((ipc) => (
-                <tr key={ipc.id} className="border-t border-slate-100 hover:bg-slate-50/60">
-                  <td className="px-3 py-2 font-mono text-slate-700">{ipc.ipc_no}</td>
-                  <td className="px-3 py-2 text-slate-500">{ipc.subcontracts?.subcontract_no ?? "—"}</td>
-                  <td className="px-3 py-2 text-slate-500">{ipc.period_start} → {ipc.period_end}</td>
-                  <td className="px-3 py-2 text-right text-slate-600">${fmt(ipc.claimed_amount)}</td>
-                  <td className="px-3 py-2 text-right font-medium text-slate-700">${fmt(ipc.certified_amount)}</td>
-                  <td className="px-3 py-2 text-right text-red-600">${fmt(ipc.retention_deducted)}</td>
-                  <td className="px-3 py-2 text-right text-red-600">${fmt(ipc.advance_recovery_deducted)}</td>
-                  <td className="px-3 py-2 text-right text-red-600">${fmt(ipc.back_charges_deducted)}</td>
-                  <td className="px-3 py-2 text-right font-semibold text-emerald-700">${fmt(ipc.net_payable)}</td>
+                <tr key={ipc.id} className="border-t border-line-hairline hover:bg-surface-hover/60">
+                  <td className="px-3 py-2 font-mono text-text-body">{ipc.ipc_no}</td>
+                  <td className="px-3 py-2 text-text-muted">{ipc.subcontracts?.subcontract_no ?? "—"}</td>
+                  <td className="px-3 py-2 text-text-muted">{ipc.period_start} → {ipc.period_end}</td>
+                  <td className="px-3 py-2 text-right text-text-muted">${fmt(ipc.claimed_amount)}</td>
+                  <td className="px-3 py-2 text-right font-medium text-text-body">${fmt(ipc.certified_amount)}</td>
+                  <td className="px-3 py-2 text-right text-status-blocked-fg">${fmt(ipc.retention_deducted)}</td>
+                  <td className="px-3 py-2 text-right text-status-blocked-fg">${fmt(ipc.advance_recovery_deducted)}</td>
+                  <td className="px-3 py-2 text-right text-status-blocked-fg">${fmt(ipc.back_charges_deducted)}</td>
+                  <td className="px-3 py-2 text-right font-semibold text-status-ontrack-fg">${fmt(ipc.net_payable)}</td>
                   <td className="px-3 py-2 text-center">
                     <span className={cn(
                       "rounded-full px-2 py-0.5 text-[10px] font-medium capitalize",
-                      ipc.status === "certified" ? "bg-emerald-100 text-emerald-700" :
-                      ipc.status === "paid" ? "bg-blue-100 text-blue-700" :
-                      ipc.status === "disputed" ? "bg-red-100 text-red-700" :
-                      "bg-amber-100 text-amber-700"
+                      ipc.status === "certified" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                      ipc.status === "paid" ? "bg-tone-info-bg text-tone-info-fg" :
+                      ipc.status === "disputed" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                      "bg-status-atrisk-bg text-status-atrisk-fg"
                     )}>{ipc.status}</span>
                   </td>
                 </tr>
@@ -249,62 +249,62 @@ function PaymentVoucherList({ projectId }: { projectId: string }) {
   const totalAll  = vouchers.reduce((s, v) => s + v.amount, 0);
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-text-faint" /></div>;
   }
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-[10px] uppercase tracking-wider text-slate-400">Total Vouchers</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-800">{vouchers.length}</p>
+        <div className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+          <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Total vouchers</p>
+          <p className="mt-1 text-2xl font-semibold text-text-body">{vouchers.length}</p>
         </div>
-        <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4 shadow-sm">
-          <p className="text-[10px] uppercase tracking-wider text-emerald-500">Total Paid</p>
-          <p className="mt-1 text-2xl font-semibold text-emerald-700">${fmt(totalPaid)}</p>
+        <div className="rounded-xl border border-status-ontrack-bg bg-status-ontrack-bg p-4 shadow-ds-1">
+          <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-status-ontrack-fg">Total paid</p>
+          <p className="mt-1 text-2xl font-semibold text-status-ontrack-fg">${fmt(totalPaid)}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-[10px] uppercase tracking-wider text-slate-400">Total Certified</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-700">${fmt(totalAll)}</p>
+        <div className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+          <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Total certified</p>
+          <p className="mt-1 text-2xl font-semibold text-text-body">${fmt(totalAll)}</p>
         </div>
       </div>
 
       {vouchers.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-center">
-          <CreditCard className="mb-3 h-9 w-9 text-slate-300" />
-          <p className="text-sm font-medium text-slate-500">No payment vouchers yet</p>
-          <p className="mt-1 text-xs text-slate-400">Vouchers are created automatically when an IPC is marked as Paid.</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-16 text-center">
+          <CreditCard className="mb-3 h-9 w-9 text-text-faint" />
+          <p className="text-sm font-medium text-text-muted">No payment vouchers yet</p>
+          <p className="mt-1 text-xs text-text-faint">Vouchers are created automatically when an IPC is marked as Paid.</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
+              <tr className="font-mono bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-faint">
                 <th className="px-3 py-2 text-left">Voucher No.</th>
                 <th className="px-3 py-2 text-left">Date</th>
-                <th className="px-3 py-2 text-left">IPC Ref</th>
+                <th className="px-3 py-2 text-left">IPC ref</th>
                 <th className="px-3 py-2 text-left">Payee</th>
                 <th className="px-3 py-2 text-right">Amount</th>
                 <th className="px-3 py-2 text-center">Status</th>
-                <th className="px-3 py-2 text-left">Paid Date</th>
+                <th className="px-3 py-2 text-left">Paid date</th>
               </tr>
             </thead>
             <tbody>
               {vouchers.map((v) => (
-                <tr key={v.id} className="border-t border-slate-100 hover:bg-slate-50/60">
-                  <td className="px-3 py-2 font-mono text-slate-700">{v.voucher_no}</td>
-                  <td className="px-3 py-2 text-slate-500">{v.voucher_date}</td>
-                  <td className="px-3 py-2 text-slate-500">
+                <tr key={v.id} className="border-t border-line-hairline hover:bg-surface-hover/60">
+                  <td className="px-3 py-2 font-mono text-text-body">{v.voucher_no}</td>
+                  <td className="px-3 py-2 text-text-muted">{v.voucher_date}</td>
+                  <td className="px-3 py-2 text-text-muted">
                     {v.claim_number != null ? `IPC #${v.claim_number}` : (v.reference ?? "—")}
                   </td>
-                  <td className="max-w-[160px] truncate px-3 py-2 text-slate-600">{v.payee_name}</td>
-                  <td className="px-3 py-2 text-right font-semibold text-emerald-700">${fmt(v.amount)}</td>
+                  <td className="max-w-[160px] truncate px-3 py-2 text-text-muted">{v.payee_name}</td>
+                  <td className="px-3 py-2 text-right font-semibold text-status-ontrack-fg">${fmt(v.amount)}</td>
                   <td className="px-3 py-2 text-center">
                     <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium capitalize", STATUS_CLS[v.status])}>
                       {v.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-slate-400">{v.paid_at ? v.paid_at.slice(0, 10) : "—"}</td>
+                  <td className="px-3 py-2 text-text-faint">{v.paid_at ? v.paid_at.slice(0, 10) : "—"}</td>
                 </tr>
               ))}
             </tbody>

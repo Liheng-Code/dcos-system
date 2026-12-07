@@ -33,10 +33,10 @@ function projectLabel(t: Row) {
 }
 
 const LEVEL_STYLE: Record<string, string> = {
-  ok: "bg-emerald-50 text-emerald-700",
-  warn: "bg-amber-50 text-amber-700",
-  over: "bg-red-50 text-red-700",
-  unknown: "bg-slate-100 text-slate-600",
+  ok: "bg-status-ontrack-bg text-status-ontrack-fg",
+  warn: "bg-status-atrisk-bg text-status-atrisk-fg",
+  over: "bg-status-blocked-bg text-status-blocked-fg",
+  unknown: "bg-status-draft-bg text-status-draft-fg",
 };
 
 export function MyWorkspace() {
@@ -153,11 +153,11 @@ export function MyWorkspace() {
 
   return (
     <div className="flex h-full flex-col gap-4 overflow-auto p-4">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line-hairline bg-surface-card px-5 py-4 shadow-ds-1">
         <div>
-          <div className="text-xs font-medium text-slate-500">DCOS / My Work</div>
-          <h1 className="text-xl font-bold tracking-tight">My Work</h1>
-          <div className="mt-0.5 text-xs text-slate-500">Tasks you own, your week, and work waiting for your review</div>
+          <div className="text-xs font-medium text-text-muted">DCOS / my work</div>
+          <h1 className="text-xl font-bold tracking-tight">My work</h1>
+          <div className="mt-0.5 text-xs text-text-muted">Tasks you own, your week, and work waiting for your review</div>
         </div>
         <Button size="sm" variant="outline" className="gap-1 rounded-lg text-xs" onClick={() => void load()}>
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
@@ -166,17 +166,17 @@ export function MyWorkspace() {
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KPICard label="Due today" value={buckets.dueToday.length} icon={ListChecks} />
-        <KPICard label="Overdue" value={buckets.overdue.length} icon={AlertTriangle} gradient={buckets.overdue.length ? "from-red-500 to-orange-600" : undefined} />
+        <KPICard label="Overdue" value={buckets.overdue.length} icon={AlertTriangle} accentClass={buckets.overdue.length ? "bg-status-blocked-dot" : undefined} />
         <KPICard label="Returned for revision" value={buckets.returnedForRevision.length} icon={ClipboardCheck} />
-        <KPICard label="Blocked" value={buckets.blocked.length} icon={AlertTriangle} gradient={buckets.blocked.length ? "from-amber-500 to-orange-500" : undefined} />
+        <KPICard label="Blocked" value={buckets.blocked.length} icon={AlertTriangle} accentClass={buckets.blocked.length ? "bg-status-atrisk-dot" : undefined} />
       </section>
 
       {/* My Week */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <section className="rounded-2xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <CalendarDays className="h-4 w-4" /> My Week
-            <span className="font-normal text-slate-500">{weekLabel}</span>
+            <span className="font-normal text-text-muted">{weekLabel}</span>
           </h2>
           <div className="flex items-center gap-1">
             <Button size="icon" variant="outline" className="h-7 w-7" aria-label="Previous week" onClick={() => setWeekStart(addDays(weekStart, -7))}>
@@ -196,13 +196,13 @@ export function MyWorkspace() {
               key={d.date}
               className={cn(
                 "rounded-lg border p-2 text-center text-xs",
-                d.working ? "border-slate-200" : "border-dashed border-slate-200 bg-slate-50 text-slate-400",
-                d.date === today && "ring-2 ring-blue-300",
+                d.working ? "border-line-hairline" : "border-dashed border-line-hairline bg-surface-page text-text-faint",
+                d.date === today && "ring-2 ring-status-complete-line",
               )}
             >
               <div className="font-medium">{new Date(`${d.date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" })}</div>
               <div className="mt-1 text-base font-semibold tabular-nums">{d.working ? `${d.plannedHours}h` : "off"}</div>
-              <div className="text-[10px] text-slate-500">{d.taskIds.length} task{d.taskIds.length === 1 ? "" : "s"}</div>
+              <div className="text-[10px] text-text-muted">{d.taskIds.length} task{d.taskIds.length === 1 ? "" : "s"}</div>
             </div>
           ))}
         </div>
@@ -212,24 +212,24 @@ export function MyWorkspace() {
               <span className={cn("rounded-full px-2 py-0.5 font-medium", LEVEL_STYLE[capacity.level])}>
                 {capacity.utilizationPct == null ? "No capacity" : `${Math.round(capacity.utilizationPct)}% planned`}
               </span>
-              <span className="text-slate-600">
+              <span className="text-text-body">
                 {capacity.plannedHours}h planned of {capacity.availableHours}h available
                 {capacity.leaveHours ? ` · ${capacity.leaveHours}h leave` : ""}
                 {capacity.holidayHours ? ` · ${capacity.holidayHours}h holiday` : ""}
               </span>
             </div>
             {capacity.limitations.map((l) => (
-              <div key={l} className="text-slate-500">
+              <div key={l} className="text-text-muted">
                 Note: {l}
               </div>
             ))}
-            <div className="text-slate-500">Planned and actual hours are separate; planned hours are spread over each task’s working days.</div>
+            <div className="text-text-muted">Planned and actual hours are separate; planned hours are spread over each task’s working days.</div>
           </div>
         )}
       </section>
 
       {/* Task lists */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <section className="rounded-2xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
         <Tabs value={view} onValueChange={(v) => setView(v as View)}>
           <TabsList>
             <TabsTrigger value="today">Today ({listFor.today.length})</TabsTrigger>
@@ -240,10 +240,10 @@ export function MyWorkspace() {
           </TabsList>
         </Tabs>
 
-        <div className="mt-3 divide-y divide-slate-100">
-          {loading && <div className="py-6 text-center text-sm text-slate-500">Loading…</div>}
+        <div className="mt-3 divide-y divide-line-hairline">
+          {loading && <div className="py-6 text-center text-sm text-text-muted">Loading…</div>}
           {!loading && rows.length === 0 && (
-            <div className="py-8 text-center text-sm text-slate-500">
+            <div className="py-8 text-center text-sm text-text-muted">
               {view === "review" ? "Nothing is waiting for your review." : "No tasks here."}
             </div>
           )}
@@ -254,22 +254,22 @@ export function MyWorkspace() {
                 key={t.id}
                 type="button"
                 onClick={() => setSelectedId(t.id)}
-                className="flex w-full flex-wrap items-center justify-between gap-2 py-2.5 text-left hover:bg-slate-50"
+                className="flex w-full flex-wrap items-center justify-between gap-2 py-2.5 text-left hover:bg-surface-hover"
               >
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium">
                     {t.task_code} · {t.task_name}
                   </div>
-                  <div className="truncate text-xs text-slate-500">
+                  <div className="truncate text-xs text-text-muted">
                     {projectLabel(t)} · {t.start_date ?? "—"} → {t.end_date ?? "—"}
                     {t.priority ? ` · ${label(t.priority)}` : ""}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 text-xs">
-                  {returnedIds.has(t.id) && t.status === "in_progress" && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-700">Returned</span>}
-                  {t.is_blocked && <span className="rounded-full bg-red-50 px-2 py-0.5 text-red-700">Blocked</span>}
-                  {overdue && <span className="rounded-full bg-red-50 px-2 py-0.5 text-red-700">Overdue</span>}
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5">{label(t.status)}</span>
+                  {returnedIds.has(t.id) && t.status === "in_progress" && <span className="rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-status-atrisk-fg">Returned</span>}
+                  {t.is_blocked && <span className="rounded-sm bg-status-blocked-bg px-2 py-0.5 text-status-blocked-fg">Blocked</span>}
+                  {overdue && <span className="rounded-sm bg-status-blocked-bg px-2 py-0.5 text-status-blocked-fg">Overdue</span>}
+                  <span className="rounded-full bg-surface-sunken px-2 py-0.5">{label(t.status)}</span>
                   <span className="w-10 text-right tabular-nums">{Math.round(t.progress ?? 0)}%</span>
                 </div>
               </button>

@@ -272,10 +272,10 @@ export default function DwlWorkItemsListPage() {
       <div className="flex items-center justify-between">
         <div>
           <div className="mb-1 flex flex-wrap items-center gap-3 text-xs">
-            <Link href="/dashboard/qs/dwl-cost-items" className="text-muted-foreground hover:text-foreground">← Cost Item Library</Link>
-            <Link href="/dashboard/qs/dwl-assemblies" className="text-primary hover:underline">Assembly Builder</Link>
+            <Link href="/dashboard/qs/dwl-cost-items" className="text-muted-foreground hover:text-foreground">← cost item library</Link>
+            <Link href="/dashboard/qs/dwl-assemblies" className="text-primary hover:underline">Assembly builder</Link>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Direct Works Cost Library — Rate Build-Up</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Direct works cost library — rate build-up</h1>
           <p className="text-sm text-muted-foreground">
             Level 2: work items priced as recipes of Level 1 resources. Select a work item to see why it costs what it costs. Advanced editor.
           </p>
@@ -308,7 +308,7 @@ export default function DwlWorkItemsListPage() {
               onChange={(e) => setSectionFilter(e.target.value)}
               className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
             >
-              <option value="all">All Sections</option>
+              <option value="all">All sections</option>
               {sectionOptions.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -391,7 +391,7 @@ export default function DwlWorkItemsListPage() {
                             <button
                               onClick={(e) => { e.stopPropagation(); setConfirmDeleteWorkItemId(row.workItem.id); }}
                               disabled={deletingWorkItemId === row.workItem.id}
-                              className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                              className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-status-blocked-bg hover:text-status-blocked-fg disabled:opacity-50"
                               title="Delete work item"
                             >
                               {deletingWorkItemId === row.workItem.id ? (
@@ -486,7 +486,7 @@ export default function DwlWorkItemsListPage() {
               ) : (
                 <>
                   {detailError && (
-                    <p className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800">
+                    <p className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-2.5 py-1.5 text-xs text-status-atrisk-fg">
                       {detailError}
                     </p>
                   )}
@@ -495,11 +495,11 @@ export default function DwlWorkItemsListPage() {
                       <TableHeader>
                         <TableRow>
                           <TableHead className="w-24">Resource</TableHead>
-                          <TableHead>Description / Basis</TableHead>
+                          <TableHead>Description / basis</TableHead>
                           <TableHead className="w-16 text-right">Qty</TableHead>
                           <TableHead className="w-14 text-right">Waste</TableHead>
                           <TableHead className="w-20 text-right">Unit $</TableHead>
-                          <TableHead className="w-24 text-right">Line Cost</TableHead>
+                          <TableHead className="w-24 text-right">Line cost</TableHead>
                           <TableHead className="w-24 text-center">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -545,7 +545,7 @@ export default function DwlWorkItemsListPage() {
                                   <button
                                     onClick={() => void handleDeleteLine(line)}
                                     disabled={deletingLineId === line.raw.id}
-                                    className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                    className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-status-blocked-bg hover:text-status-blocked-fg disabled:opacity-50"
                                   >
                                     {deletingLineId === line.raw.id ? (
                                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -568,8 +568,8 @@ export default function DwlWorkItemsListPage() {
                       className={cn(
                         "rounded-full px-1.5 py-0.5 text-[10px] font-medium",
                         selectedRow.rate && Math.abs(lineSum - selectedRow.rate.net_direct_rate) < 0.01
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-amber-50 text-amber-700"
+                          ? "bg-status-ontrack-bg text-status-ontrack-fg"
+                          : "bg-status-atrisk-bg text-status-atrisk-fg"
                       )}
                     >
                       {selectedRow.rate && Math.abs(lineSum - selectedRow.rate.net_direct_rate) < 0.01
@@ -625,8 +625,8 @@ export default function DwlWorkItemsListPage() {
 
       {confirmDeleteWorkItemId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="rounded-lg bg-background border border-border p-6 shadow-lg w-full max-w-sm">
-            <h3 className="text-lg font-semibold">Delete Work Item</h3>
+          <div className="rounded-lg bg-background border border-border p-6 shadow-ds-3 w-full max-w-sm">
+            <h3 className="text-lg font-semibold">Delete work item</h3>
             <p className="text-sm text-muted-foreground mt-2">
               Are you sure you want to delete this work item? All recipe lines will also be removed. This action cannot be undone.
             </p>

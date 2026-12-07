@@ -37,10 +37,10 @@ const BOQ_TYPE_LABELS: Record<BoqType, string> = {
 };
 
 const STATUS_CLASSES: Record<BoqStatus, string> = {
-  draft: "bg-slate-100 text-slate-600",
-  active: "bg-emerald-100 text-emerald-700",
-  locked: "bg-slate-900 text-white",
-  superseded: "bg-amber-100 text-amber-700",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  active: "bg-status-ontrack-bg text-status-ontrack-fg",
+  locked: "bg-surface-inverse text-white",
+  superseded: "bg-status-draft-bg text-status-draft-fg",
 };
 
 const fmt = (n: number) =>
@@ -120,30 +120,30 @@ export default function BoqListPage() {
           <Button variant="ghost" size="icon" asChild className="shrink-0">
             <Link href="/dashboard/qs"><ChevronRight className="h-4 w-4 rotate-180" /></Link>
           </Button>
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50">
-            <DollarSign className="h-5 w-5 text-emerald-600" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg">
+            <DollarSign className="h-5 w-5 text-status-ontrack-fg" />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-semibold">Bill of Quantities</h1>
+            <h1 className="text-xl font-semibold">Bill of quantities</h1>
             <p className="truncate text-sm text-muted-foreground">
               Manage multiple BOQs for {selectedProject?.project_name ?? "selected project"}
             </p>
           </div>
           <div className="relative max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-faint" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search BOQ number or title..."
-              className="w-full rounded-lg border border-border bg-white pl-9 pr-3 py-2 text-sm outline-none focus:border-primary"
+              className="w-full rounded-lg border border-border bg-surface-card pl-9 pr-3 py-2 text-sm outline-none focus:border-primary"
             />
           </div>
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-10 rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+            className="h-10 rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
           >
-            <option value="">All Types</option>
+            <option value="">All types</option>
             {Object.entries(BOQ_TYPE_LABELS).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
@@ -151,9 +151,9 @@ export default function BoqListPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-10 rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+            className="h-10 rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
           >
-            <option value="">All Status</option>
+            <option value="">All status</option>
             {(["draft", "active", "locked", "superseded"] as const).map((s) => (
               <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
             ))}
@@ -173,11 +173,11 @@ export default function BoqListPage() {
 
       <div className="flex-1 overflow-y-auto p-6">
         {!projectId ? (
-          <div className="flex items-center justify-center py-20 text-sm text-slate-400">
+          <div className="flex items-center justify-center py-20 text-sm text-text-faint">
             Select a project to view BOQs.
           </div>
         ) : loading ? (
-          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
+          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>
         ) : (
           <div className="space-y-4">
             {/* KPI cards */}
@@ -188,11 +188,11 @@ export default function BoqListPage() {
                 { label: "Active", value: stats.active, tone: "success" },
                 { label: "Locked", value: stats.locked, tone: "default" },
               ].map((kpi) => (
-                <div key={kpi.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="text-xs font-medium text-slate-500">{kpi.label}</p>
+                <div key={kpi.label} className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+                  <p className="text-xs font-medium text-text-muted">{kpi.label}</p>
                   <p className={cn(
                     "mt-1 text-2xl font-bold",
-                    kpi.tone === "success" ? "text-emerald-600" : kpi.tone === "muted" ? "text-slate-400" : "text-slate-900",
+                    kpi.tone === "success" ? "text-status-ontrack-fg" : kpi.tone === "muted" ? "text-text-faint" : "text-text-strong",
                   )}>
                     {kpi.value}
                   </p>
@@ -202,9 +202,9 @@ export default function BoqListPage() {
 
             {/* BOQ list */}
             {filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-20 text-center">
-                <BookOpen className="mb-2 h-8 w-8 text-slate-300" />
-                <p className="text-sm text-slate-400">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-20 text-center">
+                <BookOpen className="mb-2 h-8 w-8 text-text-faint" />
+                <p className="text-sm text-text-faint">
                   {boqs.length === 0 ? "No BOQs yet. Create your first Bill of Quantities." : "No BOQs match your filters."}
                 </p>
                 {boqs.length === 0 && can("boq", "can_create") && (
@@ -219,36 +219,36 @@ export default function BoqListPage() {
                   <Link
                     key={boq.id}
                     href={`/dashboard/qs/boq/${boq.id}`}
-                    className="group block rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:border-primary/30 hover:shadow-md"
+                    className="group block rounded-xl border border-line-hairline bg-surface-card shadow-ds-1 transition-all hover:border-primary/30 hover:shadow-ds-2"
                   >
                     <div className="flex items-center gap-4 p-4">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 group-hover:bg-emerald-100">
-                        <FileText className="h-5 w-5 text-emerald-600" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-ontrack-bg group-hover:bg-status-ontrack-bg">
+                        <FileText className="h-5 w-5 text-status-ontrack-fg" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-slate-800">{boq.boq_number}</span>
+                          <span className="text-sm font-semibold text-text-body">{boq.boq_number}</span>
                           <span className={cn(
                             "rounded-full px-2 py-0.5 text-[10px] font-medium capitalize",
-                            STATUS_CLASSES[boq.status as BoqStatus] ?? "bg-slate-100 text-slate-600",
+                            STATUS_CLASSES[boq.status as BoqStatus] ?? "bg-surface-sunken text-text-muted",
                           )}>
                             {boq.status}
                           </span>
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                          <span className="rounded-sm bg-surface-sunken px-2 py-0.5 text-[10px] font-medium text-text-muted">
                             v{boq.version}
                           </span>
                         </div>
-                        <p className="mt-0.5 truncate text-sm text-slate-700">{boq.title}</p>
-                        <div className="mt-1 flex items-center gap-3 text-xs text-slate-400">
+                        <p className="mt-0.5 truncate text-sm text-text-body">{boq.title}</p>
+                        <div className="mt-1 flex items-center gap-3 text-xs text-text-faint">
                           <span>{BOQ_TYPE_LABELS[boq.boq_type] ?? boq.boq_type}</span>
                           <span>·</span>
                           <span>{boq.section_count} section{boq.section_count !== 1 ? "s" : ""}</span>
                           <span>·</span>
                           <span>{boq.item_count} item{boq.item_count !== 1 ? "s" : ""}</span>
                           <span>·</span>
-                          <span className="font-medium text-emerald-600">${fmt(boq.total_amount)}</span>
+                          <span className="font-medium text-status-ontrack-fg">${fmt(boq.total_amount)}</span>
                           {boq.currency_code !== "USD" && (
-                            <span className="text-[10px] text-slate-400">({boq.currency_code})</span>
+                            <span className="text-[10px] text-text-faint">({boq.currency_code})</span>
                           )}
                         </div>
                       </div>
@@ -256,12 +256,12 @@ export default function BoqListPage() {
                         {can("boq", "delete") && (
                           <button
                             onClick={(e) => { e.preventDefault(); e.stopPropagation(); void handleDelete(boq); }}
-                            className="rounded p-1.5 text-slate-300 opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-500"
+                            className="rounded p-1.5 text-text-faint opacity-0 group-hover:opacity-100 hover:bg-status-blocked-bg hover:text-status-blocked-fg"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
                         )}
-                        <ChevronRight className="h-5 w-5 text-slate-300 group-hover:text-primary" />
+                        <ChevronRight className="h-5 w-5 text-text-faint group-hover:text-primary" />
                       </div>
                     </div>
                   </Link>
@@ -269,7 +269,7 @@ export default function BoqListPage() {
               </div>
             )}
 
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-text-faint">
               Showing {filtered.length} of {boqs.length} BOQ{boqs.length !== 1 ? "s" : ""}
             </p>
           </div>

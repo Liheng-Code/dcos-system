@@ -4,7 +4,7 @@ import { FileText } from "lucide-react";
 
 export default function Page() {
   return (
-    <DesignPageShell title="Architecture Drawings" description="ARC drawing register" icon={<FileText className="h-5 w-5 text-blue-600" />} iconBg="bg-blue-50">
+    <DesignPageShell title="Architecture drawings" description="ARC drawing register" icon={<FileText className="h-5 w-5 text-text-link" />} iconBg="bg-surface-info-soft">
       <DesignDrawingList discipline="arc" />
     </DesignPageShell>
   );

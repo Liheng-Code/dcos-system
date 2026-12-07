@@ -267,7 +267,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
               onChange={(e) => setSelectedDiscipline(e.target.value)}
               className="h-8 rounded border border-border bg-background px-2 text-xs font-medium"
             >
-              <option value="All">All Disciplines</option>
+              <option value="All">All disciplines</option>
               {distinctDisciplines.map((d) => (
                 <option key={d} value={d}>{d}</option>
               ))}
@@ -308,7 +308,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
                 size="sm"
                 onClick={handleSaveChanges}
                 disabled={saving || isLocked}
-                className="h-8 text-xs bg-blue-600 hover:bg-blue-700 font-semibold gap-1.5 shadow-xs"
+                className="h-8 text-xs font-semibold gap-1.5 shadow-xs"
               >
                 {saving ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -345,7 +345,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
               ))}
 
               <th className="sticky right-[100px] z-10 bg-muted/90 px-3 py-2.5 text-right min-w-[90px] border-r font-bold">
-                Total Qty
+                Total qty
               </th>
               <th className="sticky right-0 z-10 bg-muted/90 px-3 py-2.5 text-right min-w-[100px] font-bold">
                 Total ($)
@@ -374,7 +374,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 hover:text-blue-700"
+                        className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-text-link hover:text-tone-info-fg"
                         title="Spread quantity across typical floors"
                         onClick={() => openSpreadDialog(row)}
                         disabled={isLocked}
@@ -411,7 +411,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
                       <td
                         key={lvl}
                         className={`p-1 border-r transition-colors ${
-                          isDirty ? "bg-amber-50/70 dark:bg-amber-950/30" : ""
+                          isDirty ? "bg-status-atrisk-bg/70" : ""
                         }`}
                       >
                         <input
@@ -422,9 +422,9 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
                           value={cell.quantity === 0 ? "" : cell.quantity}
                           placeholder="0"
                           onChange={(e) => handleCellChange(cell.id, e.target.value)}
-                          className={`w-full h-7 px-1.5 text-right font-mono text-xs rounded border transition-colors outline-hidden focus:border-blue-500 focus:ring-1 focus:ring-blue-500 ${
+                          className={`w-full h-7 px-1.5 text-right font-mono text-xs rounded border transition-colors outline-hidden focus:border-blueprint-50 focus:ring-1 focus:ring-blueprint-50 ${
                             isDirty
-                              ? "border-amber-400 font-bold text-amber-900 dark:text-amber-200"
+                              ? "border-status-atrisk-line font-bold text-status-atrisk-fg"
                               : "border-transparent hover:border-border focus:bg-background"
                           }`}
                         />
@@ -447,8 +447,8 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
           {/* Matrix Footer (Location Totals) */}
           <tfoot className="bg-muted/80 border-t-2 border-border font-bold">
             <tr>
-              <td className="sticky left-0 z-20 bg-muted/90 px-3 py-2.5 text-left border-r uppercase text-[11px] tracking-wider">
-                Total Level Cost
+              <td className="font-mono sticky left-0 z-20 bg-muted/90 px-3 py-2.5 text-left border-r uppercase text-[11px] tracking-[0.09em]">
+                Total level cost
               </td>
               <td className="border-r" />
               <td className="border-r" />
@@ -460,7 +460,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
               ))}
 
               <td className="sticky right-[100px] z-10 bg-muted/90 px-3 py-2.5 border-r text-right" />
-              <td className="sticky right-0 z-10 bg-muted/90 px-3 py-2.5 text-right font-mono text-xs text-blue-600 font-extrabold">
+              <td className="sticky right-0 z-10 bg-muted/90 px-3 py-2.5 text-right font-mono text-xs text-text-link font-extrabold">
                 ${fmt(columnTotals.grandTotal)}
               </td>
             </tr>
@@ -476,8 +476,8 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
-              <Sparkles className="h-4 w-4 text-blue-600" />
-              Spread Quantity Across Typical Floors
+              <Sparkles className="h-4 w-4 text-text-link" />
+              Spread quantity across typical floors
             </DialogTitle>
             <DialogDescription className="text-xs">
               Fast-fill repetitive floors with the takeoff quantity from an established floor.
@@ -488,23 +488,23 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
             <div className="p-2.5 rounded-md border bg-muted/40 space-y-1">
               <div className="text-xs font-semibold text-foreground">{spreadModal.rowTitle}</div>
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Source Floor: <strong className="font-mono text-foreground">{spreadModal.sourceLevel}</strong></span>
-                <span>Takeoff Quantity: <strong className="font-mono text-blue-600 font-bold">{spreadModal.sourceQty}</strong></span>
+                <span>Source floor: <strong className="font-mono text-foreground">{spreadModal.sourceLevel}</strong></span>
+                <span>Takeoff quantity: <strong className="font-mono text-text-link font-bold">{spreadModal.sourceQty}</strong></span>
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <Label className="text-xs font-semibold">Select Target Floors to Apply</Label>
+                <Label className="text-xs font-semibold">Select target floors to apply</Label>
                 <button
                   type="button"
                   onClick={() => {
                     const allTargets = new Set(spreadModal.cells.map((c) => c.level));
                     setSpreadModal((prev) => ({ ...prev, selectedTargetLevels: allTargets }));
                   }}
-                  className="text-[11px] text-blue-600 hover:underline"
+                  className="text-[11px] text-text-link hover:underline"
                 >
-                  Select All
+                  Select all
                 </button>
               </div>
 
@@ -516,7 +516,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
                     <label
                       key={cell.id}
                       className={`flex items-center gap-2 p-1.5 rounded text-xs cursor-pointer ${
-                        isSource ? "bg-blue-50/50 dark:bg-blue-950/20 text-blue-700" : "hover:bg-muted/50"
+                        isSource ? "bg-surface-info-soft/50 text-tone-info-fg" : "hover:bg-muted/50"
                       }`}
                     >
                       <Checkbox
@@ -551,7 +551,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
             <Button
               size="sm"
               onClick={applySpread}
-              className="bg-blue-600 hover:bg-blue-700 font-semibold"
+              className="font-semibold"
             >
               Apply to {spreadModal.selectedTargetLevels.size} Floors
             </Button>

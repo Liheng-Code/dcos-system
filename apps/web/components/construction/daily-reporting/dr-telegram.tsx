@@ -139,7 +139,7 @@ export function DrTelegramBindings({ projectId, units, canManage }: { projectId:
                 </div>
 
                 {current && !current.bot_present ? (
-                  <p className="text-xs text-red-600">The bot was removed from this group. Add it back to restore the button and status updates.</p>
+                  <p className="text-xs text-status-blocked-fg">The bot was removed from this group. Add it back to restore the button and status updates.</p>
                 ) : null}
 
                 {shown ? (

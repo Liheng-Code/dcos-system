@@ -22,10 +22,10 @@ interface LeaveRequest {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  submitted: "bg-amber-100 text-amber-700",
-  approved:  "bg-green-100 text-green-700",
-  rejected:  "bg-red-100 text-red-700",
-  withdrawn: "bg-purple-100 text-purple-700",
+  submitted: "bg-status-live-bg text-status-live-fg",
+  approved:  "bg-status-complete-bg text-status-complete-fg",
+  rejected:  "bg-status-blocked-bg text-status-blocked-fg",
+  withdrawn: "bg-status-draft-bg text-status-draft-fg",
 };
 
 export default function ReplacementLeavePage() {
@@ -71,7 +71,7 @@ export default function ReplacementLeavePage() {
     <div className="space-y-6">
       <div className="leave-page-header flex items-center justify-between">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Replacement Leave</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Replacement leave</h2>
           <p className="text-muted-foreground">Compensation for working on rest days or public holidays</p>
         </div>
         <Button onClick={() => router.push("/dashboard/hr/leave/apply")} className="gap-2">
@@ -98,7 +98,7 @@ export default function ReplacementLeavePage() {
                 >
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <Badge className={`text-xs ${STATUS_COLORS[req.status] || "bg-gray-100 text-gray-600"}`}>
+                      <Badge className={`text-xs ${STATUS_COLORS[req.status] || "bg-surface-sunken text-text-body"}`}>
                         {req.status.toUpperCase()}
                       </Badge>
                     </div>

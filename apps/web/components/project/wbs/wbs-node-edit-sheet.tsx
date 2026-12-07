@@ -35,13 +35,13 @@ export interface WbsNodeRecord {
 
 const NODE_TYPES = [
   { value: "phase", label: "Phase" },
-  { value: "building", label: "Building / Area" },
+  { value: "building", label: "Building / area" },
   { value: "level", label: "Level" },
   { value: "zone", label: "Zone" },
-  { value: "room", label: "Room / Space" },
+  { value: "room", label: "Room / space" },
   { value: "element", label: "Element" },
   { value: "discipline", label: "Discipline" },
-  { value: "task_group", label: "Task Group" },
+  { value: "task_group", label: "Task group" },
 ];
 
 const STATUSES = ["active", "on_hold", "closed"];
@@ -148,7 +148,7 @@ export function WbsNodeEditSheet({ node, projectId, parentId, onClose, onSave }:
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="relative w-full max-w-lg bg-background border-l border-border shadow-lg overflow-y-auto">
+      <div className="relative w-full max-w-lg bg-background border-l border-border shadow-ds-3 overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="text-base font-semibold">
@@ -169,12 +169,12 @@ export function WbsNodeEditSheet({ node, projectId, parentId, onClose, onSave }:
 
         <div className="flex flex-col gap-5 p-5">
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Node Info
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+              Node info
             </legend>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="wbs_code">WBS Code *</Label>
+                <Label htmlFor="wbs_code">WBS code *</Label>
                 <input
                   id="wbs_code"
                   value={form.wbs_code}
@@ -184,7 +184,7 @@ export function WbsNodeEditSheet({ node, projectId, parentId, onClose, onSave }:
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="node_type">Node Type *</Label>
+                <Label htmlFor="node_type">Node type *</Label>
                 <select
                   id="node_type"
                   value={form.node_type}
@@ -210,7 +210,7 @@ export function WbsNodeEditSheet({ node, projectId, parentId, onClose, onSave }:
           </fieldset>
 
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
               Settings
             </legend>
             <div className="grid grid-cols-2 gap-3">
@@ -228,7 +228,7 @@ export function WbsNodeEditSheet({ node, projectId, parentId, onClose, onSave }:
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="sort_order">Sort Order</Label>
+                <Label htmlFor="sort_order">Sort order</Label>
                 <input
                   id="sort_order"
                   type="number"
@@ -242,7 +242,7 @@ export function WbsNodeEditSheet({ node, projectId, parentId, onClose, onSave }:
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="level_type">Level Type</Label>
+                    <Label htmlFor="level_type">Level type</Label>
                     <select
                       id="level_type"
                       value={form.level_type}
@@ -383,7 +383,7 @@ function GfaFieldset({ wbsNodeId }: { wbsNodeId: string }) {
 
   return (
     <fieldset className="space-y-3 rounded-lg border border-border p-3">
-      <legend className="flex items-center gap-1.5 px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <legend className="flex items-center gap-1.5 px-1 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
         <Ruler className="h-3.5 w-3.5" />
         GFA (per DCOS-QS-GDL-001 §3)
       </legend>
@@ -408,7 +408,7 @@ function GfaFieldset({ wbsNodeId }: { wbsNodeId: string }) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="gfa_source">Drawing Reference *</Label>
+              <Label htmlFor="gfa_source">Drawing reference *</Label>
               <input
                 id="gfa_source"
                 value={source}

@@ -36,8 +36,8 @@ export function isWeekend(date: Date): boolean {
 }
 
 export function getDelayBarColor(task: GanttTask): string {
-  if (task.is_critical) return "bg-red-500";
-  return DELAY_STATUS_COLORS[task.delay_status] || "bg-blue-400";
+  if (task.is_critical) return "bg-status-blocked-dot";
+  return DELAY_STATUS_COLORS[task.delay_status] || "bg-blueprint-50";
 }
 
 export function getDependencyColor(type: string): string {
@@ -132,12 +132,12 @@ export function getStatusLabel(status: string): string {
 
 export function getPriorityColor(priority: string): string {
   const map: Record<string, string> = {
-    critical: "text-red-600",
-    high: "text-orange-600",
-    medium: "text-amber-600",
-    low: "text-slate-400",
+    critical: "text-status-blocked-fg",
+    high: "text-status-atrisk-fg",
+    medium: "text-status-atrisk-fg",
+    low: "text-text-faint",
   };
-  return map[priority] || "text-slate-400";
+  return map[priority] || "text-text-faint";
 }
 
 export function getWeekNumber(date: Date): number {

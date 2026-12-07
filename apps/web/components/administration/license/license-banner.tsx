@@ -13,9 +13,9 @@ import { formatLicenseDate } from "@/components/administration/license/license-f
 type Tone = "info" | "warning" | "danger";
 
 const TONES: Record<Tone, string> = {
-  info: "border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-100",
-  warning: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100",
-  danger: "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100",
+  info: "border-status-complete-line bg-surface-info-soft text-tone-info-fg",
+  warning: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",
+  danger: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
 };
 
 export function LicenseBanner() {

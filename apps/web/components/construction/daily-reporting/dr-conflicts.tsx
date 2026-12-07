@@ -46,8 +46,8 @@ export function DrConflicts({ projectId, onOpenReport, onChanged }: { projectId:
   }
 
   return (
-    <section className="space-y-2 rounded-lg border border-red-200 bg-red-50/60 p-4">
-      <h3 className="text-sm font-semibold text-red-800">Offline reports needing a decision ({rows.length})</h3>
+    <section className="space-y-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg/60 p-4">
+      <h3 className="text-sm font-semibold text-status-blocked-fg">Offline reports needing a decision ({rows.length})</h3>
       <ul className="space-y-2">
         {rows.map((c) => {
           const incoming = c.incoming.payload;
@@ -65,7 +65,7 @@ export function DrConflicts({ projectId, onOpenReport, onChanged }: { projectId:
                     {(incoming.activities ?? []).length} activit{(incoming.activities ?? []).length === 1 ? "y" : "ies"}, manpower {manpower}
                     {c.incoming.expected_evidence ? `, ${c.incoming.expected_evidence} photo(s) on the phone` : ""}
                   </p>
-                  {c.kind === "QUARANTINE" ? <p className="mt-1 text-xs text-red-700">Database said: {c.error}</p> : null}
+                  {c.kind === "QUARANTINE" ? <p className="mt-1 text-xs text-status-blocked-fg">Database said: {c.error}</p> : null}
                 </div>
                 {c.existing_report_id ? (
                   <Button size="sm" variant="ghost" onClick={() => onOpenReport(c.existing_report_id as string)}>

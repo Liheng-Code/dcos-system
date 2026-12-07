@@ -11,8 +11,8 @@ export default function CalendarsPage() {
       title="Calendars"
       description="Task calendar, work calendars, and holiday exceptions"
       icon={CalendarDays}
-      iconColor="text-green-600"
-      iconBg="bg-green-50"
+      iconColor="text-status-ontrack-fg"
+      iconBg="bg-status-ontrack-bg"
       headerLayout="inline"
       headerClassName="shrink-0 border-b border-border px-6 py-1"
     >

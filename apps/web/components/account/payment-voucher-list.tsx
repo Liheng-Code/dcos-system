@@ -22,11 +22,11 @@ interface PvEntry {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-700",
-  submitted: "bg-blue-100 text-blue-700",
-  approved: "bg-green-100 text-green-700",
-  paid: "bg-purple-100 text-purple-700",
-  cancelled: "bg-red-100 text-red-700",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  submitted: "bg-status-live-bg text-status-live-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg",
+  paid: "bg-status-complete-bg text-status-complete-fg",
+  cancelled: "bg-status-draft-bg text-status-draft-fg",
 };
 
 export function PaymentVoucherList() {
@@ -48,7 +48,7 @@ export function PaymentVoucherList() {
     v.payee_name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const statusColor = (s: string) => STATUS_COLORS[s] ?? "bg-gray-100 text-gray-700";
+  const statusColor = (s: string) => STATUS_COLORS[s] ?? "bg-surface-sunken text-text-body";
 
   if (showForm) {
     return (
@@ -78,7 +78,7 @@ export function PaymentVoucherList() {
       <div className="rounded-lg border">
         <table className="w-full">
           <thead>
-            <tr className="border-b bg-muted/20 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <tr className="border-b bg-muted/20 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">
               <th className="text-left px-4 py-2">Voucher No</th>
               <th className="text-left px-4 py-2">Date</th>
               <th className="text-left px-4 py-2">Type</th>

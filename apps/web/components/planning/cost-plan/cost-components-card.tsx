@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { LoadingBasis, LoadingPeriod } from "@/lib/planning/boq-programme/loading-service";
 import { COST_KIND_LABEL, COST_KINDS, getCostComponents, type CostComponents } from "@/lib/planning/cost-plan/cost-plan-service";
 
-export const KIND_COLOR = { labor: "#2563eb", material: "#d97706", equipment: "#059669", subcontract: "#7c3aed" } as const;
+export const KIND_COLOR = { labor: "var(--chart-1)", material: "var(--chart-3)", equipment: "var(--chart-2)", subcontract: "var(--chart-5)" } as const;
 
 export function CostComponentsCard({ projectId, className }: { projectId: string | null; className?: string }) {
   const [period, setPeriod] = useState<LoadingPeriod>("month");
@@ -36,7 +36,7 @@ export function CostComponentsCard({ projectId, className }: { projectId: string
 
   return (
     <ChartWrapper
-      title="Cost by Component"
+      title="Cost by component"
       description={
         total > 0
           ? `Labour, material, equipment and subcontract cost per ${period} · ${money(total)}${cur}${boq > 0 ? ` = ${Math.round((total / boq) * 1000) / 10}% of the BOQ value ${money(boq)}` : ""}`
@@ -91,7 +91,7 @@ export function CostComponentsCard({ projectId, className }: { projectId: string
           </ComposedChart>
         </ResponsiveContainer>
         {data && (data.meta.unpriced_lines > 0 || Number(data.meta.scheduled_cost) < total || Number(data.meta.hours_counted_once) > 0) && (
-          <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-border px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+          <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-border px-3 py-2 text-xs text-status-atrisk-fg">
             {data.meta.unpriced_lines > 0 && (
               <span>
                 {data.meta.unpriced_lines} resource lines have no rate{unpricedHours > 0 ? ` (${money(unpricedHours)} labour / plant hours)` : ""}: the cost above leaves them out. Price them in QS › Cost Library.
@@ -122,7 +122,7 @@ export function CostByActivityTable({ projectId }: { projectId: string | null })
   const list = showAll ? data.tasks : data.tasks.slice(0, 15);
   const cur = data.meta.currency ? ` (${data.meta.currency})` : "";
   return (
-    <section className="rounded-xl border border-border bg-card shadow-sm">
+    <section className="rounded-xl border border-border bg-card shadow-ds-1">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div>
           <h3 className="text-sm font-semibold">Cost by activity</h3>
@@ -148,12 +148,12 @@ export function CostByActivityTable({ projectId }: { projectId: string | null })
                 <tr key={t.task_id} className="border-t border-border/60">
                   <td className="max-w-[320px] truncate px-3 py-1" title={`${t.code} ${t.name}`}>
                     <span className="font-mono text-muted-foreground">{t.code}</span> {t.name}
-                    {t.unpriced > 0 && <span className="ml-1 text-amber-600" title={`${t.unpriced} resource lines without a rate`}>· {t.unpriced} unpriced</span>}
+                    {t.unpriced > 0 && <span className="ml-1 text-status-atrisk-fg" title={`${t.unpriced} resource lines without a rate`}>· {t.unpriced} unpriced</span>}
                   </td>
                   {COST_KINDS.map((k) => <td key={k} className="px-3 py-1 text-right tabular-nums text-muted-foreground">{Number(t[k]) ? money(Number(t[k])) : "–"}</td>)}
                   <td className="px-3 py-1 text-right font-medium tabular-nums">{money(Number(t.total))}</td>
                   <td className="px-3 py-1 text-right tabular-nums">{Number(t.budget) ? money(Number(t.budget)) : "–"}</td>
-                  <td className={`px-3 py-1 text-right tabular-nums ${ratio != null && ratio > 100 ? "font-semibold text-red-600" : ""}`}>{ratio != null ? `${ratio}%` : "–"}</td>
+                  <td className={`px-3 py-1 text-right tabular-nums ${ratio != null && ratio > 100 ? "font-semibold text-status-blocked-fg" : ""}`}>{ratio != null ? `${ratio}%` : "–"}</td>
                 </tr>
               );
             })}

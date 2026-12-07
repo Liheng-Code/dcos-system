@@ -404,7 +404,7 @@ export default function DwlMaterialsListPage() {
           <Button
             variant="outline"
             size="sm"
-            className="border-violet-200 text-violet-700 hover:bg-violet-50 hover:text-violet-800"
+            className="border-trade-finishes/40 text-trade-finishes hover:bg-trade-finishes/10 hover:text-trade-finishes"
             onClick={() => setShowCategoryDialog(true)}
           >
             <Tags className="h-3.5 w-3.5" /> Manage Categories
@@ -446,7 +446,7 @@ export default function DwlMaterialsListPage() {
         </div>
         {canEdit && <QsSearchIndexRefreshButton />}
         <select value={divisionFilter} onChange={(e) => setDivisionFilter(e.target.value)} className="h-8 max-w-56 rounded-lg border border-input bg-transparent px-2.5 text-sm">
-          <option value="all">All Divisions</option>
+          <option value="all">All divisions</option>
           {divisions.filter((d) => d.is_active && categories.some((c) => c.division_code === d.code)).map((d) => (
             <option key={d.code} value={d.code}>{d.code} — {d.name}</option>
           ))}
@@ -462,13 +462,13 @@ export default function DwlMaterialsListPage() {
           {elements.map((el) => <option key={el} value={el}>{el}</option>)}
         </select>
         <select value={disciplineFilter} onChange={(e) => setDisciplineFilter(e.target.value)} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
-          <option value="all">All Disciplines</option>
+          <option value="all">All disciplines</option>
           {disciplines.map((d) => <option key={d} value={d}>{d}</option>)}
         </select>
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
-          <option value="all">All Status</option>
+          <option value="all">All status</option>
         </select>
 
         <div className="ml-auto flex items-center gap-2">
@@ -681,7 +681,7 @@ export default function DwlMaterialsListPage() {
 
       {confirmBulkDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-sm rounded-lg border border-border bg-background p-6 shadow-lg">
+          <div className="w-full max-w-sm rounded-lg border border-border bg-background p-6 shadow-ds-3">
             <h3 className="text-lg font-semibold">Delete {selectedIds.size} Material{selectedIds.size === 1 ? "" : "s"}</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Are you sure you want to delete {selectedIds.size} selected material{selectedIds.size === 1 ? "" : "s"}? This action cannot be undone.
@@ -702,8 +702,8 @@ export default function DwlMaterialsListPage() {
 
       {confirmDeleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-sm rounded-lg border border-border bg-background p-6 shadow-lg">
-            <h3 className="text-lg font-semibold">Delete Material</h3>
+          <div className="w-full max-w-sm rounded-lg border border-border bg-background p-6 shadow-ds-3">
+            <h3 className="text-lg font-semibold">Delete material</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Are you sure you want to delete this material? This action cannot be undone. Materials with
               price history cannot be deleted — deactivate them instead.
@@ -755,7 +755,7 @@ function MaterialCard({
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-3 text-center">
             <ImageOff className="h-6 w-6 text-muted-foreground/50" />
-            <p className="text-xs font-medium text-muted-foreground">No Photo Captured</p>
+            <p className="text-xs font-medium text-muted-foreground">No photo captured</p>
             <p className="text-[11px] text-muted-foreground/80">Attach site inspection sample</p>
             <Button size="sm" variant="outline" onClick={onEdit}>
               <Camera className="h-3.5 w-3.5" /> Capture Photo
@@ -769,7 +769,7 @@ function MaterialCard({
           <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium">{row.code}</span>
           <Badge
             variant="outline"
-            className={row.is_active ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-muted text-muted-foreground"}
+            className={row.is_active ? "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg" : "border-muted text-muted-foreground"}
           >
             {row.is_active ? "ACTIVE" : "INACTIVE"}
           </Badge>
@@ -789,13 +789,13 @@ function MaterialCard({
         <div className="mt-1 border-t border-border pt-2">
           <div className="flex items-end justify-between gap-2">
             <div>
-              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Effective Rate</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-muted-foreground">Effective Rate</p>
               <p className="text-sm font-semibold">
                 {rate != null ? `${formatMoney(rate, row.current_currency)} /${prettyUnit(row.unit)}` : "—"}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Cost Code</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-muted-foreground">Cost Code</p>
               <p className="font-mono text-sm">{row.budget_code ?? "—"}</p>
             </div>
           </div>

@@ -982,11 +982,6 @@
       "count": 1
     }
   },
-  "components/qs/tenders/cost-estimation/unit-rates-tab.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "components/qs/tenders/cost-library/item-editor.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1

@@ -98,7 +98,7 @@ export function DwlSnapshotDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-amber-600" /> Issue Snapshot{project ? ` — ${project.name}` : ""}
+            <Lock className="h-4 w-4 text-status-atrisk-fg" /> Issue Snapshot{project ? ` — ${project.name}` : ""}
           </DialogTitle>
           <DialogDescription>
             This freezes the estimate exactly as it stands right now — quantities, rates, and the
@@ -128,7 +128,7 @@ export function DwlSnapshotDialog({
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <div className="space-y-1">
-            <Label htmlFor="label">Snapshot Label *</Label>
+            <Label htmlFor="label">Snapshot label *</Label>
             <Input id="label" placeholder="e.g. Tender submission rev A" {...register("label")} />
             {errors.label && <p className="text-xs text-destructive">{errors.label.message}</p>}
           </div>

@@ -366,7 +366,7 @@ export function ScheduleTimeline({
               className={cn(
                 "absolute inset-x-0 border-b border-border/30 transition-colors hover:bg-muted/10",
                 selectedTaskIds.has(task.id) && "bg-primary/5",
-                locked && "bg-amber-50/40",
+                locked && "bg-status-atrisk-bg/40",
               )}
               style={{ top, height: rowHeight }}
             >
@@ -400,7 +400,7 @@ export function ScheduleTimeline({
               )}
               {locked && (
                 <Lock
-                  className="pointer-events-none absolute left-1 top-1/2 h-3 w-3 -translate-y-1/2 text-amber-600"
+                  className="pointer-events-none absolute left-1 top-1/2 h-3 w-3 -translate-y-1/2 text-status-atrisk-fg"
                   aria-label="Locked — WBS backbone"
                 />
               )}
@@ -411,7 +411,7 @@ export function ScheduleTimeline({
         {/* Full-height schedule data-date line */}
         {dataDateX >= 0 && dataDateX <= chartW && dataDateX !== todayX && (
           <div
-            className="pointer-events-none absolute inset-y-0 z-20 border-l border-dashed border-slate-400"
+            className="pointer-events-none absolute inset-y-0 z-20 border-l border-dashed border-line-strong"
             style={{ left: dataDateX }}
           />
         )}
@@ -419,7 +419,7 @@ export function ScheduleTimeline({
         {/* Full-height TODAY line */}
         {todayX >= 0 && todayX <= chartW && (
           <div
-            className="pointer-events-none absolute inset-y-0 z-20 border-l-2 border-dashed border-red-500"
+            className="pointer-events-none absolute inset-y-0 z-20 border-l-2 border-dashed border-status-blocked-dot"
             style={{ left: todayX }}
           />
         )}

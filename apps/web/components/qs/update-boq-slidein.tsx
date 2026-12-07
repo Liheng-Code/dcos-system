@@ -13,10 +13,10 @@ import {
 import { BoqLockValidationError } from "@/lib/qs/qs-boq-validation";
 
 const BOQ_TYPES: { value: BoqType; label: string }[] = [
-  { value: "main_works", label: "Main Works" },
+  { value: "main_works", label: "Main works" },
   { value: "preliminary", label: "Preliminary" },
   { value: "variation", label: "Variation" },
-  { value: "provisional_sum", label: "Provisional Sum" },
+  { value: "provisional_sum", label: "Provisional sum" },
   { value: "supplement", label: "Supplement" },
 ];
 
@@ -72,7 +72,7 @@ export function UpdateBoqSlideIn({ boq, onClose, onUpdated }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <button type="button" className="absolute inset-0 bg-black/40" aria-label="Close" onClick={onClose} />
-      <aside className="relative flex h-full w-full max-w-lg flex-col overflow-y-auto border-l border-border bg-background shadow-xl">
+      <aside className="relative flex h-full w-full max-w-lg flex-col overflow-y-auto border-l border-border bg-background shadow-ds-3">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <h2 className="text-base font-semibold">Edit BOQ</h2>
           <button type="button" onClick={onClose} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted">
@@ -82,44 +82,44 @@ export function UpdateBoqSlideIn({ boq, onClose, onUpdated }: Props) {
 
         <div className="flex-1 space-y-5 p-6">
           <div className="space-y-1.5">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              BOQ Number
+            <label className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-text-muted">
+              BOQ number
             </label>
-            <p className="text-sm font-medium text-slate-700">{boq.boq_number}</p>
+            <p className="text-sm font-medium text-text-body">{boq.boq_number}</p>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Title <span className="text-red-500">*</span>
+            <label className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-text-muted">
+              Title <span className="text-status-blocked-fg">*</span>
             </label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+              className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
               autoFocus
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <label className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-text-muted">
               Description
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              className="w-full resize-none rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+              className="w-full resize-none rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              BOQ Type
+            <label className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-text-muted">
+              BOQ type
             </label>
             <select
               value={boqType}
               onChange={(e) => setBoqType(e.target.value as BoqType)}
-              className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+              className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
             >
               {BOQ_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -128,13 +128,13 @@ export function UpdateBoqSlideIn({ boq, onClose, onUpdated }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <label className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-text-muted">
               Status
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as BoqStatus)}
-              className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+              className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
             >
               {STATUSES.map((s) => (
                 <option key={s.value} value={s.value}>{s.label}</option>
@@ -143,13 +143,13 @@ export function UpdateBoqSlideIn({ boq, onClose, onUpdated }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <label className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-text-muted">
               Currency
             </label>
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
-              className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+              className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
             >
               {CURRENCIES.map((c) => (
                 <option key={c} value={c}>{c}</option>

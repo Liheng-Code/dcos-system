@@ -184,7 +184,7 @@ export function PlanNormDialog({ projectId, norm, canEdit, canCreate, canApprove
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative flex max-h-[92vh] w-full max-w-[760px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+      <div className="relative flex max-h-[92vh] w-full max-w-[760px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-ds-overlay">
         <div className="flex items-start gap-3 border-b border-border bg-muted px-4 py-3">
           <div className="min-w-0 flex-1">
             <h2 className="flex items-center gap-2 text-sm font-bold leading-tight text-foreground">
@@ -222,7 +222,7 @@ export function PlanNormDialog({ projectId, norm, canEdit, canCreate, canApprove
           </div>
 
           <div className="rounded-lg border border-border p-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Crew</p>
+            <p className="mb-2 text-[11px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Crew</p>
             <div className="space-y-2">
               {crew.map((c, i) => (
                 <div key={i} className="grid grid-cols-[100px_1fr_110px_28px] items-center gap-2">
@@ -236,7 +236,7 @@ export function PlanNormDialog({ projectId, norm, canEdit, canCreate, canApprove
                   <input className={cn(INPUT, "mt-0")} type="number" min="0" step="0.1" value={c.workers_per_crew} disabled={readOnly}
                     onChange={(e) => updateCrew(i, { workers_per_crew: e.target.value as unknown as number })} title={c.kind === "labor" ? "Workers per crew" : "Units per crew"} />
                   {!readOnly ? (
-                    <button type="button" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-red-400" onClick={() => setCrew((p) => p.filter((_, idx) => idx !== i))} title="Remove line">
+                    <button type="button" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-status-blocked-dot" onClick={() => setCrew((p) => p.filter((_, idx) => idx !== i))} title="Remove line">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   ) : <span />}

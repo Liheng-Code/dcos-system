@@ -79,7 +79,7 @@ export function GrnList() {
           value={status}
           onChange={(e) => { setStatus(e.target.value); setPage(1) }}
         >
-          <option value="">All Statuses</option>
+          <option value="">All statuses</option>
           <option value="draft">Draft</option>
           <option value="confirmed">Confirmed</option>
           <option value="cancelled">Cancelled</option>
@@ -90,7 +90,7 @@ export function GrnList() {
           value={storeId}
           onChange={(e) => { setStoreId(e.target.value); setPage(1) }}
         >
-          <option value="">All Stores</option>
+          <option value="">All stores</option>
           {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
 
@@ -127,10 +127,10 @@ export function GrnList() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">GRN Number</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">PO Reference</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Delivery Note</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Received Date</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">GRN number</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">PO reference</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Delivery note</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Received date</th>
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Status</th>
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Created</th>
                 <th className="px-4 py-2.5" />

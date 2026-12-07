@@ -16,11 +16,11 @@ export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
     <TabsContent value="employment" className="mt-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-semibold">Employment Information</CardTitle>
+          <CardTitle className="text-sm font-semibold">Employment information</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
-            <Field label="Employee ID (HR Assigned)">
+            <Field label="Employee ID (HR assigned)">
               <Input value={profileForm.employee_id ?? ""} disabled placeholder="Generated after join date is saved" />
             </Field>
           </div>
@@ -31,7 +31,7 @@ export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Job Title / Position">
+          <Field label="Job title / position">
             <NativeSelect value={profileForm.job_title ?? ""} onChange={(v) => setProfileForm((p) => ({ ...p, job_title: v }))} placeholder="Select position">
               {profileForm.job_title && !isStandardPositionName(profileForm.job_title) && (
                 <option value={profileForm.job_title}>{profileForm.job_title} (Current)</option>
@@ -52,14 +52,14 @@ export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
               <Input type="email" value={profileForm.email ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))} />
             </Field>
           </div>
-          <Field label="Line Manager">
+          <Field label="Line manager">
             <NativeSelect value={profileForm.report_to ?? ""} onChange={(v) => setProfileForm((p) => ({ ...p, report_to: v }))} placeholder="—">
               {allProfiles.filter((p) => p.id !== id).map((p) => (
                 <option key={p.id} value={p.id}>{p.full_name}</option>
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Employment Type">
+          <Field label="Employment type">
             <NativeSelect value={profileForm.employment_type ?? ""} onChange={(v) => setProfileForm((p) => ({ ...p, employment_type: v }))} placeholder="—">
               {["permanent", "contract", "temporary", "intern"].map((t) => (
                 <option key={t} value={t}>{labelize(t)}</option>
@@ -73,10 +73,10 @@ export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Join Date">
+          <Field label="Join date">
             <Input type="date" value={profileForm.join_date ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, join_date: e.target.value }))} />
           </Field>
-          <Field label="Work Location">
+          <Field label="Work location">
             <NativeSelect value={(profileForm as Record<string, unknown>).work_location as string ?? ""} onChange={(v) => setProfileForm((p) => ({ ...p, work_location: v }))} placeholder="—">
               {["office", "site", "hybrid"].map((l) => <option key={l} value={l}>{labelize(l)}</option>)}
             </NativeSelect>
@@ -90,41 +90,41 @@ export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
           <Field label="Section">
             <Input value={profileForm.section ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, section: e.target.value }))} />
           </Field>
-          <Field label="Cost Center">
+          <Field label="Cost center">
             <Input value={profileForm.cost_center ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, cost_center: e.target.value }))} />
           </Field>
-          <Field label="Employment Category">
+          <Field label="Employment category">
             <NativeSelect value={profileForm.employment_category ?? ""} onChange={(v) => setProfileForm((p) => ({ ...p, employment_category: v }))} placeholder="Select category">
               {["executive", "management", "professional", "technical", "administration", "site_staff", "labor", "intern"].map((c) => <option key={c} value={c}>{labelize(c)}</option>)}
             </NativeSelect>
           </Field>
-          <Field label="Labor Category">
+          <Field label="Labor category">
             <Input value={profileForm.labor_category ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, labor_category: e.target.value }))} />
           </Field>
-          <Field label="Contract Start Date">
+          <Field label="Contract start date">
             <Input type="date" value={profileForm.contract_start_date ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, contract_start_date: e.target.value }))} />
           </Field>
-          <Field label="Contract End Date">
+          <Field label="Contract end date">
             <Input type="date" value={profileForm.contract_end_date ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, contract_end_date: e.target.value }))} />
           </Field>
-          <Field label="Seniority Start Date">
+          <Field label="Seniority start date">
             <Input type="date" value={profileForm.seniority_start_date ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, seniority_start_date: e.target.value }))} />
           </Field>
-          <Field label="Probation Status">
+          <Field label="Probation status">
             <NativeSelect value={profileForm.probation_status ?? "not_applicable"} onChange={(v) => setProfileForm((p) => ({ ...p, probation_status: v }))}>
               {["not_applicable", "active", "completed", "extended", "failed"].map((s) => <option key={s} value={s}>{labelize(s)}</option>)}
             </NativeSelect>
           </Field>
-          <Field label="Probation End Date">
+          <Field label="Probation end date">
             <Input type="date" value={profileForm.probation_end_date ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, probation_end_date: e.target.value }))} />
           </Field>
           {profileForm.probation_status === "active" && (
             <div className="md:col-span-2">
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+              <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-amber-800">Probation In Progress</p>
-                    <p className="text-xs text-amber-600 mt-0.5">
+                    <p className="text-sm font-medium text-status-atrisk-fg">Probation in progress</p>
+                    <p className="text-xs text-status-atrisk-fg mt-0.5">
                       {profileForm.probation_end_date
                         ? `Probation ends ${fmtDate(profileForm.probation_end_date)}`
                         : "No probation end date set"}
@@ -134,10 +134,10 @@ export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
                     type="button"
                     size="sm"
                     onClick={() => setShowConfirmDialog(true)}
-                    className="shrink-0 gap-1.5 bg-amber-600 hover:bg-amber-700 text-white"
+                    className="shrink-0 gap-1.5"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    Confirm Probation
+                    Confirm probation
                   </Button>
                 </div>
               </div>

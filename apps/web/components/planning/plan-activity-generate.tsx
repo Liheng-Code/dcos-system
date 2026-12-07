@@ -192,7 +192,7 @@ function GenerateSingle() {
             </p>
           )}
           {isDraft && (
-            <p className="mt-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs text-amber-800">
+            <p className="mt-1 rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-2 py-1.5 text-xs text-status-atrisk-fg">
               Draft template: you can preview it, but a Planning Manager must approve it (Activity Library › Templates) before activities are generated.
             </p>
           )}
@@ -208,7 +208,7 @@ function GenerateSingle() {
                 <span className="block text-muted-foreground">From the project&apos;s settings.</span>
               </>
             ) : (
-              <span className="text-amber-700">
+              <span className="text-status-atrisk-fg">
                 This project has no sector or building type yet. Set them in the project&apos;s{" "}
                 {selectedProject ? <Link className="font-medium underline" href={settingsHref(selectedProject.project_code)}>Settings</Link> : "Settings"}{" "}
                 so templates can be matched.
@@ -286,9 +286,9 @@ function GenerateSingle() {
             <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
               {[
                 ["Activities", preview.result.counts.total, ""],
-                ["High confidence", preview.result.counts.high, "text-emerald-600"],
-                ["Review", preview.result.counts.review, "text-amber-600"],
-                ["Low / missing data", preview.result.counts.low, "text-red-600"],
+                ["High confidence", preview.result.counts.high, "text-status-ontrack-fg"],
+                ["Review", preview.result.counts.review, "text-status-atrisk-fg"],
+                ["Low / missing data", preview.result.counts.low, "text-status-blocked-fg"],
                 ["Skipped (already there)", preview.result.counts.warnings, "text-muted-foreground"],
               ].map(([l, v, c]) => (
                 <div key={l as string} className="rounded-lg border border-border bg-card p-3 text-center"><div className={`font-mono text-2xl font-bold ${c}`}>{v}</div><div className="text-xs text-muted-foreground">{l}</div></div>
@@ -296,7 +296,7 @@ function GenerateSingle() {
             </div>
 
             {notApplicable && (
-              <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+              <div className="mb-4 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
                 Template conditions not met:{" "}
                 {describeUnmet(preview.applicability.results, catalogue, (a, v) => valueLabel(a, v, catalogue)).join("; ")}.
                 Generated activities will be marked low confidence.

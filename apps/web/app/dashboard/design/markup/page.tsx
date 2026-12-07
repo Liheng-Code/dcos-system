@@ -79,25 +79,25 @@ export default function DrawingMarkupPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <PenTool className="h-5 w-5 text-blue-600" />
+            <PenTool className="h-5 w-5 text-text-link" />
             <div>
               <p className="text-2xl font-bold">{markups.length}</p>
-              <p className="text-xs text-muted-foreground">Total Markups</p>
+              <p className="text-xs text-muted-foreground">Total markups</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <AlertCircle className="h-5 w-5 text-amber-600" />
+            <AlertCircle className="h-5 w-5 text-status-atrisk-fg" />
             <div>
               <p className="text-2xl font-bold">{markups.filter((m) => m.status === "open" || m.status === "responded").length}</p>
-              <p className="text-xs text-muted-foreground">Open / Pending</p>
+              <p className="text-xs text-muted-foreground">Open / pending</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <CheckCircle className="h-5 w-5 text-emerald-600" />
+            <CheckCircle className="h-5 w-5 text-status-ontrack-fg" />
             <div>
               <p className="text-2xl font-bold">{markups.filter((m) => m.status === "closed" || m.status === "accepted").length}</p>
               <p className="text-xs text-muted-foreground">Closed</p>
@@ -162,9 +162,9 @@ export default function DrawingMarkupPage() {
               <CardContent className="flex items-center gap-4 p-3">
                 <div className={cn(
                   "flex h-8 w-8 items-center justify-center rounded-lg",
-                  m.status === "open" ? "bg-amber-50 text-amber-600" :
-                  m.status === "accepted" ? "bg-emerald-50 text-emerald-600" :
-                  m.status === "closed" ? "bg-gray-50 text-gray-600" : "bg-blue-50 text-blue-600"
+                  m.status === "open" ? "bg-status-atrisk-bg text-status-atrisk-fg" :
+                  m.status === "accepted" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                  m.status === "closed" ? "bg-surface-page text-text-body" : "bg-surface-info-soft text-text-link"
                 )}><PenTool className="h-4 w-4" /></div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold">{m.title}</p>

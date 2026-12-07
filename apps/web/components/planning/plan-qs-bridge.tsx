@@ -179,7 +179,7 @@ export function PlanQsBridge() {
                       <td className="px-3 py-1.5">
                         {m.masters.length > 0
                           ? <span className="flex flex-wrap gap-2">{m.masters.map((c) => <CodeChip key={c} code={c} />)}</span>
-                          : <span className="inline-flex items-center gap-1 text-xs text-amber-600"><AlertTriangle className="h-3 w-3" /> No Activity Master measures this yet</span>}
+                          : <span className="inline-flex items-center gap-1 text-xs text-status-atrisk-fg"><AlertTriangle className="h-3 w-3" /> No Activity Master measures this yet</span>}
                       </td>
                     </tr>
                   ))}
@@ -193,7 +193,7 @@ export function PlanQsBridge() {
                 <table className="w-full border-collapse overflow-hidden rounded-lg border border-border bg-card text-sm">
                   <thead>
                     <tr className="bg-muted/50 text-left text-[11px] font-semibold uppercase text-muted-foreground">
-                      <th className="px-3 py-2">Discipline › Section</th><th className="px-3 py-2">Sub Section › Sub Element</th>
+                      <th className="px-3 py-2">Discipline › section</th><th className="px-3 py-2">Sub section › sub element</th>
                       <th className="px-3 py-2 text-right">Lines</th><th className="px-3 py-2 text-right">Quantity</th><th className="px-3 py-2">Problem</th><th className="px-3 py-2" />
                     </tr>
                   </thead>
@@ -206,8 +206,8 @@ export function PlanQsBridge() {
                         <td className="px-3 py-1.5 text-right tabular-nums">{fmt(g.quantity)} {g.unit}</td>
                         <td className="px-3 py-1.5 text-xs">
                           {g.status === "unit_mismatch"
-                            ? <span className="text-red-600">Unit {g.unit} but rule expects {g.expectedUnit}</span>
-                            : <span className="text-amber-600">No rule</span>}
+                            ? <span className="text-status-blocked-fg">Unit {g.unit} but rule expects {g.expectedUnit}</span>
+                            : <span className="text-status-atrisk-fg">No rule</span>}
                         </td>
                         <td className="px-3 py-1.5 text-right">
                           {canEdit && (g.sub_section || g.sub_element) && (
@@ -250,20 +250,20 @@ export function PlanQsBridge() {
                   <td className="px-3 py-1.5 text-xs">{r.match_unit ?? "any"}</td>
                   <td className="px-3 py-1.5">
                     {r.role === "excluded"
-                      ? <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">Excluded</span>
+                      ? <span className="rounded bg-surface-sunken px-1.5 py-0.5 text-[10px] font-semibold uppercase text-text-body">Excluded</span>
                       : <span className="font-mono text-xs">{r.metric_code} <span className="text-muted-foreground">({r.metric_unit})</span></span>}
                   </td>
                   <td className="px-3 py-1.5 text-right tabular-nums">{r.role === "excluded" ? "" : r.unit_factor}</td>
                   <td className="px-3 py-1.5">
                     {r.metric_code && (mastersByMetric.get(r.metric_code) ?? []).map((c) => <CodeChip key={c} code={c} />)}
-                    {r.role === "driver" && r.metric_code && !mastersByMetric.has(r.metric_code) && <span className="text-xs text-amber-600">none yet</span>}
+                    {r.role === "driver" && r.metric_code && !mastersByMetric.has(r.metric_code) && <span className="text-xs text-status-atrisk-fg">none yet</span>}
                   </td>
                   <td className="max-w-[260px] truncate px-3 py-1.5 text-xs text-muted-foreground" title={r.note ?? ""}>{r.note}</td>
                   <td className="whitespace-nowrap px-3 py-1.5 text-right">
                     {canEdit && (
                       <>
                         <button type="button" className="mr-2 text-muted-foreground hover:text-foreground" onClick={() => setEditing({ ...r })}><Pencil className="h-3.5 w-3.5" /></button>
-                        <button type="button" className="text-muted-foreground hover:text-red-500" onClick={() => void handleDelete(r)}><Trash2 className="h-3.5 w-3.5" /></button>
+                        <button type="button" className="text-muted-foreground hover:text-status-blocked-fg" onClick={() => void handleDelete(r)}><Trash2 className="h-3.5 w-3.5" /></button>
                       </>
                     )}
                   </td>
@@ -291,7 +291,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: "go
   return (
     <div className="rounded-lg border border-border bg-card px-3 py-2">
       <div className="text-[11px] text-muted-foreground">{label}</div>
-      <div className={cn("text-lg font-semibold tabular-nums", tone === "good" && "text-emerald-600", tone === "warn" && "text-amber-600", tone === "bad" && "text-red-600")}>{value}</div>
+      <div className={cn("text-lg font-semibold tabular-nums", tone === "good" && "text-status-ontrack-fg", tone === "warn" && "text-status-atrisk-fg", tone === "bad" && "text-status-blocked-fg")}>{value}</div>
     </div>
   );
 }
@@ -312,7 +312,7 @@ function RuleDialog({ rule, metrics, onClose, onSave }: { rule: BridgeRuleDraft;
             <label className="space-y-1"><span className="text-[11px] text-muted-foreground">Discipline</span><input className={input} value={r.match_discipline ?? ""} onChange={(e) => set("match_discipline", e.target.value)} /></label>
             <label className="space-y-1"><span className="text-[11px] text-muted-foreground">Section</span><input className={input} value={r.match_section ?? ""} onChange={(e) => set("match_section", e.target.value)} /></label>
             <label className="space-y-1"><span className="text-[11px] text-muted-foreground">Sub Section</span><input className={input} value={r.match_sub_section ?? ""} onChange={(e) => set("match_sub_section", e.target.value)} /></label>
-            <label className="space-y-1"><span className="text-[11px] text-muted-foreground">Sub Element</span><input className={input} value={r.match_sub_element ?? ""} onChange={(e) => set("match_sub_element", e.target.value)} /></label>
+            <label className="space-y-1"><span className="text-[11px] text-muted-foreground">Sub element</span><input className={input} value={r.match_sub_element ?? ""} onChange={(e) => set("match_sub_element", e.target.value)} /></label>
             <label className="space-y-1"><span className="text-[11px] text-muted-foreground">BOQ unit</span><input className={input} value={r.match_unit ?? ""} onChange={(e) => set("match_unit", e.target.value)} placeholder="any" /></label>
             <label className="space-y-1">
               <span className="text-[11px] text-muted-foreground">Role</span>

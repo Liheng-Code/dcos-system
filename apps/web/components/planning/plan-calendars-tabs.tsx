@@ -19,7 +19,7 @@ export function PlanCalendarsTabs() {
         <PlanCalendarList />
         <div className="border-t pt-5">
           <div className="mb-3">
-            <h2 className="text-sm font-semibold">Schedule Settings</h2>
+            <h2 className="text-sm font-semibold">Schedule settings</h2>
             <p className="text-xs text-muted-foreground">Configure progress review behavior for this project.</p>
           </div>
           <PlanProgressReviewSettings />

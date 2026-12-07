@@ -120,7 +120,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         {!collapsed && <span className="truncate">{label}</span>}
         {href === "/dashboard/tasks" && unreadCount > 0 && (
           <span className={cn(
-            "inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-5 text-white",
+            "inline-flex min-w-5 items-center justify-center rounded-sm bg-action-danger px-1 font-mono text-[10px] font-medium leading-5 text-text-inverse",
             collapsed ? "absolute right-1 top-1" : "ml-auto",
           )}>
             {unreadCount > 9 ? "9+" : unreadCount}
@@ -128,7 +128,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         )}
         {href === "/dashboard/hr/leave" && (approvalCount + myPendingCount) > 0 && (
           <span className={cn(
-            "inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-5 text-white",
+            "inline-flex min-w-5 items-center justify-center rounded-sm bg-action-danger px-1 font-mono text-[10px] font-medium leading-5 text-text-inverse",
             collapsed ? "absolute right-1 top-1" : "ml-auto",
           )}>
             {approvalCount + myPendingCount > 9 ? "9+" : approvalCount + myPendingCount}
@@ -136,7 +136,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         )}
         {badge !== undefined && badge > 0 && (
           <span className={cn(
-            "inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-5 text-white",
+            "inline-flex min-w-5 items-center justify-center rounded-sm bg-action-danger px-1 font-mono text-[10px] font-medium leading-5 text-text-inverse",
             collapsed ? "absolute right-1 top-1" : "ml-auto",
           )}>
             {badge > 9 ? "9+" : badge}
@@ -146,10 +146,11 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     );
 
     const cls = cn(
-      "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+      // DCOS Design System nav item: current page = 3px signal left edge + white 5% fill.
+      "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-[90ms]",
       active
-        ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold shadow-sm"
-        : "text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+        ? "bg-white/5 text-white shadow-[inset_3px_0_0_var(--line-accent)]"
+        : "text-sidebar-foreground/60 hover:bg-white/5 hover:text-sidebar-foreground",
     );
 
     if (collapsed) {
@@ -186,7 +187,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           onClick={onToggle}
           className="flex w-full items-center gap-2 rounded px-3 py-1.5 text-sm font-medium text-sidebar-foreground/55 transition-colors hover:text-sidebar-foreground/80"
         >
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sidebar-foreground/35" />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-[1px] bg-sidebar-foreground/35" />
           <span className="flex-1 truncate text-left">{label}</span>
           <ChevronDown className={cn("h-3 w-3 shrink-0 transition-transform duration-200", !open && "-rotate-90")} />
         </button>
@@ -196,7 +197,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       return (
         <button
           onClick={onToggle}
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+          className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-white/5 hover:text-sidebar-foreground"
         >
           <Icon className="h-4 w-4 shrink-0" />
           <span className="flex-1 truncate text-left">{label}</span>
@@ -207,7 +208,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     return (
       <button
         onClick={onToggle}
-        className="flex w-full items-center justify-between rounded px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/50 transition-colors hover:text-sidebar-foreground"
+        className="flex w-full items-center justify-between rounded-md px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-sidebar-foreground/50 transition-colors hover:text-sidebar-foreground"
       >
         <span className="truncate">{label}</span>
         <ChevronDown className={cn("h-3 w-3 shrink-0 transition-transform duration-200", !open && "-rotate-90")} />
@@ -230,9 +231,9 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
               className={cn(
                 "absolute -right-3 top-1/2 -translate-y-1/2 z-30",
                 "flex h-7 w-5 items-center justify-center rounded-r-md border border-l-0 border-sidebar-border",
-                "bg-sidebar text-sidebar-foreground/70 shadow-sm transition-all duration-200",
-                "hover:w-6 hover:bg-sidebar-accent hover:text-sidebar-foreground hover:shadow-md",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                "bg-sidebar text-sidebar-foreground/70 shadow-ds-1 transition-all duration-200",
+                "hover:bg-sidebar-accent hover:text-sidebar-foreground",
+                "focus-visible:outline-none focus-visible:shadow-ds-focus"
               )}
             />
           }
@@ -260,10 +261,10 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           }
         >
           <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
-            <img src="/dcos-mark.png" alt="" className="h-8 w-8 object-contain transition-all duration-200 group-hover:scale-75 group-hover:opacity-0 group-focus-visible:scale-75 group-focus-visible:opacity-0" />
-            <ArrowLeft className="absolute h-5 w-5 scale-75 text-primary-foreground opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100" />
+            <img src="/dcos-mark.png" alt="" className="h-8 w-8 object-contain transition-all duration-200 group-hover:opacity-0 group-focus-visible:scale-75 group-focus-visible:opacity-0" />
+            <ArrowLeft className="absolute h-5 w-5 scale-75 text-primary-foreground opacity-0 transition-all duration-200 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100" />
           </div>
-          {!collapsed && <span className="text-base font-semibold tracking-tight text-sidebar-foreground">DCOS</span>}
+          {!collapsed && <span className="font-display text-lg font-bold tracking-[-0.02em] text-sidebar-foreground">DCOS</span>}
         </TooltipTrigger>
         <TooltipContent side="right">Back to module hub</TooltipContent>
       </Tooltip>

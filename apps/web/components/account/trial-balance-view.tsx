@@ -54,7 +54,7 @@ export function TrialBalanceView() {
           }))}
           columns={[
             { key: "code", label: "Code" },
-            { key: "name", label: "Account Name" },
+            { key: "name", label: "Account name" },
             { key: "type", label: "Type" },
             { key: "debit", label: "Debit", format: (v) => Number(v).toFixed(2) },
             { key: "credit", label: "Credit", format: (v) => Number(v).toFixed(2) },
@@ -68,7 +68,7 @@ export function TrialBalanceView() {
           <thead>
             <tr className="border-b bg-muted/20 text-[10px] font-semibold text-muted-foreground uppercase">
               <th className="text-left px-3 py-2">Code</th>
-              <th className="text-left px-3 py-2">Account Name</th>
+              <th className="text-left px-3 py-2">Account name</th>
               <th className="text-left px-3 py-2">Type</th>
               <th className="text-right px-3 py-2">Debit</th>
               <th className="text-right px-3 py-2">Credit</th>
@@ -83,7 +83,7 @@ export function TrialBalanceView() {
                 <td className="px-3 py-1.5 text-muted-foreground">{r.type}</td>
                 <td className="px-3 py-1.5 text-right font-mono">{r.total_debit > 0 ? `$${r.total_debit.toFixed(2)}` : ""}</td>
                 <td className="px-3 py-1.5 text-right font-mono">{r.total_credit > 0 ? `$${r.total_credit.toFixed(2)}` : ""}</td>
-                <td className={`px-3 py-1.5 text-right font-mono ${r.balance >= 0 ? "text-green-600" : "text-red-600"}`}>
+                <td className={`px-3 py-1.5 text-right font-mono ${r.balance >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
                   ${r.balance.toFixed(2)}
                 </td>
               </tr>

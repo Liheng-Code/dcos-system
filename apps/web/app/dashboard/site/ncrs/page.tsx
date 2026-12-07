@@ -6,7 +6,7 @@ import { AlertTriangle } from "lucide-react";
 
 export default function NcrsPage() {
   return (
-    <SitePageShell title="NCRs" description="Non-conformance reports and corrective actions" icon={AlertTriangle} iconColor="text-red-600" iconBg="bg-red-50">
+    <SitePageShell title="NCRs" description="Non-conformance reports and corrective actions" icon={AlertTriangle} iconColor="text-status-blocked-fg" iconBg="bg-status-blocked-bg">
       <SiteNcrs />
     </SitePageShell>
   );

@@ -52,7 +52,7 @@ export function DesignReviewComments({ entityType, entityId, discipline }: { ent
 
   if (loading) return <Loader2 className="h-4 w-4 animate-spin" />;
 
-  const typeColors: Record<string, string> = { general: "bg-gray-100 text-gray-600", internal_review: "bg-blue-100 text-blue-700", client_review: "bg-purple-100 text-purple-700", coordination: "bg-orange-100 text-orange-700", approval: "bg-green-100 text-green-700" };
+  const typeColors: Record<string, string> = { general: "bg-surface-sunken text-text-body", internal_review: "bg-status-live-bg text-status-live-fg", client_review: "bg-status-live-bg text-status-live-fg", coordination: "bg-tone-neutral-bg text-tone-neutral-fg", approval: "bg-status-complete-bg text-status-complete-fg" };
 
   return (
     <div className="space-y-3">
@@ -60,7 +60,7 @@ export function DesignReviewComments({ entityType, entityId, discipline }: { ent
         <select className="h-9 rounded-md border border-input bg-transparent px-2 text-xs" value={commentType} onChange={e => setCommentType(e.target.value)}>
           <option value="general">General</option>
           <option value="internal_review">Internal Review</option>
-          <option value="client_review">Client Review</option>
+          <option value="client_review">Client review</option>
           <option value="coordination">Coordination</option>
           <option value="approval">Approval</option>
         </select>
@@ -77,7 +77,7 @@ export function DesignReviewComments({ entityType, entityId, discipline }: { ent
             {!c.resolved && (
               <Button variant="ghost" size="sm" className="h-5 text-[10px] ml-auto" onClick={() => handleResolve(c.id)}>Resolve</Button>
             )}
-            {c.resolved && <Badge className="bg-green-100 text-green-700 border-0 text-[9px] ml-auto">Resolved</Badge>}
+            {c.resolved && <Badge className="bg-status-ontrack-bg text-status-ontrack-fg border-0 text-[9px] ml-auto">Resolved</Badge>}
           </div>
           <p className="text-xs whitespace-pre-wrap">{c.comment}</p>
         </div>

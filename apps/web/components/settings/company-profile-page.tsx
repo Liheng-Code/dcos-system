@@ -135,7 +135,7 @@ export function CompanyProfilePage() {
     <div className="max-w-2xl">
       <div className="rounded-lg border border-border">
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-          <h2 className="text-sm font-semibold">Company Information</h2>
+          <h2 className="text-sm font-semibold">Company information</h2>
           <Button onClick={handleSave} disabled={!isDirty || saving} size="sm">
             {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
             <Save className="mr-1.5 h-3.5 w-3.5" />
@@ -147,14 +147,14 @@ export function CompanyProfilePage() {
             <Field label="Company Name" required>
               <input value={form.name} onChange={(e) => update("name", e.target.value)} className={inputClass} />
             </Field>
-            <Field label="Company Code" required>
+            <Field label="Company code" required>
               <input
                 value={form.code}
                 onChange={(e) => update("code", e.target.value.toUpperCase())}
                 className={`${inputClass} font-mono`}
               />
             </Field>
-            <Field label="Legal Name">
+            <Field label="Legal name">
               <input
                 value={form.legal_name}
                 onChange={(e) => update("legal_name", e.target.value)}
@@ -190,7 +190,7 @@ export function CompanyProfilePage() {
           <div className="border-t border-border pt-4">
             <h3 className="text-sm font-medium text-muted-foreground mb-3">Numbering</h3>
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Document Prefix">
+              <Field label="Document prefix">
                 <input
                   value={form.document_prefix}
                   onChange={(e) => update("document_prefix", e.target.value.toUpperCase())}
@@ -199,7 +199,7 @@ export function CompanyProfilePage() {
                 />
                 <span className="mt-1 block text-xs text-muted-foreground">Starts company document codes, e.g. OPC-QS-TMP-001.</span>
               </Field>
-              <Field label="Project ID Prefix" required>
+              <Field label="Project ID prefix" required>
                 <input
                   value={form.project_code_prefix}
                   onChange={(e) => update("project_code_prefix", e.target.value.toUpperCase())}
@@ -211,7 +211,7 @@ export function CompanyProfilePage() {
             </div>
           </div>
           <div className="border-t border-border pt-4">
-            <h3 className="text-sm font-medium text-muted-foreground mb-3">Contact Information</h3>
+            <h3 className="text-sm font-medium text-muted-foreground mb-3">Contact information</h3>
             <div className="grid grid-cols-2 gap-4">
               <Field label="Email">
                 <input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} className={inputClass} />
@@ -249,14 +249,14 @@ export function CompanyProfilePage() {
           <div className="border-t border-border pt-4">
             <h3 className="text-sm font-medium text-muted-foreground mb-3">Regional</h3>
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Base Currency" required>
+              <Field label="Base currency" required>
                 <select value={form.base_currency} onChange={(e) => update("base_currency", e.target.value)} className={inputClass}>
                   {withCurrent(COMPANY_CURRENCIES, form.base_currency).map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
               </Field>
-              <Field label="Time Zone" required>
+              <Field label="Time zone" required>
                 <select value={form.timezone} onChange={(e) => update("timezone", e.target.value)} className={inputClass}>
                   {withCurrent(COMPANY_TIMEZONES, form.timezone).map((t) => (
                     <option key={t} value={t}>{t}</option>

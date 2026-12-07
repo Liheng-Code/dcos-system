@@ -68,14 +68,14 @@ interface PRItem {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-500/10 text-gray-500 border-gray-200",
-  submitted: "bg-blue-500/10 text-blue-600 border-blue-200",
-  under_budget_review: "bg-amber-500/10 text-amber-600 border-amber-200",
-  approved: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  returned: "bg-orange-500/10 text-orange-600 border-orange-200",
-  rejected: "bg-red-500/10 text-red-600 border-red-200",
-  closed: "bg-slate-500/10 text-slate-600 border-slate-200",
-  cancelled: "bg-gray-500/10 text-gray-500 border-gray-200",
+  draft: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  submitted: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  under_budget_review: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  returned: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  rejected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  closed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+  cancelled: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
 };
 
 interface PRDetailProps {
@@ -202,7 +202,7 @@ export function PRDetail({ id }: PRDetailProps) {
         </p>
       )}
       {pr.status_reason && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <div className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-sm text-status-atrisk-fg">
           {pr.approval_status === "returned" ? "Returned" : pr.approval_status === "rejected" ? "Rejected" : pr.approval_status === "cancelled" ? "Cancelled" : "Note"}: {pr.status_reason}
         </div>
       )}
@@ -231,20 +231,20 @@ export function PRDetail({ id }: PRDetailProps) {
                 <div className="col-span-2"><span className="text-muted-foreground">Project</span><p className="font-medium">{projectInfo.project_name} ({projectInfo.project_code})</p></div>
               )}
               <div><span className="text-muted-foreground">Priority</span><p className="font-medium capitalize">{pr.priority}</p></div>
-              <div><span className="text-muted-foreground">Date Prepared</span><p className="font-medium">{pr.preparation_date ?? "—"}</p></div>
-              <div><span className="text-muted-foreground">Required Date</span><p className="font-medium">{pr.required_date ?? "—"}</p></div>
-              <div><span className="text-muted-foreground">Ship To</span><p className="font-medium">{pr.ship_to ?? pr.delivery_location ?? "—"}</p></div>
-              <div><span className="text-muted-foreground">Budget Group</span><p className="font-medium">{pr.budget_code ? `${pr.budget_code} — ${budgetGroupName ?? "..."}` : "—"}</p></div>
+              <div><span className="text-muted-foreground">Date prepared</span><p className="font-medium">{pr.preparation_date ?? "—"}</p></div>
+              <div><span className="text-muted-foreground">Required date</span><p className="font-medium">{pr.required_date ?? "—"}</p></div>
+              <div><span className="text-muted-foreground">Ship to</span><p className="font-medium">{pr.ship_to ?? pr.delivery_location ?? "—"}</p></div>
+              <div><span className="text-muted-foreground">Budget group</span><p className="font-medium">{pr.budget_code ? `${pr.budget_code} — ${budgetGroupName ?? "..."}` : "—"}</p></div>
               <div><span className="text-muted-foreground">Procurement Package</span><p className="font-medium">{pr.package ? packageLabel(pr.package) : "—"}</p></div>
-              <div><span className="text-muted-foreground">Budget Check</span><p className="font-medium">{pr.budget_checked ? "Checked ✓" : "Not checked"}</p></div>
-              {pr.budget_checked && pr.budget_check_notes && <div className="col-span-2"><span className="text-muted-foreground">Budget Notes</span><p className="font-medium">{pr.budget_check_notes}</p></div>}
-              <div><span className="text-muted-foreground">Est. Total</span><p className="font-bold">${pr.total_estimated_cost?.toLocaleString() ?? "—"}</p></div>
+              <div><span className="text-muted-foreground">Budget check</span><p className="font-medium">{pr.budget_checked ? "Checked ✓" : "Not checked"}</p></div>
+              {pr.budget_checked && pr.budget_check_notes && <div className="col-span-2"><span className="text-muted-foreground">Budget notes</span><p className="font-medium">{pr.budget_check_notes}</p></div>}
+              <div><span className="text-muted-foreground">Est. total</span><p className="font-bold">${pr.total_estimated_cost?.toLocaleString() ?? "—"}</p></div>
             </div>
             {pr.notes && <div className="text-sm"><span className="text-muted-foreground">Purpose</span><p>{pr.notes}</p></div>}
             {budgetConfirmation && (
               <div className="flex items-center justify-between rounded-md border border-border bg-muted/30 px-3 py-2 text-sm">
                 <div>
-                  <span className="text-muted-foreground">Budget Confirmation</span>
+                  <span className="text-muted-foreground">Budget confirmation</span>
                   <p className="font-medium font-mono">{budgetConfirmation.bc_number}</p>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => router.push(`/dashboard/procurement/pr/${id}/budget-confirmation`)}>
@@ -264,7 +264,7 @@ export function PRDetail({ id }: PRDetailProps) {
                 <span>{new Date(pr.created_at).toLocaleString()}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Last Updated</span>
+                <span className="text-muted-foreground">Last updated</span>
                 <span>{new Date(pr.updated_at).toLocaleString()}</span>
               </div>
               {pr.approved_at && (
@@ -287,9 +287,9 @@ export function PRDetail({ id }: PRDetailProps) {
                 <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">#</th>
                 <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Code</th>
                 <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Description</th>
-                <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">BOQ Ref</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">BOQ ref</th>
                 <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Qty</th>
-                <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Unit Price</th>
+                <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Unit price</th>
                 <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Total</th>
               </tr>
             </thead>
@@ -301,7 +301,7 @@ export function PRDetail({ id }: PRDetailProps) {
                   <td className="px-3 py-2 text-sm">{item.item_description}</td>
                   <td className="px-3 py-2 text-xs text-muted-foreground">
                     {item.qs_boq_items ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700 font-mono">
+                      <span className="inline-flex items-center gap-1 rounded bg-status-ontrack-bg px-1.5 py-0.5 text-status-ontrack-fg font-mono">
                         {item.qs_boq_items.item_no ?? item.qs_boq_items.item_code ?? "—"}
                       </span>
                     ) : "—"}

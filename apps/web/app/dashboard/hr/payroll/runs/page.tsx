@@ -32,18 +32,18 @@ interface PayrollRun {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  open: "border-gray-200 bg-gray-50 text-gray-600",
-  draft: "border-gray-200 bg-gray-50 text-gray-600",
-  calculated: "border-blue-200 bg-blue-50 text-blue-700",
-  hr_reviewed: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  finance_verified: "border-violet-200 bg-violet-50 text-violet-700",
-  director_approved: "border-amber-200 bg-amber-50 text-amber-700",
-  locked: "border-orange-200 bg-orange-50 text-orange-700",
-  exported: "border-cyan-200 bg-cyan-50 text-cyan-700",
-  paid: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  processing: "border-blue-200 bg-blue-50 text-blue-700",
-  approved: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  closed: "border-slate-200 bg-slate-50 text-slate-600",
+  open: "border-line-hairline bg-surface-page text-text-body",
+  draft: "border-line-hairline bg-surface-page text-text-body",
+  calculated: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  hr_reviewed: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  finance_verified: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  director_approved: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  locked: "border-status-live-line bg-status-live-bg text-status-live-fg",
+  exported: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  paid: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  processing: "border-status-live-line bg-status-live-bg text-status-live-fg",
+  approved: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  closed: "border-line-hairline bg-surface-page text-text-body",
 };
 
 function fmt(n: number) {
@@ -141,15 +141,15 @@ export default function PayrollRunsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Payroll Runs</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Payroll runs</h2>
           <p className="text-muted-foreground text-sm">All monthly payroll processing cycles</p>
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard/hr/payroll/periods">Manage Periods</Link>
+            <Link href="/dashboard/hr/payroll/periods">Manage periods</Link>
           </Button>
           <Button asChild size="sm" className="gap-1">
-            <Link href="/dashboard/hr/payroll/run"><Plus className="h-4 w-4" />Run Payroll</Link>
+            <Link href="/dashboard/hr/payroll/run"><Plus className="h-4 w-4" />Run payroll</Link>
           </Button>
         </div>
       </div>
@@ -157,10 +157,10 @@ export default function PayrollRunsPage() {
       {/* Summary KPIs */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
-          { label: "Total Runs", value: summary.total },
-          { label: "In Progress", value: summary.inProgress, color: "text-blue-600" },
-          { label: "Locked", value: summary.locked, color: "text-orange-600" },
-          { label: "Paid", value: summary.paid, color: "text-emerald-600" },
+          { label: "Total runs", value: summary.total },
+          { label: "In Progress", value: summary.inProgress, color: "text-text-link" },
+          { label: "Locked", value: summary.locked, color: "text-status-atrisk-fg" },
+          { label: "Paid", value: summary.paid, color: "text-status-ontrack-fg" },
         ].map((kpi) => (
           <Card key={kpi.label}>
             <CardHeader className="pb-1">
@@ -218,7 +218,7 @@ export default function PayrollRunsPage() {
                   <th className="px-4 py-2.5 text-right font-medium">Gross</th>
                   <th className="px-4 py-2.5 text-right font-medium">TOS</th>
                   <th className="px-4 py-2.5 text-right font-medium">NSSF EE</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Net Salary</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Net salary</th>
                   <th className="px-4 py-2.5 text-center font-medium">Status</th>
                   <th className="px-4 py-2.5" />
                 </tr>
@@ -249,17 +249,17 @@ export default function PayrollRunsPage() {
                       <td className="px-4 py-3 text-right tabular-nums">
                         {run.total_gross > 0 ? fmt(run.total_gross) : "—"}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-red-600">
+                      <td className="px-4 py-3 text-right tabular-nums text-status-blocked-fg">
                         {run.total_tos > 0 ? fmt(run.total_tos) : "—"}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-red-600">
+                      <td className="px-4 py-3 text-right tabular-nums text-status-blocked-fg">
                         {run.total_nssf_ee > 0 ? fmt(run.total_nssf_ee) : "—"}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-emerald-600">
+                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-status-ontrack-fg">
                         {run.total_net > 0 ? fmt(run.total_net) : "—"}
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <Badge variant="outline" className={cn("capitalize text-[11px]", STATUS_COLORS[run.status] ?? "border-gray-200 bg-gray-50 text-gray-600")}>
+                        <Badge variant="outline" className={cn("capitalize text-[11px]", STATUS_COLORS[run.status] ?? "border-line-hairline bg-surface-page text-text-body")}>
                           {run.status.replace(/_/g, " ")}
                         </Badge>
                       </td>

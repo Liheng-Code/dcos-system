@@ -219,9 +219,9 @@ export default function WorkforceDashboard() {
 
       {/* KPI Grid */}
       <div className="grid gap-4 md:grid-cols-4">
-        <Card gradient="from-rose-500 to-pink-600">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Employees</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total employees</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.total_employees}</p>
@@ -231,21 +231,21 @@ export default function WorkforceDashboard() {
           </CardContent>
         </Card>
 
-        <Card gradient="from-sky-500 to-blue-600">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Attendance Today</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Attendance today</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-green-600">{stats.attendance_today}</p>
+            <p className="text-2xl font-bold text-status-ontrack-fg">{stats.attendance_today}</p>
             <p className="text-xs text-muted-foreground mt-1">
               {stats.absent_today} absent, {stats.on_leave_today} on leave
             </p>
           </CardContent>
         </Card>
 
-        <Card gradient="from-violet-500 to-purple-600">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Resource Utilization</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Resource utilization</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.avg_utilization}%</p>
@@ -255,9 +255,9 @@ export default function WorkforceDashboard() {
           </CardContent>
         </Card>
 
-        <Card gradient="from-amber-500 to-orange-600">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Overtime Hours</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Overtime hours</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.total_ot_hours}</p>
@@ -270,11 +270,11 @@ export default function WorkforceDashboard() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Expiring Certificates Alert */}
-        <Card gradient="from-amber-500 to-orange-600" className={stats.expiring_certificates > 0 ? "border-amber-200 bg-amber-50/30" : ""}>
+        <Card className={stats.expiring_certificates > 0 ? "border-status-atrisk-line bg-status-atrisk-bg/30" : ""}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <AlertCircle className="h-5 w-5 text-amber-600" />
-              Expiring Certificates
+              <AlertCircle className="h-5 w-5 text-status-atrisk-fg" />
+              Expiring certificates
             </CardTitle>
             <CardDescription>Within next 30 days</CardDescription>
           </CardHeader>
@@ -282,11 +282,11 @@ export default function WorkforceDashboard() {
             {loading ? (
               <p className="text-muted-foreground">Loading...</p>
             ) : expiringCerts.length === 0 ? (
-              <p className="text-green-600 text-sm font-medium">✓ All certificates valid</p>
+              <p className="text-status-ontrack-fg text-sm font-medium"> All certificates valid</p>
             ) : (
               <div className="space-y-2">
                 {expiringCerts.map((cert) => (
-                  <div key={cert.id} className="flex items-center justify-between p-2 text-sm border-l-2 border-amber-400 bg-white rounded">
+                  <div key={cert.id} className="flex items-center justify-between p-2 text-sm border-l-2 border-status-atrisk-dot bg-surface-card rounded">
                     <div>
                       <p className="font-medium">{cert.profiles.full_name}</p>
                       <p className="text-xs text-muted-foreground">{cert.certification_name}</p>
@@ -302,11 +302,11 @@ export default function WorkforceDashboard() {
         </Card>
 
         {/* Top Resource Allocations */}
-        <Card gradient="from-emerald-500 to-teal-600">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5" />
-              Top Allocations
+              Top allocations
             </CardTitle>
             <CardDescription>Highest utilization rates</CardDescription>
           </CardHeader>
@@ -327,7 +327,7 @@ export default function WorkforceDashboard() {
                       </div>
                       <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-green-500 rounded-full"
+                          className="h-full bg-status-ontrack-dot rounded-full"
                           style={{ width: `${Math.min(resource.allocation_percent, 100)}%` }}
                         />
                       </div>
@@ -340,9 +340,9 @@ export default function WorkforceDashboard() {
       </div>
 
       {/* Quick Links */}
-      <Card gradient="from-slate-500 to-slate-700">
+      <Card>
         <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
+          <CardTitle>Quick actions</CardTitle>
           <CardDescription>Common HR operations</CardDescription>
         </CardHeader>
         <CardContent>

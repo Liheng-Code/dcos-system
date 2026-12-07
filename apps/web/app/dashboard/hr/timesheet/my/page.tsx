@@ -143,7 +143,7 @@ export default function MyTimesheetPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">My Timesheet</h2>
+          <h2 className="text-2xl font-bold tracking-tight">My timesheet</h2>
           <p className="text-muted-foreground">Hours come from your attendance. Only change the project split.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -179,7 +179,7 @@ export default function MyTimesheetPage() {
           const booked = sum(dayRows);
           if (dayRows.length === 0 && !info && !editable) return null;
           return (
-            <Card key={date} className={issue ? "border-amber-400" : undefined}>
+            <Card key={date} className={issue ? "border-status-atrisk-dot" : undefined}>
               <CardContent className="space-y-2 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -190,7 +190,7 @@ export default function MyTimesheetPage() {
                     Booked {booked} h{info ? ` · attendance ${info.expected} h` : ""}
                   </div>
                 </div>
-                {issue && <div className="flex items-center gap-1 text-sm text-amber-600"><AlertTriangle className="h-4 w-4" />{issue.message}</div>}
+                {issue && <div className="flex items-center gap-1 text-sm text-status-atrisk-fg"><AlertTriangle className="h-4 w-4" />{issue.message}</div>}
 
                 {dayRows.map((r) => (
                   <div key={r.key} className="grid grid-cols-12 items-center gap-2">

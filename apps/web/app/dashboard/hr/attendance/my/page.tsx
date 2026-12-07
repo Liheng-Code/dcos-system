@@ -20,14 +20,14 @@ interface AttendanceRecord {
 }
 
 const TYPE_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  PRESENT:       { label: "Present",       color: "text-green-700 dark:text-green-400",  bg: "bg-green-500" },
-  LATE:          { label: "Late",           color: "text-orange-700 dark:text-orange-400", bg: "bg-orange-500" },
-  ABSENT:        { label: "Absent",         color: "text-red-700 dark:text-red-400",     bg: "bg-red-500" },
-  LEAVE:         { label: "On Leave",       color: "text-blue-700 dark:text-blue-400",   bg: "bg-blue-500" },
-  HOLIDAY:       { label: "Holiday",        color: "text-purple-700 dark:text-purple-400", bg: "bg-purple-400" },
-  WFH:           { label: "WFH",            color: "text-sky-700 dark:text-sky-400",     bg: "bg-sky-500" },
-  SITE_WORK:     { label: "Site Work",      color: "text-teal-700 dark:text-teal-400",   bg: "bg-teal-500" },
-  BUSINESS_TRIP: { label: "Business Trip",  color: "text-indigo-700 dark:text-indigo-400", bg: "bg-indigo-500" },
+  PRESENT:       { label: "Present",       color: "text-status-complete-fg",  bg: "bg-status-complete-dot" },
+  LATE:          { label: "Late",           color: "text-status-blocked-fg", bg: "bg-status-blocked-dot" },
+  ABSENT:        { label: "Absent",         color: "text-status-blocked-fg",     bg: "bg-status-blocked-dot" },
+  LEAVE:         { label: "On leave",       color: "text-tone-neutral-fg",   bg: "bg-graphite-40" },
+  HOLIDAY:       { label: "Holiday",        color: "text-tone-neutral-fg", bg: "bg-graphite-40" },
+  WFH:           { label: "WFH",            color: "text-tone-neutral-fg",     bg: "bg-graphite-40" },
+  SITE_WORK:     { label: "Site work",      color: "text-trade-sitework",   bg: "bg-trade-sitework" },
+  BUSINESS_TRIP: { label: "Business trip",  color: "text-tone-neutral-fg", bg: "bg-graphite-40" },
 };
 
 function formatTime(t: string | null) {
@@ -88,7 +88,7 @@ export default function MyAttendancePage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h1 className="text-2xl font-semibold">My Attendance</h1>
+          <h1 className="text-2xl font-semibold">My attendance</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Your monthly attendance history</p>
         </div>
         <Button size="sm" onClick={() => router.push("/dashboard/hr/attendance/checkin")}>
@@ -99,9 +99,9 @@ export default function MyAttendancePage() {
       {/* Summary strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Present", value: presentCount, color: "text-green-600" },
-          { label: "Late",    value: lateCount,    color: "text-orange-500" },
-          { label: "Absent",  value: absentCount,  color: "text-red-500" },
+          { label: "Present", value: presentCount, color: "text-status-ontrack-fg" },
+          { label: "Late",    value: lateCount,    color: "text-status-atrisk-fg" },
+          { label: "Absent",  value: absentCount,  color: "text-status-blocked-fg" },
           { label: "Hours",   value: `${Math.round(totalHours)}h`, color: "text-foreground" },
         ].map(s => (
           <Card key={s.label}>
@@ -171,7 +171,7 @@ export default function MyAttendancePage() {
       {/* Record list */}
       <Card className="h-fit">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Daily Log</CardTitle>
+          <CardTitle className="text-base">Daily log</CardTitle>
         </CardHeader>
         <CardContent className="divide-y">
           {loading ? (

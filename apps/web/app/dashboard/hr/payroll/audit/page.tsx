@@ -54,15 +54,15 @@ const ACTION_ICONS: Record<string, typeof Clock> = {
 };
 
 const ACTION_COLORS: Record<string, string> = {
-  payroll_calculated:      "border-blue-200 bg-blue-50 text-blue-700",
-  submitted_for_hr_review: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  submitted_to_finance:    "border-violet-200 bg-violet-50 text-violet-700",
-  submitted_to_director:   "border-amber-200 bg-amber-50 text-amber-700",
-  director_approved:       "border-emerald-200 bg-emerald-50 text-emerald-700",
-  payroll_locked:          "border-orange-200 bg-orange-50 text-orange-700",
-  payroll_exported:        "border-cyan-200 bg-cyan-50 text-cyan-700",
-  payroll_marked_paid:     "border-green-200 bg-green-50 text-green-700",
-  payroll_rejected:        "border-red-200 bg-red-50 text-red-700",
+  payroll_calculated:      "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  submitted_for_hr_review: "border-status-live-line bg-status-live-bg text-status-live-fg",
+  submitted_to_finance:    "border-status-live-line bg-status-live-bg text-status-live-fg",
+  submitted_to_director:   "border-status-live-line bg-status-live-bg text-status-live-fg",
+  director_approved:       "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  payroll_locked:          "border-status-live-line bg-status-live-bg text-status-live-fg",
+  payroll_exported:        "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  payroll_marked_paid:     "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  payroll_rejected:        "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
 };
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -115,13 +115,13 @@ export default function PayrollAuditPage() {
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h2 className="text-2xl font-bold tracking-tight">Payroll Audit Log</h2>
+        <h2 className="text-2xl font-bold tracking-tight">Payroll audit log</h2>
         <p className="text-muted-foreground text-sm">Complete record of all payroll workflow events</p>
       </div>
 
       <Card>
         <CardHeader className="pb-3 flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-sm font-semibold">Audit Timeline</CardTitle>
+          <CardTitle className="text-sm font-semibold">Audit timeline</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -171,7 +171,7 @@ export default function PayrollAuditPage() {
                 <tbody className="divide-y divide-border">
                   {filtered.map((event) => {
                     const Icon = ACTION_ICONS[event.action] ?? Clock;
-                    const colorClass = ACTION_COLORS[event.action] ?? "border-gray-200 bg-gray-50 text-gray-600";
+                    const colorClass = ACTION_COLORS[event.action] ?? "border-line-hairline bg-surface-page text-text-body";
                     const oldStatus = event.old_value?.status as string | undefined;
                     const newStatus = event.new_value?.status as string | undefined;
                     return (

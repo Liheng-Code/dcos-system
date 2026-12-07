@@ -75,7 +75,7 @@ export default function LeaveApprovalsPage() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-3 p-4">
-      <h1 className="px-1 text-lg font-semibold">Pending Approvals</h1>
+      <h1 className="px-1 text-lg font-semibold">Pending approvals</h1>
 
       {loading && (
         <div className="flex flex-col gap-3">

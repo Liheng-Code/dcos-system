@@ -14,7 +14,7 @@ export function LeaveTypeFormDialog({ c }: { c: LeaveAdminController }) {
     <>
       {showTypeForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="relative bg-background rounded-xl shadow-2xl border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto">
+          <div className="relative bg-background rounded-xl shadow-ds-overlay border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto">
 
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-border sticky top-0 bg-background rounded-t-xl z-10">
@@ -125,7 +125,7 @@ export function LeaveTypeFormDialog({ c }: { c: LeaveAdminController }) {
               {/* Row: Rounding rule | Carryover expiry */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className={labelCls}>Rounding Rule</label>
+                  <label className={labelCls}>Rounding rule</label>
                   <select
                     className={inputCls}
                     value={typeForm.rounding_rule}
@@ -138,7 +138,7 @@ export function LeaveTypeFormDialog({ c }: { c: LeaveAdminController }) {
                 </div>
                 {typeForm.carryover_allowed && (
                   <div>
-                    <label className={labelCls}>Carryover Expiry</label>
+                    <label className={labelCls}>Carryover expiry</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="number" min={1} max={12}
@@ -240,7 +240,7 @@ export function LeaveTypeFormDialog({ c }: { c: LeaveAdminController }) {
 
               {/* Error */}
               {typeError && (
-                <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+                <p className="text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2">
                   {typeError}
                 </p>
               )}

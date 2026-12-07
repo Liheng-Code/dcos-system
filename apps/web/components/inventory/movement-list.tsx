@@ -82,7 +82,7 @@ export function MovementList() {
             value={movementType}
             onChange={e => { setMovementType(e.target.value); setPage(1) }}
           >
-            <option value="">All Types</option>
+            <option value="">All types</option>
             {MOVEMENT_TYPES.map(t => (
               <option key={t} value={t}>{MOVEMENT_TYPE_LABELS[t]}</option>
             ))}
@@ -120,12 +120,12 @@ export function MovementList() {
       {(itemId || storeId) && (
         <div className="flex flex-wrap gap-2 text-xs">
           {itemId && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 text-blue-700 px-2.5 py-0.5 border border-blue-200">
+            <span className="inline-flex items-center gap-1 rounded-sm bg-surface-info-soft text-tone-info-fg px-2.5 py-0.5 border border-status-complete-line">
               Item: {itemId.slice(0, 8)}…
             </span>
           )}
           {storeId && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 text-blue-700 px-2.5 py-0.5 border border-blue-200">
+            <span className="inline-flex items-center gap-1 rounded-sm bg-surface-info-soft text-tone-info-fg px-2.5 py-0.5 border border-status-complete-line">
               Store: {storeId.slice(0, 8)}…
             </span>
           )}
@@ -166,8 +166,8 @@ export function MovementList() {
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Type</th>
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Reference</th>
                 <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Qty</th>
-                <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Unit Cost</th>
-                <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Total Cost</th>
+                <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Unit cost</th>
+                <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Total cost</th>
 
               </tr>
             </thead>
@@ -190,7 +190,7 @@ export function MovementList() {
                     <td className="px-4 py-2.5 text-xs text-muted-foreground whitespace-nowrap">{r.reference_number}</td>
                     <td className={cn(
                       "px-4 py-2.5 text-right font-mono tabular-nums font-medium whitespace-nowrap",
-                      isIn ? "text-emerald-700" : "text-red-700",
+                      isIn ? "text-status-ontrack-fg" : "text-status-blocked-fg",
                     )}>
                       {isIn ? "+" : ""}{r.quantity.toFixed(2)} {item?.unit_of_measure}
                     </td>

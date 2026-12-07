@@ -99,7 +99,7 @@ export function PlanProgressReviewQueue() {
         <ShieldCheck className="h-4 w-4 text-muted-foreground" />
         <h2 className="text-sm font-semibold">Progress Reviews</h2>
         {rows.length > 0 && (
-          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">{rows.length} pending</span>
+          <span className="rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-[10px] font-semibold text-status-atrisk-fg">{rows.length} pending</span>
         )}
       </div>
 
@@ -121,16 +121,16 @@ export function PlanProgressReviewQueue() {
                   <p className="mt-1 text-xs text-muted-foreground">
                     {r.proposer_name ?? "Someone"} proposed changing progress from{" "}
                     <strong className="text-foreground">{r.previous_progress}%</strong> to{" "}
-                    <strong className={cn(r.proposed_progress > r.previous_progress ? "text-emerald-600" : "text-amber-600")}>{r.proposed_progress}%</strong>
+                    <strong className={cn(r.proposed_progress > r.previous_progress ? "text-status-ontrack-fg" : "text-status-atrisk-fg")}>{r.proposed_progress}%</strong>
                   </p>
                   {r.daily_report_id && (
                     <div className="mt-1.5 flex items-center gap-2">
                       <Link
                         href="/dashboard/site/daily-reports"
                         target="_blank"
-                        className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
+                        className="inline-flex items-center gap-1 rounded border border-status-complete-line bg-surface-info-soft px-2 py-0.5 text-[10px] font-semibold text-tone-info-fg hover:bg-tone-info-bg transition-colors"
                       >
-                        <HardHat className="h-3 w-3 text-blue-600" />
+                        <HardHat className="h-3 w-3 text-text-link" />
                         Site Daily Report ({r.report_date ?? "Report"})
                         <ExternalLink className="h-2.5 w-2.5 opacity-60" />
                       </Link>
@@ -148,7 +148,7 @@ export function PlanProgressReviewQueue() {
                     type="button"
                     disabled={busyId === r.id}
                     onClick={() => void decide(r.id, "confirmed")}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-status-ontrack-dot px-3 py-1.5 text-xs font-semibold text-white hover:bg-status-ontrack-dot disabled:opacity-50"
                   >
                     {busyId === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                     Confirm
@@ -157,7 +157,7 @@ export function PlanProgressReviewQueue() {
                     type="button"
                     disabled={busyId === r.id}
                     onClick={() => setRejectingId(rejectingId === r.id ? null : r.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-status-blocked-line px-3 py-1.5 text-xs font-semibold text-status-blocked-fg hover:bg-status-blocked-bg disabled:opacity-50"
                   >
                     <XCircle className="h-3.5 w-3.5" />
                     Reject
@@ -176,7 +176,7 @@ export function PlanProgressReviewQueue() {
                     type="button"
                     disabled={busyId === r.id}
                     onClick={() => void decide(r.id, "rejected", rejectDraft[r.id])}
-                    className="shrink-0 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                    className="shrink-0 rounded-lg bg-status-blocked-dot px-3 py-1.5 text-xs font-semibold text-white hover:bg-status-blocked-dot disabled:opacity-50"
                   >
                     Confirm rejection
                   </button>

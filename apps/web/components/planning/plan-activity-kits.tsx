@@ -160,7 +160,7 @@ export function PlanActivityKits() {
             <div>
               <div className="mb-1 flex items-center justify-between">
                 <div className="text-xs font-semibold text-muted-foreground">Templates per part</div>
-                <Link href="/dashboard/planning/activity-library/templates" className="text-xs text-primary hover:underline">Open Templates</Link>
+                <Link href="/dashboard/planning/activity-library/templates" className="text-xs text-primary hover:underline">Open templates</Link>
               </div>
               <p className="mb-2 text-xs text-muted-foreground">
                 Generate gives every level the templates of its part. The kit names templates by code and uses each one&apos;s active version,
@@ -218,7 +218,7 @@ export function PlanActivityKits() {
                 </table>
               </div>
               {!isLinear && missingParts.length > 0 && (
-                <p className="mt-2 text-xs text-amber-700">No template yet for: {missingParts.map((p) => partLabel(p, kind)).join(", ")}. Generate leaves those levels for the planner to fill by hand.</p>
+                <p className="mt-2 text-xs text-status-atrisk-fg">No template yet for: {missingParts.map((p) => partLabel(p, kind)).join(", ")}. Generate leaves those levels for the planner to fill by hand.</p>
               )}
               {kit.status !== "draft" && <p className="mt-2 text-xs text-muted-foreground">The kit is {STATUS_LABEL[kit.status].toLowerCase()} and frozen; create a new version to change its templates.</p>}
             </div>

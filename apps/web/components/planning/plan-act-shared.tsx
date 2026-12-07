@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 import { STATUS_TRANSITIONS, type LibraryStatus } from "@/lib/planning/activity-library/types";
 
 const STATUS_STYLE: Record<LibraryStatus, string> = {
-  draft: "bg-slate-100 text-slate-600",
-  under_review: "bg-amber-50 text-amber-700",
-  approved: "bg-sky-50 text-sky-700",
-  active: "bg-emerald-50 text-emerald-700",
-  superseded: "bg-slate-100 text-slate-400 line-through",
-  archived: "bg-slate-100 text-slate-400",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  under_review: "bg-status-live-bg text-status-live-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg",
+  active: "bg-status-ontrack-bg text-status-ontrack-fg",
+  superseded: "bg-status-draft-bg text-status-draft-fg line-through",
+  archived: "bg-status-draft-bg text-status-draft-fg",
 };
 
 export const STATUS_LABEL: Record<LibraryStatus, string> = {
@@ -23,7 +23,7 @@ export const STATUS_LABEL: Record<LibraryStatus, string> = {
 
 export function ActStatusPill({ status }: { status: LibraryStatus }) {
   return (
-    <span className={cn("inline-flex rounded px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide", STATUS_STYLE[status])}>
+    <span className={cn("inline-flex rounded px-2 py-0.5 text-[11px] font-medium font-mono uppercase tracking-[0.09em]", STATUS_STYLE[status])}>
       {STATUS_LABEL[status]}
     </span>
   );

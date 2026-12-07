@@ -58,10 +58,10 @@ export function ProjectSiteAreaDialog({ projectId, onClose }: ProjectSiteAreaDia
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20">
-      <div className="w-full max-w-md rounded-xl border border-border bg-background shadow-lg">
+      <div className="w-full max-w-md rounded-xl border border-border bg-background shadow-ds-3">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold">Site Area</h2>
+            <h2 className="text-base font-semibold">Site area</h2>
             <p className="text-xs text-muted-foreground">Per DCOS-QS-GDL-001 §4 — denominator for external works $/m² only.</p>
           </div>
           <button

@@ -24,12 +24,12 @@ export const STATE_LABELS: Record<LicenseState, string> = {
 
 export const STATE_TONES: Record<LicenseState, string> = {
   off: "bg-muted text-muted-foreground",
-  unlicensed: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
-  active: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
-  expiring: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
-  grace: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
-  readonly: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
-  locked: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
-  suspended: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
-  revoked: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+  unlicensed: "bg-status-blocked-bg text-status-blocked-fg",
+  active: "bg-status-ontrack-bg text-status-ontrack-fg",
+  expiring: "bg-status-atrisk-bg text-status-atrisk-fg",
+  grace: "bg-status-atrisk-bg text-status-atrisk-fg",
+  readonly: "bg-status-draft-bg text-status-draft-fg",
+  locked: "bg-status-live-bg text-status-live-fg",
+  suspended: "bg-status-atrisk-bg text-status-atrisk-fg",
+  revoked: "bg-status-blocked-bg text-status-blocked-fg",
 };

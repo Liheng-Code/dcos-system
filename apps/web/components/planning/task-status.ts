@@ -17,19 +17,19 @@ export interface TaskStatusResult {
 }
 
 const BADGE_CLASS: Record<string, string> = {
-  Complete: "bg-green-100 text-green-700",
-  Overdue: "bg-red-100 text-red-700",
-  "At Risk": "bg-yellow-100 text-yellow-700",
-  "On Track": "bg-blue-100 text-blue-700",
-  "No Date": "bg-gray-100 text-gray-600",
+  Complete: "bg-status-complete-bg text-status-complete-fg",
+  Overdue: "bg-status-blocked-bg text-status-blocked-fg",
+  "At Risk": "bg-status-atrisk-bg text-status-atrisk-fg",
+  "On Track": "bg-status-ontrack-bg text-status-ontrack-fg",
+  "No Date": "bg-status-draft-bg text-status-draft-fg",
 };
 
 const BAR_CLASS: Record<string, string> = {
-  Complete: "bg-green-500 text-white",
-  Overdue: "bg-red-500 text-white",
-  "At Risk": "bg-yellow-500 text-white",
-  "On Track": "bg-blue-500 text-white",
-  "No Date": "bg-gray-400 text-white",
+  Complete: "bg-status-complete-dot text-white",
+  Overdue: "bg-status-blocked-dot text-white",
+  "At Risk": "bg-status-atrisk-dot text-white",
+  "On Track": "bg-status-ontrack-dot text-white",
+  "No Date": "bg-status-draft-bg text-white",
 };
 
 /** Fixed status label order + swatch, for legends (e.g. the Task Calendar). */

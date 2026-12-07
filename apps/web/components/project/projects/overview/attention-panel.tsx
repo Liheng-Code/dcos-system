@@ -11,8 +11,8 @@ import { groupAttention, isoDay, type AttentionBucket, type AttentionItem } from
 import { loadAttentionItems } from "@/lib/project/projects/overview-queries";
 
 const BUCKET_TEXT: Record<AttentionBucket, string> = {
-  overdue: "text-red-600 dark:text-red-400",
-  soon: "text-amber-600 dark:text-amber-400",
+  overdue: "text-status-blocked-fg",
+  soon: "text-status-atrisk-fg",
   later: "text-muted-foreground",
 };
 
@@ -65,7 +65,7 @@ export function AttentionPanel({ projectId }: { projectId: string }) {
         </div>
       ) : groups.length === 0 ? (
         <div className="flex items-center gap-2 px-5 py-8 text-sm text-muted-foreground">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg" />
           Nothing open with a due date.
         </div>
       ) : (
@@ -76,12 +76,12 @@ export function AttentionPanel({ projectId }: { projectId: string }) {
                 <div className="flex min-w-0 items-center gap-2">
                   <p className="text-sm font-medium">{g.source.label}</p>
                   {g.overdue > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                    <span className="inline-flex items-center gap-1 rounded-sm bg-status-blocked-bg px-1.5 py-0.5 text-[10px] font-medium text-status-blocked-fg">
                       <AlertCircle className="h-3 w-3" /> {g.overdue} overdue
                     </span>
                   )}
                   {g.soon > 0 && (
-                    <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                    <span className="rounded-sm bg-status-atrisk-bg px-1.5 py-0.5 text-[10px] font-medium text-status-atrisk-fg">
                       {g.soon} this week
                     </span>
                   )}

@@ -97,7 +97,7 @@ export default function PerformanceNoticesPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-atrisk-bg text-status-atrisk-fg">
               <FileWarning className="h-5 w-5" />
             </div>
             <div>
@@ -108,7 +108,7 @@ export default function PerformanceNoticesPage() {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50 text-red-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-blocked-bg text-status-blocked-fg">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
@@ -119,7 +119,7 @@ export default function PerformanceNoticesPage() {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-ontrack-bg text-status-ontrack-fg">
               <CheckCircle className="h-5 w-5" />
             </div>
             <div>
@@ -130,7 +130,7 @@ export default function PerformanceNoticesPage() {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-info-soft text-text-link">
               <FileWarning className="h-5 w-5" />
             </div>
             <div>
@@ -159,7 +159,7 @@ export default function PerformanceNoticesPage() {
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Notice Type</label>
+                <label className="text-xs font-medium">Notice type</label>
                 <select value={form.notice_type} onChange={(e) => setForm({...form, notice_type: e.target.value})}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
                   <option value="warning">Warning</option>
@@ -170,12 +170,12 @@ export default function PerformanceNoticesPage() {
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Issued Date</label>
+                <label className="text-xs font-medium">Issued date</label>
                 <input type="date" value={form.issued_date} onChange={(e) => setForm({...form, issued_date: e.target.value})}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Response Due Date</label>
+                <label className="text-xs font-medium">Response due date</label>
                 <input type="date" value={form.response_due_date} onChange={(e) => setForm({...form, response_due_date: e.target.value})}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
@@ -212,9 +212,9 @@ export default function PerformanceNoticesPage() {
                 <div className="flex items-center gap-3">
                   <div className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                    pn.notice_type === "default" || pn.notice_type === "termination" ? "bg-red-50 text-red-600" :
-                    pn.notice_type === "warning" ? "bg-amber-50 text-amber-600" :
-                    "bg-blue-50 text-blue-600"
+                    pn.notice_type === "default" || pn.notice_type === "termination" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                    pn.notice_type === "warning" ? "bg-status-atrisk-bg text-status-atrisk-fg" :
+                    "bg-surface-info-soft text-text-link"
                   )}>{pn.notice_type === "non_conformance" ? "NC" : pn.notice_type.charAt(0).toUpperCase()}</div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold">{pn.notice_no}</p>
@@ -222,11 +222,11 @@ export default function PerformanceNoticesPage() {
                   </div>
                   <span className={cn(
                     "rounded-full px-2 py-0.5 text-xs font-medium",
-                    pn.status === "closed" ? "bg-emerald-50 text-emerald-700" :
-                    pn.status === "escalated" ? "bg-red-50 text-red-700" :
-                    pn.status === "acknowledged" ? "bg-blue-50 text-blue-700" :
-                    pn.status === "resolved" ? "bg-gray-50 text-gray-700" :
-                    "bg-amber-50 text-amber-700"
+                    pn.status === "closed" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                    pn.status === "escalated" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                    pn.status === "acknowledged" ? "bg-surface-info-soft text-tone-info-fg" :
+                    pn.status === "resolved" ? "bg-surface-page text-text-body" :
+                    "bg-status-atrisk-bg text-status-atrisk-fg"
                   )}>{pn.status}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">{pn.description}</p>
@@ -241,7 +241,7 @@ export default function PerformanceNoticesPage() {
                     <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleStatusUpdate(pn.id, "closed")}>Close</Button>
                   )}
                   {(pn.status === "issued" || pn.status === "acknowledged") && (
-                    <Button size="sm" variant="outline" className="h-7 text-xs text-red-600" onClick={() => handleStatusUpdate(pn.id, "escalated")}>Escalate</Button>
+                    <Button size="sm" variant="outline" className="h-7 text-xs text-status-blocked-fg" onClick={() => handleStatusUpdate(pn.id, "escalated")}>Escalate</Button>
                   )}
                 </div>
               </CardContent>

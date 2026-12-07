@@ -17,13 +17,13 @@ export function NssfProfileTab({ c }: { c: LoadedEmployeeDetail }) {
         <CardHeader>
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             NSSF Profile
-            {!hasNSSFProfile && <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700 text-xs">Not Set</Badge>}
+            {!hasNSSFProfile && <Badge variant="outline" className="border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg text-xs">Not set</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <SwitchRow label="NSSF Applicable" description="Employee is enrolled in NSSF" checked={nssfProfile.nssf_applicable} onChange={(v) => setNSSFProfile((p) => ({ ...p, nssf_applicable: v }))} />
+          <SwitchRow label="NSSF applicable" description="Employee is enrolled in NSSF" checked={nssfProfile.nssf_applicable} onChange={(v) => setNSSFProfile((p) => ({ ...p, nssf_applicable: v }))} />
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="NSSF Number">
+            <Field label="NSSF number">
               <Input value={nssfProfile.nssf_number} onChange={(e) => setNSSFProfile((p) => ({ ...p, nssf_number: e.target.value }))} placeholder={nssfProfile.nssf_applicable ? "Required" : "N/A"} disabled={!nssfProfile.nssf_applicable} />
             </Field>
             <Field label="Effective Date">
@@ -33,7 +33,7 @@ export function NssfProfileTab({ c }: { c: LoadedEmployeeDetail }) {
           <div className="space-y-2">
             <SwitchRow label="Pension" description="2% employee + 2% employer contribution" checked={nssfProfile.pension_applicable} onChange={(v) => setNSSFProfile((p) => ({ ...p, pension_applicable: v }))} />
             <SwitchRow label="Healthcare" description="Employer healthcare contribution" checked={nssfProfile.healthcare_applicable} onChange={(v) => setNSSFProfile((p) => ({ ...p, healthcare_applicable: v }))} />
-            <SwitchRow label="Occupational Risk" description="0.8% employer contribution" checked={nssfProfile.occupational_risk_applicable} onChange={(v) => setNSSFProfile((p) => ({ ...p, occupational_risk_applicable: v }))} />
+            <SwitchRow label="Occupational risk" description="0.8% employer contribution" checked={nssfProfile.occupational_risk_applicable} onChange={(v) => setNSSFProfile((p) => ({ ...p, occupational_risk_applicable: v }))} />
           </div>
           <div className="flex justify-end">
             <Button onClick={saveNSSFProfile} disabled={saving} className="gap-2">

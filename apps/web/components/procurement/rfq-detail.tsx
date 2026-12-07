@@ -87,13 +87,13 @@ interface PRItemSummary {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-500/10 text-gray-500 border-gray-200",
-  issued: "bg-blue-500/10 text-blue-600 border-blue-200",
-  quotations_received: "bg-amber-500/10 text-amber-600 border-amber-200",
-  under_evaluation: "bg-purple-500/10 text-purple-600 border-purple-200",
-  awarded: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  rejected_all: "bg-red-500/10 text-red-600 border-red-200",
-  cancelled: "bg-gray-500/10 text-gray-500 border-gray-200",
+  draft: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  issued: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  quotations_received: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  under_evaluation: "bg-status-live-bg text-status-live-fg border-status-live-line",
+  awarded: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  rejected_all: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  cancelled: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
 };
 
 export function RFQDetail({ id }: { id: string }) {
@@ -308,7 +308,7 @@ export function RFQDetail({ id }: { id: string }) {
                 key={t.to}
                 size="sm"
                 variant={outline ? "outline" : "default"}
-                className={outline ? "text-red-600" : "bg-blue-600 hover:bg-blue-700"}
+                className={outline ? "text-status-blocked-fg" : "bg-blueprint-50 hover:bg-blueprint-50"}
                 onClick={() => handleActionClick(t)}
                 disabled={actionLoading === t.to || (t.to === "issued" && issueBlocked != null)}
                 title={t.to === "issued" && issueBlocked ? issueBlocked : undefined}
@@ -322,10 +322,10 @@ export function RFQDetail({ id }: { id: string }) {
       </div>
 
       {rfq.status === "draft" && issueBlocked && transitions.some(t => t.to === "issued") && (
-        <p className="text-sm text-amber-700">{issueBlocked}</p>
+        <p className="text-sm text-status-atrisk-fg">{issueBlocked}</p>
       )}
       {rfq.status_reason && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <div className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-sm text-status-atrisk-fg">
           {rfq.status === "cancelled" ? "Cancelled" : rfq.status === "rejected_all" ? "All quotations rejected" : "Note"}: {rfq.status_reason}
         </div>
       )}
@@ -350,11 +350,11 @@ export function RFQDetail({ id }: { id: string }) {
             <h3 className="font-semibold text-sm">Details</h3>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div><span className="text-muted-foreground">Source PR</span><p className="font-medium">{rfq.pr_id ? "Linked" : "—"}</p></div>
-              <div><span className="text-muted-foreground">Evaluation Method</span><p className="font-medium capitalize">{rfq.evaluation_method.replace(/_/g, " ")}</p></div>
-              <div><span className="text-muted-foreground">Issue Date</span><p className="font-medium">{rfq.issue_date ?? "—"}</p></div>
-              <div><span className="text-muted-foreground">Response Deadline</span><p className="font-medium">{rfq.response_deadline ?? "—"}</p></div>
+              <div><span className="text-muted-foreground">Evaluation method</span><p className="font-medium capitalize">{rfq.evaluation_method.replace(/_/g, " ")}</p></div>
+              <div><span className="text-muted-foreground">Issue date</span><p className="font-medium">{rfq.issue_date ?? "—"}</p></div>
+              <div><span className="text-muted-foreground">Response deadline</span><p className="font-medium">{rfq.response_deadline ?? "—"}</p></div>
               {rfq.award_reason && (
-                <div className="col-span-2"><span className="text-muted-foreground">Award Reason</span><p className="font-medium">{rfq.award_reason}</p></div>
+                <div className="col-span-2"><span className="text-muted-foreground">Award reason</span><p className="font-medium">{rfq.award_reason}</p></div>
               )}
             </div>
             {rfq.notes && <div className="text-sm"><span className="text-muted-foreground">Notes</span><p>{rfq.notes}</p></div>}
@@ -366,7 +366,7 @@ export function RFQDetail({ id }: { id: string }) {
             <h3 className="font-semibold text-sm">Timeline</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">Created</span><span>{new Date(rfq.created_at).toLocaleString()}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Last Updated</span><span>{new Date(rfq.updated_at).toLocaleString()}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Last updated</span><span>{new Date(rfq.updated_at).toLocaleString()}</span></div>
               {rfq.awarded_at && <div className="flex justify-between"><span className="text-muted-foreground">Awarded</span><span>{new Date(rfq.awarded_at).toLocaleString()}</span></div>}
             </div>
           </CardContent>
@@ -375,7 +375,7 @@ export function RFQDetail({ id }: { id: string }) {
 
       <Card>
         <CardContent className="pt-5">
-          <h3 className="font-semibold text-sm mb-3">Invited Suppliers</h3>
+          <h3 className="font-semibold text-sm mb-3">Invited suppliers</h3>
           {invitedSuppliers.length === 0 ? (
             <p className="text-sm text-muted-foreground py-4 text-center">No suppliers invited.</p>
           ) : (
@@ -383,7 +383,7 @@ export function RFQDetail({ id }: { id: string }) {
               <thead>
                 <tr className="border-b bg-muted/50">
                   <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Supplier</th>
-                  <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Invited At</th>
+                  <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Invited at</th>
                   <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Responded</th>
                   <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Actions</th>
                 </tr>
@@ -397,9 +397,9 @@ export function RFQDetail({ id }: { id: string }) {
                       <td className="px-3 py-2 text-sm">{new Date(s.invited_at).toLocaleDateString()}</td>
                       <td className="px-3 py-2">
                         {s.responded ? (
-                          <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-200">Responded</Badge>
+                          <Badge variant="outline" className="bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line">Responded</Badge>
                         ) : (
-                          <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-200">Pending</Badge>
+                          <Badge variant="outline" className="bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line">Pending</Badge>
                         )}
                       </td>
                       <td className="px-3 py-2 text-right">
@@ -422,7 +422,7 @@ export function RFQDetail({ id }: { id: string }) {
         <Card>
           <CardContent className="pt-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-sm">New Quotation</h3>
+              <h3 className="font-semibold text-sm">New quotation</h3>
               <Button type="button" variant="ghost" size="sm" onClick={() => setShowAddQuotation(false)}>Cancel</Button>
             </div>
             <div className="grid grid-cols-3 gap-3">
@@ -435,7 +435,7 @@ export function RFQDetail({ id }: { id: string }) {
                 <Input value={newQuote.currency} onChange={e => setNewQuote(prev => ({ ...prev, currency: e.target.value }))} />
               </div>
               <div className="space-y-1.5">
-                <Label>Valid Until</Label>
+                <Label>Valid until</Label>
                 <Input type="date" value={newQuote.valid_until} onChange={e => setNewQuote(prev => ({ ...prev, valid_until: e.target.value }))} />
               </div>
               <div className="space-y-1.5">
@@ -447,7 +447,7 @@ export function RFQDetail({ id }: { id: string }) {
                 <Input type="number" min="1" value={newQuote.delivery_lead_time} onChange={e => setNewQuote(prev => ({ ...prev, delivery_lead_time: e.target.value }))} />
               </div>
               <div className="space-y-1.5">
-                <Label>Received Date</Label>
+                <Label>Received date</Label>
                 <Input type="date" value={newQuote.received_at} onChange={e => setNewQuote(prev => ({ ...prev, received_at: e.target.value }))} />
               </div>
             </div>
@@ -457,7 +457,7 @@ export function RFQDetail({ id }: { id: string }) {
                 <tr className="border-b bg-muted/50">
                   <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Item</th>
                   <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Qty</th>
-                  <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Unit Price</th>
+                  <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Unit price</th>
                   <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Lead time (days)</th>
                   <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Notes</th>
                   <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Total</th>
@@ -542,14 +542,14 @@ export function RFQDetail({ id }: { id: string }) {
                           <td className="px-3 py-2 text-sm text-right">
                             <Input key={`${q.id}-c-${q.commercial_score}`} className="h-8 w-20 ml-auto text-xs text-right" type="number" min="0" max="100" defaultValue={q.commercial_score ?? ""} onBlur={e => handleEvaluate(q.id, "commercial_score", e.target.value ? parseFloat(e.target.value) : null)} />
                           </td>
-                          <td className={`px-3 py-2 text-sm text-right font-bold ${isBestScored ? "text-emerald-600" : ""}`}>
+                          <td className={`px-3 py-2 text-sm text-right font-bold ${isBestScored ? "text-status-ontrack-fg" : ""}`}>
                             {q.combined_score != null ? q.combined_score : "—"}
                           </td>
                           <td className="px-3 py-2 text-sm text-right">
                             <Badge variant="outline" className={
-                              q.status === "awarded" ? "bg-emerald-500/10 text-emerald-600 border-emerald-200" :
-                              q.status === "evaluated" ? "bg-purple-500/10 text-purple-600 border-purple-200" :
-                              "bg-gray-500/10 text-gray-500 border-gray-200"
+                              q.status === "awarded" ? "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line" :
+                              q.status === "evaluated" ? "bg-trade-finishes/10 text-trade-finishes border-trade-finishes/30" :
+                              "bg-graphite-50/10 text-text-muted border-line-hairline"
                             }>
                               {q.status}
                             </Badge>

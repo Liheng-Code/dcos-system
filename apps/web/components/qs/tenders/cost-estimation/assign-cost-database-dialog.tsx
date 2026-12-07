@@ -5,6 +5,7 @@
 // toolbar (tender fixed, choose version).
 
 import { useEffect, useMemo, useState } from "react";
+import { nativeSelectClass } from "@/components/ui/native-select";
 import { Loader2, Lock, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useProject } from "@/components/dashboard/project-context";
@@ -29,7 +30,7 @@ import {
 } from "@/lib/qs/tender-cost-database";
 
 const fmt = (n: number) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const selectCls = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
+const selectCls = nativeSelectClass;
 const KEEP = "__keep__";
 
 export interface AssignCostDatabaseDialogProps {
@@ -216,7 +217,7 @@ function AssignCostDatabaseBody({
                   </option>
                 ))}
               </select>
-              {tenderLocked && <p className="flex items-center gap-1 text-xs text-amber-700"><Lock className="h-3 w-3" /> Pricing for this tender is locked.</p>}
+              {tenderLocked && <p className="flex items-center gap-1 text-xs text-status-atrisk-fg"><Lock className="h-3 w-3" /> Pricing for this tender is locked.</p>}
             </div>
           )}
           <div className="space-y-1">
@@ -237,7 +238,7 @@ function AssignCostDatabaseBody({
             <label className="text-xs font-medium">Level</label>
             <select value={level} onChange={(e) => setLevel(e.target.value)} className={selectCls}>
               <option value={KEEP}>Keep saved level</option>
-              <option value="All">All — Unallocated</option>
+              <option value="All">All — unallocated</option>
               {levels.map((l) => <option key={l.id} value={l.wbs_code}>{l.wbs_code} — {l.wbs_name}</option>)}
             </select>
           </div>
@@ -289,9 +290,9 @@ function AssignCostDatabaseBody({
                   <th className="px-2 py-2">Description</th>
                   <th className="px-2 py-2">Section</th>
                   <th className="px-2 py-2">Unit</th>
-                  <th className="px-2 py-2 text-right">Saved Rate</th>
+                  <th className="px-2 py-2 text-right">Saved rate</th>
                   <th className="w-24 px-2 py-2 text-right">Qty</th>
-                  <th className="px-2 py-2 text-right">New Rate</th>
+                  <th className="px-2 py-2 text-right">New rate</th>
                   <th className="px-2 py-2 text-right">Amount</th>
                 </tr>
               </thead>

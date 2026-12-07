@@ -185,11 +185,11 @@ export default function ResetPasswordPage() {
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="password">New Password</Label>
+          <Label htmlFor="password">New password</Label>
           <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="confirm">Confirm Password</Label>
+          <Label htmlFor="confirm">Confirm password</Label>
           <PasswordInput id="confirm" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} />
           {confirmPw.length > 0 && !passwordsMatch && (
             <p className="text-xs text-destructive">Passwords do not match</p>
@@ -201,7 +201,7 @@ export default function ResetPasswordPage() {
             return (
               <li
                 key={rule.key}
-                className={cn("flex items-center gap-1.5 text-xs", ok ? "text-emerald-600" : "text-muted-foreground")}
+                className={cn("flex items-center gap-1.5 text-xs", ok ? "text-status-ontrack-fg" : "text-muted-foreground")}
               >
                 {ok ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
                 {rule.label}

@@ -258,3 +258,81 @@ export function listWbsTasksByProjectId(projectId: string | number | boolean) {
     .eq("project_id", projectId)
     .order("end_date", { ascending: true, nullsFirst: false });
 }
+
+// ── My work (landing page) ────────────────────────────────────────────────────
+// Counts only (head requests). RLS decides which rows the user may see.
+
+const ACTIVE_TASK_EXCLUDED = "(closed,cancelled,completed,rejected)";
+
+// @table wbs_tasks
+export function countMyOverdueTasks(userId: string, today: string) {
+  return db()
+    .from("wbs_tasks")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", userId)
+    .not("status", "in", ACTIVE_TASK_EXCLUDED)
+    .lt("end_date", today)
+    .lt("progress", 100);
+}
+
+// @table wbs_tasks
+export function countMyTasksDueBetween(userId: string, from: string, to: string) {
+  return db()
+    .from("wbs_tasks")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", userId)
+    .not("status", "in", ACTIVE_TASK_EXCLUDED)
+    .gte("end_date", from)
+    .lte("end_date", to)
+    .lt("progress", 100);
+}
+
+// @table wbs_tasks
+export function countTasksAwaitingMyDecision(userId: string) {
+  return db()
+    .from("wbs_tasks")
+    .select("id", { count: "exact", head: true })
+    .or(`reviewer_id.eq.${userId},approver_id.eq.${userId}`)
+    .in("status", ["review", "submitted"]);
+}
+
+// @table role_permissions
+export function listApprovePermissionsForRoles(roleCodes: string[]) {
+  return db()
+    .from("role_permissions")
+    .select("module, action")
+    .in("role_code", roleCodes)
+    .eq("approve", true);
+}
+
+// @table procurement_prs
+export function countPrsAwaitingApproval() {
+  return db()
+    .from("procurement_prs")
+    .select("id", { count: "exact", head: true })
+    .in("approval_status", ["submitted", "under_budget_review"]);
+}
+
+// @table procurement_pos
+export function countPosAwaitingApproval() {
+  return db()
+    .from("procurement_pos")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "submitted");
+}
+
+// @table documents
+export function countDocumentsAwaitingReview() {
+  return db()
+    .from("documents")
+    .select("id", { count: "exact", head: true })
+    .in("status", ["submitted", "under_review"]);
+}
+
+// @table qs_progress_claims
+export function countClaimsAwaitingCertification() {
+  return db()
+    .from("qs_progress_claims")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "submitted");
+}

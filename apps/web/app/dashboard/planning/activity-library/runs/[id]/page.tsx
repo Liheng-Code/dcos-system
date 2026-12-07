@@ -13,7 +13,7 @@ export default function ActivityRunPage() {
   return (
     <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
       <PlanPageShell
-        title="Generation Run"
+        title="Generation run"
         description="Planner review of generated activities"
         icon={Sparkles}
         hideHeader

@@ -51,7 +51,7 @@ function isoFromToday(days: number): string {
 const SHOW_OPTIONS: { value: 1 | 2 | 3; label: string }[] = [
   { value: 1, label: "One tier (Bottom)" },
   { value: 2, label: "Two tiers (Middle, Bottom)" },
-  { value: 3, label: "Three tiers (Top, Middle, Bottom)" },
+  { value: 3, label: "Three tiers (top, middle, bottom)" },
 ];
 
 export function PlanTimescaleDialog({ projectId, config, onClose, onSaved }: Props) {
@@ -93,8 +93,8 @@ export function PlanTimescaleDialog({ projectId, config, onClose, onSaved }: Pro
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex w-full max-w-[640px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex w-full max-w-[640px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <CalendarRange className="h-4 w-4" />
           </div>
@@ -127,7 +127,7 @@ export function PlanTimescaleDialog({ projectId, config, onClose, onSaved }: Pro
                   className={cn(
                     "flex-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors",
                     tab === t
-                      ? "bg-background text-foreground shadow-sm"
+                      ? "bg-background text-foreground shadow-ds-1"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -142,7 +142,7 @@ export function PlanTimescaleDialog({ projectId, config, onClose, onSaved }: Pro
           {tab !== "nonworking" && (
             <div className="space-y-2">
               {!active.includes(tab) && (
-                <p className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800">
+                <p className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-2.5 py-1.5 text-[11px] text-status-atrisk-fg">
                   This tier is not shown yet — set <strong>Show</strong> below to{" "}
                   {tab === "top" ? "“Three tiers”" : "“Two tiers” or “Three tiers”"} to display it.
                 </p>

@@ -34,9 +34,9 @@ interface HealthGridProps {
 }
 
 const DONUT_COLORS: Record<string, string> = {
-  Completed: "#10b981",
-  Active: "#3b82f6",
-  "Not started": "#9ca3af",
+  Completed: "var(--status-complete-dot)",
+  Active: "var(--status-ontrack-dot)",
+  "Not started": "var(--status-draft-dot)",
 };
 
 export function HealthGrid({ projectId, scurveData, loading, metrics, costAnalytics, onRefresh }: HealthGridProps) {
@@ -74,7 +74,6 @@ export function HealthGrid({ projectId, scurveData, loading, metrics, costAnalyt
       <ChartCard
         title="S-Curve"
         description="Planned vs actual progress"
-        gradient="from-blue-500 to-indigo-600"
         loading={loading}
         empty={scurveData.length === 0}
         emptyText="No snapshots yet — capture the first one"
@@ -84,7 +83,7 @@ export function HealthGrid({ projectId, scurveData, loading, metrics, costAnalyt
               <span
                 className={cn(
                   "rounded px-1.5 py-0.5 text-[10px] font-medium",
-                  variance < 0 ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"
+                  variance < 0 ? "bg-status-blocked-bg text-status-blocked-fg" : "bg-status-ontrack-bg text-status-ontrack-fg"
                 )}
               >
                 {variance >= 0 ? "+" : ""}
@@ -103,29 +102,28 @@ export function HealthGrid({ projectId, scurveData, loading, metrics, costAnalyt
         <div className="h-52 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={scurveData} margin={{ top: 5, right: 5, bottom: 0, left: -20 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-1)" />
               <XAxis dataKey="date" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
               <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} domain={[0, 100]} />
               <Tooltip formatter={(value) => [`${value}%`]} />
-              <ReferenceLine y={100} stroke="#cbd5e1" strokeDasharray="4 4" />
+              <ReferenceLine y={100} stroke="var(--chart-1)" strokeDasharray="4 4" />
               <Line
                 type="monotone"
                 dataKey="Planned"
-                stroke="#94a3b8"
+                stroke="var(--chart-1)"
                 strokeWidth={2}
                 strokeDasharray="5 4"
                 dot={false}
               />
-              <Line type="monotone" dataKey="Actual" stroke="#2563eb" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="Actual" stroke="var(--chart-1)" strokeWidth={2} dot={false} />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
       </ChartCard>
 
       <ChartCard
-        title="Task Status"
+        title="Task status"
         description={`${metrics.total} tasks on this project`}
-        gradient="from-indigo-500 to-violet-600"
         loading={loading}
         empty={metrics.total === 0}
         emptyText="No tasks linked yet"
@@ -143,7 +141,7 @@ export function HealthGrid({ projectId, scurveData, loading, metrics, costAnalyt
                 strokeWidth={0}
               >
                 {donutData.map((entry) => (
-                  <Cell key={entry.name} fill={DONUT_COLORS[entry.name] ?? "#cbd5e1"} />
+                  <Cell key={entry.name} fill={DONUT_COLORS[entry.name] ?? "var(--chart-1)"} />
                 ))}
               </Pie>
               <Tooltip formatter={(value) => [`${value} tasks`]} />
@@ -165,9 +163,8 @@ export function HealthGrid({ projectId, scurveData, loading, metrics, costAnalyt
       </ChartCard>
 
       <ChartCard
-        title="EVM / Cost"
+        title="EVM / cost"
         description="Earned value health"
-        gradient="from-emerald-500 to-teal-600"
         loading={loading}
         empty={!costAnalytics || !evm}
         emptyText="Cost analytics unavailable"
@@ -189,7 +186,7 @@ export function HealthGrid({ projectId, scurveData, loading, metrics, costAnalyt
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted">
                 <div
-                  className={cn("h-full rounded-full", burn >= 95 ? "bg-red-500" : burn >= 70 ? "bg-amber-500" : "bg-emerald-500")}
+                  className={cn("h-full rounded-full", burn >= 95 ? "bg-status-blocked-dot" : burn >= 70 ? "bg-status-atrisk-dot" : "bg-status-ontrack-dot")}
                   style={{ width: `${Math.min(100, burn)}%` }}
                 />
               </div>
@@ -204,13 +201,13 @@ export function HealthGrid({ projectId, scurveData, loading, metrics, costAnalyt
 function tone(value: number | null | undefined, lowerIsBad = true) {
   if (value == null || !Number.isFinite(value)) return "text-muted-foreground";
   const bad = lowerIsBad ? value < 0.95 : value < 0;
-  return bad ? "text-red-600" : "text-foreground";
+  return bad ? "text-status-blocked-fg" : "text-foreground";
 }
 
 function MiniStat({ label, value, tone: t = "text-foreground" }: { label: string; value: string; tone?: string }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-3 shadow-sm">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+    <div className="rounded-lg border border-border bg-card p-3 shadow-ds-1">
+      <p className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">{label}</p>
       <p className={cn("mt-1 text-lg font-bold tabular-nums leading-none", t)}>{value}</p>
     </div>
   );

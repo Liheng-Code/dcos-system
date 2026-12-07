@@ -45,6 +45,8 @@ export interface ModuleHubCard {
   // Entry point used while a tender project is selected.
   precontractHref?: string;
   icon: LucideIcon;
+  /** Icon tile background class. DCOS Design System: modules are categories,
+   *  not status, so every module uses the neutral tile (bg-surface-sunken). */
   gradient: string;
   // Position on the module hub (it differs from the sidebar order).
   order: number;

@@ -25,9 +25,9 @@ interface NSSFRule {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  active: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  draft: "border-gray-200 bg-gray-50 text-gray-600",
-  archived: "border-slate-200 bg-slate-100 text-slate-500",
+  active: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  draft: "border-line-hairline bg-surface-page text-text-body",
+  archived: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -105,7 +105,7 @@ export default function NSSFConfigPage() {
               <th className="px-4 py-2.5 text-left font-medium">Contributor</th>
               <th className="px-4 py-2.5 text-right font-medium">Rate %</th>
               <th className="px-4 py-2.5 text-right font-medium">Max Wage Base (USD)</th>
-              <th className="px-4 py-2.5 text-center font-medium">Cap Applied</th>
+              <th className="px-4 py-2.5 text-center font-medium">Cap applied</th>
               <th className="px-4 py-2.5 text-left font-medium">Effective Date</th>
               <th className="px-4 py-2.5 text-center font-medium">Status</th>
             </tr>
@@ -184,7 +184,7 @@ export default function NSSFConfigPage() {
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h2 className="text-2xl font-bold tracking-tight">NSSF Configuration</h2>
+        <h2 className="text-2xl font-bold tracking-tight">NSSF configuration</h2>
         <p className="text-muted-foreground text-sm">Manage National Social Security Fund contribution rates</p>
       </div>
 
@@ -211,12 +211,12 @@ export default function NSSFConfigPage() {
             </Card>
           );
         })}
-        <Card className="border-blue-200 bg-blue-50/40">
+        <Card className="border-status-complete-line bg-surface-info-soft/40">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-blue-700">Total ER Contribution</CardTitle>
+            <CardTitle className="text-xs font-medium text-tone-info-fg">Total ER contribution</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-lg font-bold text-blue-700">
+            <p className="text-lg font-bold text-tone-info-fg">
               {activeRules.filter((r) => r.contributor === "employer").reduce((s, r) => s + r.rate_percent, 0).toFixed(2)}%
             </p>
             <p className="text-[11px] text-muted-foreground">of applicable wage</p>
@@ -224,7 +224,7 @@ export default function NSSFConfigPage() {
         </Card>
       </div>
 
-      <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <div className="flex items-start gap-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3 text-sm text-status-atrisk-fg">
         <Info className="h-4 w-4 shrink-0 mt-0.5" />
         Changing active rules does not affect locked payroll runs. Historical payrolls preserve a snapshot of the rules used at calculation time.
       </div>
@@ -233,34 +233,34 @@ export default function NSSFConfigPage() {
         <TabsList className="bg-muted/30 p-1 rounded-lg">
           <TabsTrigger value="pension">Pension</TabsTrigger>
           <TabsTrigger value="healthcare">Healthcare</TabsTrigger>
-          <TabsTrigger value="occupational_risk">Occupational Risk</TabsTrigger>
-          <TabsTrigger value="history">Rule History</TabsTrigger>
+          <TabsTrigger value="occupational_risk">Occupational risk</TabsTrigger>
+          <TabsTrigger value="history">Rule history</TabsTrigger>
         </TabsList>
 
         <TabsContent value="pension" className="mt-6">
           <Card>
-            <CardHeader><CardTitle className="text-sm font-semibold">Pension Contribution Rules</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-sm font-semibold">Pension contribution rules</CardTitle></CardHeader>
             <CardContent><RuleTable type="pension" /></CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="healthcare" className="mt-6">
           <Card>
-            <CardHeader><CardTitle className="text-sm font-semibold">Healthcare Contribution Rules</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-sm font-semibold">Healthcare contribution rules</CardTitle></CardHeader>
             <CardContent><RuleTable type="healthcare" /></CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="occupational_risk" className="mt-6">
           <Card>
-            <CardHeader><CardTitle className="text-sm font-semibold">Occupational Risk Contribution Rules</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-sm font-semibold">Occupational risk contribution rules</CardTitle></CardHeader>
             <CardContent><RuleTable type="occupational_risk" /></CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="history" className="mt-6">
           <Card>
-            <CardHeader><CardTitle className="text-sm font-semibold">All NSSF Rules</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-sm font-semibold">All NSSF rules</CardTitle></CardHeader>
             <CardContent className="p-0">
               <table className="w-full text-sm">
                 <thead>

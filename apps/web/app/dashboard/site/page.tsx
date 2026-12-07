@@ -8,12 +8,12 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 
 const MODULES = [
-  { href: "/dashboard/site/daily-reports",  label: "Daily Reports",  icon: FileText,        desc: "Site diary, weather, issues", color: "bg-blue-50 text-blue-600" },
-  { href: "/dashboard/site/manpower",       label: "Manpower",       icon: Users,           desc: "Labor tracking by trade",     color: "bg-green-50 text-green-600" },
-  { href: "/dashboard/site/equipment",      label: "Equipment",      icon: Wrench,          desc: "Heavy equipment register",    color: "bg-orange-50 text-orange-600" },
-  { href: "/dashboard/site/progress-photos", label: "Progress Photos", icon: Camera,        desc: "Photo documentation",         color: "bg-purple-50 text-purple-600" },
-  { href: "/dashboard/site/inspections",    label: "Inspections",    icon: ClipboardCheck,  desc: "Inspection requests & ITP",   color: "bg-indigo-50 text-indigo-600" },
-  { href: "/dashboard/site/ncrs",           label: "NCRs",           icon: AlertTriangle,   desc: "Non-conformance reports",     color: "bg-red-50 text-red-600" },
+  { href: "/dashboard/site/daily-reports",  label: "Daily reports",  icon: FileText,        desc: "Site diary, weather, issues", color: "bg-surface-info-soft text-text-link" },
+  { href: "/dashboard/site/manpower",       label: "Manpower",       icon: Users,           desc: "Labor tracking by trade",     color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+  { href: "/dashboard/site/equipment",      label: "Equipment",      icon: Wrench,          desc: "Heavy equipment register",    color: "bg-status-atrisk-bg text-status-atrisk-fg" },
+  { href: "/dashboard/site/progress-photos", label: "Progress Photos", icon: Camera,        desc: "Photo documentation",         color: "bg-trade-finishes/10 text-trade-finishes" },
+  { href: "/dashboard/site/inspections",    label: "Inspections",    icon: ClipboardCheck,  desc: "Inspection requests & ITP",   color: "bg-surface-info-soft text-text-link" },
+  { href: "/dashboard/site/ncrs",           label: "NCRs",           icon: AlertTriangle,   desc: "Non-conformance reports",     color: "bg-status-blocked-bg text-status-blocked-fg" },
 ];
 
 export default function SitePage() {
@@ -42,7 +42,7 @@ export default function SitePage() {
   }, []);
 
   return (
-    <SitePageShell title="Site Execution" description="Daily construction tracking and QA/QC" icon={HardHat}>
+    <SitePageShell title="Site execution" description="Daily construction tracking and QA/QC" icon={HardHat}>
       <div className="space-y-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {MODULES.map(m => (

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "DCOS Attendance",
+    name: "DCOS attendance",
     short_name: "DCOS Attendance",
     description: "Scan in and out at your site",
     start_url: "/dashboard/hr/attendance/checkin?source=pwa",

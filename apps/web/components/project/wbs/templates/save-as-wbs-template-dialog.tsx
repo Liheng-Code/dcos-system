@@ -98,7 +98,7 @@ export function SaveAsWbsTemplateDialog({ projectId, projectName, open, onOpenCh
               <label className="space-y-1 text-xs font-medium">
                 Default level template
                 <select value={levelTemplateId} onChange={(e) => setLevelTemplateId(e.target.value)} className={field}>
-                  <option value="">— None —</option>
+                  <option value="">— none —</option>
                   <TemplateOptions templates={levelTemplates} project={kind} label={(t) => `${t.template_name} (${t.items.length} levels)`} />
                 </select>
               </label>

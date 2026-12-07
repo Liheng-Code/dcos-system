@@ -174,16 +174,16 @@ export function BoqLibraryTab({
               key={g} type="button" title={GAP_HINT[g]} aria-pressed={gap === g} onClick={() => setGap(gap === g ? null : g)}
               className={cn("inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs",
                 gap === g ? "border-primary bg-primary text-primary-foreground"
-                  : n ? "border-amber-300 bg-amber-50 text-amber-800 hover:border-amber-500 dark:bg-amber-950/40 dark:text-amber-200"
+                  : n ? "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg hover:border-status-atrisk-dot"
                     : "border-border text-muted-foreground hover:border-primary hover:text-primary")}
             >
               {GAP_LABEL[g]}
-              {n !== undefined && <span className={cn("rounded-full px-1.5 tabular-nums", gap === g ? "bg-primary-foreground/20" : n ? "bg-amber-100 dark:bg-amber-900" : "bg-muted")}>{n}</span>}
+              {n !== undefined && <span className={cn("rounded-full px-1.5 tabular-nums", gap === g ? "bg-primary-foreground/20" : n ? "bg-status-atrisk-bg" : "bg-muted")}>{n}</span>}
             </button>
           );
         })}
         {gapCount && WORK_ITEM_GAPS.every((g) => gapCount[g] === 0) && (
-          <span className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-3 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+          <span className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-sm bg-status-ontrack-bg px-3 text-xs font-medium text-status-ontrack-fg">
             <CheckCircle2 className="h-3.5 w-3.5" /> Compliant
           </span>
         )}
@@ -270,7 +270,7 @@ function BoqTable({
                     </TableCell>
                     <TableCell>{w.unit}</TableCell>
                     <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">{w.sectionCode ?? "-"}</TableCell>
-                    <TableCell className={cn("whitespace-nowrap text-right tabular-nums", noRate && "text-amber-600")}>
+                    <TableCell className={cn("whitespace-nowrap text-right tabular-nums", noRate && "text-status-atrisk-fg")}>
                       {noRate ? "No rate" : rateText(w.rate)}
                       {!noRate && priceFlags(w).map((f) => (
                         <span key={f} title={PRICE_HINT[f]} className="ml-1.5 rounded bg-muted px-1 py-0.5 text-[10px] font-normal text-muted-foreground">{f === "estimate" ? "est." : "expired"}</span>
@@ -331,8 +331,8 @@ export function ResourceLibraryTab({ db, divisions, query, refreshKey }: { db: S
             Type
             <select className={`${SELECT_CLS} w-44`} value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
               <option value="all">All (M and E)</option>
-              <option value="labor">M - Manpower</option>
-              <option value="equipment">E - Equipment</option>
+              <option value="labor">M - manpower</option>
+              <option value="equipment">E - equipment</option>
             </select>
           </label>
           {loaded && !loaded.error && (

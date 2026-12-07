@@ -123,7 +123,7 @@ export function PlanCalendarExceptions({ calendarId, calendarName }: { calendarI
                   <tr key={r.id} className="border-b border-border/70 last:border-0">
                     <td className="px-4 py-2.5 font-medium tabular-nums">{r.exception_date?.slice(0, 10)}</td>
                     <td className="px-4 py-2.5">
-                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${r.is_working ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700" : "border-amber-500/20 bg-amber-500/10 text-amber-700"}`}>
+                      <span className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-xs font-medium ${r.is_working ? "border-status-ontrack-dot/20 bg-status-ontrack-dot/10 text-status-ontrack-fg" : "border-status-atrisk-dot/20 bg-status-atrisk-dot/10 text-status-atrisk-fg"}`}>
                         {r.is_working ? "Extra working day" : "Holiday"}
                       </span>
                     </td>

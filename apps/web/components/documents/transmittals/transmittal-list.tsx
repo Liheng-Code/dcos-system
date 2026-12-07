@@ -104,7 +104,7 @@ export function TransmittalListPage() {
         </p>
         <Button onClick={() => setShowCreate(true)} size="sm">
           <Plus className="mr-1.5 h-4 w-4" />
-          New Transmittal
+          New transmittal
         </Button>
       </div>
 
@@ -138,7 +138,7 @@ export function TransmittalListPage() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="rounded-lg border border-border bg-background py-1.5 px-2 text-xs appearance-none outline-hidden focus:border-primary"
         >
-          <option value="">All Status</option>
+          <option value="">All status</option>
           <option value="draft">Draft</option>
           <option value="sent">Sent</option>
         </select>
@@ -164,10 +164,10 @@ export function TransmittalListPage() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-sm font-medium">{t.transmittal_code}</span>
-                  <span className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${
+                  <span className={`inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${
                     t.status === "sent"
-                      ? "bg-emerald-500/10 text-emerald-600 border-emerald-200"
-                      : "bg-gray-500/10 text-gray-500 border-gray-200"
+                      ? "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line"
+                      : "bg-graphite-50/10 text-text-muted border-line-hairline"
                   }`}>
                     {t.status}
                   </span>

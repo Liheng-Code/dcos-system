@@ -290,7 +290,7 @@ export function RoleAssignmentsTab() {
                     <span className="font-mono text-xs">{a.role_code}</span>{" "}
                     <span>{roleByCode.get(a.role_code)?.name}</span>
                     {roleCannotApprove(a.role_code) && (
-                      <span className="ml-1.5 inline-flex items-center gap-1 text-xs text-amber-600" title="Configures only; cannot submit or approve">
+                      <span className="ml-1.5 inline-flex items-center gap-1 text-xs text-status-atrisk-fg" title="Configures only; cannot submit or approve">
                         <ShieldAlert className="h-3.5 w-3.5" />
                         no approve
                       </span>
@@ -341,7 +341,7 @@ export function RoleAssignmentsTab() {
             <div className="grid gap-1.5">
               <Label htmlFor="ra_user">Person</Label>
               <select id="ra_user" className={selectClass} value={form.user_id} onChange={(e) => setForm({ ...form, user_id: e.target.value })}>
-                <option value="">— Choose —</option>
+                <option value="">— choose —</option>
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.full_name ?? p.email} {p.email && p.full_name ? `(${p.email})` : ""}
@@ -352,7 +352,7 @@ export function RoleAssignmentsTab() {
             <div className="grid gap-1.5">
               <Label htmlFor="ra_role">Role</Label>
               <select id="ra_role" className={selectClass} value={form.role_code} onChange={(e) => setForm({ ...form, role_code: e.target.value })}>
-                <option value="">— Choose —</option>
+                <option value="">— choose —</option>
                 {roles
                   .filter((r) => r.type !== "external")
                   .map((r) => (
@@ -362,7 +362,7 @@ export function RoleAssignmentsTab() {
                   ))}
               </select>
               {roleCannotApprove(form.role_code) && (
-                <p className="text-xs text-amber-600">A System Administrator configures the system but can never submit or approve.</p>
+                <p className="text-xs text-status-atrisk-fg">A System Administrator configures the system but can never submit or approve.</p>
               )}
             </div>
             <div className="grid gap-1.5">
@@ -384,7 +384,7 @@ export function RoleAssignmentsTab() {
               <div className="grid gap-1.5">
                 <Label htmlFor="ra_dept">Department</Label>
                 <select id="ra_dept" className={selectClass} value={form.department_id} onChange={(e) => setForm({ ...form, department_id: e.target.value })}>
-                  <option value="">— Choose —</option>
+                  <option value="">— choose —</option>
                   {departments
                     .filter((d) => d.is_active)
                     .map((d) => (
@@ -399,7 +399,7 @@ export function RoleAssignmentsTab() {
               <div className="grid gap-1.5">
                 <Label htmlFor="ra_project">Project</Label>
                 <select id="ra_project" className={selectClass} value={form.project_id} onChange={(e) => setForm({ ...form, project_id: e.target.value })}>
-                  <option value="">— Choose —</option>
+                  <option value="">— choose —</option>
                   {projects.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.project_code} {p.project_name}

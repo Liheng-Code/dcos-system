@@ -9,7 +9,7 @@ export default function DocumentsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Employee Documents</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Employee documents</h2>
           <p className="text-muted-foreground">Manage documents and certifications</p>
         </div>
         <Button className="gap-2">
@@ -20,7 +20,7 @@ export default function DocumentsPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Documents</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total documents</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">—</p>
@@ -36,7 +36,7 @@ export default function DocumentsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Expiring Soon</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Expiring soon</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">—</p>
@@ -54,7 +54,7 @@ export default function DocumentsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Document Library</CardTitle>
+          <CardTitle>Document library</CardTitle>
           <CardDescription>Browse and manage employee documents and certifications</CardDescription>
         </CardHeader>
         <CardContent>

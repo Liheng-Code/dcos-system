@@ -89,7 +89,7 @@ export default function SubcontractorsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Subcontractor Management</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Subcontractor management</h1>
           <p className="text-sm text-muted-foreground">Manage subcontracts, sub-IPCs, and back charges</p>
         </div>
         <Button onClick={() => setShowForm(!showForm)} size="sm">
@@ -100,36 +100,36 @@ export default function SubcontractorsPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-info-soft text-text-link">
               <FileText className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">{items.length}</p>
-              <p className="text-xs text-muted-foreground">Total Subcontracts</p>
+              <p className="text-xs text-muted-foreground">Total subcontracts</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-ontrack-bg text-status-ontrack-fg">
               <DollarSign className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">
                 {items.reduce((s, i) => s + Number(i.contract_value), 0).toLocaleString()}
               </p>
-              <p className="text-xs text-muted-foreground">Total Contract Value</p>
+              <p className="text-xs text-muted-foreground">Total contract value</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-atrisk-bg text-status-atrisk-fg">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">{items.filter((i) => i.status === "active" || i.status === "awarded").length}</p>
-              <p className="text-xs text-muted-foreground">Active Contracts</p>
+              <p className="text-xs text-muted-foreground">Active contracts</p>
             </div>
           </CardContent>
         </Card>
@@ -153,22 +153,22 @@ export default function SubcontractorsPage() {
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Contract Type</label>
+                <label className="text-xs font-medium">Contract type</label>
                 <select value={form.contract_type} onChange={(e) => setForm({ ...form, contract_type: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary">
-                  <option value="lump_sum">Lump Sum</option>
+                  <option value="lump_sum">Lump sum</option>
                   <option value="remeasurement">Re-measurement</option>
-                  <option value="cost_plus">Cost Plus</option>
-                  <option value="schedule_of_rates">Schedule of Rates</option>
+                  <option value="cost_plus">Cost plus</option>
+                  <option value="schedule_of_rates">Schedule of rates</option>
                 </select>
               </div>
               <div className="col-span-2 space-y-1">
-                <label className="text-xs font-medium">Scope of Work</label>
+                <label className="text-xs font-medium">Scope of work</label>
                 <textarea value={form.scope_of_work} onChange={(e) => setForm({ ...form, scope_of_work: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Contract Value</label>
+                <label className="text-xs font-medium">Contract value</label>
                 <input type="number" value={form.contract_value} onChange={(e) => setForm({ ...form, contract_value: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
               </div>
@@ -178,12 +178,12 @@ export default function SubcontractorsPage() {
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Start Date</label>
+                <label className="text-xs font-medium">Start date</label>
                 <input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">End Date</label>
+                <label className="text-xs font-medium">End date</label>
                 <input type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
               </div>
@@ -209,9 +209,9 @@ export default function SubcontractorsPage() {
               <CardContent className="flex items-center gap-4 p-3">
                 <div className={cn(
                   "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                  s.status === "active" ? "bg-emerald-50 text-emerald-600" :
-                  s.status === "awarded" ? "bg-blue-50 text-blue-600" :
-                  s.status === "completed" ? "bg-gray-50 text-gray-600" : "bg-amber-50 text-amber-600"
+                  s.status === "active" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                  s.status === "awarded" ? "bg-surface-info-soft text-text-link" :
+                  s.status === "completed" ? "bg-surface-page text-text-body" : "bg-status-atrisk-bg text-status-atrisk-fg"
                 )}>{s.status.charAt(0).toUpperCase()}</div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold">{s.subcontract_no}</p>

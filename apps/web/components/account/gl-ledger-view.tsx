@@ -45,7 +45,7 @@ export function GlLedgerView() {
       <div className="rounded-lg border overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b bg-muted/20 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <tr className="border-b bg-muted/20 text-[10px] font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">
               <th className="text-left px-3 py-2">Entry</th>
               <th className="text-left px-3 py-2">Date</th>
               <th className="text-left px-3 py-2">Source</th>
@@ -70,7 +70,7 @@ export function GlLedgerView() {
                 </td>
                 <td className="px-3 py-1.5 text-right font-mono">{l.debit_amount > 0 ? `$${l.debit_amount.toFixed(2)}` : ""}</td>
                 <td className="px-3 py-1.5 text-right font-mono">{l.credit_amount > 0 ? `$${l.credit_amount.toFixed(2)}` : ""}</td>
-                <td className={`px-3 py-1.5 text-right font-mono ${l.net_amount >= 0 ? "text-green-600" : "text-red-600"}`}>
+                <td className={`px-3 py-1.5 text-right font-mono ${l.net_amount >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
                   ${l.net_amount.toFixed(2)}
                 </td>
                 <td className="px-3 py-1.5 text-muted-foreground truncate max-w-[200px]">{l.entry_description ?? l.line_description ?? "—"}</td>

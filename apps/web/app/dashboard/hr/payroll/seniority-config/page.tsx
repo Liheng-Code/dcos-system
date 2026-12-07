@@ -20,9 +20,9 @@ interface SeniorityRuleRow {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  active: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  draft: "border-gray-200 bg-gray-50 text-gray-600",
-  archived: "border-slate-200 bg-slate-100 text-slate-500",
+  active: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  draft: "border-line-hairline bg-surface-page text-text-body",
+  archived: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
 };
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -100,11 +100,11 @@ export default function SeniorityConfigPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Seniority Payment Configuration</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Seniority payment configuration</h2>
           <p className="text-muted-foreground text-sm">Cambodia twice-yearly seniority payment (Prakas 443: 7.5 days of wages every June and December)</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={addRule} variant="outline" size="sm" className="gap-1"><Plus className="h-4 w-4" /> New Rule</Button>
+          <Button onClick={addRule} variant="outline" size="sm" className="gap-1"><Plus className="h-4 w-4" /> New rule</Button>
           <Button onClick={saveRules} disabled={saving} size="sm" className="gap-1">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
           </Button>
@@ -112,14 +112,14 @@ export default function SeniorityConfigPage() {
       </div>
 
       {active && (
-        <Card className="border-violet-200 bg-violet-50/30">
+        <Card className="border-trade-finishes/30 bg-trade-finishes/10">
           <CardContent className="py-4 flex items-center gap-3">
-            <Award className="h-8 w-8 text-violet-600 shrink-0" />
+            <Award className="h-8 w-8 text-trade-finishes shrink-0" />
             <div className="text-sm">
-              <p className="font-semibold text-violet-800">
+              <p className="font-semibold text-trade-finishes">
                 Active rule: {active.days_per_payment} days of wages, paid in {active.payment_months.map((m) => MONTH_NAMES[m - 1]).join(" & ")}
               </p>
-              <p className="text-xs text-violet-700">
+              <p className="text-xs text-trade-finishes">
                 Employees with at least {active.min_service_months} month{active.min_service_months > 1 ? "s" : ""} of service qualify.
                 Seniority payments are exempt from Tax on Salary.
               </p>
@@ -137,8 +137,8 @@ export default function SeniorityConfigPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b bg-muted/30 text-xs text-muted-foreground">
-                  <th className="px-4 py-2.5 text-right font-medium">Days / Payment</th>
-                  <th className="px-4 py-2.5 text-left font-medium">Payment Months</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Days / payment</th>
+                  <th className="px-4 py-2.5 text-left font-medium">Payment months</th>
                   <th className="px-4 py-2.5 text-right font-medium">Min Service (months)</th>
                   <th className="px-4 py-2.5 text-left font-medium">Effective Date</th>
                   <th className="px-4 py-2.5 text-center font-medium">Status</th>
@@ -169,7 +169,7 @@ export default function SeniorityConfigPage() {
                               onClick={() => toggleMonth(idx, month)}
                               className={cn(
                                 "rounded-full px-2 py-0.5 text-xs font-medium border transition-colors",
-                                on ? "border-violet-300 bg-violet-100 text-violet-700" : "border-border bg-muted/30 text-muted-foreground hover:bg-muted",
+                                on ? "border-trade-finishes/30 bg-trade-finishes/10 text-trade-finishes" : "border-border bg-muted/30 text-muted-foreground hover:bg-muted",
                               )}
                             >
                               {name}

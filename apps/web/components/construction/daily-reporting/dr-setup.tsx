@@ -61,7 +61,7 @@ function PersonPicker({ onPick, label }: { onPick: (p: ProfileOption) => void; l
     <div className="relative">
       <input className={inputClass} placeholder={label} value={term} onChange={(e) => setTerm(e.target.value)} />
       {options.length > 0 ? (
-        <ul className="absolute z-10 mt-1 w-full rounded-md border border-border bg-popover shadow-md">
+        <ul className="absolute z-10 mt-1 w-full rounded-md border border-border bg-popover shadow-ds-2">
           {options.map((o) => (
             <li key={o.id}>
               <button
@@ -351,7 +351,7 @@ export function DrSetup({ projectId, capabilities }: { projectId: string; capabi
                   </div>
                 </div>
                 {selected.status === "Active" && selected.id && activeReporters === 0 ? (
-                  <p className="mt-3 text-sm text-amber-700">This unit is Active but has no reporter. Nobody can submit its report.</p>
+                  <p className="mt-3 text-sm text-status-atrisk-fg">This unit is Active but has no reporter. Nobody can submit its report.</p>
                 ) : null}
               </SectionCard>
 

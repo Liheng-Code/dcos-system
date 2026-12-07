@@ -104,11 +104,11 @@ export function ArInvoiceForm({ invoice: raw, onSaved, onCancel }: { invoice: Ar
             </div>
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-1.5">
-                <Label>Invoice Date</Label>
+                <Label>Invoice date</Label>
                 <Input type="date" value={invoiceDate} onChange={e => setInvoiceDate(e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <Label>Due Date</Label>
+                <Label>Due date</Label>
                 <Input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} />
               </div>
               <div className="space-y-1.5">

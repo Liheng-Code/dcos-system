@@ -193,7 +193,7 @@ export default function NewEmployeePage() {
         </Button>
         <div className="flex flex-1 items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">New Employee</h2>
+            <h2 className="text-2xl font-bold tracking-tight">New employee</h2>
             <p className="text-sm text-muted-foreground">Create an employee account and profile</p>
           </div>
           <Button type="submit" disabled={saving} className="gap-2">
@@ -208,11 +208,11 @@ export default function NewEmployeePage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <User className="h-4 w-4 text-muted-foreground" />
-            Account Setup
+            Account setup
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
-          <Field label="Full Name *">
+          <Field label="Full name *">
             <Input
               value={form.full_name}
               onChange={(e) => set("full_name", e.target.value)}
@@ -220,7 +220,7 @@ export default function NewEmployeePage() {
               required
             />
           </Field>
-          <Field label="Email Address *">
+          <Field label="Email address *">
             <Input
               type="email"
               value={form.email}
@@ -267,7 +267,7 @@ export default function NewEmployeePage() {
                 ].map((ok, i) => (
                   <div
                     key={i}
-                    className={`h-1 flex-1 rounded-full transition-colors ${ok ? "bg-emerald-400" : "bg-muted"}`}
+                    className={`h-1 flex-1 rounded-full transition-colors ${ok ? "bg-status-ontrack-dot" : "bg-muted"}`}
                   />
                 ))}
               </div>
@@ -284,7 +284,7 @@ export default function NewEmployeePage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <User className="h-4 w-4 text-muted-foreground" />
-            Personal Information
+            Personal information
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
@@ -294,7 +294,7 @@ export default function NewEmployeePage() {
               <option value="female">Female</option>
             </NativeSelect>
           </Field>
-          <Field label="Date of Birth">
+          <Field label="Date of birth">
             <Input type="date" value={form.date_of_birth} onChange={(e) => set("date_of_birth", e.target.value)} />
           </Field>
           <Field label="Nationality">
@@ -304,7 +304,7 @@ export default function NewEmployeePage() {
             <Input type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="e.g. +855 12 345 678" />
           </Field>
           <div className="md:col-span-2">
-          <Field label="Current Address">
+          <Field label="Current address">
             <Input value={form.current_address} onChange={(e) => set("current_address", e.target.value)} placeholder="e.g. #123, Street 456, Phnom Penh" />
           </Field>
           </div>
@@ -316,14 +316,14 @@ export default function NewEmployeePage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <Briefcase className="h-4 w-4 text-muted-foreground" />
-            Employment Information
+            Employment information
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <Field label="Department *">
             <Input value={form.department} onChange={(e) => set("department", e.target.value)} placeholder="e.g. Engineering" required />
           </Field>
-          <Field label="Job Title / Position *">
+          <Field label="Job title / position *">
             <NativeSelect value={form.job_title} onChange={(v) => set("job_title", v)} placeholder="Select position">
               {STANDARD_POSITION_GROUPS.map(({ group, positions }) => (
                 <optgroup key={group} label={group}>
@@ -336,35 +336,35 @@ export default function NewEmployeePage() {
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Line Manager">
+          <Field label="Line manager">
             <NativeSelect value={form.report_to} onChange={(v) => set("report_to", v)} placeholder="—">
               {allEmployees.map((emp) => (
                 <option key={emp.id} value={emp.id}>{emp.full_name}</option>
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Employment Type *">
+          <Field label="Employment type *">
             <NativeSelect value={form.employment_type} onChange={(v) => set("employment_type", v)} placeholder="—">
               {["permanent", "contract", "temporary", "intern"].map((t) => (
                 <option key={t} value={t}>{labelize(t)}</option>
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Work Location">
+          <Field label="Work location">
             <NativeSelect value={form.work_location} onChange={(v) => set("work_location", v)} placeholder="—">
               {["office", "site", "hybrid"].map((l) => <option key={l} value={l}>{labelize(l)}</option>)}
             </NativeSelect>
           </Field>
-          <Field label="Join Date">
+          <Field label="Join date">
             <Input type="date" value={form.join_date} onChange={(e) => set("join_date", e.target.value)} />
             <p className="mt-1 text-xs text-muted-foreground">Employee ID will be auto-generated after saving</p>
           </Field>
-          <Field label="Probation Status">
+          <Field label="Probation status">
             <NativeSelect value={form.probation_status} onChange={(v) => set("probation_status", v)}>
               {["not_applicable", "active", "completed", "extended", "failed"].map((s) => <option key={s} value={s}>{labelize(s)}</option>)}
             </NativeSelect>
           </Field>
-          <Field label="Probation End Date">
+          <Field label="Probation end date">
             <Input type="date" value={form.probation_end_date} onChange={(e) => set("probation_end_date", e.target.value)} />
           </Field>
           <Field label="Status">

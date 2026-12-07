@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { nativeSelectClass } from "@/components/ui/native-select";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -41,7 +42,7 @@ interface SubcontractorOption {
   supplier_code: string | null;
 }
 
-const SELECT_CLASS = "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm";
+const SELECT_CLASS = nativeSelectClass;
 const TEXTAREA_CLASS =
   "w-full min-h-16 rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
@@ -166,7 +167,7 @@ export function DwlSubconRateFormDialog({ open, onOpenChange, tenantId, userId, 
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Add Trade Rate</DialogTitle>
+            <DialogTitle>Add trade rate</DialogTitle>
             <DialogDescription>
               Record a commercial rate for a subcontractor trade item. Re-adding the same item with a new
               Effective Date appends a new rate to its history rather than overwriting the previous one.
@@ -179,14 +180,14 @@ export function DwlSubconRateFormDialog({ open, onOpenChange, tenantId, userId, 
                 <Label htmlFor="supplier_id">Subcontractor *</Label>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-trade-finishes hover:underline"
                   onClick={() => setShowNewSubcontractor(true)}
                 >
                   <Plus className="h-3 w-3" /> New Subcontractor
                 </button>
               </div>
               <select id="supplier_id" {...register("supplier_id")} className={SELECT_CLASS}>
-                <option value="">— Select —</option>
+                <option value="">— select —</option>
                 {subcontractors.map((s) => (
                   <option key={s.id} value={s.id}>{s.supplier_code ? `${s.supplier_code} — ` : ""}{s.name}</option>
                 ))}
@@ -204,7 +205,7 @@ export function DwlSubconRateFormDialog({ open, onOpenChange, tenantId, userId, 
                 {errors.trade && <p className="text-xs text-destructive">{errors.trade.message}</p>}
               </div>
               <div className="space-y-1">
-                <Label htmlFor="rate_type">Rate Type *</Label>
+                <Label htmlFor="rate_type">Rate type *</Label>
                 <select id="rate_type" {...register("rate_type")} className={SELECT_CLASS}>
                   {DWL_RATE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -212,7 +213,7 @@ export function DwlSubconRateFormDialog({ open, onOpenChange, tenantId, userId, 
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="item_description">Item Description *</Label>
+              <Label htmlFor="item_description">Item description *</Label>
               <textarea
                 id="item_description"
                 className={TEXTAREA_CLASS}
@@ -230,7 +231,7 @@ export function DwlSubconRateFormDialog({ open, onOpenChange, tenantId, userId, 
                 </select>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="rate">Commercial Rate *</Label>
+                <Label htmlFor="rate">Commercial rate *</Label>
                 <Input id="rate" type="number" min="0" step="0.01" placeholder="10.00" {...register("rate")} />
                 {errors.rate && <p className="text-xs text-destructive">{errors.rate.message}</p>}
               </div>
@@ -241,7 +242,7 @@ export function DwlSubconRateFormDialog({ open, onOpenChange, tenantId, userId, 
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="effective_date">Effective Date *</Label>
+              <Label htmlFor="effective_date">Effective date *</Label>
               <Input id="effective_date" type="date" {...register("effective_date")} />
               {errors.effective_date && <p className="text-xs text-destructive">{errors.effective_date.message}</p>}
             </div>

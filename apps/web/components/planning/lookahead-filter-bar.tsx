@@ -76,7 +76,7 @@ function MultiSelect({
                   <Checkbox checked={checked} onCheckedChange={() => toggle(o.value)} />
                   <span className="min-w-0 flex-1 truncate">{o.label}</span>
                   {o.hint && (
-                    <span className="shrink-0 text-[10px] uppercase tracking-wide text-muted-foreground">{o.hint}</span>
+                    <span className="shrink-0 text-[10px] font-mono uppercase tracking-[0.09em] text-muted-foreground">{o.hint}</span>
                   )}
                   {o.count !== undefined && (
                     <span className="shrink-0 tabular-nums text-muted-foreground">{o.count}</span>
@@ -118,8 +118,8 @@ export interface LookaheadFilterBarProps {
 export function LookaheadFilterBar(p: LookaheadFilterBarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 print:hidden">
-      <MultiSelect label="Trade / Discipline" options={p.disciplineOptions} selected={p.disciplines} onChange={p.onDisciplines} searchable />
-      <MultiSelect label="Zone / Location" options={p.zoneOptions} selected={p.zones} onChange={p.onZones} searchable />
+      <MultiSelect label="Trade / discipline" options={p.disciplineOptions} selected={p.disciplines} onChange={p.onDisciplines} searchable />
+      <MultiSelect label="Zone / location" options={p.zoneOptions} selected={p.zones} onChange={p.onZones} searchable />
       <MultiSelect label="Status" options={p.statusOptions} selected={p.statuses} onChange={p.onStatuses} />
       {p.hasActive && (
         <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={p.onClear}>

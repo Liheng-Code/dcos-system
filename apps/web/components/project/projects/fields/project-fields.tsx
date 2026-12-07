@@ -92,7 +92,7 @@ export function ClientField({ id, value, onChange, role = "client" }: {
       {creating && (
         <>
           <div className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs" onClick={() => setCreating(false)} />
-          <div className="fixed inset-y-0 right-0 z-[60] flex h-full w-full max-w-xl flex-col border-l border-border bg-background shadow-2xl animate-in slide-in-from-right duration-200">
+          <div className="fixed inset-y-0 right-0 z-[60] flex h-full w-full max-w-xl flex-col border-l border-border bg-background shadow-ds-overlay animate-in slide-in-from-right duration-200">
             <StakeholderEditSheet stakeholder={null} defaultCategory="external" defaultType={role === "client" ? "CLI" : "CON"} onClose={() => setCreating(false)} onSave={handleCreated} />
           </div>
         </>

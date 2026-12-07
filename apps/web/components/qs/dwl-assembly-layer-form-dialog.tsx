@@ -192,7 +192,7 @@ export function DwlAssemblyLayerFormDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="layer_name">Layer Name *</Label>
+              <Label htmlFor="layer_name">Layer name *</Label>
               <Input id="layer_name" placeholder="e.g. Joint" {...register("layer_name")} />
               {errors.layer_name && <p className="text-xs text-destructive">{errors.layer_name.message}</p>}
             </div>
@@ -227,7 +227,7 @@ export function DwlAssemblyLayerFormDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Linked BOQ Materials</Label>
+            <Label>Linked BOQ materials</Label>
             <p className="text-[11px] text-muted-foreground">Only this assembly&apos;s own Bill of Quantities materials can be linked.</p>
             {materials.length === 0 ? (
               <p className="text-xs text-muted-foreground">No BOQ materials on this assembly yet.</p>
@@ -246,7 +246,7 @@ export function DwlAssemblyLayerFormDialog({
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label>Technical Specifications</Label>
+              <Label>Technical specifications</Label>
               <Button type="button" variant="outline" size="sm" onClick={() => setSpecRows((prev) => [...prev, { label: "", value: "" }])}>
                 <Plus className="h-3 w-3" /> Add line
               </Button>
@@ -284,7 +284,7 @@ export function DwlAssemblyLayerFormDialog({
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="sort_order">Sort Order</Label>
+            <Label htmlFor="sort_order">Sort order</Label>
             <Input id="sort_order" inputMode="numeric" className="max-w-24" {...register("sort_order")} />
             {errors.sort_order && <p className="text-xs text-destructive">{errors.sort_order.message}</p>}
           </div>

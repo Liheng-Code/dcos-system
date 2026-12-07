@@ -123,8 +123,8 @@ function GanttTaskRowView({
       style={{ height: ROW_HEIGHT, paddingLeft: 12 + (depth + 1) * 16 }}
     >
       <div className="flex items-center gap-1.5 shrink-0">
-        {task.is_milestone && <Flag className="h-3 w-3 text-amber-500" />}
-        {task.constraint_type && !task.is_milestone && <GitBranch className="h-3 w-3 text-blue-400" />}
+        {task.is_milestone && <Flag className="h-3 w-3 text-status-atrisk-fg" />}
+        {task.constraint_type && !task.is_milestone && <GitBranch className="h-3 w-3 text-text-link" />}
         {!task.is_milestone && !task.constraint_type && (
           <span className={cn("h-2 w-2 shrink-0 rounded-full", getDelayBarColor(task))} />
         )}
@@ -148,11 +148,11 @@ function GanttTaskRowView({
         variant="outline"
         className={cn(
           "text-[9px] h-4 px-1 shrink-0",
-          task.status === "completed" && "text-green-600 border-green-200 bg-green-50",
-          task.status === "in_progress" && "text-blue-600 border-blue-200 bg-blue-50",
-          task.status === "on_hold" && "text-amber-600 border-amber-200 bg-amber-50",
-          task.status === "cancelled" && "text-slate-400 border-slate-200 bg-slate-50",
-          task.status === "closed" && "text-slate-500 border-slate-200 bg-slate-50",
+          task.status === "completed" && "text-status-ontrack-fg border-status-ontrack-line bg-status-ontrack-bg",
+          task.status === "in_progress" && "text-text-link border-status-complete-line bg-surface-info-soft",
+          task.status === "on_hold" && "text-status-atrisk-fg border-status-atrisk-line bg-status-atrisk-bg",
+          task.status === "cancelled" && "text-text-faint border-line-hairline bg-surface-page",
+          task.status === "closed" && "text-text-muted border-line-hairline bg-surface-page",
         )}
       >
         {getStatusLabel(task.status)}
@@ -161,7 +161,7 @@ function GanttTaskRowView({
       <div className="hidden items-center gap-1.5 shrink-0 w-20 sm:flex">
         <div className="h-1.5 flex-1 rounded-full bg-muted overflow-hidden">
           <div
-            className={cn("h-full rounded-full transition-all", task.progress >= 100 ? "bg-green-500" : "bg-primary")}
+            className={cn("h-full rounded-full transition-all", task.progress >= 100 ? "bg-status-ontrack-dot" : "bg-primary")}
             style={{ width: `${task.progress}%` }}
           />
         </div>

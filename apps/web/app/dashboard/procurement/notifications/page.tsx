@@ -22,7 +22,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Procurement Notifications</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Procurement notifications</h1>
       <ProcurementNotifications />
     </div>
   );

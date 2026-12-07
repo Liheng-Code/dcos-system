@@ -24,31 +24,31 @@ interface WbsExecutionViewProps {
 }
 
 function statusClass(status: string) {
-  if (status === "on_track" || status === "open") return "bg-emerald-50 text-emerald-700 border-emerald-200";
-  if (status === "delayed" || status === "blocked") return "bg-red-50 text-red-700 border-red-200";
-  if (status === "risk" || status === "review") return "bg-amber-50 text-amber-700 border-amber-200";
-  if (status === "in_progress") return "bg-blue-50 text-blue-700 border-blue-200";
-  if (status === "paused") return "bg-orange-50 text-orange-700 border-orange-200";
-  if (status === "submitted") return "bg-purple-50 text-purple-700 border-purple-200";
-  if (status === "cancelled") return "bg-slate-100 text-slate-500 border-slate-300 line-through";
-  if (status === "closed" || status === "approved") return "bg-slate-100 text-slate-600 border-slate-200";
-  if (status === "rejected") return "bg-rose-50 text-rose-700 border-rose-200";
-  return "bg-slate-50 text-slate-600 border-slate-200";
+  if (status === "on_track" || status === "open") return "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line";
+  if (status === "delayed" || status === "blocked") return "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line";
+  if (status === "risk" || status === "review") return "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line";
+  if (status === "in_progress") return "bg-surface-info-soft text-tone-info-fg border-status-complete-line";
+  if (status === "paused") return "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line";
+  if (status === "submitted") return "bg-trade-finishes/10 text-trade-finishes border-trade-finishes/30";
+  if (status === "cancelled") return "bg-surface-sunken text-text-muted border-line-strong line-through";
+  if (status === "closed" || status === "approved") return "bg-surface-sunken text-text-body border-line-hairline";
+  if (status === "rejected") return "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line";
+  return "bg-surface-page text-text-body border-line-hairline";
 }
 
 function delayClass(delay: string) {
-  if (delay === "on_track") return "bg-emerald-50 text-emerald-700 border-emerald-200";
-  if (delay === "risk") return "bg-amber-50 text-amber-700 border-amber-200";
-  if (delay === "delayed") return "bg-red-50 text-red-700 border-red-200";
-  if (delay === "blocked") return "bg-rose-50 text-rose-700 border-rose-200";
-  return "bg-slate-50 text-slate-600 border-slate-200";
+  if (delay === "on_track") return "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line";
+  if (delay === "risk") return "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line";
+  if (delay === "delayed") return "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line";
+  if (delay === "blocked") return "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line";
+  return "bg-surface-page text-text-body border-line-hairline";
 }
 
 function priorityClass(priority: string) {
-  if (priority === "critical") return "bg-red-50 text-red-700 border-red-200";
-  if (priority === "high") return "bg-amber-50 text-amber-700 border-amber-200";
-  if (priority === "medium") return "bg-blue-50 text-blue-700 border-blue-200";
-  return "bg-slate-50 text-slate-600 border-slate-200";
+  if (priority === "critical") return "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line";
+  if (priority === "high") return "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line";
+  if (priority === "medium") return "bg-surface-info-soft text-tone-info-fg border-status-complete-line";
+  return "bg-surface-page text-text-body border-line-hairline";
 }
 
 function nextCopyCode(baseCode: string, existingCodes: Set<string>) {
@@ -115,7 +115,7 @@ function QuickProgressEditor({ task, onRefresh }: { task: WbsTaskRecord; onRefre
       title={isLocked ? "Approved tasks are locked" : "Type progress and press Enter to save"}
     >
       {saving ? (
-        <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-400" />
+        <Loader2 className="h-3.5 w-3.5 animate-spin text-text-faint" />
       ) : (
         <>
           <input
@@ -134,9 +134,9 @@ function QuickProgressEditor({ task, onRefresh }: { task: WbsTaskRecord; onRefre
                 (e.target as HTMLInputElement).blur();
               }
             }}
-            className="w-14 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-center text-[11px] font-medium tabular-nums outline-none focus:border-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-14 rounded-md border border-line-hairline bg-surface-card px-1.5 py-0.5 text-center text-[11px] font-medium tabular-nums outline-none focus:border-graphite-90 disabled:cursor-not-allowed disabled:opacity-50"
           />
-          <span className="text-[10px] text-slate-400">%</span>
+          <span className="text-[10px] text-text-faint">%</span>
         </>
       )}
     </div>
@@ -188,7 +188,7 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
 
   if (tasks.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+      <div className="flex flex-col items-center justify-center py-16 text-text-faint">
         <p className="text-xs">No tasks for this node</p>
       </div>
     );
@@ -204,21 +204,21 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
           { label: "Need QA", count: tasks.filter((t) => t.qa_status === "pending" || t.qa_status === "submitted").length },
           { label: "At Risk", count: tasks.filter((t) => t.status !== "closed" && t.status !== "cancelled" && t.delay_status === "delayed").length },
         ].map((item) => (
-          <div key={item.label} className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-            <div className="text-[10px] text-slate-500">{item.label}</div>
+          <div key={item.label} className="rounded-xl border border-line-hairline bg-surface-page p-2.5">
+            <div className="text-[10px] text-text-muted">{item.label}</div>
             <div className="mt-0.5 text-lg font-bold">{item.count}</div>
           </div>
         ))}
       </div>
 
-      <div className="overflow-auto rounded-xl border border-slate-200">
+      <div className="overflow-auto rounded-xl border border-line-hairline">
         <table className="w-full min-w-[1050px] text-left text-xs">
-          <thead className="bg-slate-50">
-            <tr className="border-b text-[10px] uppercase text-slate-500">
+          <thead className="bg-surface-page">
+            <tr className="border-b text-[10px] uppercase text-text-muted">
               <th className="py-2.5 pl-3 pr-2 font-medium">Task</th>
               <th className="py-2.5 px-2 font-medium">Status</th>
-              <th className="py-2.5 px-2 font-medium">Receiver Task</th>
-              <th className="py-2.5 px-2 font-medium">Assignee Task</th>
+              <th className="py-2.5 px-2 font-medium">Receiver task</th>
+              <th className="py-2.5 px-2 font-medium">Assignee task</th>
               <th className="py-2.5 px-2 font-medium">Progress</th>
               <th className="py-2.5 px-2 font-medium">Schedule</th>
               <th className="py-2.5 px-2 font-medium">Delay</th>
@@ -234,7 +234,7 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
               <tr
                 key={task.id}
                 className={cn(
-                  "border-b border-slate-100 hover:bg-slate-50 cursor-pointer transition-colors",
+                  "border-b border-line-hairline hover:bg-surface-hover cursor-pointer transition-colors",
                   task.status === "cancelled" && "opacity-50",
                 )}
                 onClick={() => onEdit(task)}
@@ -243,12 +243,12 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
                   <div className="flex items-center gap-1.5">
                     <div className={cn("font-medium text-xs", task.status === "cancelled" && "line-through")}>{task.task_name}</div>
                     {unreadTaskIds.has(task.id) && (
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-red-600">
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-status-blocked-dot">
                         <Bell className="h-2.5 w-2.5 text-white" />
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] text-slate-500">{task.task_code} · {task.discipline ?? "—"} · {task.wbs_node_id.slice(0, 8)}</div>
+                  <div className="text-[10px] text-text-muted">{task.task_code} · {task.discipline ?? "—"} · {task.wbs_node_id.slice(0, 8)}</div>
                 </td>
                 <td className="px-2">
                   <span className={cn("rounded-full border px-2 py-0.5 text-[10px] whitespace-nowrap", statusClass(task.status))}>
@@ -257,13 +257,13 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
                 </td>
                 <td className="px-2">
                   <div className="flex items-center gap-1.5">
-                    <Users className="h-3 w-3 text-slate-400" />
+                    <Users className="h-3 w-3 text-text-faint" />
                     <span className="text-[10px]">{task.owner_name ?? "—"}</span>
                   </div>
                 </td>
                 <td className="px-2">
                   <div className="flex items-center gap-1.5">
-                    <UserCheck className="h-3 w-3 text-slate-400" />
+                    <UserCheck className="h-3 w-3 text-text-faint" />
                     <span className="text-[10px]">{taskAssignerNames[task.id] ?? "—"}</span>
                   </div>
                 </td>
@@ -276,7 +276,7 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
                     const v = differenceInDays(new Date(task.end_date), new Date(task.baseline_finish_date));
                     if (v === 0) return null;
                     return (
-                      <div className={`text-[9px] font-medium mt-0.5 ${v > 0 ? "text-red-500" : "text-emerald-600"}`}>
+                      <div className={`text-[9px] font-medium mt-0.5 ${v > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg"}`}>
                         {v > 0 ? `+${v}d` : `${v}d`} vs baseline
                       </div>
                     );
@@ -305,10 +305,10 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
                       <div className="flex items-center gap-1.5">
                         <span className={cn(
                           "rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase shrink-0",
-                          type === "fs" ? "bg-blue-50 text-blue-700 border-blue-200" :
-                          type === "ss" ? "bg-purple-50 text-purple-700 border-purple-200" :
-                          type === "ff" ? "bg-amber-50 text-amber-700 border-amber-200" :
-                          "bg-slate-50 text-slate-600 border-slate-200"
+                          type === "fs" ? "bg-surface-info-soft text-tone-info-fg border-status-complete-line" :
+                          type === "ss" ? "bg-trade-finishes/10 text-trade-finishes border-trade-finishes/30" :
+                          type === "ff" ? "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line" :
+                          "bg-surface-page text-text-body border-line-hairline"
                         )}>
                           {type.toUpperCase()}
                         </span>
@@ -316,18 +316,18 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
                           {codeById.get(ids[0]) ?? "—"}
                         </span>
                         {ids.length > 1 ? (
-                          <span className="text-[9px] text-slate-400 shrink-0">+{ids.length - 1}</span>
+                          <span className="text-[9px] text-text-faint shrink-0">+{ids.length - 1}</span>
                         ) : lag !== 0 ? (
-                          <span className="text-[9px] text-slate-400 shrink-0">{lag > 0 ? `+${lag}d` : `${lag}d`}</span>
+                          <span className="text-[9px] text-text-faint shrink-0">{lag > 0 ? `+${lag}d` : `${lag}d`}</span>
                         ) : null}
                       </div>
                     );
                   })() : (
-                    <span className="text-[10px] text-slate-400">—</span>
+                    <span className="text-[10px] text-text-faint">—</span>
                   )}
                 </td>
                 <td className="px-2">
-                  <div className="flex gap-2 text-[10px] text-slate-600">
+                  <div className="flex gap-2 text-[10px] text-text-body">
                     <span className="flex items-center gap-0.5"><FileText className="h-3 w-3" />{task.docs_count}</span>
                     <span className="flex items-center gap-0.5"><Camera className="h-3 w-3" />{task.photos_count}</span>
                   </div>
@@ -346,7 +346,7 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       onClick={(e) => e.stopPropagation()}
-                      className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                      className="p-1 rounded text-text-faint hover:text-text-body hover:bg-surface-active transition-colors cursor-pointer"
                       aria-label={`Actions for ${task.task_name}`}
                     >
                       <MoreHorizontal className="h-3.5 w-3.5" />
@@ -363,7 +363,7 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
                           e.stopPropagation();
                           if (confirm(`Delete task "${task.task_name}"?`)) onDelete(task);
                         }}
-                        className="text-red-600 focus:text-red-600 focus:bg-red-50"
+                        className="text-status-blocked-fg focus:text-status-blocked-fg focus:bg-status-blocked-bg"
                       >
                         <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
                       </DropdownMenuItem>
@@ -375,7 +375,7 @@ export function WbsExecutionView({ tasks, taskAssignerNames, onEdit, onDelete, o
           </tbody>
         </table>
         {tasks.length === 0 && (
-          <div className="border-t border-slate-100 px-3 py-8 text-center text-xs text-slate-400">
+          <div className="border-t border-line-hairline px-3 py-8 text-center text-xs text-text-faint">
             No tasks match the selected filters
           </div>
         )}

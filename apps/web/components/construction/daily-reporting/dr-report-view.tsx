@@ -330,7 +330,7 @@ export function DrReportView({
       </p>
 
       {capabilities.canReview && (report.review_flags?.length ?? 0) > 0 ? (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
           <p className="font-medium">Written offline and accepted for your review</p>
           <ul className="mt-1 list-disc pl-5">
             {report.review_flags.map((f) => (
@@ -341,11 +341,11 @@ export function DrReportView({
         </div>
       ) : null}
       {SYNC_STATE_LABELS[report.sync_state] && report.sync_state !== "REQUIRES_REVIEW" ? (
-        <p className="text-sm text-blue-700">{SYNC_STATE_LABELS[report.sync_state]}.</p>
+        <p className="text-sm text-tone-info-fg">{SYNC_STATE_LABELS[report.sync_state]}.</p>
       ) : null}
 
       {openCorrection && isMember ? (
-        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+        <div className="rounded-md border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
           <p className="font-medium">{openCorrection.request_kind === "RETURN" ? "Returned for correction" : "Information requested"}</p>
           <p className="mt-1 whitespace-pre-wrap">{openCorrection.message}</p>
           {openCorrection.items.length > 0 ? (
@@ -416,7 +416,7 @@ export function DrReportView({
         <>
           <DrCustomFieldsView unitId={report.unit_id} version={p.custom_field_def_version} values={p.custom_fields} />
           <SectionCard title={SECTION_LABELS.weather} action={returnBox("weather")}>
-            <p className={cn("text-sm", mark("weather") && "rounded bg-amber-50 px-1")}>
+            <p className={cn("text-sm", mark("weather") && "rounded bg-status-atrisk-bg px-1")}>
               {p.weather?.condition ?? "—"} · {p.weather?.hours_lost ?? 0} h lost{p.weather?.note ? ` · ${p.weather.note}` : ""}
             </p>
             {returnReason("weather")}
@@ -434,7 +434,7 @@ export function DrReportView({
               </thead>
               <tbody>
                 {p.manpower.map((m) => (
-                  <tr key={m.line_id} className={cn("border-t border-border", mark("manpower", m.line_id) && "bg-amber-50")}>
+                  <tr key={m.line_id} className={cn("border-t border-border", mark("manpower", m.line_id) && "bg-status-atrisk-bg")}>
                     <td className="py-1">{m.trade}</td>
                     <td className="py-1 text-right tabular-nums">{m.planned_count ?? "—"}</td>
                     <td className="py-1 text-right tabular-nums">{m.reported_count ?? "—"}</td>
@@ -452,14 +452,14 @@ export function DrReportView({
                 const v = verifiedFor(a.line_id);
                 const lineEvidence = evidence.filter((e) => e.target_section === "activities" && e.target_line_id === a.line_id);
                 return (
-                  <div key={a.line_id} className={cn("rounded-md border border-border p-3", mark("activities", a.line_id) && "border-amber-300 bg-amber-50/60")}>
+                  <div key={a.line_id} className={cn("rounded-md border border-border p-3", mark("activities", a.line_id) && "border-status-atrisk-line bg-status-atrisk-bg/60")}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="text-sm font-medium">{taskLabel(a.task_id) ?? a.free_text_activity ?? "Activity"}</p>
                         <p className="text-xs text-muted-foreground">
                           {a.work_status ? WORK_STATUS_LABELS[a.work_status] : "—"} · progress {a.progress_before ?? "?"}% → {a.progress_today ?? "?"}% · crew {a.headcount ?? "—"} × {(a.hours_normal ?? 0) + (a.hours_ot ?? 0)} h
                         </p>
-                        {a.unplanned ? <p className="text-xs text-amber-700">Not on the plan: {a.unplanned_reason}</p> : null}
+                        {a.unplanned ? <p className="text-xs text-status-atrisk-fg">Not on the plan: {a.unplanned_reason}</p> : null}
                         {a.remarks ? <p className="mt-1 text-xs">{a.remarks}</p> : null}
                       </div>
                       {returnBox("activities", a.line_id)}
@@ -531,7 +531,7 @@ export function DrReportView({
             <SectionCard title={SECTION_LABELS.delays}>
               <div className="space-y-2">
                 {p.delays.map((d) => (
-                  <div key={d.line_id} className={cn("rounded-md border border-border p-3 text-sm", mark("delays", d.line_id) && "border-amber-300 bg-amber-50/60")}>
+                  <div key={d.line_id} className={cn("rounded-md border border-border p-3 text-sm", mark("delays", d.line_id) && "border-status-atrisk-line bg-status-atrisk-bg/60")}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <p className="font-medium">
@@ -561,7 +561,7 @@ export function DrReportView({
           ) : null}
 
           <SectionCard title={SECTION_LABELS.safety} action={returnBox("safety")}>
-            <p className={cn("text-sm", mark("safety") && "rounded bg-amber-50 px-1")}>
+            <p className={cn("text-sm", mark("safety") && "rounded bg-status-atrisk-bg px-1")}>
               Toolbox talk: {p.safety?.toolbox_talk_held === true ? "held" : p.safety?.toolbox_talk_held === false ? "not held" : "—"} · incidents {p.safety?.incident_count ?? 0} · near misses {p.safety?.near_miss_count ?? 0}
             </p>
             {p.safety?.observations ? <p className="mt-1 text-sm">{p.safety.observations}</p> : null}
@@ -574,7 +574,7 @@ export function DrReportView({
               <SectionCard key={s.key} title={SECTION_LABELS[s.key]} action={returnBox(s.key)}>
                 <ul className="space-y-1 text-sm">
                   {s.rows.map((r) => (
-                    <li key={r.id} className={cn(mark(s.key, r.id) && "rounded bg-amber-50 px-1")}>
+                    <li key={r.id} className={cn(mark(s.key, r.id) && "rounded bg-status-atrisk-bg px-1")}>
                       {r.text}
                     </li>
                   ))}
@@ -630,7 +630,7 @@ export function DrReportView({
       {reviewable ? (
         <SectionCard title={report.review_state === "AMENDMENT_PENDING" ? "Decide on this amendment" : "Review decision"}>
           {version.submitted_by === capabilities.userId ? (
-            <p className="mb-3 rounded-md border border-amber-200 bg-amber-50 p-2 text-sm text-amber-800">
+            <p className="mb-3 rounded-md border border-status-atrisk-line bg-status-atrisk-bg p-2 text-sm text-status-atrisk-fg">
               You submitted this version, so you cannot approve it. Another approver must decide.
             </p>
           ) : null}

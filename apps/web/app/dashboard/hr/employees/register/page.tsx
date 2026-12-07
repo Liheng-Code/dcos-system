@@ -9,7 +9,7 @@ export default function EmployeeRegisterPage() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Employee Register</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Employee register</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Every employee once, with an EMP number that is never reused. People without a login can be added here.
           </p>

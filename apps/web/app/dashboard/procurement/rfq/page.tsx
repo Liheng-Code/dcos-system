@@ -22,7 +22,7 @@ export default function RFQListPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Requests for Quotation</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Requests for quotation</h1>
       <RFQList />
     </div>
   );

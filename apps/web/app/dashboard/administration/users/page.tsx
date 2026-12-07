@@ -21,7 +21,7 @@ export default function AdministrationUsersPage() {
   return (
     <div className="flex flex-col gap-6 p-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">User Management</h1>
+        <h1 className="text-2xl font-bold tracking-tight">User management</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Invite staff, manage account access, and control login/security state.
         </p>

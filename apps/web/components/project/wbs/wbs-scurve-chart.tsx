@@ -37,10 +37,11 @@ function fmtMonth(iso: string) {
 }
 
 const SCHEDULE_COLORS = {
-  baseline: { line: "#475569", swatch: "bg-slate-600", active: "border-slate-500 bg-slate-50", dot: "border-slate-600 bg-slate-300", label: "Baseline" },
-  internal: { line: "#7c3aed", swatch: "bg-violet-600", active: "border-violet-500 bg-violet-50", dot: "border-violet-600 bg-violet-300", label: "Internal" },
-  external: { line: "#d97706", swatch: "bg-amber-600", active: "border-amber-500 bg-amber-50", dot: "border-amber-600 bg-amber-300", label: "External" },
-  other: { line: "#0891b2", swatch: "bg-cyan-600", active: "border-cyan-500 bg-cyan-50", dot: "border-cyan-600 bg-cyan-300", label: "Other schedule" },
+  // Series colours: chart line and legend swatch share one token.
+  baseline: { line: "var(--text-muted)", swatch: "bg-text-muted", active: "border-line-strong bg-surface-sunken", dot: "border-text-muted bg-surface-sunken", label: "Baseline" },
+  internal: { line: "var(--chart-5)", swatch: "bg-graphite-40", active: "border-chart-5 bg-trade-finishes/10", dot: "border-graphite-40 bg-tone-neutral-bg", label: "Internal" },
+  external: { line: "var(--chart-3)", swatch: "bg-trade-sitework", active: "border-chart-3 bg-status-atrisk-bg", dot: "border-trade-sitework bg-trade-sitework/10", label: "External" },
+  other: { line: "var(--chart-1)", swatch: "bg-graphite-40", active: "border-chart-1 bg-status-complete-bg", dot: "border-graphite-40 bg-tone-neutral-bg", label: "Other schedule" },
 } as const;
 
 function scheduleColorKind(
@@ -140,14 +141,14 @@ function VsLine({
   dotClass: string;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-      <span className="flex items-center gap-1.5 font-medium text-slate-500">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-body">
+      <span className="flex items-center gap-1.5 font-medium text-text-muted">
         <span className={cn("inline-block h-1.5 w-4 shrink-0 rounded-full border border-dashed", dotClass)} />
         vs {label || "comparison"}:
       </span>
       <span>
         SPI{" "}
-        <span className="font-semibold tabular-nums text-slate-900">
+        <span className="font-semibold tabular-nums text-text-strong">
           {data.spi != null ? ratio(data.spi) : "—"}
         </span>
       </span>
@@ -157,8 +158,8 @@ function VsLine({
           className={cn(
             "font-semibold tabular-nums",
             (hasCost && data.svCost != null ? data.svCost : data.svPct) >= 0
-              ? "text-emerald-600"
-              : "text-red-600",
+              ? "text-status-ontrack-fg"
+              : "text-status-blocked-fg",
           )}
         >
           {hasCost && data.svCost != null
@@ -172,10 +173,10 @@ function VsLine({
           className={cn(
             "font-semibold tabular-nums",
             data.daysDelta == null
-              ? "text-slate-400"
+              ? "text-text-faint"
               : data.daysDelta <= 0
-                ? "text-emerald-600"
-                : "text-red-600",
+                ? "text-status-ontrack-fg"
+                : "text-status-blocked-fg",
           )}
         >
           {data.daysDelta == null
@@ -405,7 +406,7 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
         color: SCHEDULE_COLORS[viewActive ? viewColorKind : "baseline"].line,
         strokeDasharray: "5 3",
       },
-      { dataKey: "actual", name: "Actual", color: "#16a34a" },
+      { dataKey: "actual", name: "Actual", color: "var(--chart-2)" },
     ];
     if (showA) {
       s.push({
@@ -585,14 +586,14 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+        <div className="rounded-lg border border-status-blocked-line bg-status-blocked-bg px-4 py-3 text-sm text-status-blocked-fg">{error}</div>
       )}
 
       {noBaseline ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 py-16 text-center">
-          <TrendingUp className="mx-auto mb-3 h-8 w-8 text-slate-300" />
-          <p className="text-sm font-medium text-slate-600">No baseline yet</p>
-          <p className="mx-auto mt-1 max-w-sm text-xs text-slate-400">
+        <div className="rounded-xl border border-dashed border-line-strong bg-surface-page/60 py-16 text-center">
+          <TrendingUp className="mx-auto mb-3 h-8 w-8 text-text-faint" />
+          <p className="text-sm font-medium text-text-body">No baseline yet</p>
+          <p className="mx-auto mt-1 max-w-sm text-xs text-text-faint">
             Open Planning ▸ Gantt Chart ▸ Project ▸ Set Baseline to capture baseline dates.
             The planned curve is computed from them and appears here.
           </p>
@@ -634,7 +635,7 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
                   good: null,
                 },
                 {
-                  label: "Data Date",
+                  label: "Data date",
                   fullName: "The as-of date this snapshot's progress is measured against",
                   value: fmtDate(evm.dataDate),
                   good: null,
@@ -643,16 +644,16 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
                 <Tooltip key={label}>
                   <TooltipTrigger
                     render={
-                      <div className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
+                      <div className="rounded-xl border border-line-hairline bg-surface-card p-3 text-center shadow-ds-1">
                         <div
                           className={cn(
                             "text-base font-bold tabular-nums",
-                            good === true ? "text-emerald-600" : good === false ? "text-red-600" : "text-slate-900",
+                            good === true ? "text-status-ontrack-fg" : good === false ? "text-status-blocked-fg" : "text-text-strong",
                           )}
                         >
                           {value}
                         </div>
-                        <div className="mt-0.5 text-[10px] uppercase tracking-wider text-slate-400">{label}</div>
+                        <div className="mt-0.5 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-faint">{label}</div>
                       </div>
                     }
                   />
@@ -712,16 +713,16 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
 
           {/* Snapshot history */}
           {series && series.actual.length > 0 && (
-            <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b bg-surface-page text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-text-muted">
                     <th className="px-3 py-2 text-left">Date</th>
                     <th className="px-3 py-2 text-center">Planned %</th>
                     <th className="px-3 py-2 text-center">Actual %</th>
                     <th className="px-3 py-2 text-center">Variance</th>
                     <th className="px-3 py-2 text-center">SPI</th>
-                    <th className="px-3 py-2 text-right">Actual Cost</th>
+                    <th className="px-3 py-2 text-right">Actual cost</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -731,14 +732,14 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
                     const v = ap - pp;
                     const spi = pp > 0 ? ap / pp : null;
                     return (
-                      <tr key={`${s.date}-${i}`} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60">
-                        <td className="px-3 py-2 font-medium text-slate-700">{fmtDate(s.date)}</td>
-                        <td className="px-3 py-2 text-center text-slate-500">{s.planned_pct?.toFixed(1) ?? "—"}%</td>
+                      <tr key={`${s.date}-${i}`} className="border-b border-line-hairline last:border-0 hover:bg-surface-hover/60">
+                        <td className="px-3 py-2 font-medium text-text-body">{fmtDate(s.date)}</td>
+                        <td className="px-3 py-2 text-center text-text-muted">{s.planned_pct?.toFixed(1) ?? "—"}%</td>
                         <td className="px-3 py-2 text-center font-semibold">{s.pct?.toFixed(1) ?? "—"}%</td>
-                        <td className={`px-3 py-2 text-center font-semibold ${v >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                        <td className={`px-3 py-2 text-center font-semibold ${v >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
                           {v >= 0 ? "+" : ""}{v.toFixed(1)}%
                         </td>
-                        <td className="px-3 py-2 text-center text-slate-500">{spi != null ? spi.toFixed(2) : "—"}</td>
+                        <td className="px-3 py-2 text-center text-text-muted">{spi != null ? spi.toFixed(2) : "—"}</td>
                         <td className="px-3 py-2 text-right">
                           {s.value != null ? currency(s.value) : "—"}
                         </td>

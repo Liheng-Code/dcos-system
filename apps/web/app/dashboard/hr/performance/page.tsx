@@ -58,15 +58,15 @@ export default function PerformancePage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "completed":
-        return "bg-green-50 text-green-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "approved":
-        return "bg-blue-50 text-blue-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "submitted":
-        return "bg-amber-50 text-amber-700";
+        return "bg-status-live-bg text-status-live-fg";
       case "draft":
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
       default:
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
     }
   };
 
@@ -77,7 +77,7 @@ export default function PerformancePage() {
         {[1, 2, 3, 4, 5].map((i) => (
           <Star
             key={i}
-            className={`h-4 w-4 ${i <= score ? "fill-yellow-400 text-yellow-400" : "text-gray-300"}`}
+            className={`h-4 w-4 ${i <= score ? "fill-status-atrisk-dot text-status-atrisk-dot" : "text-text-faint"}`}
           />
         ))}
       </div>
@@ -88,7 +88,7 @@ export default function PerformancePage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Performance Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Performance management</h2>
           <p className="text-muted-foreground">Track employee performance and conduct reviews</p>
         </div>
         <Button className="gap-2">
@@ -99,7 +99,7 @@ export default function PerformancePage() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Reviews</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total reviews</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.total}</p>
@@ -123,7 +123,7 @@ export default function PerformancePage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Avg Score</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Avg score</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.avgScore.toFixed(1)}/5.0</p>
@@ -133,7 +133,7 @@ export default function PerformancePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Performance Reviews</CardTitle>
+          <CardTitle>Performance reviews</CardTitle>
           <CardDescription>View and manage employee performance reviews</CardDescription>
         </CardHeader>
         <CardContent>

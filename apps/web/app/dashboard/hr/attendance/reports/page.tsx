@@ -133,7 +133,7 @@ export default function AttendanceReportsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="-ml-56">
-          <h1 className="text-2xl font-semibold">Attendance Reports</h1>
+          <h1 className="text-2xl font-semibold">Attendance reports</h1>
           <p className="text-sm text-muted-foreground mt-1">Monthly summary and trends</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -148,7 +148,7 @@ export default function AttendanceReportsPage() {
           <Select value={department} onValueChange={(v: string | null) => v != null && setDepartment(v)}>
             <SelectTrigger className="w-36"><SelectValue placeholder="All departments" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Departments</SelectItem>
+              <SelectItem value="all">All departments</SelectItem>
               {departments.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -162,10 +162,10 @@ export default function AttendanceReportsPage() {
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Present Days", value: summaryPresent, color: "text-green-600" },
-          { label: "Late Days",    value: summaryLate,    color: "text-orange-500" },
-          { label: "Absent Days",  value: summaryAbsent,  color: "text-red-500" },
-          { label: "Avg Rate",     value: `${avgRate}%`,  color: "text-blue-600" },
+          { label: "Present days", value: summaryPresent, color: "text-status-ontrack-fg" },
+          { label: "Late days",    value: summaryLate,    color: "text-status-atrisk-fg" },
+          { label: "Absent days",  value: summaryAbsent,  color: "text-status-blocked-fg" },
+          { label: "Avg rate",     value: `${avgRate}%`,  color: "text-text-link" },
         ].map(s => (
           <Card key={s.label}>
             <CardContent className="pt-4 pb-3 text-center">
@@ -179,7 +179,7 @@ export default function AttendanceReportsPage() {
       {/* Daily trend chart */}
       {trend.length > 0 && (
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-base">Daily Attendance Trend</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-base">Daily attendance trend</CardTitle></CardHeader>
           <CardContent>
             <div className="flex items-end gap-1 h-24 overflow-x-auto">
               {trend.map(t => {
@@ -188,9 +188,9 @@ export default function AttendanceReportsPage() {
                 return (
                   <div key={t.date} className="flex flex-col items-center gap-0.5 flex-shrink-0 w-6" title={`${t.date}: P${t.present} L${t.late} A${t.absent}`}>
                     <div className="w-full flex flex-col justify-end" style={{ height: "80px" }}>
-                      <div className="w-full bg-red-400 rounded-t-sm" style={{ height: pct(t.absent) }} />
-                      <div className="w-full bg-orange-400" style={{ height: pct(t.late) }} />
-                      <div className="w-full bg-green-500 rounded-b-sm" style={{ height: pct(t.present) }} />
+                      <div className="w-full bg-status-blocked-dot rounded-t-sm" style={{ height: pct(t.absent) }} />
+                      <div className="w-full bg-status-atrisk-dot" style={{ height: pct(t.late) }} />
+                      <div className="w-full bg-status-ontrack-dot rounded-b-sm" style={{ height: pct(t.present) }} />
                     </div>
                     <span className="text-xs text-muted-foreground" style={{ fontSize: "9px" }}>
                       {new Date(t.date + "T12:00:00").getDate()}
@@ -200,9 +200,9 @@ export default function AttendanceReportsPage() {
               })}
             </div>
             <div className="mt-2 flex gap-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-green-500 inline-block" />Present</span>
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-orange-400 inline-block" />Late</span>
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-red-400 inline-block" />Absent</span>
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-[1px] bg-status-ontrack-dot inline-block" />Present</span>
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-[1px] bg-status-atrisk-dot inline-block" />Late</span>
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-[1px] bg-status-blocked-dot inline-block" />Absent</span>
             </div>
           </CardContent>
         </Card>
@@ -239,10 +239,10 @@ export default function AttendanceReportsPage() {
                         <p className="font-medium">{r.full_name}</p>
                         {r.department && <p className="text-xs text-muted-foreground">{r.department}</p>}
                       </td>
-                      <td className="text-center py-2 px-2 text-green-600 font-medium">{r.present}</td>
-                      <td className="text-center py-2 px-2 text-orange-500">{r.late}</td>
-                      <td className="text-center py-2 px-2 text-red-500">{r.absent}</td>
-                      <td className="text-center py-2 px-2 text-blue-500">{r.leave}</td>
+                      <td className="text-center py-2 px-2 text-status-ontrack-fg font-medium">{r.present}</td>
+                      <td className="text-center py-2 px-2 text-status-atrisk-fg">{r.late}</td>
+                      <td className="text-center py-2 px-2 text-status-blocked-fg">{r.absent}</td>
+                      <td className="text-center py-2 px-2 text-text-link">{r.leave}</td>
                       <td className="text-center py-2 px-2">{r.total_hours}h</td>
                       <td className="text-center py-2 pl-2">
                         <Badge variant={r.attendance_rate >= 90 ? "default" : r.attendance_rate >= 75 ? "secondary" : "destructive"} className="text-xs">

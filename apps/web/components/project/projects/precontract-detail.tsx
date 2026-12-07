@@ -90,8 +90,8 @@ function defaultSection(details: PrecontractDetails): SectionId {
 }
 
 function StateIcon({ state }: { state: NavState }) {
-  if (state === "done") return <Check className="h-3.5 w-3.5 text-emerald-600" />;
-  if (state === "active") return <CircleDot className="h-3.5 w-3.5 text-blue-600" />;
+  if (state === "done") return <Check className="h-3.5 w-3.5 text-status-ontrack-fg" />;
+  if (state === "active") return <CircleDot className="h-3.5 w-3.5 text-text-link" />;
   if (state === "na") return <Minus className="h-3.5 w-3.5 text-muted-foreground/60" />;
   return <Circle className="h-3.5 w-3.5 text-muted-foreground/60" />;
 }
@@ -272,24 +272,24 @@ export function PrecontractDetail({ project: initialProject, onBack, onUpdate, e
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="truncate text-lg font-semibold">{project.project_name}</h2>
-            <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300">
+            <span className="inline-flex items-center rounded-sm border border-status-complete-line bg-surface-info-soft px-2 py-0.5 text-[10px] font-medium text-tone-info-fg">
               {project.project_type === "awarded" ? "Post-Contract" : "Pre-Contract"}
             </span>
             <span className={cn(
               "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium",
-              stage === "awarded" ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300" :
-              stage === "closed" || stage === "unsuccessful" ? "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300" :
+              stage === "awarded" ? "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg" :
+              stage === "closed" || stage === "unsuccessful" ? "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg" :
               "border-border bg-muted text-foreground",
             )}>
               {STAGE_LABELS[stage]}
             </span>
             {project.project_status === "on_hold" && (
-              <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
-                On Hold
+              <span className="inline-flex items-center rounded-sm border border-status-atrisk-line bg-status-atrisk-bg px-2 py-0.5 text-[10px] font-medium text-status-atrisk-fg">
+                On hold
               </span>
             )}
             {project.project_status === "archived" && (
-              <span className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700">
+              <span className="inline-flex items-center rounded-full border border-line-strong bg-surface-sunken px-2 py-0.5 text-[10px] font-medium text-text-body">
                 Archived
               </span>
             )}
@@ -304,11 +304,11 @@ export function PrecontractDetail({ project: initialProject, onBack, onUpdate, e
             <>
               {project.project_status === "on_hold" || project.project_status === "archived" ? (
                 <Button variant="outline" size="sm" onClick={() => void changeProjectStatus("active")}>
-                  <PlayCircle className="h-3.5 w-3.5 mr-1.5 text-emerald-600" /> Resume
+                  <PlayCircle className="h-3.5 w-3.5 mr-1.5 text-status-ontrack-fg" /> Resume
                 </Button>
               ) : (
                 <Button variant="outline" size="sm" onClick={() => void changeProjectStatus("on_hold")}>
-                  <PauseCircle className="h-3.5 w-3.5 mr-1.5 text-amber-600" /> Put On Hold
+                  <PauseCircle className="h-3.5 w-3.5 mr-1.5 text-status-atrisk-fg" /> Put On Hold
                 </Button>
               )}
               {project.project_status !== "archived" && (
@@ -357,11 +357,11 @@ export function PrecontractDetail({ project: initialProject, onBack, onUpdate, e
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(
-                          "inline-flex h-5 items-center rounded-md px-1.5 text-[10px] font-bold uppercase tracking-wider",
+                          "inline-flex h-5 items-center rounded-md px-1.5 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r",
                           isSelectedGroup
                             ? "bg-primary text-primary-foreground"
                             : isPhaseComplete
-                              ? "bg-emerald-500/15 text-emerald-700"
+                              ? "bg-status-ontrack-dot/15 text-status-ontrack-fg"
                               : "bg-muted text-muted-foreground",
                         )}
                       >
@@ -380,10 +380,10 @@ export function PrecontractDetail({ project: initialProject, onBack, onUpdate, e
                         className={cn(
                           "h-full rounded-full transition-all",
                           isPhaseComplete
-                            ? "bg-emerald-500"
+                            ? "bg-status-ontrack-dot"
                             : isSelectedGroup || hasActive
                               ? "bg-primary"
-                              : "bg-slate-400",
+                              : "bg-graphite-40",
                         )}
                         style={{ width: `${pct}%` }}
                       />
@@ -413,9 +413,9 @@ export function PrecontractDetail({ project: initialProject, onBack, onUpdate, e
                     isCurrent
                       ? "border-primary bg-card text-foreground shadow-xs ring-2 ring-primary/15"
                       : state === "done"
-                        ? "border-emerald-200/90 bg-emerald-50/50 text-foreground hover:border-emerald-300 hover:bg-emerald-50"
+                        ? "border-status-ontrack-line/90 bg-status-ontrack-bg/50 text-foreground hover:border-status-ontrack-line hover:bg-status-ontrack-bg"
                         : state === "active"
-                          ? "border-blue-200/90 bg-blue-50/50 text-foreground hover:border-blue-300 hover:bg-blue-50"
+                          ? "border-status-complete-line/90 bg-surface-info-soft/50 text-foreground hover:border-status-complete-line hover:bg-surface-info-soft"
                           : "border-border/80 bg-card/70 text-muted-foreground hover:border-border hover:bg-card hover:text-foreground",
                   )}
                 >
@@ -426,9 +426,9 @@ export function PrecontractDetail({ project: initialProject, onBack, onUpdate, e
                         isCurrent
                           ? "bg-primary text-primary-foreground"
                           : state === "done"
-                            ? "bg-emerald-500/15 text-emerald-700"
+                            ? "bg-status-ontrack-dot/15 text-status-ontrack-fg"
                             : state === "active"
-                              ? "bg-blue-500/15 text-blue-700"
+                              ? "bg-blueprint-50/15 text-tone-info-fg"
                               : "bg-muted text-muted-foreground",
                       )}
                     >
@@ -451,7 +451,7 @@ export function PrecontractDetail({ project: initialProject, onBack, onUpdate, e
       <div className="min-w-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-[11px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
               Phase 0{activeGroupIndex + 1} · {activeGroup.title} · Step {currentDef.no} of {ALL_SECTIONS.length}
             </p>
             <h3 className="text-base font-semibold">{currentDef.label}</h3>

@@ -126,7 +126,7 @@ export function ProgressChart({
           {todayX && (
             <ReferenceLine
               x={todayX}
-              stroke="#dc2626"
+              stroke="var(--chart-4)"
               strokeWidth={1.5}
               strokeDasharray="4 4"
               label={
@@ -134,7 +134,7 @@ export function ProgressChart({
                   ? {
                       value: todayLabel,
                       position: "insideTopRight",
-                      fill: "#dc2626",
+                      fill: "var(--chart-4)",
                       fontSize: 12,
                       fontWeight: 700,
                       offset: 8,

@@ -19,7 +19,7 @@ export const MASTER_LIBRARY_DEFINITIONS: MasterLibraryDefinition[] = [
   { type: "stage", label: "Stages", table: "stage_master", codeField: "stage_code", nameField: "stage_name", extraFields: ["sequence_no", "description"], orderField: "sequence_no" },
   { type: "zone", label: "Zones", table: "zone_master", codeField: "zone_code", nameField: "zone_name", extraFields: ["description"], orderField: "zone_code" },
   { type: "room", label: "Rooms", table: "room_master", codeField: "room_code", nameField: "room_name", extraFields: ["category", "discipline", "description"], orderField: "room_code" },
-  { type: "element", label: "Elements", table: "element_master", codeField: "element_code", nameField: "element_name", extraFields: ["category", "discipline", "description"], orderField: "element_code" },
+  { type: "element", label: "WBS Elements", table: "element_master", codeField: "element_code", nameField: "element_name", extraFields: ["category", "discipline", "description"], orderField: "element_code" },
   { type: "discipline", label: "Disciplines", table: "discipline_master", codeField: "discipline_code", nameField: "discipline_name", extraFields: ["sequence_no", "description"], orderField: "sequence_no" },
   { type: "task_group", label: "Task Groups", table: "task_group_master", codeField: "task_group_code", nameField: "task_group_name", extraFields: ["category", "description"], orderField: "task_group_code" },
   { type: "task_template", label: "Task Templates", table: "task_template_master", codeField: "template_code", nameField: "task_name", extraFields: [], orderField: "template_code" },
@@ -386,4 +386,28 @@ function csvRowsToTaskTemplateRecords(rows: string[][]): Partial<TaskTemplateMas
     if (!record.code || !record.name) throw new Error("Every CSV row must include code and name.");
     return record;
   });
+}
+
+export interface ActiveDisciplineOption {
+  id: string;
+  code: string;
+  name: string;
+  sequence_no: number;
+}
+
+/** Fetch active disciplines from `discipline_master` (single source of truth). */
+export async function listActiveDisciplines(supabase: SupabaseClient): Promise<ActiveDisciplineOption[]> {
+  const { data, error } = await supabase
+    .from("discipline_master")
+    .select("id, discipline_code, discipline_name, sequence_no")
+    .eq("is_active", true)
+    .order("sequence_no", { ascending: true })
+    .order("discipline_code", { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    id: String(row.id),
+    code: String(row.discipline_code),
+    name: String(row.discipline_name),
+    sequence_no: Number(row.sequence_no ?? 0),
+  }));
 }

@@ -198,7 +198,7 @@ export function AdjustmentCreatePage() {
             </select>
           </div>
           <div className="space-y-1.5">
-            <Label>Reason Code <span className="text-destructive">*</span></Label>
+            <Label>Reason code <span className="text-destructive">*</span></Label>
             <select
               className="flex w-full h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
               value={reasonCode}
@@ -237,7 +237,7 @@ export function AdjustmentCreatePage() {
               onChange={e => setItemSearch(e.target.value)}
             />
             {searchResults.length > 0 && (
-              <div className="absolute z-10 mt-1 w-full rounded-md border border-border bg-popover shadow-lg">
+              <div className="absolute z-10 mt-1 w-full rounded-md border border-border bg-popover shadow-ds-3">
                 {searching && <div className="px-3 py-2 text-sm text-muted-foreground">Searching…</div>}
                 {searchResults.map(item => (
                   <button
@@ -264,10 +264,10 @@ export function AdjustmentCreatePage() {
                 <thead>
                   <tr className="border-b border-border bg-muted/40">
                     <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Item</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Qty Before</th>
+                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Qty before</th>
                     <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Adjustment (±)</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Qty After</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Unit Cost</th>
+                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Qty after</th>
+                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Unit cost</th>
                     <th className="w-10" />
                   </tr>
                 </thead>

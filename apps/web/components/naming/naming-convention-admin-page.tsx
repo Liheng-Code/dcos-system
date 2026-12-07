@@ -2,31 +2,27 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { BookType, Building2, Users, FileType, FolderTree } from "lucide-react";
-import { NamingDisciplineCodes } from "./naming-discipline-codes";
+import { Building2, Users, FileType } from "lucide-react";
 import { NamingCompanyAbbreviations } from "./naming-company-abbreviations";
 import { NamingStakeholderAbbreviations } from "./naming-stakeholder-abbreviations";
 import { NamingDocumentTypesSync } from "./naming-document-types-sync";
-import { NamingBudgetSectionsEditor } from "./naming-budget-sections-editor";
 
-type SubTab = "disciplines" | "companies" | "stakeholders" | "doctypes" | "budget";
+type SubTab = "companies" | "stakeholders" | "doctypes";
 
-const subTabs: { id: SubTab; label: string; icon: typeof BookType }[] = [
-  { id: "disciplines", label: "Discipline Codes", icon: BookType },
-  { id: "companies", label: "Company Abbreviations", icon: Building2 },
-  { id: "stakeholders", label: "Stakeholder Abbreviations", icon: Users },
-  { id: "doctypes", label: "Document Type Sync", icon: FileType },
-  { id: "budget", label: "Budget Sections", icon: FolderTree },
+const subTabs: { id: SubTab; label: string; icon: typeof Building2 }[] = [
+  { id: "companies", label: "Company abbreviations", icon: Building2 },
+  { id: "stakeholders", label: "Stakeholder abbreviations", icon: Users },
+  { id: "doctypes", label: "Document type sync", icon: FileType },
 ];
 
 export function NamingConventionAdminPage() {
-  const [subTab, setSubTab] = useState<SubTab>("disciplines");
+  const [subTab, setSubTab] = useState<SubTab>("companies");
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Naming Convention</h2>
+          <h2 className="text-lg font-semibold">Naming convention</h2>
           <p className="text-sm text-muted-foreground">
             Configure reference data for the DCOS Standard Naming Convention (DCOS-NCS-001)
           </p>
@@ -56,11 +52,9 @@ export function NamingConventionAdminPage() {
           );
         })}
       </div>
-      {subTab === "disciplines" && <NamingDisciplineCodes />}
       {subTab === "companies" && <NamingCompanyAbbreviations />}
       {subTab === "stakeholders" && <NamingStakeholderAbbreviations />}
       {subTab === "doctypes" && <NamingDocumentTypesSync />}
-      {subTab === "budget" && <NamingBudgetSectionsEditor />}
     </div>
   );
 }

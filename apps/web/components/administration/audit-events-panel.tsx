@@ -24,14 +24,14 @@ import {
 const PAGE_SIZE = 50;
 
 const ACTION_STYLE: Record<AuditAction, string> = {
-  insert: "bg-emerald-50 text-emerald-700",
-  update: "bg-sky-50 text-sky-700",
-  delete: "bg-red-50 text-red-700",
-  submit: "bg-amber-50 text-amber-700",
-  approve: "bg-emerald-50 text-emerald-700",
-  reject: "bg-red-50 text-red-700",
-  assign: "bg-purple-50 text-purple-700",
-  export: "bg-gray-100 text-gray-700",
+  insert: "bg-tone-neutral-bg text-tone-neutral-fg",
+  update: "bg-tone-neutral-bg text-tone-neutral-fg",
+  delete: "bg-tone-neutral-bg text-tone-neutral-fg",
+  submit: "bg-status-live-bg text-status-live-fg",
+  approve: "bg-status-complete-bg text-status-complete-fg",
+  reject: "bg-status-blocked-bg text-status-blocked-fg",
+  assign: "bg-tone-neutral-bg text-tone-neutral-fg",
+  export: "bg-surface-sunken text-text-body",
 };
 
 const ACTOR_ICON: Record<AuditActorType, typeof User> = { user: User, system: Cpu, ai: Bot };

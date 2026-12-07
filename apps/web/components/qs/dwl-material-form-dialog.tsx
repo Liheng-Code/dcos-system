@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { nativeSelectClass } from "@/components/ui/native-select";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -92,7 +93,7 @@ interface DwlMaterialFormDialogProps {
   editRow?: DwlMaterialRow | null;
 }
 
-const SELECT_CLASS = "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm";
+const SELECT_CLASS = nativeSelectClass;
 const TEXTAREA_CLASS =
   "w-full min-h-20 rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
@@ -460,7 +461,7 @@ export function DwlMaterialFormDialog({
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="code">Material Code</Label>
+                <Label htmlFor="code">Material code</Label>
                 <div className="relative">
                   <Input
                     id="code"
@@ -474,7 +475,7 @@ export function DwlMaterialFormDialog({
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="unit">Standard Unit *</Label>
+                <Label htmlFor="unit">Standard unit *</Label>
                 <select id="unit" {...register("unit")} className={SELECT_CLASS}>
                   {DWL_UNITS.map((u) => (
                     <option key={u} value={u}>{u}</option>
@@ -485,7 +486,7 @@ export function DwlMaterialFormDialog({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="material_name">Material Name *</Label>
+              <Label htmlFor="material_name">Material name *</Label>
               <Input id="material_name" placeholder="e.g. Ready Mix Concrete C35/45 Self-Compacting" {...register("material_name")} />
               {errors.material_name && <p className="text-xs text-destructive">{errors.material_name.message}</p>}
             </div>
@@ -496,7 +497,7 @@ export function DwlMaterialFormDialog({
                   <Label htmlFor="category_id">Category{isEdit ? "" : " *"}</Label>
                   <button
                     type="button"
-                    className="text-xs font-medium text-violet-600 hover:underline"
+                    className="text-xs font-medium text-trade-finishes hover:underline"
                     onClick={() => setShowCategoryDialog(true)}
                   >
                     + Manage / New
@@ -510,7 +511,7 @@ export function DwlMaterialFormDialog({
                     setValue("category_id", e.target.value);
                   }}
                 >
-                  <option value="">— None —</option>
+                  <option value="">— none —</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
@@ -518,7 +519,7 @@ export function DwlMaterialFormDialog({
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="application_element">Specific Element</Label>
+                <Label htmlFor="application_element">Specific element</Label>
                 <Input
                   id="application_element"
                   list="dwl-material-element-options"
@@ -562,7 +563,7 @@ export function DwlMaterialFormDialog({
               <div className="space-y-1">
                 <Label htmlFor="budget_code_id">Cost Code</Label>
                 <select id="budget_code_id" {...register("budget_code_id")} className={SELECT_CLASS}>
-                  <option value="">— None —</option>
+                  <option value="">— none —</option>
                   {budgetCodes.map((bc) => (
                     <option key={bc.id} value={bc.id}>{bc.code} — {bc.description}</option>
                   ))}
@@ -585,7 +586,7 @@ export function DwlMaterialFormDialog({
                 <Input id="material_type" placeholder="e.g. Hollow Clay Brick – 4 Hole" {...register("material_type")} />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="color_finish">Colour / Finish</Label>
+                <Label htmlFor="color_finish">Colour / finish</Label>
                 <Input id="color_finish" placeholder="e.g. Natural Red Clay / Fired Finish" {...register("color_finish")} />
               </div>
             </div>
@@ -607,7 +608,7 @@ export function DwlMaterialFormDialog({
                 <Input id="density" placeholder="e.g. ~1,000–1,400 kg/m³" {...register("density")} />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="compressive_strength">Compressive Strength</Label>
+                <Label htmlFor="compressive_strength">Compressive strength</Label>
                 <Input id="compressive_strength" placeholder="e.g. ~5–10 MPa" {...register("compressive_strength")} />
               </div>
             </div>
@@ -638,7 +639,7 @@ export function DwlMaterialFormDialog({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="application_scope">Application Scope</Label>
+              <Label htmlFor="application_scope">Application scope</Label>
               <textarea
                 id="application_scope"
                 className={TEXTAREA_CLASS}
@@ -679,7 +680,7 @@ export function DwlMaterialFormDialog({
                       <button
                         type="button"
                         onClick={() => void removeExistingPhoto(p)}
-                        className="absolute right-1 top-1 rounded-full bg-background/90 p-0.5 opacity-0 shadow group-hover:opacity-100"
+                        className="absolute right-1 top-1 rounded-full bg-background/90 p-0.5 opacity-0 shadow-ds-1 group-hover:opacity-100"
                         title="Remove photo"
                       >
                         <X className="h-3 w-3" />
@@ -692,7 +693,7 @@ export function DwlMaterialFormDialog({
                       <button
                         type="button"
                         onClick={() => removePendingPhoto(p.key)}
-                        className="absolute right-1 top-1 rounded-full bg-background/90 p-0.5 opacity-0 shadow group-hover:opacity-100"
+                        className="absolute right-1 top-1 rounded-full bg-background/90 p-0.5 opacity-0 shadow-ds-1 group-hover:opacity-100"
                         title="Remove"
                       >
                         <X className="h-3 w-3" />
@@ -713,8 +714,8 @@ export function DwlMaterialFormDialog({
               </div>
             )}
             {!isEdit && !exactMatch && nearMatches.length > 0 && (
-              <div className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-                <p className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4 text-amber-600" /> Similar materials already exist</p>
+              <div className="space-y-2 rounded-lg border border-status-atrisk-dot/40 bg-status-atrisk-dot/10 p-3 text-sm">
+                <p className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4 text-status-atrisk-fg" /> Similar materials already exist</p>
                 <ul className="list-disc pl-6 text-muted-foreground">
                   {nearMatches.map((m) => <li key={m.resource_id}>{m.code} — {m.material_name}</li>)}
                 </ul>

@@ -71,7 +71,7 @@ export function ChangePasswordCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-semibold">
           <KeyRound className="h-4 w-4 text-muted-foreground" />
-          Change Password
+          Change password
         </CardTitle>
         <p className="text-xs text-muted-foreground">
           Changing your password signs you out of your other devices.
@@ -80,17 +80,17 @@ export function ChangePasswordCard() {
       <CardContent className="flex flex-1 flex-col">
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="current_password">Current Password</Label>
+            <Label htmlFor="current_password">Current password</Label>
             <PasswordInput id="current_password" {...register("current_password")} aria-invalid={!!errors.current_password} />
             {errors.current_password && <p className="text-xs text-destructive">{errors.current_password.message}</p>}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="new_password">New Password</Label>
+            <Label htmlFor="new_password">New password</Label>
             <PasswordInput id="new_password" {...register("new_password")} aria-invalid={!!errors.new_password} />
             {errors.new_password && <p className="text-xs text-destructive">{errors.new_password.message}</p>}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="confirm_password">Confirm New Password</Label>
+            <Label htmlFor="confirm_password">Confirm new password</Label>
             <PasswordInput id="confirm_password" {...register("confirm_password")} aria-invalid={!!errors.confirm_password} />
             {errors.confirm_password && <p className="text-xs text-destructive">{errors.confirm_password.message}</p>}
           </div>

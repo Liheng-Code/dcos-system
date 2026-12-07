@@ -104,7 +104,7 @@ export function TemplateSelectionTree({ doc, selection, onChange }: TemplateSele
                 active === id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
             >
               {id === "sections" ? "Fixed sections" : `${FLOOR_BLOCK_LABELS[id]} block`}
-              <span className={cn("ml-1", c.on < c.total ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground")}>{c.on}/{c.total}</span>
+              <span className={cn("ml-1", c.on < c.total ? "text-status-atrisk-fg" : "text-muted-foreground")}>{c.on}/{c.total}</span>
             </button>
           );
         })}
@@ -175,7 +175,7 @@ export function TemplateSelectionTree({ doc, selection, onChange }: TemplateSele
                 />
                 <span className="truncate"><span className="font-mono text-xs text-muted-foreground">{n.wbs_code}</span> {n.wbs_name}</span>
                 {isLocked && <span title="Buildings are created here, so it stays in"><Lock className="h-3 w-3 text-muted-foreground" /></span>}
-                <span className={cn("ml-auto shrink-0 text-xs tabular-nums", c.on < c.total ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground")}>
+                <span className={cn("ml-auto shrink-0 text-xs tabular-nums", c.on < c.total ? "text-status-atrisk-fg" : "text-muted-foreground")}>
                   {c.total ? `${c.on}/${c.total}` : ""}
                 </span>
               </div>

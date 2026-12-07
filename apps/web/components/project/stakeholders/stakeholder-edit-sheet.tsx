@@ -81,17 +81,17 @@ interface HRProfile {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const EXTERNAL_TYPES = [
-  { code: "CLI", label: "Client / Owner" },
+  { code: "CLI", label: "Client / owner" },
   { code: "CON", label: "Consultant" },
-  { code: "MC",  label: "Main Contractor" },
+  { code: "MC",  label: "Main contractor" },
   { code: "SUB", label: "Subcontractor" },
   { code: "SUP", label: "Supplier" },
   { code: "AUT", label: "Authority" },
-  { code: "TST", label: "Testing Agency" },
-  { code: "FM",  label: "Facility Management" },
+  { code: "TST", label: "Testing agency" },
+  { code: "FM",  label: "Facility management" },
 ];
 
-const INTERNAL_TYPES = [{ code: "INT", label: "Internal Department" }];
+const INTERNAL_TYPES = [{ code: "INT", label: "Internal department" }];
 
 const STATUSES = ["active", "inactive", "blacklisted", "preferred"];
 const APPROVAL_STATUSES = ["draft", "pending_review", "approved", "rejected"];
@@ -104,9 +104,9 @@ type Tab = "info" | "commercial" | "compliance" | "teams" | "members";
 function expiryClass(dateStr: string | null) {
   if (!dateStr) return "text-muted-foreground";
   const diff = (new Date(dateStr).getTime() - Date.now()) / 86_400_000;
-  if (diff < 0) return "text-red-600 font-semibold";
-  if (diff <= 90) return "text-amber-600 font-semibold";
-  return "text-emerald-600";
+  if (diff < 0) return "text-status-blocked-fg font-semibold";
+  if (diff <= 90) return "text-status-atrisk-fg font-semibold";
+  return "text-status-ontrack-fg";
 }
 
 function expiryLabel(dateStr: string | null) {
@@ -159,7 +159,7 @@ function FieldSelect({
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3 mt-1">
+    <p className="text-[11px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground mb-3 mt-1">
       {children}
     </p>
   );
@@ -453,8 +453,8 @@ export function StakeholderEditSheet({
             <span className={cn(
               "shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded-full",
               form.category === "internal"
-                ? "bg-indigo-500/10 text-indigo-700"
-                : "bg-emerald-500/10 text-emerald-700",
+                ? "bg-blueprint-50/10 text-tone-info-fg"
+                : "bg-status-ontrack-dot/10 text-status-ontrack-fg",
             )}>
               {form.category === "internal" ? "Internal" : "External"}
             </span>
@@ -476,7 +476,7 @@ export function StakeholderEditSheet({
       {/* Category selector (create only) */}
       {!isEditing && (
         <div className="px-5 pt-4 shrink-0">
-          <Label className="text-xs text-muted-foreground mb-1.5 block">Stakeholder Category *</Label>
+          <Label className="text-xs text-muted-foreground mb-1.5 block">Stakeholder category *</Label>
           <div className="flex rounded-lg border border-border overflow-hidden text-sm">
             {(["external", "internal"] as const).map((cat) => (
               <button
@@ -530,24 +530,24 @@ export function StakeholderEditSheet({
         {activeTab === "info" && (
           <div className="space-y-5">
             <div>
-              <SectionTitle>General Information</SectionTitle>
+              <SectionTitle>General information</SectionTitle>
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">
                   <FieldInput
-                    label="Organization Name *"
+                    label="Organization name *"
                     value={form.organization_name}
                     onChange={(v) => update("organization_name", v)}
                     placeholder={isInternal ? "e.g. Engineering Department" : "e.g. CMED Construction Co."}
                   />
                 </div>
                 <FieldInput
-                  label="Short Name"
+                  label="Short name"
                   value={form.short_name}
                   onChange={(v) => update("short_name", v)}
                   placeholder="e.g. CMED"
                 />
                 <FieldInput
-                  label="Company Code"
+                  label="Company code"
                   value={form.company_code}
                   onChange={(v) => update("company_code", v.toUpperCase())}
                   placeholder="e.g. MC-001"
@@ -559,7 +559,7 @@ export function StakeholderEditSheet({
                 </FieldSelect>
                 {!isInternal && (
                   <FieldInput
-                    label="Registration Number"
+                    label="Registration number"
                     value={form.registration_number}
                     onChange={(v) => update("registration_number", v)}
                     placeholder="Company reg no."
@@ -567,7 +567,7 @@ export function StakeholderEditSheet({
                 )}
                 {!isInternal && (
                   <FieldInput
-                    label="Tax / VAT Number"
+                    label="Tax / VAT number"
                     value={form.tax_number}
                     onChange={(v) => update("tax_number", v)}
                     placeholder="Tax ID"
@@ -585,12 +585,12 @@ export function StakeholderEditSheet({
             </div>
 
             <div>
-              <SectionTitle>Contact Information</SectionTitle>
+              <SectionTitle>Contact information</SectionTitle>
               <div className="grid grid-cols-2 gap-3">
                 <FieldInput label="Email" value={form.email} onChange={(v) => update("email", v)} type="email" placeholder="info@company.com" />
                 <FieldInput label="Phone" value={form.phone} onChange={(v) => update("phone", v)} placeholder="+855 23 000 000" />
                 <FieldInput label="Country" value={form.country} onChange={(v) => update("country", v)} placeholder="Cambodia" />
-                <FieldInput label="Province / State" value={form.province} onChange={(v) => update("province", v)} placeholder="Phnom Penh" />
+                <FieldInput label="Province / state" value={form.province} onChange={(v) => update("province", v)} placeholder="Phnom Penh" />
                 <FieldInput label="City" value={form.city} onChange={(v) => update("city", v)} placeholder="Phnom Penh" />
                 <div className="col-span-2">
                   <Label className="text-xs text-muted-foreground">Address</Label>
@@ -611,7 +611,7 @@ export function StakeholderEditSheet({
                 <FieldSelect label="Status" value={form.status} onChange={(v) => update("status", v)}>
                   {STATUSES.map((s) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
                 </FieldSelect>
-                <FieldSelect label="Approval Status" value={form.approval_status} onChange={(v) => update("approval_status", v)}>
+                <FieldSelect label="Approval status" value={form.approval_status} onChange={(v) => update("approval_status", v)}>
                   {APPROVAL_STATUSES.map((s) => (
                     <option key={s} value={s}>{s.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())}</option>
                   ))}
@@ -633,7 +633,7 @@ export function StakeholderEditSheet({
               <div>
                 {isEditing && isAdmin && onDelete && (
                   <Button variant="outline" size="sm" onClick={() => onDelete(stakeholder!)}
-                    className="text-red-600 border-red-200 hover:bg-red-50">
+                    className="text-status-blocked-fg border-status-blocked-line hover:bg-status-blocked-bg">
                     <Trash2 className="mr-1.5 h-3.5 w-3.5" />Delete
                   </Button>
                 )}
@@ -654,14 +654,14 @@ export function StakeholderEditSheet({
         {activeTab === "commercial" && !isInternal && (
           <div className="space-y-5">
             <div>
-              <SectionTitle>Commercial Terms</SectionTitle>
+              <SectionTitle>Commercial terms</SectionTitle>
               <div className="grid grid-cols-2 gap-3">
-                <FieldInput label="Credit Terms" value={form.credit_terms} onChange={(v) => update("credit_terms", v)} placeholder="e.g. Net 30 days" />
+                <FieldInput label="Credit terms" value={form.credit_terms} onChange={(v) => update("credit_terms", v)} placeholder="e.g. Net 30 days" />
                 <FieldInput label="Payment Terms" value={form.payment_terms} onChange={(v) => update("payment_terms", v)} placeholder="e.g. 14 days EOM" />
                 <FieldSelect label="Currency" value={form.currency} onChange={(v) => update("currency", v)}>
                   {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
                 </FieldSelect>
-                <FieldInput label="Contract Capacity" value={form.contract_capacity} onChange={(v) => update("contract_capacity", v)} placeholder="e.g. Up to $5M" />
+                <FieldInput label="Contract capacity" value={form.contract_capacity} onChange={(v) => update("contract_capacity", v)} placeholder="e.g. Up to $5M" />
               </div>
             </div>
             <div className="flex justify-end border-t border-border pt-4">
@@ -679,17 +679,17 @@ export function StakeholderEditSheet({
             {(
               [
                 {
-                  title: "Business License",
+                  title: "Business license",
                   numField: "business_license_number", numLabel: "License Number",
                   expField: "business_license_expiry", expLabel: "Expiry Date",
                 },
                 {
-                  title: "Insurance Certificate",
+                  title: "Insurance certificate",
                   numField: "insurance_cert_number", numLabel: "Certificate Number",
                   expField: "insurance_expiry", expLabel: "Expiry Date",
                 },
                 {
-                  title: "Trade License",
+                  title: "Trade license",
                   numField: "trade_license_number", numLabel: "License Number",
                   expField: "trade_license_expiry", expLabel: "Expiry Date",
                 },
@@ -755,9 +755,9 @@ export function StakeholderEditSheet({
                   <div className="rounded-lg border border-border bg-muted/20 p-4 mb-4 space-y-3">
                     <p className="text-xs font-medium text-muted-foreground">{editingTeamId ? "Edit team" : "New team"}</p>
                     <div className="grid grid-cols-2 gap-3">
-                      <FieldInput label="Team Name *" value={teamForm.team_name}
+                      <FieldInput label="Team name *" value={teamForm.team_name}
                         onChange={(v) => setTeamForm((f) => ({ ...f, team_name: v }))} placeholder="e.g. Design Team" />
-                      <FieldInput label="Team Code" value={teamForm.team_code}
+                      <FieldInput label="Team code" value={teamForm.team_code}
                         onChange={(v) => setTeamForm((f) => ({ ...f, team_code: v.toUpperCase() }))} placeholder="e.g. DES-01" />
                       <FieldInput label="Department" value={teamForm.department}
                         onChange={(v) => setTeamForm((f) => ({ ...f, department: v }))} placeholder="e.g. Architecture" />
@@ -806,7 +806,7 @@ export function StakeholderEditSheet({
                           </button>
                           {isAdmin && (
                             <button onClick={() => removeTeam(t.id)}
-                              className="rounded p-1 text-muted-foreground hover:text-red-600 hover:bg-red-500/10">
+                              className="rounded p-1 text-muted-foreground hover:text-status-blocked-fg hover:bg-status-blocked-dot/10">
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           )}
@@ -843,7 +843,7 @@ export function StakeholderEditSheet({
                     {/* HR profile picker for internal stakeholders */}
                     {isInternal && (
                       <div className="space-y-1.5">
-                        <Label className="text-xs text-muted-foreground">Link to HR Employee</Label>
+                        <Label className="text-xs text-muted-foreground">Link to HR employee</Label>
                         <select
                           value={staffForm.profile_id}
                           onChange={(e) => onPickProfile(e.target.value)}
@@ -860,9 +860,9 @@ export function StakeholderEditSheet({
                     )}
 
                     <div className="grid grid-cols-2 gap-3">
-                      <FieldInput label="Full Name *" value={staffForm.full_name}
+                      <FieldInput label="Full name *" value={staffForm.full_name}
                         onChange={(v) => setStaffForm((f) => ({ ...f, full_name: v }))} placeholder="Full name" />
-                      <FieldInput label="Job Title" value={staffForm.job_title}
+                      <FieldInput label="Job title" value={staffForm.job_title}
                         onChange={(v) => setStaffForm((f) => ({ ...f, job_title: v }))} placeholder="e.g. Site Engineer" />
                       <FieldInput label="Email" value={staffForm.email} type="email"
                         onChange={(v) => setStaffForm((f) => ({ ...f, email: v }))} placeholder="email@company.com" />
@@ -872,7 +872,7 @@ export function StakeholderEditSheet({
 
                     {teams.length > 0 && (
                       <div className="space-y-1.5">
-                        <Label className="text-xs text-muted-foreground">Assign to Team</Label>
+                        <Label className="text-xs text-muted-foreground">Assign to team</Label>
                         <select
                           value={staffForm.team_id}
                           onChange={(e) => setStaffForm((f) => ({ ...f, team_id: e.target.value }))}
@@ -922,8 +922,8 @@ export function StakeholderEditSheet({
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="text-sm font-medium">{s.full_name}</span>
-                            {s.is_primary_contact && <span className="text-[10px] text-amber-600 font-medium">★ Primary</span>}
-                            {s.profile_id && <span className="text-[10px] text-indigo-600 font-medium">HR</span>}
+                            {s.is_primary_contact && <span className="text-[10px] text-status-atrisk-fg font-medium"> Primary</span>}
+                            {s.profile_id && <span className="text-[10px] text-text-link font-medium">HR</span>}
                           </div>
                           {s.job_title && <p className="text-xs text-muted-foreground">{s.job_title}</p>}
                           {(s.email || s.phone) && (
@@ -938,7 +938,7 @@ export function StakeholderEditSheet({
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
                           <button onClick={() => removeStaff(s.id)}
-                            className="rounded p-1 text-muted-foreground hover:text-red-600 hover:bg-red-500/10">
+                            className="rounded p-1 text-muted-foreground hover:text-status-blocked-fg hover:bg-status-blocked-dot/10">
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>

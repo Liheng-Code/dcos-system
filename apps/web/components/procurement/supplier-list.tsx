@@ -33,22 +33,22 @@ interface Supplier {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  active: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  inactive: "bg-gray-500/10 text-gray-500 border-gray-200",
-  blacklisted: "bg-red-500/10 text-red-600 border-red-200",
-  suspended: "bg-amber-500/10 text-amber-600 border-amber-200",
+  active: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line",
+  inactive: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  blacklisted: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  suspended: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
 };
 
 const PQ_COLORS: Record<string, string> = {
-  not_started: "bg-slate-500/10 text-slate-600 border-slate-200",
-  draft: "bg-blue-500/10 text-blue-600 border-blue-200",
-  submitted: "bg-amber-500/10 text-amber-600 border-amber-200",
-  under_review: "bg-violet-500/10 text-violet-600 border-violet-200",
-  approved: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  rejected: "bg-red-500/10 text-red-600 border-red-200",
-  expired: "bg-orange-500/10 text-orange-600 border-orange-200",
-  suspended: "bg-yellow-500/10 text-yellow-700 border-yellow-200",
-  blacklisted: "bg-red-600/10 text-red-700 border-red-200",
+  not_started: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  draft: "bg-status-draft-dot/10 text-status-draft-fg border-status-draft-line",
+  submitted: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  under_review: "bg-status-live-bg text-status-live-fg border-status-live-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  rejected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  expired: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  suspended: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  blacklisted: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
 };
 
 function formatExpiry(date: string | null) {
@@ -106,21 +106,21 @@ export function SupplierList() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search suppliers..." value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <Button onClick={() => setShowForm(true)} className="gap-2"><Plus className="h-4 w-4" /> Add Supplier</Button>
+        <Button onClick={() => setShowForm(true)} className="gap-2"><Plus className="h-4 w-4" /> Add supplier</Button>
       </div>
 
       <div className="rounded-lg border">
         <table className="w-full">
           <thead>
             <tr className="border-b bg-muted/50">
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Code</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Name</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Type</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Contact</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Email</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">PQ</th>
-              <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Actions</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Code</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Name</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Type</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Contact</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Email</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Status</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">PQ</th>
+              <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -147,7 +147,7 @@ export function SupplierList() {
                   <div className="flex items-center justify-end gap-1">
                     <Button variant="ghost" size="sm" onClick={() => setEditing(s)}><Pencil className="h-4 w-4" /></Button>
                     {can("supplier", "edit") && s.status !== "inactive" && (
-                      <Button variant="ghost" size="sm" title="Deactivate" onClick={() => handleDeactivate(s.id)}><UserX className="h-4 w-4 text-red-500" /></Button>
+                      <Button variant="ghost" size="sm" title="Deactivate" onClick={() => handleDeactivate(s.id)}><UserX className="h-4 w-4 text-status-blocked-fg" /></Button>
                     )}
                   </div>
                 </td>

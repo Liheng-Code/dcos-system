@@ -111,7 +111,7 @@ export function ClarificationsRegister({ tenderId, readOnly = false }: { tenderI
     <div className="rounded-xl border border-border p-5">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h3 className="text-sm font-semibold">Clarifications to Client</h3>
+          <h3 className="text-sm font-semibold">Clarifications to client</h3>
           <p className="text-xs text-muted-foreground">
             {rows.length} {rows.length === 1 ? "query" : "queries"} · {openCount} awaiting response
           </p>
@@ -169,14 +169,14 @@ export function ClarificationsRegister({ tenderId, readOnly = false }: { tenderI
                 <div className="flex items-center gap-2 shrink-0">
                   <span className={cn(
                     "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium",
-                    r.status === "open" ? "bg-orange-50 text-orange-700 border-orange-200" :
-                    r.status === "answered" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+                    r.status === "open" ? "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line" :
+                    r.status === "answered" ? "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line" :
                     "bg-muted text-muted-foreground border-border",
                   )}>
                     {r.status}
                   </span>
                   {!readOnly && can("tender_clarifications", "delete") && (
-                    <button type="button" className="text-muted-foreground hover:text-red-600" onClick={() => handleDelete(r.id)}>
+                    <button type="button" className="text-muted-foreground hover:text-status-blocked-fg" onClick={() => handleDelete(r.id)}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   )}
@@ -201,7 +201,7 @@ export function ClarificationsRegister({ tenderId, readOnly = false }: { tenderI
                       onChange={(e) => setResponse(e.target.value)}
                     />
                     <div className="flex gap-2">
-                      <Button size="sm" disabled={!response.trim()} onClick={() => handleAnswer(r.id)}>Save Response</Button>
+                      <Button size="sm" disabled={!response.trim()} onClick={() => handleAnswer(r.id)}>Save response</Button>
                       <Button size="sm" variant="ghost" onClick={() => { setAnsweringId(null); setResponse(""); }}>Cancel</Button>
                     </div>
                   </div>
@@ -317,7 +317,7 @@ export function ReturnablesChecklist({ tenderId, onChange, readOnly = false }: {
   return (
     <div className="rounded-xl border border-border p-5">
       <div className="mb-3">
-        <h3 className="text-sm font-semibold">Compliance Checklist</h3>
+        <h3 className="text-sm font-semibold">Compliance checklist</h3>
         <p className="text-xs text-muted-foreground">
           Everything the client requires with the bid · {ready}/{items.length} ready
         </p>
@@ -344,24 +344,24 @@ export function ReturnablesChecklist({ tenderId, onChange, readOnly = false }: {
                 <span className={cn("flex-1 min-w-40 text-sm", i.is_ready && "text-muted-foreground line-through")}>{i.item}</span>
                 {i.workstream_code && <span className="text-[10px] text-muted-foreground">{workstreamLabel(i.workstream_code)}</span>}
                 {i.is_mandatory && (
-                  <span className="inline-flex items-center rounded-full border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-medium text-orange-700">
+                  <span className="inline-flex items-center rounded-sm border border-status-atrisk-line bg-status-atrisk-bg px-1.5 py-0.5 text-[10px] font-medium text-status-atrisk-fg">
                     mandatory
                   </span>
                 )}
                 {canEdit && i.is_ready && (
-                  <button type="button" title="Return to responsible team" className="text-muted-foreground hover:text-orange-600"
+                  <button type="button" title="Return to responsible team" className="text-muted-foreground hover:text-status-atrisk-fg"
                     onClick={() => { setReturningId(i.id); setReturnNote(""); }}>
                     <Undo2 className="h-3.5 w-3.5" />
                   </button>
                 )}
                 {!readOnly && can("tender_returnables", "delete") && (
-                  <button type="button" className="text-muted-foreground hover:text-red-600" onClick={() => handleDelete(i.id)}>
+                  <button type="button" className="text-muted-foreground hover:text-status-blocked-fg" onClick={() => handleDelete(i.id)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
               {i.returned_at && !i.is_ready && i.notes && (
-                <p className="ml-7 mt-1 text-xs text-orange-700">Returned {new Date(i.returned_at).toLocaleDateString()}: {i.notes}</p>
+                <p className="ml-7 mt-1 text-xs text-status-atrisk-fg">Returned {new Date(i.returned_at).toLocaleDateString()}: {i.notes}</p>
               )}
               {returningId === i.id && (
                 <div className="ml-7 mt-2 flex gap-2">

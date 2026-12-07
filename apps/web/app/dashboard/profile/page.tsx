@@ -88,7 +88,7 @@ export default function ProfilePage() {
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">My Profile</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">My profile</h1>
         <p className="text-sm text-muted-foreground">
           View your account details and manage your personal information, notifications, and security
         </p>

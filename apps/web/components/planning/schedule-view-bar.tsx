@@ -135,7 +135,7 @@ export function ScheduleViewBar({
         {showFilters ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
       </Button>
       {showFilters && (
-        <div className="absolute right-0 top-full z-50 mt-1 flex w-[min(900px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card p-2 text-[11px] shadow-lg">
+        <div className="absolute right-0 top-full z-50 mt-1 flex w-[min(900px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card p-2 text-[11px] shadow-ds-3">
           <label className="flex items-center gap-1">
             <span className="text-muted-foreground">Group</span>
             <select className={SEL} value={groupBy} onChange={(e) => { setViewId(""); onGroupByChange(e.target.value as GroupBy); }}>

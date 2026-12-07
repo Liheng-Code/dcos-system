@@ -85,7 +85,7 @@ export function ToolForm({ tool, open, onOpenChange, onSaved }: ToolFormProps) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Tool Code <span className="text-destructive">*</span></Label>
+              <Label>Tool code <span className="text-destructive">*</span></Label>
               <Input value={form.tool_code} onChange={e => update("tool_code", e.target.value)} placeholder="e.g. TL-0042" />
             </div>
             <div className="space-y-1.5">
@@ -107,7 +107,7 @@ export function ToolForm({ tool, open, onOpenChange, onSaved }: ToolFormProps) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Purchase Value</Label>
+              <Label>Purchase value</Label>
               <Input type="number" min="0" step="0.01" value={form.purchase_value} onChange={e => update("purchase_value", e.target.value)} />
             </div>
             {tool && (

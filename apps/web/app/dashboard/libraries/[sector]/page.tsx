@@ -1,10 +1,7 @@
 import { redirect } from "next/navigation";
 
-export default async function LegacyLibrarySectorPage({
-  params,
-}: {
-  params: Promise<{ sector: string }>;
-}) {
-  const { sector } = await params;
-  redirect(`/dashboard/qs/cost-estimation/libraries/${sector}`);
+// Legacy sector-library URL; the sector libraries are retired (see
+// app/dashboard/qs/cost-estimation/libraries/[sector]/page.tsx).
+export default function LegacyLibrarySectorPage() {
+  redirect("/dashboard/qs/dwl-cost-items");
 }

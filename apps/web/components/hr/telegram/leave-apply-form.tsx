@@ -400,8 +400,8 @@ export default function LeaveApplyForm() {
   if (submittedRequestId) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 p-4 pt-16 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-green-100">
-          <CheckCircle2 className="h-7 w-7 text-green-600" />
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-status-ontrack-bg">
+          <CheckCircle2 className="h-7 w-7 text-status-ontrack-fg" />
         </div>
         <div>
           <p className="text-base font-semibold">Request submitted</p>
@@ -409,14 +409,14 @@ export default function LeaveApplyForm() {
             Your leave request has been sent for approval. You can track its status from My Requests.
           </p>
         </div>
-        <Button onClick={() => router.push("/telegram-app/leave")}>Back to Leave</Button>
+        <Button onClick={() => router.push("/telegram-app/leave")}>Back to leave</Button>
       </div>
     );
   }
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-3 p-4 pb-24">
-      <h1 className="px-1 text-lg font-semibold">Apply for Leave</h1>
+      <h1 className="px-1 text-lg font-semibold">Apply for leave</h1>
 
       {loading && (
         <div className="flex flex-col gap-3">
@@ -474,7 +474,7 @@ export default function LeaveApplyForm() {
                 })}
               </select>
               {selectedType?.requires_document && (
-                <p className="text-xs text-amber-600">Document required for this leave type.</p>
+                <p className="text-xs text-status-atrisk-fg">Document required for this leave type.</p>
               )}
             </CardContent>
           </Card>
@@ -507,7 +507,7 @@ export default function LeaveApplyForm() {
                 />
               </div>
               {rangeInvalid && (
-                <p className="col-span-2 text-xs text-red-600">End date cannot be before start date.</p>
+                <p className="col-span-2 text-xs text-status-blocked-fg">End date cannot be before start date.</p>
               )}
             </CardContent>
           </Card>
@@ -570,10 +570,10 @@ export default function LeaveApplyForm() {
                   </div>
                 )}
                 {balanceWarning && (
-                  <p className="rounded-md bg-amber-100 px-2 py-1.5 text-xs text-amber-800">{balanceWarning}</p>
+                  <p className="rounded-md bg-status-atrisk-bg px-2 py-1.5 text-xs text-status-atrisk-fg">{balanceWarning}</p>
                 )}
                 {conflictWarning && (
-                  <p className="rounded-md bg-red-100 px-2 py-1.5 text-xs text-red-700">{conflictWarning}</p>
+                  <p className="rounded-md bg-status-blocked-bg px-2 py-1.5 text-xs text-status-blocked-fg">{conflictWarning}</p>
                 )}
               </CardContent>
             </Card>
@@ -612,7 +612,7 @@ export default function LeaveApplyForm() {
 
               {/* Teammates */}
               <div className="flex flex-col gap-1.5">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--tg-hint-color)]">
+                <p className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-[var(--tg-hint-color)]">
                   Teammates
                 </p>
                 {ccTeammates.length > 0 && (
@@ -649,7 +649,7 @@ export default function LeaveApplyForm() {
 
               {/* External emails */}
               <div className="flex flex-col gap-1.5">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--tg-hint-color)]">
+                <p className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-[var(--tg-hint-color)]">
                   External emails
                 </p>
                 {ccEmails.length > 0 && (
@@ -723,7 +723,7 @@ export default function LeaveApplyForm() {
                 onChange={handleFileChange}
               />
 
-              {fileError && <p className="text-xs text-red-600">{fileError}</p>}
+              {fileError && <p className="text-xs text-status-blocked-fg">{fileError}</p>}
 
               {files.length > 0 && (
                 <div className="flex flex-col gap-1.5">
@@ -742,7 +742,7 @@ export default function LeaveApplyForm() {
                       <button
                         type="button"
                         onClick={() => removeFile(f.name)}
-                        className="shrink-0 text-[var(--tg-hint-color)] hover:text-red-600"
+                        className="shrink-0 text-[var(--tg-hint-color)] hover:text-status-blocked-fg"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -755,7 +755,7 @@ export default function LeaveApplyForm() {
 
           {submitError && (
             <Card gradient={false}>
-              <CardContent className="flex items-start gap-2 py-2 text-red-700">
+              <CardContent className="flex items-start gap-2 py-2 text-status-blocked-fg">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <p className="text-sm">{submitError}</p>
               </CardContent>
@@ -773,7 +773,7 @@ export default function LeaveApplyForm() {
           onClick={() => setShowTeammatePicker(false)}
         >
           <div
-            className="flex max-h-[70vh] w-[90vw] max-w-sm flex-col rounded-xl bg-[var(--tg-bg-color)] p-4 shadow-xl"
+            className="flex max-h-[70vh] w-[90vw] max-w-sm flex-col rounded-xl bg-[var(--tg-bg-color)] p-4 shadow-ds-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">

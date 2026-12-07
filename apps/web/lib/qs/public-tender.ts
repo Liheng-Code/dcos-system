@@ -22,6 +22,19 @@ export {
 } from "./tender-cost-service";
 
 export {
+  // Tender workstream registers: the one write path shared with the project
+  // workspace's pre-contract sections (numbering and duplicate rules).
+  createQtoDocument,
+  createTenderAddendum,
+  createTenderRiskItem,
+  createTenderSubQuote,
+  updateQtoDocument,
+  updateTenderAddendum,
+  updateTenderRiskItem,
+  updateTenderSubQuote,
+} from "./tender-workstream-service";
+
+export {
   // QS ↔ Planning template links, edited in Master Libraries
   deactivateQsPlanningTemplateLink,
   listQsPlanningTemplateLinks,

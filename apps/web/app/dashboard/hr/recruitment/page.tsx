@@ -115,49 +115,49 @@ export default function RecruitmentPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "open":
-        return "bg-green-50 text-green-700";
+        return "bg-status-ontrack-bg text-status-ontrack-fg";
       case "closed":
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
       case "filled":
-        return "bg-blue-50 text-blue-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "approved":
-        return "bg-blue-50 text-blue-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "draft":
-        return "bg-amber-50 text-amber-700";
+        return "bg-status-draft-bg text-status-draft-fg";
       default:
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
     }
   };
 
   const getCandidateStatusColor = (status: string) => {
     switch (status) {
       case "hired":
-        return "bg-green-50 text-green-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "rejected":
-        return "bg-red-50 text-red-700";
+        return "bg-status-blocked-bg text-status-blocked-fg";
       case "interview":
-        return "bg-blue-50 text-blue-700";
+        return "bg-status-live-bg text-status-live-fg";
       case "offer":
-        return "bg-purple-50 text-purple-700";
+        return "bg-status-live-bg text-status-live-fg";
       case "applied":
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
       default:
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
     }
   };
 
   const getRecommendationColor = (rec: string) => {
     switch (rec) {
       case "strong_yes":
-        return "bg-green-50 text-green-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "yes":
-        return "bg-blue-50 text-blue-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "maybe":
-        return "bg-yellow-50 text-yellow-700";
+        return "bg-status-atrisk-bg text-status-atrisk-fg";
       case "no":
-        return "bg-red-50 text-red-700";
+        return "bg-status-blocked-bg text-status-blocked-fg";
       default:
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
     }
   };
 
@@ -165,7 +165,7 @@ export default function RecruitmentPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Recruitment Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Recruitment management</h2>
           <p className="text-muted-foreground">Manage job requisitions, candidates, and interviews</p>
         </div>
         <Button className="gap-2">
@@ -176,7 +176,7 @@ export default function RecruitmentPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Open Positions</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Open positions</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.open_positions}</p>
@@ -184,7 +184,7 @@ export default function RecruitmentPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Candidates</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total candidates</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.total_candidates}</p>
@@ -192,7 +192,7 @@ export default function RecruitmentPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Scheduled Interviews</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Scheduled interviews</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.scheduled_interviews}</p>
@@ -200,10 +200,10 @@ export default function RecruitmentPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Pending Offers</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Pending offers</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-purple-600">{stats.pending_offers}</p>
+            <p className="text-2xl font-bold text-trade-finishes">{stats.pending_offers}</p>
           </CardContent>
         </Card>
       </div>
@@ -211,7 +211,7 @@ export default function RecruitmentPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Job Requisitions</CardTitle>
+            <CardTitle>Job requisitions</CardTitle>
             <CardDescription>Open and recent job positions</CardDescription>
           </CardHeader>
           <CardContent>
@@ -247,7 +247,7 @@ export default function RecruitmentPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Recent Candidates</CardTitle>
+            <CardTitle>Recent candidates</CardTitle>
             <CardDescription>Latest applications and status</CardDescription>
           </CardHeader>
           <CardContent>
@@ -282,7 +282,7 @@ export default function RecruitmentPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Interview Schedule</CardTitle>
+          <CardTitle>Interview schedule</CardTitle>
           <CardDescription>Upcoming and completed interviews</CardDescription>
         </CardHeader>
         <CardContent>

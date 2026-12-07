@@ -51,7 +51,7 @@ interface Props {
   onChanged: () => void;
 }
 
-const field = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-400";
+const field = "w-full rounded-lg border border-line-hairline bg-surface-card px-3 py-2 text-sm outline-none focus:border-status-complete-dot";
 
 function label(s: string) {
   return s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -128,7 +128,7 @@ function TaskActionContent({ task, userId, onClose, onChanged }: Props & { task:
           </DialogDescription>
         </DialogHeader>
 
-        {task.description && <p className="text-sm text-slate-600">{task.description}</p>}
+        {task.description && <p className="text-sm text-text-body">{task.description}</p>}
         {!detail && (
           <div className="flex justify-center py-6">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -139,7 +139,7 @@ function TaskActionContent({ task, userId, onClose, onChanged }: Props & { task:
           <div className="space-y-5 text-sm">
             {/* Owner actions */}
             {isOwner && (
-              <section className="space-y-3 rounded-xl border border-slate-200 p-3">
+              <section className="space-y-3 rounded-xl border border-line-hairline p-3">
                 <h3 className="font-semibold">My work</h3>
                 <div className="flex flex-wrap gap-2">
                   {["assigned", "open", "paused"].includes(task.status) && (
@@ -209,13 +209,13 @@ function TaskActionContent({ task, userId, onClose, onChanged }: Props & { task:
                     </div>
                   </div>
                 )}
-                {!canWork && <p className="text-xs text-slate-500">No actions available in status “{label(task.status)}”.</p>}
+                {!canWork && <p className="text-xs text-text-muted">No actions available in status “{label(task.status)}”.</p>}
               </section>
             )}
 
             {/* Reviewer actions */}
             {isReviewer && task.status === "review" && (
-              <section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3">
+              <section className="space-y-3 rounded-xl border border-status-atrisk-line bg-status-atrisk-bg/50 p-3">
                 <h3 className="font-semibold">Review</h3>
                 <div>
                   <Label className="text-xs">Comments</Label>
@@ -244,7 +244,7 @@ function TaskActionContent({ task, userId, onClose, onChanged }: Props & { task:
             {/* Deliverables */}
             <section className="space-y-2">
               <h3 className="font-semibold">Deliverables</h3>
-              {detail.deliverables.length === 0 && <p className="text-xs text-slate-500">None defined.</p>}
+              {detail.deliverables.length === 0 && <p className="text-xs text-text-muted">None defined.</p>}
               {detail.deliverables.map((d) => (
                 <DeliverableRow
                   key={String(d.id)}
@@ -272,15 +272,15 @@ function TaskActionContent({ task, userId, onClose, onChanged }: Props & { task:
             {/* Blockers */}
             <section className="space-y-2">
               <h3 className="font-semibold">Blockers</h3>
-              {detail.blockers.length === 0 && <p className="text-xs text-slate-500">No blockers reported.</p>}
+              {detail.blockers.length === 0 && <p className="text-xs text-text-muted">No blockers reported.</p>}
               {detail.blockers.map((b) => (
-                <div key={String(b.id)} className="rounded-lg border border-slate-200 p-2">
+                <div key={String(b.id)} className="rounded-lg border border-line-hairline p-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium">{String(b.title)}</span>
-                    <span className="text-xs text-slate-500">{label(String(b.status))}</span>
+                    <span className="text-xs text-text-muted">{label(String(b.status))}</span>
                   </div>
-                  {b.required_action ? <div className="text-xs text-slate-600">Needs: {String(b.required_action)}</div> : null}
-                  {b.resolution_comment ? <div className="text-xs text-emerald-700">Resolved: {String(b.resolution_comment)}</div> : null}
+                  {b.required_action ? <div className="text-xs text-text-body">Needs: {String(b.required_action)}</div> : null}
+                  {b.resolution_comment ? <div className="text-xs text-status-ontrack-fg">Resolved: {String(b.resolution_comment)}</div> : null}
                   {["open", "escalated"].includes(String(b.status)) && (
                     <Button
                       size="sm"
@@ -316,12 +316,12 @@ function TaskActionContent({ task, userId, onClose, onChanged }: Props & { task:
               <section className="space-y-2">
                 <h3 className="font-semibold">Review history</h3>
                 {detail.reviews.map((r) => (
-                  <div key={String(r.id)} className="rounded-lg border border-slate-200 p-2 text-xs">
+                  <div key={String(r.id)} className="rounded-lg border border-line-hairline p-2 text-xs">
                     <div className="font-medium">
                       {label(String(r.decision))} · {String(r.decided_at).slice(0, 16).replace("T", " ")}
                     </div>
                     {r.comments ? <div>{String(r.comments)}</div> : null}
-                    {r.required_corrections ? <div className="text-amber-700">Corrections: {String(r.required_corrections)}</div> : null}
+                    {r.required_corrections ? <div className="text-status-atrisk-fg">Corrections: {String(r.required_corrections)}</div> : null}
                   </div>
                 ))}
               </section>
@@ -332,7 +332,7 @@ function TaskActionContent({ task, userId, onClose, onChanged }: Props & { task:
               <section className="space-y-1">
                 <h3 className="font-semibold">Progress history</h3>
                 {detail.progress.map((p) => (
-                  <div key={String(p.id)} className="text-xs text-slate-600">
+                  <div key={String(p.id)} className="text-xs text-text-body">
                     {String(p.created_at).slice(0, 10)} · {String(p.previous_progress ?? 0)}% → {String(p.new_progress)}%
                     {p.hours ? ` · ${String(p.hours)}h` : ""}
                     {p.comment ? ` · ${String(p.comment)}` : ""}
@@ -345,8 +345,8 @@ function TaskActionContent({ task, userId, onClose, onChanged }: Props & { task:
             <section className="space-y-2">
               <h3 className="font-semibold">Comments</h3>
               {detail.comments.map((c) => (
-                <div key={String(c.id)} className="rounded-lg bg-slate-50 p-2 text-xs">
-                  <span className="text-slate-400">{String(c.created_at).slice(0, 16).replace("T", " ")}</span> {String(c.body)}
+                <div key={String(c.id)} className="rounded-lg bg-surface-page p-2 text-xs">
+                  <span className="text-text-faint">{String(c.created_at).slice(0, 16).replace("T", " ")}</span> {String(c.body)}
                 </div>
               ))}
               <div className="flex gap-2">
@@ -382,16 +382,16 @@ function DeliverableRow({
   const [url, setUrl] = useState("");
   const status = String(d.status);
   return (
-    <div className="rounded-lg border border-slate-200 p-2">
+    <div className="rounded-lg border border-line-hairline p-2">
       <div className="flex items-center justify-between gap-2">
         <span className="font-medium">
           {String(d.name)}
-          {d.is_required ? <span className="ml-1 text-xs text-red-500">required</span> : null}
+          {d.is_required ? <span className="ml-1 text-xs text-status-blocked-fg">required</span> : null}
         </span>
-        <span className="text-xs text-slate-500">{label(status)}</span>
+        <span className="text-xs text-text-muted">{label(status)}</span>
       </div>
       {d.external_url ? (
-        <a className="text-xs text-blue-600 underline" href={String(d.external_url)} target="_blank" rel="noreferrer">
+        <a className="text-xs text-text-link underline" href={String(d.external_url)} target="_blank" rel="noreferrer">
           {String(d.external_url)}
         </a>
       ) : null}

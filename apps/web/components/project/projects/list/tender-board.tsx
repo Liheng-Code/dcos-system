@@ -37,7 +37,7 @@ export function TenderBoard({ projects, tenders, signals, staffMap }: TenderBoar
           return (
             <section key={stage} className="flex w-64 shrink-0 flex-col rounded-xl border border-border bg-muted/30" aria-label={STAGE_LABELS[stage]}>
               <header className="flex items-center justify-between px-3 py-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{STAGE_LABELS[stage]}</h3>
+                <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">{STAGE_LABELS[stage]}</h3>
                 <span className="rounded-full bg-background px-1.5 text-xs text-muted-foreground">{cards.length}</span>
               </header>
               <div className="flex flex-1 flex-col gap-2 px-2 pb-2">
@@ -49,7 +49,7 @@ export function TenderBoard({ projects, tenders, signals, staffMap }: TenderBoar
                     <Link
                       key={p.id}
                       href={projectHref(p.project_code)}
-                      className={cn("block rounded-lg border border-border bg-card p-3 shadow-xs transition-shadow hover:shadow-md")}
+                      className={cn("block rounded-lg border border-border bg-card p-3 shadow-xs transition-shadow hover:shadow-ds-2")}
                     >
                       <p className="truncate text-sm font-medium">{p.project_name}</p>
                       <p className="font-mono text-[11px] text-muted-foreground">{p.project_code}</p>

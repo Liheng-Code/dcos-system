@@ -50,7 +50,7 @@ export function PlanDurationApplyDialog({ projectId, taskId, onClose, onApplied 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative flex max-h-[85vh] w-full max-w-[640px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+      <div className="relative flex max-h-[85vh] w-full max-w-[640px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-ds-overlay">
         <div className="flex items-start gap-3 border-b border-border bg-muted px-4 py-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-bold text-foreground">Apply crew-derived duration</h2>
@@ -63,7 +63,7 @@ export function PlanDurationApplyDialog({ projectId, taskId, onClose, onApplied 
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-10 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Computing the reschedule…</div>
           ) : !result ? null : !result.ok ? (
-            <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-amber-300">
+            <p className="flex items-start gap-2 rounded-lg border border-status-atrisk-dot/30 bg-status-atrisk-dot/10 px-3 py-2 text-status-atrisk-dot">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {result.reason}
             </p>
           ) : result.noChange ? (
@@ -98,7 +98,7 @@ export function PlanDurationApplyDialog({ projectId, taskId, onClose, onApplied 
               )}
 
               {result.skippedLocked.length > 0 && (
-                <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-amber-300">
+                <p className="flex items-start gap-2 rounded-lg border border-status-atrisk-dot/30 bg-status-atrisk-dot/10 px-3 py-2 text-status-atrisk-dot">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   {result.skippedLocked.length} successor{result.skippedLocked.length === 1 ? "" : "s"} under a locked WBS node will be left untouched: {result.skippedLocked.map((r) => r.task_code).join(", ")}.
                 </p>

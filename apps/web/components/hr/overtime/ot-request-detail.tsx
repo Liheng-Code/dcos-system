@@ -26,16 +26,16 @@ import {
 import { listOvertimeNotificationsByRecipientIdAndOtRequestIdAndQueuedAtAfter } from "@/lib/hr/hr-queries";
 
 const STATUS_BADGE: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-700",
-  submitted: "bg-yellow-100 text-yellow-700",
-  approved: "bg-green-100 text-green-700",
-  rejected: "bg-red-100 text-red-700",
-  in_progress: "bg-blue-100 text-blue-700",
-  completed: "bg-emerald-100 text-emerald-700",
-  verified: "bg-purple-100 text-purple-700",
-  paid: "bg-cyan-100 text-cyan-700",
-  cancelled: "bg-gray-100 text-gray-700",
-  needs_revision: "bg-amber-100 text-amber-700",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  submitted: "bg-status-live-bg text-status-live-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg",
+  rejected: "bg-status-blocked-bg text-status-blocked-fg",
+  in_progress: "bg-status-ontrack-bg text-status-ontrack-fg",
+  completed: "bg-status-complete-bg text-status-complete-fg",
+  verified: "bg-status-complete-bg text-status-complete-fg",
+  paid: "bg-status-complete-bg text-status-complete-fg",
+  cancelled: "bg-status-draft-bg text-status-draft-fg",
+  needs_revision: "bg-status-atrisk-bg text-status-atrisk-fg",
 };
 
 const APPROVAL_LABELS: Record<number, string> = {
@@ -221,13 +221,13 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
   return (
     <div className="space-y-4">
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
           <AlertCircle className="h-4 w-4 shrink-0" />{error}
         </div>
       )}
 
       {newNotifications && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-status-complete-line bg-surface-info-soft p-3 text-sm text-tone-info-fg">
           <Bell className="h-4 w-4 shrink-0" />
           New updates available
           <Button variant="ghost" size="sm" className="ml-auto h-auto px-2 py-1 text-xs" onClick={() => { setNewNotifications(false); fetchRequest(); }}>
@@ -239,7 +239,7 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
-            <CardTitle className="text-lg">OT Request Detail</CardTitle>
+            <CardTitle className="text-lg">OT request detail</CardTitle>
             <Badge className={STATUS_BADGE[request.status]}>{request.status.replace(/_/g, " ")}</Badge>
           </div>
         </CardHeader>
@@ -254,7 +254,7 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
               <p className="text-sm font-medium">{request.employee?.department || request.department || "-"}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">OT Type</p>
+              <p className="text-xs text-muted-foreground">OT type</p>
               <p className="text-sm font-medium">{request.ot_type?.replace(/_/g, " ")}</p>
             </div>
             <div className="space-y-1">
@@ -270,7 +270,7 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
               <p className="text-sm font-medium">{formatDate(request.end_time)}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">Total Hours</p>
+              <p className="text-xs text-muted-foreground">Total hours</p>
               <p className="text-sm font-medium">{request.hours}h</p>
             </div>
             <div className="space-y-1">
@@ -301,7 +301,7 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-lg">Approval Timeline</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg">Approval timeline</CardTitle></CardHeader>
         <CardContent>
           {request.approvals && request.approvals.length > 0 ? (
             <div className="relative">
@@ -324,31 +324,31 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
                       <div className="flex flex-col items-center">
                         <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 ${
                           isCompleted
-                            ? "border-green-500 bg-green-50"
+                            ? "border-status-ontrack-dot bg-status-ontrack-bg"
                             : isRejected
-                            ? "border-red-400 bg-red-50"
+                            ? "border-status-blocked-dot bg-status-blocked-bg"
                             : isCurrent
-                            ? "border-amber-500 bg-amber-50"
-                            : "border-gray-300 bg-gray-50"
+                            ? "border-status-atrisk-dot bg-status-atrisk-bg"
+                            : "border-line-strong bg-surface-page"
                         }`}>
                           {isCompleted ? (
-                            <CheckCircle2 className="h-4 w-4 text-green-600" />
+                            <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg" />
                           ) : isRejected ? (
-                            <XCircle className="h-4 w-4 text-red-500" />
+                            <XCircle className="h-4 w-4 text-status-blocked-fg" />
                           ) : isCurrent ? (
-                            <Clock className="h-4 w-4 text-amber-600" />
+                            <Clock className="h-4 w-4 text-status-atrisk-fg" />
                           ) : (
-                            <span className="text-xs font-medium text-gray-400">{a.approver_level}</span>
+                            <span className="text-xs font-medium text-text-faint">{a.approver_level}</span>
                           )}
                         </div>
                         {!isLast && (
                           <div className={`mt-1 w-0.5 flex-1 ${
-                            isCompleted ? "bg-green-300" : "bg-gray-200"
+                            isCompleted ? "bg-status-ontrack-dot" : "bg-line-hairline"
                           }`} />
                         )}
                       </div>
                       {/* Content */}
-                      <div className={`flex-1 min-w-0 pb-1 ${isCurrent ? "bg-amber-50/60 -mx-2 px-2 rounded-lg" : ""}`}>
+                      <div className={`flex-1 min-w-0 pb-1 ${isCurrent ? "bg-status-atrisk-bg/60 -mx-2 px-2 rounded-lg" : ""}`}>
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-sm font-medium">
                             {a.approver?.full_name || "Unknown"}
@@ -356,12 +356,12 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
                           </p>
                           <Badge className={`text-xs shrink-0 ${
                             isCompleted
-                              ? "bg-green-100 text-green-700"
+                              ? "bg-status-ontrack-bg text-status-ontrack-fg"
                               : isRejected
-                              ? "bg-red-100 text-red-700"
+                              ? "bg-status-blocked-bg text-status-blocked-fg"
                               : isCurrent
-                              ? "bg-amber-100 text-amber-700 border border-amber-300"
-                              : "bg-gray-100 text-gray-500"
+                              ? "bg-status-atrisk-bg text-status-atrisk-fg border border-status-atrisk-line"
+                              : "bg-surface-sunken text-text-muted"
                           }`}>
                             {a.status === "cancelled" ? "cancelled" : isCurrent ? "Pending your approval" : a.status.replace(/_/g, " ")}
                           </Badge>
@@ -376,7 +376,7 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
                           <p className="mt-0.5 text-[11px] text-muted-foreground">{formatDate(a.decided_at)}</p>
                         )}
                         {isCurrent && (
-                          <p className="mt-0.5 text-xs font-medium text-amber-700">
+                          <p className="mt-0.5 text-xs font-medium text-status-atrisk-fg">
                             Waiting for {a.label}&rsquo;s approval
                           </p>
                         )}
@@ -404,7 +404,7 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
                       checked={revisionType === "reject"}
                       onChange={() => setRevisionType("reject")}
                     />
-                    <span className="text-red-600 font-medium">Reject (terminal)</span>
+                    <span className="text-status-blocked-fg font-medium">Reject (terminal)</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
@@ -413,7 +413,7 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
                       checked={revisionType === "revision"}
                       onChange={() => setRevisionType("revision")}
                     />
-                    <span className="text-amber-600 font-medium">Request Revision</span>
+                    <span className="text-status-atrisk-fg font-medium">Request revision</span>
                   </label>
                 </div>
                 <textarea
@@ -450,9 +450,9 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
           <CardContent className="p-4">
             <div className="space-y-3">
               {request.status === "needs_revision" && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
                   <p className="font-medium">This request needs revision</p>
-                  <p className="mt-1 text-amber-700">Please review the feedback, make changes, and resubmit.</p>
+                  <p className="mt-1 text-status-atrisk-fg">Please review the feedback, make changes, and resubmit.</p>
                 </div>
               )}
               <Button onClick={handleSubmitDraft} disabled={action === "submit"} className="gap-2">
@@ -481,7 +481,7 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
                 onClick={handleCancel}
                 disabled={action === "cancel"}
                 variant="outline"
-                className="gap-2 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                className="gap-2 border-status-blocked-line text-status-blocked-fg hover:bg-status-blocked-bg hover:text-status-blocked-fg"
               >
                 <XCircle className="h-4 w-4" />{action === "cancel" ? "Withdrawing..." : "Withdraw Request"}
               </Button>
@@ -499,7 +499,7 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
                 <Button
                   onClick={handleClockIn}
                   disabled={action === "clock_in"}
-                  className="gap-2 bg-green-600 hover:bg-green-700"
+                  className="gap-2"
                 >
                   <LogOut className="h-4 w-4" />{action === "clock_in" ? "Clocking In..." : "Clock In (Start OT)"}
                 </Button>
@@ -540,7 +540,7 @@ export function OTRequestDetail({ requestId, onClose, onStatusChange }: Props) {
 
       {request.audit_log && request.audit_log.length > 0 && (
         <Card>
-          <CardHeader><CardTitle className="text-lg">Audit Trail</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-lg">Audit trail</CardTitle></CardHeader>
           <CardContent>
             <div className="space-y-3">
               {request.audit_log.map((log: any, i: number) => (

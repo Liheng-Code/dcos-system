@@ -71,7 +71,7 @@ export default function CorrespondenceDetailPage() {
           <Button variant={editMode ? "default" : "outline"} size="sm" onClick={() => setEditMode(!editMode)}>
             <Save className="mr-1 h-4 w-4" /> {editMode ? "Cancel" : "Edit"}
           </Button>
-          <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700" onClick={handleDelete} disabled={deleting}>
+          <Button variant="outline" size="sm" className="text-status-blocked-fg hover:text-status-blocked-fg" onClick={handleDelete} disabled={deleting}>
             {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
           </Button>
         </div>
@@ -107,8 +107,8 @@ export default function CorrespondenceDetailPage() {
                 <option value="incoming">Incoming</option><option value="outgoing">Outgoing</option>
               </select></div>
               <div className="space-y-1"><label className="text-xs font-medium">Category</label><select value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                <option value="formal_letter">Formal Letter</option><option value="email">Email</option>
-                <option value="minutes_of_meeting">Minutes of Meeting</option><option value="site_instruction">Site Instruction</option><option value="other">Other</option>
+                <option value="formal_letter">Formal letter</option><option value="email">Email</option>
+                <option value="minutes_of_meeting">Minutes of meeting</option><option value="site_instruction">Site instruction</option><option value="other">Other</option>
               </select></div>
               <div className="space-y-1"><label className="text-xs font-medium">Date</label><input type="date" value={form.correspondence_date} onChange={e => setForm({...form, correspondence_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">From</label><input value={form.from_party} onChange={e => setForm({...form, from_party: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
@@ -131,7 +131,7 @@ export default function CorrespondenceDetailPage() {
               <div><dt className="text-muted-foreground">Ref No</dt><dd className="font-medium">{c.correspondence_no}</dd></div>
               <div><dt className="text-muted-foreground">Category</dt><dd className="font-medium capitalize">{c.category?.replace(/_/g, " ")}</dd></div>
               <div><dt className="text-muted-foreground">Date</dt><dd className="font-medium">{c.correspondence_date}</dd></div>
-              <div><dt className="text-muted-foreground">From / To</dt><dd className="font-medium">{c.from_party} → {c.to_party}</dd></div>
+              <div><dt className="text-muted-foreground">From / to</dt><dd className="font-medium">{c.from_party} → {c.to_party}</dd></div>
               <div className="col-span-2"><dt className="text-muted-foreground">Subject</dt><dd className="font-medium">{c.subject}</dd></div>
               {c.body && <div className="col-span-2"><dt className="text-muted-foreground">Body</dt><dd className="font-medium whitespace-pre-wrap">{c.body}</dd></div>}
             </dl>

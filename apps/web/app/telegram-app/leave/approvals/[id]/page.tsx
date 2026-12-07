@@ -168,12 +168,12 @@ export default function LeaveApprovalDetailPage() {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 p-4 pt-16 text-center">
         <div
-          className={`flex h-14 w-14 items-center justify-center rounded-full ${approved ? "bg-green-100" : "bg-red-100"}`}
+          className={`flex h-14 w-14 items-center justify-center rounded-full ${approved ? "bg-status-ontrack-bg" : "bg-status-blocked-bg"}`}
         >
           {approved ? (
-            <CheckCircle2 className="h-7 w-7 text-green-600" />
+            <CheckCircle2 className="h-7 w-7 text-status-ontrack-fg" />
           ) : (
-            <XCircle className="h-7 w-7 text-red-600" />
+            <XCircle className="h-7 w-7 text-status-blocked-fg" />
           )}
         </div>
         <div>
@@ -184,14 +184,14 @@ export default function LeaveApprovalDetailPage() {
               : "The leave request has been rejected and the employee will be notified."}
           </p>
         </div>
-        <Button onClick={() => router.push("/telegram-app/leave/approvals")}>Back to Approvals</Button>
+        <Button onClick={() => router.push("/telegram-app/leave/approvals")}>Back to approvals</Button>
       </div>
     );
   }
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-3 p-4 pb-24">
-      <h1 className="px-1 text-lg font-semibold">Review Request</h1>
+      <h1 className="px-1 text-lg font-semibold">Review request</h1>
 
       {loading && (
         <div className="flex flex-col gap-3">
@@ -221,7 +221,7 @@ export default function LeaveApprovalDetailPage() {
               This request is no longer available for your review.
             </p>
             <Button size="sm" onClick={() => router.push("/telegram-app/leave/approvals")}>
-              Back to Approvals
+              Back to approvals
             </Button>
           </CardContent>
         </Card>
@@ -265,7 +265,7 @@ export default function LeaveApprovalDetailPage() {
 
           {decisionError && (
             <Card gradient={false}>
-              <CardContent className="flex items-start gap-2 py-2 text-red-700">
+              <CardContent className="flex items-start gap-2 py-2 text-status-blocked-fg">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <p className="text-sm">{decisionError}</p>
               </CardContent>
@@ -306,7 +306,7 @@ export default function LeaveApprovalDetailPage() {
                   onChange={(e) => setRejectReason(e.target.value)}
                 />
                 {rejectReason.trim().length === 0 && (
-                  <p className="text-xs text-amber-600">A reason is required to reject this request.</p>
+                  <p className="text-xs text-status-atrisk-fg">A reason is required to reject this request.</p>
                 )}
                 <div className="mt-1 flex gap-2">
                   <Button
@@ -326,7 +326,7 @@ export default function LeaveApprovalDetailPage() {
                     onClick={handleRejectSubmit}
                     disabled={decisionState.status === "submitting" || rejectReason.trim().length === 0}
                   >
-                    Confirm Reject
+                    Confirm reject
                   </Button>
                 </div>
               </CardContent>

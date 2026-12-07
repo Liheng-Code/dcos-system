@@ -102,7 +102,7 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
     return (
       <div className="space-y-4">
         <div className="rounded-xl border border-border p-5">
-          <h3 className="text-sm font-semibold mb-3">Tender Bid Summary Snapshot</h3>
+          <h3 className="text-sm font-semibold mb-3">Tender bid summary snapshot</h3>
           <p className="text-xs text-muted-foreground mb-4">
             This snapshot was captured during award conversion. It represents the tender&apos;s final pricing as a locked reference.
           </p>
@@ -142,21 +142,21 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
           </div>
           <div className="mt-4 pt-3 border-t border-border">
             <div className="flex justify-between">
-              <span className="text-sm font-semibold text-muted-foreground">Total Bid Price</span>
+              <span className="text-sm font-semibold text-muted-foreground">Total bid price</span>
               <span className="text-lg font-bold">{formatCurrency(snapshot.total_bid_price)}</span>
             </div>
           </div>
         </div>
 
         <div className="rounded-xl border border-border p-5">
-          <h3 className="text-sm font-semibold mb-3">Carry-Over Counts</h3>
+          <h3 className="text-sm font-semibold mb-3">Carry-over counts</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
-              <p className="text-xs text-muted-foreground">BOQ Items</p>
+              <p className="text-xs text-muted-foreground">BOQ items</p>
               <p className="text-lg font-bold">{snapshot.boq_item_count}</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Price List</p>
+              <p className="text-xs text-muted-foreground">Price list</p>
               <p className="text-lg font-bold">{snapshot.price_list_count}</p>
             </div>
             <div>
@@ -171,14 +171,14 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
         </div>
 
         <div className="rounded-xl border border-border p-5">
-          <h3 className="text-sm font-semibold mb-3">Conversion Info</h3>
+          <h3 className="text-sm font-semibold mb-3">Conversion info</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs text-muted-foreground">Converted At</p>
+              <p className="text-xs text-muted-foreground">Converted at</p>
               <p className="text-sm font-medium">{new Date(snapshot.converted_at).toLocaleString()}</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Source Tender</p>
+              <p className="text-xs text-muted-foreground">Source tender</p>
               <p className="text-sm font-medium font-mono">{snapshot.tender_id.slice(0, 8)}…</p>
             </div>
           </div>
@@ -225,7 +225,7 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
           <div className="space-y-4">
             <div className="rounded-xl border border-border p-5">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold">Contract Details</h3>
+                <h3 className="text-sm font-semibold">Contract details</h3>
                 <Link href={`/dashboard/contracts/register/${contract.id}`} onClick={selectProject}>
                   <Button variant="outline" size="sm">
                     <ExternalLink className="h-3.5 w-3.5 mr-1.5" /> View Full Record
@@ -253,14 +253,14 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
                   <p className="text-xs text-muted-foreground">Status</p>
                   <span className={cn(
                     "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium",
-                    contract.status === "active" ? "bg-emerald-50 text-emerald-600 border-emerald-200" :
+                    contract.status === "active" ? "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line" :
                     "bg-muted text-muted-foreground border-border",
                   )}>
                     {contract.status}
                   </span>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Signed Date</p>
+                  <p className="text-xs text-muted-foreground">Signed date</p>
                   <p className="text-sm font-medium">{contract.signed_date ? new Date(contract.signed_date).toLocaleDateString() : "—"}</p>
                 </div>
                 <div>
@@ -291,7 +291,7 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
               </p>
               {snapshot && (
                 <div className="mt-3 rounded-lg border border-border p-3">
-                  <p className="text-xs text-muted-foreground">Baseline Items</p>
+                  <p className="text-xs text-muted-foreground">Baseline items</p>
                   <p className="text-sm font-medium">{snapshot.boq_item_count} items (locked)</p>
                 </div>
               )}
@@ -312,10 +312,10 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
                         <div className="flex items-center gap-2 shrink-0">
                           <span className={cn(
                             "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium",
-                            risk.risk_score === "critical" ? "bg-red-100 text-red-700" :
-                            risk.risk_score === "high" ? "bg-orange-100 text-orange-700" :
-                            risk.risk_score === "medium" ? "bg-yellow-100 text-yellow-700" :
-                            "bg-green-100 text-green-700",
+                            risk.risk_score === "critical" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                            risk.risk_score === "high" ? "bg-status-atrisk-bg text-status-atrisk-fg" :
+                            risk.risk_score === "medium" ? "bg-status-atrisk-bg text-status-atrisk-fg" :
+                            "bg-status-ontrack-bg text-status-ontrack-fg",
                           )}>
                             {risk.risk_score}
                           </span>
@@ -370,13 +370,13 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-semibold truncate">{project.project_name}</h2>
-            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+            <span className="inline-flex items-center rounded-sm border border-status-ontrack-line bg-status-ontrack-bg px-2 py-0.5 text-[10px] font-medium text-status-ontrack-fg">
               Post-Contract
             </span>
             <span className={cn(
               "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium",
-              project.project_status === "active" ? "bg-emerald-50 text-emerald-600 border-emerald-200" :
-              project.project_status === "draft" ? "bg-gray-50 text-gray-600 border-gray-200" :
+              project.project_status === "active" ? "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line" :
+              project.project_status === "draft" ? "bg-surface-page text-text-body border-line-hairline" :
               "bg-muted text-muted-foreground border-border",
             )}>
               {project.project_status}

@@ -160,15 +160,15 @@ export function RFQForm() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Response Deadline *</Label>
+              <Label>Response deadline *</Label>
               <Input type="date" required min={bangkokToday()} value={form.response_deadline} onChange={e => setForm(prev => ({ ...prev, response_deadline: e.target.value }))} />
             </div>
 
             <div className="space-y-1.5">
-              <Label>Evaluation Method</Label>
+              <Label>Evaluation method</Label>
               <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={form.evaluation_method} onChange={e => setForm(prev => ({ ...prev, evaluation_method: e.target.value }))}>
-                <option value="lowest_price">Lowest Price</option>
-                <option value="weighted">Weighted Score</option>
+                <option value="lowest_price">Lowest price</option>
+                <option value="weighted">Weighted score</option>
                 <option value="technical_commercial">Technical &amp; Commercial</option>
               </select>
             </div>
@@ -182,7 +182,7 @@ export function RFQForm() {
 
         <Card>
           <CardContent className="pt-5 space-y-4">
-            <h3 className="font-semibold text-sm">Suppliers to Invite *</h3>
+            <h3 className="font-semibold text-sm">Suppliers to invite *</h3>
             {prPackage && (
               <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-xs">
                 <span>
@@ -209,7 +209,7 @@ export function RFQForm() {
                   <label key={s.id} className={`flex items-center gap-3 rounded-lg border p-3 text-sm ${selectable ? "cursor-pointer hover:bg-muted/30" : "cursor-not-allowed bg-muted/40 text-muted-foreground"}`}>
                     <input type="checkbox" className="h-4 w-4" disabled={!selectable} checked={selectedSuppliers.includes(s.id)} onChange={() => toggleSupplier(s.id)} />
                     <span className="flex-1">{s.supplier_name}</span>
-                    {matching.has(s.id) && <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Trade match</span>}
+                    {matching.has(s.id) && <span className="rounded-sm border border-status-ontrack-line bg-status-ontrack-bg px-2 py-0.5 text-[11px] text-status-ontrack-fg">Trade match</span>}
                     <SupplierPqHint supplier={s} />
                   </label>
                   );
@@ -223,7 +223,7 @@ export function RFQForm() {
       {prItems.length > 0 && (
         <Card>
           <CardContent className="pt-5">
-            <h3 className="font-semibold text-sm mb-3">PR Items</h3>
+            <h3 className="font-semibold text-sm mb-3">PR items</h3>
             <table className="w-full">
               <thead>
                 <tr className="border-b bg-muted/50">
@@ -261,10 +261,10 @@ function isSupplierSelectable(supplier: Supplier) {
 
 function SupplierPqHint({ supplier }: { supplier: Supplier }) {
   if (supplier.pq_status === "approved") {
-    return <span className="text-xs text-emerald-600">Approved{supplier.pq_expires_at ? ` until ${new Date(supplier.pq_expires_at).toLocaleDateString()}` : ""}</span>;
+    return <span className="text-xs text-status-ontrack-fg">Approved{supplier.pq_expires_at ? ` until ${new Date(supplier.pq_expires_at).toLocaleDateString()}` : ""}</span>;
   }
   if (!supplier.pq_status || supplier.pq_status === "not_started") {
-    return <span className="flex items-center gap-1 text-xs text-amber-600"><AlertTriangle className="h-3 w-3" /> Not prequalified</span>;
+    return <span className="flex items-center gap-1 text-xs text-status-atrisk-fg"><AlertTriangle className="h-3 w-3" /> Not prequalified</span>;
   }
-  return <span className="flex items-center gap-1 text-xs text-red-600"><AlertTriangle className="h-3 w-3" /> {supplier.pq_status.replaceAll("_", " ")}</span>;
+  return <span className="flex items-center gap-1 text-xs text-status-blocked-fg"><AlertTriangle className="h-3 w-3" /> {supplier.pq_status.replaceAll("_", " ")}</span>;
 }

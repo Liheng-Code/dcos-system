@@ -28,31 +28,31 @@ import { listPayrollSettingsWithKeyWorkingTimeOtMultipliers, upsertPayrollSettin
 const CONFIG_LINKS = [
   {
     href: "/dashboard/hr/payroll/setup",
-    label: "Salary Setup",
+    label: "Salary setup",
     description: "Configure base salary and allowances per employee",
     icon: DollarSign,
   },
   {
     href: "/dashboard/hr/payroll/tax-config",
-    label: "Tax Config (TOS)",
+    label: "Tax config (TOS)",
     description: "Cambodia Tax on Salary brackets and dependent relief",
     icon: Receipt,
   },
   {
     href: "/dashboard/hr/payroll/nssf-config",
-    label: "NSSF Config",
+    label: "NSSF config",
     description: "NSSF contribution rules and rates",
     icon: Shield,
   },
   {
     href: "/dashboard/hr/payroll/seniority-config",
-    label: "Seniority Config",
+    label: "Seniority config",
     description: "Cambodia seniority payment rules (twice-yearly)",
     icon: Award,
   },
   {
     href: "/dashboard/hr/payroll/cost-allocation",
-    label: "Cost Allocation",
+    label: "Cost allocation",
     description: "Allocate payroll cost to projects and WBS",
     icon: PieChart,
   },
@@ -159,7 +159,7 @@ export default function PayrollConfigPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Payroll Config</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Payroll config</h2>
           <p className="text-muted-foreground text-sm">Salary, tax, NSSF, seniority and cost-allocation configuration</p>
         </div>
       </div>
@@ -192,7 +192,7 @@ export default function PayrollConfigPage() {
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             <Settings2 className="h-4 w-4" />
-            Payroll Settings
+            Payroll settings
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -203,7 +203,7 @@ export default function PayrollConfigPage() {
           ) : (
             <>
               <div>
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-3">
+                <h3 className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em] flex items-center gap-1.5 mb-3">
                   <Clock className="h-3.5 w-3.5" /> Working Time
                 </h3>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 max-w-xl">
@@ -238,7 +238,7 @@ export default function PayrollConfigPage() {
               </div>
 
               <div>
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-3">
+                <h3 className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em] flex items-center gap-1.5 mb-3">
                   <Percent className="h-3.5 w-3.5" /> Overtime Multipliers
                 </h3>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 max-w-2xl">
@@ -276,7 +276,7 @@ export default function PayrollConfigPage() {
               </div>
 
               {error && (
-                <p className={cn("text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2")}>{error}</p>
+                <p className={cn("text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2")}>{error}</p>
               )}
 
               <div>

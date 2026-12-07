@@ -53,10 +53,10 @@ export interface CpmRow {
 
 export const ACTIVITY_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: "normal", label: "Normal" },
-  { value: "loe", label: "Level of Effort" },
-  { value: "hammock", label: "Hammock / Summary" },
-  { value: "start_milestone", label: "Start Milestone" },
-  { value: "finish_milestone", label: "Finish Milestone" },
+  { value: "loe", label: "Level of effort" },
+  { value: "hammock", label: "Hammock / summary" },
+  { value: "start_milestone", label: "Start milestone" },
+  { value: "finish_milestone", label: "Finish milestone" },
 ];
 
 export function getActivityTypeLabel(value: string | null | undefined): string {
@@ -104,7 +104,7 @@ export const STATUS_BADGE: Record<string, { variant: "default" | "secondary" | "
   open: { variant: "outline", label: "Open" },
   assigned: { variant: "secondary", label: "Assigned" },
   in_progress: { variant: "default", label: "In Progress" },
-  on_hold: { variant: "secondary", label: "On Hold" },
+  on_hold: { variant: "secondary", label: "On hold" },
   completed: { variant: "outline", label: "Completed" },
   submitted_for_approval: { variant: "default", label: "Submitted" },
   approved: { variant: "default", label: "Approved" },
@@ -114,17 +114,17 @@ export const STATUS_BADGE: Record<string, { variant: "default" | "secondary" | "
 };
 
 export const DELAY_STATUS_COLORS: Record<string, string> = {
-  on_track: "bg-green-500",
-  risk: "bg-amber-500",
-  delayed: "bg-red-500",
-  blocked: "bg-slate-400",
+  on_track: "bg-status-ontrack-dot",
+  risk: "bg-status-atrisk-dot",
+  delayed: "bg-status-blocked-dot",
+  blocked: "bg-status-blocked-bg",
 };
 
 export const DELAY_STATUS_BG: Record<string, string> = {
-  on_track: "bg-green-50 text-green-700 border-green-200",
-  risk: "bg-amber-50 text-amber-700 border-amber-200",
-  delayed: "bg-red-50 text-red-700 border-red-200",
-  blocked: "bg-slate-50 text-slate-600 border-slate-200",
+  on_track: "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line",
+  risk: "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line",
+  delayed: "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line",
+  blocked: "bg-surface-page text-text-body border-line-hairline",
 };
 
 export const DEPENDENCY_COLORS: Record<string, string> = {

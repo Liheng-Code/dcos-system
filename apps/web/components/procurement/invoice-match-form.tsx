@@ -122,7 +122,7 @@ export function InvoiceMatchForm() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Button type="button" variant="ghost" size="sm" onClick={() => router.back()}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button>
-          <h1 className="text-2xl font-semibold tracking-tight">New Invoice Match</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">New invoice match</h1>
         </div>
         <Button type="submit" disabled={saving} className="gap-2">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
@@ -133,7 +133,7 @@ export function InvoiceMatchForm() {
       <div className="grid grid-cols-2 gap-4">
         <Card>
           <CardContent className="pt-5 space-y-4">
-            <h3 className="font-semibold text-sm">Invoice Details</h3>
+            <h3 className="font-semibold text-sm">Invoice details</h3>
 
             <div className="space-y-1.5">
               <Label>Source PO *</Label>
@@ -144,17 +144,17 @@ export function InvoiceMatchForm() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Invoice Reference *</Label>
+              <Label>Invoice reference *</Label>
               <Input value={form.invoice_ref} onChange={e => updateForm("invoice_ref", e.target.value)} placeholder="INV-001" />
             </div>
 
             <div className="space-y-1.5">
-              <Label>Invoice Date *</Label>
+              <Label>Invoice date *</Label>
               <Input type="date" value={form.invoice_date} onChange={e => updateForm("invoice_date", e.target.value)} />
             </div>
 
             <div className="space-y-1.5">
-              <Label>Invoice Amount *</Label>
+              <Label>Invoice amount *</Label>
               <Input type="number" min="0" step="0.01" value={form.invoice_amount || ""} onChange={e => updateForm("invoice_amount", parseFloat(e.target.value) || 0)} />
             </div>
 
@@ -177,7 +177,7 @@ export function InvoiceMatchForm() {
               <div className="space-y-4">
                 <div className="rounded-lg border p-4 space-y-3">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">PO Amount</span>
+                    <span className="text-muted-foreground">PO amount</span>
                     <span className="font-semibold">${matchedPoAmount.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-sm">
@@ -185,23 +185,23 @@ export function InvoiceMatchForm() {
                     <span className="font-semibold">${matchedGrAmount.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Invoice Amount</span>
+                    <span className="text-muted-foreground">Invoice amount</span>
                     <span className="font-semibold">${form.invoice_amount.toLocaleString()}</span>
                   </div>
                   <hr />
                   <div className="flex justify-between text-sm font-bold">
                     <span>Variance</span>
-                    <span className={variance > 0 ? "text-red-600" : "text-emerald-600"}>
+                    <span className={variance > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg"}>
                       ${variance.toLocaleString()}
                       {variance > matchedPoAmount * 0.02 && (
-                        <span className="ml-2 text-xs font-normal text-red-500">(exceeds 2% threshold)</span>
+                        <span className="ml-2 text-xs font-normal text-status-blocked-fg">(exceeds 2% threshold)</span>
                       )}
                     </span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <div className={`h-3 w-3 rounded-full ${variance <= matchedPoAmount * 0.02 ? "bg-emerald-500" : "bg-red-500"}`} />
+                  <div className={`h-3 w-3 rounded-[1px] ${variance <= matchedPoAmount * 0.02 ? "bg-status-ontrack-dot" : "bg-status-blocked-dot"}`} />
                   {variance <= matchedPoAmount * 0.02
                     ? "Amounts match within 2% threshold — will be marked as Matched"
                     : "Variance exceeds 2% threshold — will be marked as Variance Detected"}

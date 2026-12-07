@@ -460,13 +460,13 @@ export function WbsBuilderGrid({
       ref={containerRef}
       tabIndex={0}
       onKeyDown={handleGridKeyDown}
-      className="flex w-full flex-col overflow-x-auto rounded-lg border border-slate-200 bg-white outline-none"
+      className="flex w-full flex-col overflow-x-auto rounded-lg border border-line-hairline bg-surface-card outline-none"
     >
       <div style={{ width: rowWidth }} className="flex flex-col">
         {/* Header */}
-        <div className="flex h-8 shrink-0 items-stretch border-b border-slate-700 bg-slate-800 text-[11px] font-semibold text-slate-100">
+        <div className="flex h-8 shrink-0 items-stretch border-b border-graphite-70 bg-surface-inverse-2 text-[11px] font-semibold text-graphite-10">
           <div
-            className="flex items-center justify-center border-r border-slate-700"
+            className="flex items-center justify-center border-r border-graphite-70"
             style={{ width: ID_COL_WIDTH }}
           >
             #
@@ -475,7 +475,7 @@ export function WbsBuilderGrid({
             <div
               key={c.field}
               className={cn(
-                "relative flex items-center border-r border-slate-700 px-1.5",
+                "relative flex items-center border-r border-graphite-70 px-1.5",
                 c.align === "right" && "justify-end",
               )}
               style={{ width: effectiveColWidths[c.field] }}
@@ -488,7 +488,7 @@ export function WbsBuilderGrid({
                   aria-label={`Resize ${c.label} column`}
                   onMouseDown={(e) => startResize(e, c.field)}
                   onDoubleClick={() => resetColWidth(c.field)}
-                  className="absolute -right-[3px] top-0 z-10 h-full w-1.5 cursor-col-resize hover:bg-blue-400/60 active:bg-blue-400"
+                  className="absolute -right-[3px] top-0 z-10 h-full w-1.5 cursor-col-resize hover:bg-blueprint-50/60 active:bg-blueprint-50"
                   title="Drag to resize · double-click to reset"
                 />
               )}
@@ -571,8 +571,8 @@ export function WbsBuilderGrid({
           }}
           aria-disabled={structureReadOnly}
           className={cn(
-            "group flex h-9 shrink-0 items-stretch border-t border-slate-200 bg-slate-50/70 text-xs",
-            structureReadOnly ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-emerald-50/50",
+            "group flex h-9 shrink-0 items-stretch border-t border-line-hairline bg-surface-page/70 text-xs",
+            structureReadOnly ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-status-ontrack-bg/50",
           )}
           title={structureReadOnly ? "Create an amendment to add WBS nodes" : "Add a new row"}
         >
@@ -580,7 +580,7 @@ export function WbsBuilderGrid({
             className="flex items-center justify-center border-r border-border/60"
             style={{ width: ID_COL_WIDTH }}
           >
-            <span className="flex h-5 w-5 items-center justify-center rounded-md border border-emerald-500/50 bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100">
+            <span className="flex h-5 w-5 items-center justify-center rounded-md border border-status-ontrack-dot/50 bg-status-ontrack-bg text-status-ontrack-fg group-hover:bg-status-ontrack-bg">
               <Plus className="h-3.5 w-3.5" />
             </span>
           </div>
@@ -598,7 +598,7 @@ export function WbsBuilderGrid({
                     disabled={structureReadOnly}
                     onClick={(e) => e.stopPropagation()}
                     onKeyDown={(e) => e.stopPropagation()}
-                    className="h-6 w-full rounded border border-slate-200 bg-white px-1 text-xs outline-none focus:border-primary"
+                    className="h-6 w-full rounded border border-line-hairline bg-surface-card px-1 text-xs outline-none focus:border-primary"
                     aria-label="Node type for the next new row"
                   >
                     {NODE_TYPE_OPTIONS.map((o) => (

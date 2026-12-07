@@ -14,10 +14,10 @@ import { getProfileById } from "@/lib/hr/hr-queries";
 const OT_TYPES = [
   { value: "weekday", label: "Weekday OT" },
   { value: "weekend", label: "Weekend OT" },
-  { value: "public_holiday", label: "Public Holiday OT" },
-  { value: "night_shift", label: "Night Shift OT" },
+  { value: "public_holiday", label: "Public holiday OT" },
+  { value: "night_shift", label: "Night shift OT" },
   { value: "emergency", label: "Emergency OT" },
-  { value: "project_critical", label: "Project Critical OT" },
+  { value: "project_critical", label: "Project critical OT" },
 ];
 
 const OT_CATEGORIES = [
@@ -203,20 +203,20 @@ export function OTRequestForm({ initialData, onSuccess }: Props) {
   return (
     <div className="space-y-6">
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
       )}
 
       {overlaps.length > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+        <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
           <div className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <div className="space-y-1">
               <p className="font-medium">Time conflict detected</p>
               <p>You already have {overlaps.length === 1 ? "an OT request" : "OT requests"} during this period:</p>
-              <ul className="list-inside list-disc space-y-0.5 text-amber-700">
+              <ul className="list-inside list-disc space-y-0.5 text-status-atrisk-fg">
                 {overlaps.map((o: any) => (
                   <li key={o.id}>
                     {new Date(o.start_time).toLocaleDateString()} {new Date(o.start_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}&ndash;
@@ -224,7 +224,7 @@ export function OTRequestForm({ initialData, onSuccess }: Props) {
                   </li>
                 ))}
               </ul>
-              <p className="text-amber-600">You can still submit, but please verify the schedule is correct.</p>
+              <p className="text-status-atrisk-fg">You can still submit, but please verify the schedule is correct.</p>
             </div>
           </div>
         </div>
@@ -234,13 +234,13 @@ export function OTRequestForm({ initialData, onSuccess }: Props) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <FileText className="h-5 w-5" />
-            OT Request Details
+            OT request details
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>OT Type</Label>
+              <Label>OT type</Label>
               <select
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={form.ot_type}
@@ -270,7 +270,7 @@ export function OTRequestForm({ initialData, onSuccess }: Props) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Start Time</Label>
+              <Label>Start time</Label>
               <Input
                 type="datetime-local"
                 value={form.start_time}
@@ -284,7 +284,7 @@ export function OTRequestForm({ initialData, onSuccess }: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label>End Time</Label>
+              <Label>End time</Label>
               <Input
                 type="datetime-local"
                 value={form.end_time}
@@ -301,7 +301,7 @@ export function OTRequestForm({ initialData, onSuccess }: Props) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Total Hours</Label>
+              <Label>Total hours</Label>
               <div className="relative">
                 <Input
                   type="number"

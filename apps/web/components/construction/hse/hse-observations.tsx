@@ -14,8 +14,8 @@ const OBS_TYPES = ["safe_act","unsafe_act","safe_condition","unsafe_condition"];
 const CATEGORIES = ["housekeeping","ppe","equipment","behavior","environmental","other"];
 
 const TYPE_COLORS: Record<string, string> = {
-  safe_act: "bg-green-100 text-green-700", unsafe_act: "bg-red-100 text-red-700",
-  safe_condition: "bg-teal-100 text-teal-700", unsafe_condition: "bg-orange-100 text-orange-700",
+  safe_act: "bg-status-ontrack-bg text-status-ontrack-fg", unsafe_act: "bg-status-blocked-bg text-status-blocked-fg",
+  safe_condition: "bg-status-ontrack-bg text-status-ontrack-fg", unsafe_condition: "bg-status-blocked-bg text-status-blocked-fg",
 };
 
 export function HseObservations() {
@@ -112,7 +112,7 @@ export function HseObservations() {
                 </select>
               </div>
               <div className="col-span-2 space-y-1.5"><Label>Description *</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={desc} onChange={e => setDesc(e.target.value)} required /></div>
-              <div className="col-span-2 space-y-1.5"><Label>Immediate Action</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={immediateAction} onChange={e => setImmediateAction(e.target.value)} /></div>
+              <div className="col-span-2 space-y-1.5"><Label>Immediate action</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={immediateAction} onChange={e => setImmediateAction(e.target.value)} /></div>
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>Cancel</Button>
@@ -139,7 +139,7 @@ export function HseObservations() {
                 <td className="px-3 py-2">{r.observer}</td>
                 <td className="px-3 py-2"><Badge className={TYPE_COLORS[r.observation_type] || ""}>{r.observation_type?.replace(/_/g, " ")}</Badge></td>
                 <td className="px-3 py-2"><Badge variant="outline">{r.category}</Badge></td>
-                <td className="px-3 py-2">{r.status === "open" ? <Badge className="bg-red-100 text-red-700">Open</Badge> : <Badge className="bg-green-100 text-green-700">Closed</Badge>}</td>
+                <td className="px-3 py-2">{r.status === "open" ? <Badge className="bg-status-blocked-bg text-status-blocked-fg">Open</Badge> : <Badge className="bg-status-ontrack-bg text-status-ontrack-fg">Closed</Badge>}</td>
                 <td className="px-3 py-2"><Button variant="ghost" size="sm" onClick={() => openEdit(r)}><Pencil className="h-4 w-4" /></Button></td>
               </tr>
             ))}

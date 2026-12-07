@@ -156,7 +156,7 @@ export function WbsLookaheadView() {
             <CalendarRange className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold">Look-ahead Planner</h1>
+            <h1 className="text-xl font-semibold">Look-ahead planner</h1>
             <p className="text-sm text-muted-foreground">
               Upcoming tasks from {formatLong(windowStart)} to {formatLong(effectiveEnd)}
             </p>
@@ -232,16 +232,16 @@ export function WbsLookaheadView() {
       {/* Print header (visible only on print) */}
       <div className="hidden print:block mb-4">
         <h1 className="text-2xl font-bold">Look-ahead Plan — {formatLong(windowStart)} to {formatLong(effectiveEnd)}</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-text-muted">
           {selectedProject?.project_name} · Generated {new Date().toLocaleDateString()}
         </p>
-        {activeFilterSummary && <p className="text-sm text-slate-500">Filters — {activeFilterSummary}</p>}
+        {activeFilterSummary && <p className="text-sm text-text-muted">Filters — {activeFilterSummary}</p>}
       </div>
 
       {!data.loading && matched.length === 0 && windowTasks.length > 0 && selectedProjectId && (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-20 text-center print:hidden">
-          <CalendarRange className="mb-3 h-10 w-10 text-slate-300" />
-          <p className="text-sm font-medium text-slate-500">No activities match these filters</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-20 text-center print:hidden">
+          <CalendarRange className="mb-3 h-10 w-10 text-text-faint" />
+          <p className="text-sm font-medium text-text-muted">No activities match these filters</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={clearFilters}>
             <X className="mr-1.5 h-4 w-4" />
             Clear filters
@@ -250,10 +250,10 @@ export function WbsLookaheadView() {
       )}
 
       {!data.loading && windowTasks.length === 0 && selectedProjectId && (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-20 text-center print:hidden">
-          <CalendarRange className="mb-3 h-10 w-10 text-slate-300" />
-          <p className="text-sm font-medium text-slate-500">No upcoming tasks in this date range</p>
-          <p className="mt-1 text-xs text-slate-400">Tasks need a start date set to appear here.</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-20 text-center print:hidden">
+          <CalendarRange className="mb-3 h-10 w-10 text-text-faint" />
+          <p className="text-sm font-medium text-text-muted">No upcoming tasks in this date range</p>
+          <p className="mt-1 text-xs text-text-faint">Tasks need a start date set to appear here.</p>
         </div>
       )}
 
@@ -276,7 +276,7 @@ export function WbsLookaheadView() {
         <div className="hidden print:block">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b text-left text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr className="border-b text-left text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-text-muted">
                 <th className="px-2 py-1">Code</th>
                 <th className="px-2 py-1">Name</th>
                 <th className="px-2 py-1">Discipline</th>
@@ -290,7 +290,7 @@ export function WbsLookaheadView() {
             </thead>
             <tbody>
               {matched.map((t) => (
-                <tr key={t.id} className="border-b border-slate-100">
+                <tr key={t.id} className="border-b border-line-hairline">
                   <td className="px-2 py-1 font-mono">{t.task_code}</td>
                   <td className="px-2 py-1">{t.task_name}</td>
                   <td className="px-2 py-1">{t.discipline ?? "—"}</td>
@@ -309,19 +309,19 @@ export function WbsLookaheadView() {
 
       {/* Summary footer */}
       {matched.length > 0 && (
-        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500 print:mt-4">
+        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line-hairline bg-surface-page px-4 py-3 text-xs text-text-muted print:mt-4">
           <span className="flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5" />
-            <strong className="text-slate-700">{matched.length}</strong> tasks in this range
+            <strong className="text-text-body">{matched.length}</strong> tasks in this range
           </span>
           {delayedOrBlockedCount > 0 && (
-            <span className="flex items-center gap-1.5 text-red-600">
+            <span className="flex items-center gap-1.5 text-status-blocked-fg">
               <AlertTriangle className="h-3.5 w-3.5" />
               <strong>{delayedOrBlockedCount}</strong> delayed / blocked
             </span>
           )}
           <span>
-            <strong className="text-slate-700">{unassignedCount}</strong> unassigned
+            <strong className="text-text-body">{unassignedCount}</strong> unassigned
           </span>
         </div>
       )}

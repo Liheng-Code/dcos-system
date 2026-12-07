@@ -199,7 +199,7 @@ export default function ElementDetailPanel({
   }
 
   return (
-    <Card className="border-blue-200 dark:border-blue-800">
+    <Card className="border-status-complete-line">
       <CardContent className="p-4 space-y-4">
         <div className="flex items-start justify-between">
           <div>
@@ -215,7 +215,7 @@ export default function ElementDetailPanel({
               <button
                 onClick={handleDeleteItem}
                 disabled={deleting}
-                className="text-muted-foreground hover:text-red-600 disabled:opacity-50"
+                className="text-muted-foreground hover:text-status-blocked-fg disabled:opacity-50"
                 title="Delete this element"
               >
                 <Trash2 className="h-4 w-4" />
@@ -263,7 +263,7 @@ export default function ElementDetailPanel({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground">Sub Element</label>
+            <label className="text-xs text-muted-foreground">Sub element</label>
             <input
               value={form.sub_element}
               onChange={(e) => updateForm("sub_element", e.target.value)}
@@ -304,8 +304,8 @@ export default function ElementDetailPanel({
             type="button"
             onClick={handleToggleActive}
             disabled={!canEdit}
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors ${
-              item.is_active ? "bg-green-50 text-green-700 hover:bg-green-100" : "bg-red-50 text-red-700 hover:bg-red-100"
+            className={`inline-flex items-center rounded-sm px-2.5 py-0.5 text-xs font-medium transition-colors ${
+              item.is_active ? "bg-status-ontrack-bg text-status-ontrack-fg hover:bg-status-ontrack-bg" : "bg-status-blocked-bg text-status-blocked-fg hover:bg-status-blocked-bg"
             } disabled:cursor-not-allowed disabled:opacity-60`}
           >
             {item.is_active ? "Active" : "Inactive"}
@@ -340,10 +340,10 @@ export default function ElementDetailPanel({
                     disabled={!canEdit}
                     className="h-3 w-3"
                   />
-                  In Price List
+                  In price list
                 </label>
                 <div className="flex items-center gap-1">
-                  <span className="text-[10px] text-amber-600 font-medium">M$</span>
+                  <span className="text-[10px] text-status-atrisk-fg font-medium">M$</span>
                   <input
                     type="number"
                     value={descEditMap[d.id]?.material_rate ?? d.material_rate ?? ""}
@@ -354,7 +354,7 @@ export default function ElementDetailPanel({
                   />
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className="text-[10px] text-blue-600 font-medium">L$</span>
+                  <span className="text-[10px] text-text-link font-medium">L$</span>
                   <input
                     type="number"
                     value={descEditMap[d.id]?.labor_rate ?? d.labor_rate ?? ""}
@@ -395,10 +395,10 @@ export default function ElementDetailPanel({
                     onChange={(e) => setNewDesc((prev) => ({ ...prev, in_price_list: e.target.checked }))}
                     className="h-3 w-3"
                   />
-                  In Price List
+                  In price list
                 </label>
                 <div className="flex items-center gap-1">
-                  <span className="text-[10px] text-amber-600 font-medium">M$</span>
+                  <span className="text-[10px] text-status-atrisk-fg font-medium">M$</span>
                   <input
                     type="number"
                     value={newDesc.material_rate}
@@ -408,7 +408,7 @@ export default function ElementDetailPanel({
                   />
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className="text-[10px] text-blue-600 font-medium">L$</span>
+                  <span className="text-[10px] text-text-link font-medium">L$</span>
                   <input
                     type="number"
                     value={newDesc.labor_rate}

@@ -30,9 +30,9 @@ const PROGRAMME_STATUS_LABEL: Record<string, string> = {
   overrun: "Overrun",
 };
 const PROGRAMME_STATUS_CLASS: Record<string, string> = {
-  on_track: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-  at_risk: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-  overrun: "bg-red-500/15 text-red-400 border-red-500/30",
+  on_track: "bg-status-ontrack-dot/15 text-status-ontrack-dot border-status-ontrack-dot",
+  at_risk: "bg-status-atrisk-dot/15 text-status-atrisk-dot border-status-atrisk-dot",
+  overrun: "bg-status-blocked-dot/15 text-status-blocked-dot border-status-blocked-dot",
 };
 
 // ── Dashboard snapshot cache ─────────────────────────────────────────────────
@@ -192,7 +192,7 @@ export default function PlanningPage() {
     ? Math.round(((progress.actual_progress ?? 0) / progress.planned_progress) * 100) / 100
     : null;
 
-  const spiColor = spi === null ? "" : spi >= 1.0 ? "text-green-400" : spi >= 0.9 ? "text-yellow-400" : "text-red-400";
+  const spiColor = spi === null ? "" : spi >= 1.0 ? "text-status-ontrack-dot" : spi >= 0.9 ? "text-status-atrisk-dot" : "text-status-blocked-dot";
 
   const asOf = snapshot?.dataDate ?? todayISO();
   // Project start → finish, from the earliest task start to the latest task finish.
@@ -208,7 +208,7 @@ export default function PlanningPage() {
 
   return (
     <PlanPageShell
-      title="Planning & Scheduling"
+      title="Planning & scheduling"
       description="Schedule management, Gantt, CPM, resource loading"
       icon={GanttChartSquare}
       headerActions={selectedProjectId && (
@@ -241,7 +241,7 @@ export default function PlanningPage() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Gauge className="h-4 w-4 text-muted-foreground" />
-                <h2 className="text-sm font-semibold text-foreground">Schedule Health</h2>
+                <h2 className="text-sm font-semibold text-foreground">Schedule health</h2>
                 <span
                   className={cn(
                     "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
@@ -258,9 +258,9 @@ export default function PlanningPage() {
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
               <Link href="/dashboard/planning/sheet">
-                <Card className={cn("h-full transition-colors hover:bg-muted/50", kpis.overdue > 0 && "border-red-500/40")}>
+                <Card className={cn("h-full transition-colors hover:bg-muted/50", kpis.overdue > 0 && "border-status-blocked-dot/40")}>
                   <CardContent className="p-4 text-center">
-                    <p className={cn("text-2xl font-bold", kpis.overdue > 0 ? "text-red-400" : "text-foreground")}>{kpis.overdue}</p>
+                    <p className={cn("text-2xl font-bold", kpis.overdue > 0 ? "text-status-blocked-dot" : "text-foreground")}>{kpis.overdue}</p>
                     <p className="text-xs text-muted-foreground">Overdue</p>
                   </CardContent>
                 </Card>
@@ -282,9 +282,9 @@ export default function PlanningPage() {
                 </Card>
               </Link>
               <Link href="/dashboard/planning/gantt">
-                <Card className={cn("h-full transition-colors hover:bg-muted/50", kpis.negativeFloat > 0 && "border-red-500/40")}>
+                <Card className={cn("h-full transition-colors hover:bg-muted/50", kpis.negativeFloat > 0 && "border-status-blocked-dot/40")}>
                   <CardContent className="p-4 text-center">
-                    <p className={cn("text-2xl font-bold", kpis.negativeFloat > 0 ? "text-red-400" : "text-foreground")}>{kpis.critical}</p>
+                    <p className={cn("text-2xl font-bold", kpis.negativeFloat > 0 ? "text-status-blocked-dot" : "text-foreground")}>{kpis.critical}</p>
                     <p className="text-xs text-muted-foreground">
                       Critical (0 float){kpis.negativeFloat > 0 ? ` · ${kpis.negativeFloat} negative` : ""}
                     </p>
@@ -292,9 +292,9 @@ export default function PlanningPage() {
                 </Card>
               </Link>
               <Link href="/dashboard/planning/gantt">
-                <Card className={cn("h-full transition-colors hover:bg-muted/50", kpis.nearCritical > 0 && "border-amber-500/40")}>
+                <Card className={cn("h-full transition-colors hover:bg-muted/50", kpis.nearCritical > 0 && "border-status-atrisk-dot/40")}>
                   <CardContent className="p-4 text-center">
-                    <p className={cn("text-2xl font-bold", kpis.nearCritical > 0 ? "text-amber-400" : "text-foreground")}>{kpis.nearCritical}</p>
+                    <p className={cn("text-2xl font-bold", kpis.nearCritical > 0 ? "text-status-atrisk-dot" : "text-foreground")}>{kpis.nearCritical}</p>
                     <p className="text-xs text-muted-foreground">Near-critical</p>
                   </CardContent>
                 </Card>
@@ -326,7 +326,7 @@ export default function PlanningPage() {
                 </span>
               )}
               {kpis.overrunWd !== null && (
-                <span className={cn("inline-flex items-center gap-1.5 font-semibold", kpis.overrunWd > 0 ? "text-red-400" : "text-emerald-400")}>
+                <span className={cn("inline-flex items-center gap-1.5 font-semibold", kpis.overrunWd > 0 ? "text-status-blocked-dot" : "text-status-ontrack-dot")}>
                   {kpis.overrunWd > 0 ? <AlertTriangle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                   {kpis.overrunWd > 0
                     ? `${kpis.overrunWd} working day${kpis.overrunWd === 1 ? "" : "s"} overrun`

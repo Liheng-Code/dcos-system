@@ -67,11 +67,11 @@ function SaveBody({ open, onOpenChange, tenderId, itemCount, total }: {
     <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Save to Cost Database</DialogTitle>
+          <DialogTitle>Save to cost database</DialogTitle>
           <DialogDescription>
             Saves a frozen copy of this BOQ — {itemCount} lines, total {fmt(total)} — as a new version. Later changes to the
             tender don&apos;t alter it. Review or reuse it under{" "}
-            <Link href="/dashboard/qs/cost-database" className="underline">Quantity Surveying → Cost Database</Link>.
+            <Link href="/dashboard/qs/cost-database" className="underline">Quantity surveying → cost database</Link>.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">

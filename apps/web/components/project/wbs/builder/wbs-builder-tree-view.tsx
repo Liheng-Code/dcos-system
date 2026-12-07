@@ -25,12 +25,12 @@ const MIN_TABLE_WIDTH = 1160;
 const GRID_COLUMNS =
   "minmax(360px, 2fr) 120px 140px 90px minmax(140px, 1fr) 110px 120px 84px";
 const LEVEL_BADGE_STYLES: Record<number, string> = {
-  1: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200",
-  2: "border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-200",
-  3: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200",
-  4: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200",
-  5: "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200",
-  6: "border-cyan-200 bg-cyan-50 text-cyan-800 dark:border-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-200",
+  1: "border-status-complete-line bg-surface-info-soft text-tone-info-fg",
+  2: "border-trade-finishes/30 bg-trade-finishes/10 text-trade-finishes",
+  3: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  4: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",
+  5: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
+  6: "border-status-complete-line bg-surface-info-soft text-tone-info-fg",
 };
 
 interface WbsBuilderTreeViewProps {
@@ -71,9 +71,9 @@ function TreeRow({
   const isParent = node.isInternal;
   const statusClass =
     row.node.status === "active"
-      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+      ? "bg-status-ontrack-dot/10 text-status-ontrack-fg"
       : row.node.status === "on_hold"
-        ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
+        ? "bg-status-atrisk-dot/10 text-status-atrisk-fg"
         : "bg-muted text-muted-foreground";
   const safeProgress = Math.max(0, Math.min(100, Math.round(progress)));
 
@@ -131,7 +131,7 @@ function TreeRow({
       </div>
       <div className="flex items-center gap-2 px-2">
         <div
-          className="h-2 min-w-12 flex-1 overflow-hidden rounded-full border border-slate-300 bg-slate-200 dark:border-slate-600 dark:bg-slate-700"
+          className="h-2 min-w-12 flex-1 overflow-hidden rounded-full border border-line-strong bg-line-hairline"
           aria-label="Progress"
           aria-valuemin={0}
           aria-valuemax={100}

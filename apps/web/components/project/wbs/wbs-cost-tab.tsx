@@ -100,16 +100,16 @@ export function WbsCostTab({ projectId, wbsNodeId, tasks, nodeBudget, nodeActual
   }, [boqItems, commercialSummary, nodeActual, nodeBudget, tasks, transactions]);
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-text-faint" /></div>;
   }
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-200 p-4">
+      <section className="rounded-xl border border-line-hairline p-4">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <CircleDollarSign className="h-4 w-4" />
-            WBS Cost Summary
+            WBS cost summary
           </div>
           <Button variant="outline" size="sm" onClick={load}>
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
@@ -117,30 +117,30 @@ export function WbsCostTab({ projectId, wbsNodeId, tasks, nodeBudget, nodeActual
           </Button>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-          <div className="rounded-lg bg-slate-50 p-3">
-            <div className="text-lg font-semibold text-slate-900">{currency(totals.budget)}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">Budget</div>
+          <div className="rounded-lg bg-surface-page p-3">
+            <div className="text-lg font-semibold text-text-strong">{currency(totals.budget)}</div>
+            <div className="mt-1 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-faint">Budget</div>
           </div>
-          <div className="rounded-lg bg-slate-50 p-3">
-            <div className="text-lg font-semibold text-slate-900">{currency(totals.committed)}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">Committed</div>
+          <div className="rounded-lg bg-surface-page p-3">
+            <div className="text-lg font-semibold text-text-strong">{currency(totals.committed)}</div>
+            <div className="mt-1 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-faint">Committed</div>
           </div>
-          <div className="rounded-lg bg-slate-50 p-3">
-            <div className="text-lg font-semibold text-slate-900">{currency(totals.actual)}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">Actual</div>
+          <div className="rounded-lg bg-surface-page p-3">
+            <div className="text-lg font-semibold text-text-strong">{currency(totals.actual)}</div>
+            <div className="mt-1 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-faint">Actual</div>
           </div>
-          <div className="rounded-lg bg-slate-50 p-3">
-            <div className="text-lg font-semibold text-slate-900">{currency(totals.forecast)}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">Forecast</div>
+          <div className="rounded-lg bg-surface-page p-3">
+            <div className="text-lg font-semibold text-text-strong">{currency(totals.forecast)}</div>
+            <div className="mt-1 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-faint">Forecast</div>
           </div>
-          <div className="rounded-lg bg-slate-50 p-3">
-            <div className={cn("text-lg font-semibold", totals.variance >= 0 ? "text-emerald-700" : "text-red-700")}>{currency(totals.variance)}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">Variance</div>
+          <div className="rounded-lg bg-surface-page p-3">
+            <div className={cn("text-lg font-semibold", totals.variance >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg")}>{currency(totals.variance)}</div>
+            <div className="mt-1 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-faint">Variance</div>
           </div>
-          <div className="rounded-lg bg-slate-50 p-3">
-            <div className="text-lg font-semibold text-slate-900">{totals.spentPct.toFixed(1)}%</div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
-              <div className={cn("h-full", totals.spentPct > 100 ? "bg-red-500" : "bg-emerald-500")} style={{ width: `${Math.min(totals.spentPct, 100)}%` }} />
+          <div className="rounded-lg bg-surface-page p-3">
+            <div className="text-lg font-semibold text-text-strong">{totals.spentPct.toFixed(1)}%</div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line-hairline">
+              <div className={cn("h-full", totals.spentPct > 100 ? "bg-status-blocked-dot" : "bg-status-ontrack-dot")} style={{ width: `${Math.min(totals.spentPct, 100)}%` }} />
             </div>
           </div>
         </div>
@@ -148,44 +148,44 @@ export function WbsCostTab({ projectId, wbsNodeId, tasks, nodeBudget, nodeActual
 
       {/* Rollup (incl. children) */}
       {rollup && rollup.nodeCount > 1 && (
-        <section className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-indigo-700">
+        <section className="rounded-xl border border-status-complete-line bg-surface-info-soft/40 p-4">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-tone-info-fg">
             <CircleDollarSign className="h-4 w-4" />
             Budget Rollup (incl. {rollup.nodeCount} nodes)
           </div>
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-lg bg-white p-3 shadow-sm">
-              <div className="text-lg font-semibold text-indigo-900">{currency(rollup.rollupBudget)}</div>
-              <div className="mt-1 text-[10px] uppercase tracking-wider text-indigo-400">Total Budget</div>
+            <div className="rounded-lg bg-surface-card p-3 shadow-ds-1">
+              <div className="text-lg font-semibold text-tone-info-fg">{currency(rollup.rollupBudget)}</div>
+              <div className="mt-1 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-link">Total budget</div>
             </div>
-            <div className="rounded-lg bg-white p-3 shadow-sm">
-              <div className="text-lg font-semibold text-indigo-900">{currency(rollup.rollupActual)}</div>
-              <div className="mt-1 text-[10px] uppercase tracking-wider text-indigo-400">Total Actual</div>
+            <div className="rounded-lg bg-surface-card p-3 shadow-ds-1">
+              <div className="text-lg font-semibold text-tone-info-fg">{currency(rollup.rollupActual)}</div>
+              <div className="mt-1 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-link">Total actual</div>
             </div>
-            <div className="rounded-lg bg-white p-3 shadow-sm">
-              <div className={cn("text-lg font-semibold", rollup.rollupBudget - rollup.rollupActual >= 0 ? "text-emerald-700" : "text-red-700")}>
+            <div className="rounded-lg bg-surface-card p-3 shadow-ds-1">
+              <div className={cn("text-lg font-semibold", rollup.rollupBudget - rollup.rollupActual >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg")}>
                 {currency(rollup.rollupBudget - rollup.rollupActual)}
               </div>
-              <div className="mt-1 text-[10px] uppercase tracking-wider text-indigo-400">Variance</div>
+              <div className="mt-1 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-link">Variance</div>
             </div>
           </div>
         </section>
       )}
 
-      <section className="rounded-xl border border-slate-200 p-4">
+      <section className="rounded-xl border border-line-hairline p-4">
         <div className="mb-4 flex items-center gap-2 text-sm font-semibold">
           <ReceiptText className="h-4 w-4" />
-          BOQ Allocations
+          BOQ allocations
         </div>
         {boqItems.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-xs text-slate-400">
+          <div className="rounded-lg border border-dashed border-line-hairline py-8 text-center text-xs text-text-faint">
             No BOQ items are allocated to this WBS node.
           </div>
         ) : (
-          <div className="overflow-hidden rounded-lg border border-slate-200">
+          <div className="overflow-hidden rounded-lg border border-line-hairline">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                <tr className="border-b bg-surface-page text-[10px] font-mono uppercase tracking-[0.09em]r text-text-muted">
                   <th className="px-3 py-2 text-left">Item</th>
                   <th className="px-3 py-2 text-right">Qty</th>
                   <th className="px-3 py-2 text-right">Rate</th>
@@ -194,10 +194,10 @@ export function WbsCostTab({ projectId, wbsNodeId, tasks, nodeBudget, nodeActual
               </thead>
               <tbody>
                 {boqItems.map((item) => (
-                  <tr key={item.id} className="border-b border-slate-100 last:border-0">
+                  <tr key={item.id} className="border-b border-line-hairline last:border-0">
                     <td className="px-3 py-2">
-                      <div className="font-medium text-slate-800">{item.description}</div>
-                      <div className="mt-0.5 text-[10px] text-slate-400">{sectionTitle(item)} · {item.unit ?? "-"}</div>
+                      <div className="font-medium text-text-strong">{item.description}</div>
+                      <div className="mt-0.5 text-[10px] text-text-faint">{sectionTitle(item)} · {item.unit ?? "-"}</div>
                     </td>
                     <td className="px-3 py-2 text-right">{toNumber(item.quantity).toLocaleString()}</td>
                     <td className="px-3 py-2 text-right">{currency(toNumber(item.unit_rate))}</td>
@@ -210,20 +210,20 @@ export function WbsCostTab({ projectId, wbsNodeId, tasks, nodeBudget, nodeActual
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 p-4">
+      <section className="rounded-xl border border-line-hairline p-4">
         <div className="mb-4 flex items-center gap-2 text-sm font-semibold">
           <ReceiptText className="h-4 w-4" />
-          Actual Cost Transactions
+          Actual cost transactions
         </div>
         {transactions.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-xs text-slate-400">
+          <div className="rounded-lg border border-dashed border-line-hairline py-8 text-center text-xs text-text-faint">
             No actual cost transactions are posted to this WBS node yet.
           </div>
         ) : (
-          <div className="overflow-hidden rounded-lg border border-slate-200">
+          <div className="overflow-hidden rounded-lg border border-line-hairline">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                <tr className="border-b bg-surface-page text-[10px] font-mono uppercase tracking-[0.09em]r text-text-muted">
                   <th className="px-3 py-2 text-left">Date</th>
                   <th className="px-3 py-2 text-left">Description</th>
                   <th className="px-3 py-2 text-center">Category</th>
@@ -232,13 +232,13 @@ export function WbsCostTab({ projectId, wbsNodeId, tasks, nodeBudget, nodeActual
               </thead>
               <tbody>
                 {transactions.map((tx) => (
-                  <tr key={tx.id} className="border-b border-slate-100 last:border-0">
-                    <td className="px-3 py-2 text-slate-500">{fmtDate(tx.cost_date)}</td>
+                  <tr key={tx.id} className="border-b border-line-hairline last:border-0">
+                    <td className="px-3 py-2 text-text-muted">{fmtDate(tx.cost_date)}</td>
                     <td className="px-3 py-2">
-                      <div className="font-medium text-slate-800">{tx.description}</div>
-                      <div className="mt-0.5 text-[10px] text-slate-400">{tx.vendor_name ?? tx.transaction_type} · {tx.payment_status}</div>
+                      <div className="font-medium text-text-strong">{tx.description}</div>
+                      <div className="mt-0.5 text-[10px] text-text-faint">{tx.vendor_name ?? tx.transaction_type} · {tx.payment_status}</div>
                     </td>
-                    <td className="px-3 py-2 text-center capitalize text-slate-500">{tx.cost_category}</td>
+                    <td className="px-3 py-2 text-center capitalize text-text-muted">{tx.cost_category}</td>
                     <td className="px-3 py-2 text-right font-semibold">{currency(toNumber(tx.total_cost))}</td>
                   </tr>
                 ))}
@@ -248,10 +248,10 @@ export function WbsCostTab({ projectId, wbsNodeId, tasks, nodeBudget, nodeActual
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 p-4">
+      <section className="rounded-xl border border-line-hairline p-4">
         <div className="mb-4 flex items-center gap-2 text-sm font-semibold">
           <CircleDollarSign className="h-4 w-4" />
-          Earned Value Management
+          Earned value management
         </div>
         <WbsEvmPanel tasks={tasks} />
       </section>

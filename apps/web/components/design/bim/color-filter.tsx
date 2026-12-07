@@ -8,16 +8,16 @@ import type { ColorMode, ColorPalette } from "@/lib/design/bim/bim-types";
 import { COLOR_PALETTES } from "@/lib/design/bim/bim-types";
 
 const COLOR_MODE_OPTIONS: { value: ColorMode; label: string }[] = [
-  { value: "none", label: "No Coloring" },
-  { value: "by-story", label: "Color by Story (Level)" },
-  { value: "by-element", label: "Color by Element Type" },
+  { value: "none", label: "No coloring" },
+  { value: "by-story", label: "Color by story (level)" },
+  { value: "by-element", label: "Color by element type" },
 ];
 
 const PALETTE_OPTIONS: { value: ColorPalette; label: string }[] = [
-  { value: "tableau", label: "Tableau (Balanced)" },
-  { value: "pastel", label: "Pastel (Soft)" },
-  { value: "neon", label: "Neon (Vibrant)" },
-  { value: "earth", label: "Earth (Natural)" },
+  { value: "tableau", label: "Tableau (balanced)" },
+  { value: "pastel", label: "Pastel (soft)" },
+  { value: "neon", label: "Neon (vibrant)" },
+  { value: "earth", label: "Earth (natural)" },
 ];
 
 export function ColorFilter() {
@@ -28,11 +28,11 @@ export function ColorFilter() {
     <div>
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-2 w-full text-sm font-semibold text-gray-200 hover:text-white"
+        className="flex items-center gap-2 w-full text-sm font-semibold text-graphite-20 hover:text-white"
       >
         {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
         <Palette className="h-4 w-4" />
-        Color Filter
+        Color filter
       </button>
       {expanded && (
         <div className="mt-2 ml-2 space-y-2">
@@ -40,12 +40,12 @@ export function ColorFilter() {
             value={colorMode}
             onValueChange={(v) => { if (v) setColorMode(v as ColorMode); }}
           >
-            <SelectTrigger className="h-8 text-xs bg-gray-800 border-gray-700 text-gray-300">
+            <SelectTrigger className="h-8 text-xs bg-surface-inverse-2 border-graphite-70 text-text-faint">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-gray-800 border-gray-700">
+            <SelectContent className="bg-surface-inverse-2 border-graphite-70">
               {COLOR_MODE_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value} className="text-xs text-gray-300">
+                <SelectItem key={opt.value} value={opt.value} className="text-xs text-text-faint">
                   {opt.label}
                 </SelectItem>
               ))}
@@ -57,12 +57,12 @@ export function ColorFilter() {
               value={colorPalette}
               onValueChange={(v) => { if (v) setColorPalette(v as ColorPalette); }}
             >
-              <SelectTrigger className="h-8 text-xs bg-gray-800 border-gray-700 text-gray-300">
+              <SelectTrigger className="h-8 text-xs bg-surface-inverse-2 border-graphite-70 text-text-faint">
                 <SelectValue placeholder="Color palette" />
               </SelectTrigger>
-              <SelectContent className="bg-gray-800 border-gray-700">
+              <SelectContent className="bg-surface-inverse-2 border-graphite-70">
                 {PALETTE_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value} className="text-xs text-gray-300">
+                  <SelectItem key={opt.value} value={opt.value} className="text-xs text-text-faint">
                     <span className="flex items-center gap-1.5">
                       <span className="flex shrink-0">
                         {COLOR_PALETTES[opt.value].slice(0, 5).map((c, i) => (
@@ -86,16 +86,16 @@ export function ColorFilter() {
               {colorLegend.map((entry) => (
                 <div
                   key={entry.name}
-                  className="flex items-center gap-2 py-0.5 px-1 rounded hover:bg-gray-700/50"
+                  className="flex items-center gap-2 py-0.5 px-1 rounded hover:bg-surface-inverse-2/50"
                 >
                   <span
                     className="h-2.5 w-2.5 rounded-sm shrink-0"
                     style={{ backgroundColor: entry.color }}
                   />
-                  <span className="truncate text-gray-300 flex-1" title={entry.name}>
+                  <span className="truncate text-text-faint flex-1" title={entry.name}>
                     {entry.name}
                   </span>
-                  <span className="text-gray-500 tabular-nums">
+                  <span className="text-text-muted tabular-nums">
                     {entry.count.toLocaleString()}
                   </span>
                 </div>

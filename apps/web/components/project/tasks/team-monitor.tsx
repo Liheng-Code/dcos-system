@@ -54,7 +54,7 @@ type Blocker = {
 
 type ProfileOption = { id: string; full_name: string };
 
-const field = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-400";
+const field = "w-full rounded-lg border border-line-hairline bg-surface-card px-3 py-2 text-sm outline-none focus:border-status-complete-dot";
 
 type Filter = "all" | "in_progress" | "overdue" | "awaiting" | "blocked" | "unassigned" | "returned";
 
@@ -87,16 +87,16 @@ function weekStartIso(): string {
 }
 
 const LEVEL_STYLE: Record<string, string> = {
-  ok: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  warn: "border-amber-200 bg-amber-50 text-amber-700",
-  over: "border-red-200 bg-red-50 text-red-700",
-  unknown: "border-slate-200 bg-slate-100 text-slate-600",
+  ok: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  warn: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",
+  over: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
+  unknown: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
 };
 
 const TONE_STYLE: Record<"red" | "amber" | "blue", { chip: string; icon: string }> = {
-  red: { chip: "bg-red-50 text-red-700", icon: "text-red-500" },
-  amber: { chip: "bg-amber-50 text-amber-700", icon: "text-amber-500" },
-  blue: { chip: "bg-blue-50 text-blue-700", icon: "text-blue-500" },
+  red: { chip: "bg-status-blocked-bg text-status-blocked-fg", icon: "text-status-blocked-fg" },
+  amber: { chip: "bg-status-atrisk-bg text-status-atrisk-fg", icon: "text-status-atrisk-fg" },
+  blue: { chip: "bg-surface-info-soft text-tone-info-fg", icon: "text-text-link" },
 };
 
 interface ExceptionCardProps {
@@ -112,7 +112,7 @@ interface ExceptionCardProps {
 function ExceptionCard({ icon: Icon, title, tone, tasks, emptyText, onOpenTask, onViewAll }: ExceptionCardProps) {
   const style = TONE_STYLE[tone];
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="flex flex-col rounded-2xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Icon className={cn("h-4 w-4", style.icon)} />
@@ -124,7 +124,7 @@ function ExceptionCard({ icon: Icon, title, tone, tasks, emptyText, onOpenTask, 
       </div>
       <div className="mt-2 flex-1">
         {tasks.length === 0 ? (
-          <p className="py-2 text-xs text-slate-400">{emptyText}</p>
+          <p className="py-2 text-xs text-text-faint">{emptyText}</p>
         ) : (
           <ul className="space-y-1">
             {tasks.slice(0, 3).map((t) => (
@@ -132,12 +132,12 @@ function ExceptionCard({ icon: Icon, title, tone, tasks, emptyText, onOpenTask, 
                 <button
                   type="button"
                   onClick={() => onOpenTask(t.id)}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-left text-xs hover:bg-slate-50"
+                  className="flex w-full items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-left text-xs hover:bg-surface-hover"
                 >
                   <span className="truncate">
-                    <span className="font-mono text-[10px] text-slate-400">{t.task_code}</span> {t.task_name}
+                    <span className="font-mono text-[10px] text-text-faint">{t.task_code}</span> {t.task_name}
                   </span>
-                  <span className="shrink-0 tabular-nums text-slate-500">
+                  <span className="shrink-0 tabular-nums text-text-muted">
                     {t.owner_name ?? "Unassigned"}
                   </span>
                 </button>
@@ -150,7 +150,7 @@ function ExceptionCard({ icon: Icon, title, tone, tasks, emptyText, onOpenTask, 
         <button
           type="button"
           onClick={onViewAll}
-          className="mt-2 self-start text-xs font-medium text-slate-600 hover:text-slate-900"
+          className="mt-2 self-start text-xs font-medium text-text-body hover:text-text-strong"
         >
           View all {tasks.length} →
         </button>
@@ -257,15 +257,15 @@ function BlockersDialog({
         </DialogHeader>
         <div className="space-y-2 text-sm">
           {blockers.length === 0 ? (
-            <p className="text-xs text-slate-500">No open blockers reported.</p>
+            <p className="text-xs text-text-muted">No open blockers reported.</p>
           ) : (
             blockers.map((b) => (
-              <div key={b.id} className="rounded-lg border border-slate-200 p-2">
+              <div key={b.id} className="rounded-lg border border-line-hairline p-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{b.title}</span>
-                  <span className="text-xs text-slate-500">{label(b.status)}</span>
+                  <span className="text-xs text-text-muted">{label(b.status)}</span>
                 </div>
-                {b.required_action && <div className="text-xs text-slate-600">Needs: {b.required_action}</div>}
+                {b.required_action && <div className="text-xs text-text-body">Needs: {b.required_action}</div>}
                 <Button
                   size="sm"
                   variant="outline"
@@ -501,11 +501,11 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
 
   return (
     <div className="flex h-full flex-col gap-4 overflow-auto p-4">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line-hairline bg-surface-card px-5 py-4 shadow-ds-1">
         <div>
-          <div className="text-xs font-medium text-slate-500">DCOS / My Tasks</div>
-          <h1 className="text-xl font-bold tracking-tight">Team Monitor</h1>
-          <div className="mt-0.5 text-xs text-slate-500">
+          <div className="text-xs font-medium text-text-muted">DCOS / my tasks</div>
+          <h1 className="text-xl font-bold tracking-tight">Team monitor</h1>
+          <div className="mt-0.5 text-xs text-text-muted">
             {viewer.departmentName ?? "Department"} · {departmentIds.length} department
             {departmentIds.length === 1 ? "" : "s"} · {counts.open} active · {counts.overdue} overdue
           </div>
@@ -527,37 +527,36 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
           label="Overdue"
           value={counts.overdue}
           icon={AlertTriangle}
-          gradient={counts.overdue ? "from-red-500 to-orange-600" : undefined}
+          accentClass={counts.overdue ? "bg-status-blocked-dot" : undefined}
         />
         <KPICard label="Awaiting approval" value={counts.awaiting} icon={ClipboardCheck} />
         <KPICard
           label="Blocked"
           value={counts.blocked}
           icon={AlertTriangle}
-          gradient={counts.blocked ? "from-amber-500 to-orange-500" : undefined}
+          accentClass={counts.blocked ? "bg-status-atrisk-dot" : undefined}
         />
         <KPICard
           label="Done this week"
           value={counts.completedThisWeek}
           icon={CheckCircle2}
-          gradient="from-emerald-500 to-teal-600"
         />
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <section className="rounded-2xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">
             Team load{" "}
-            <span className="font-normal text-slate-500">
+            <span className="font-normal text-text-muted">
               · {weekStart} → {weekEnd}
             </span>
           </h2>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-text-muted">
             {memberStats.length} member{memberStats.length === 1 ? "" : "s"} with assigned tasks
           </span>
         </div>
         {memberStats.length === 0 ? (
-          <div className="py-4 text-center text-xs text-slate-400">No assigned tasks yet.</div>
+          <div className="py-4 text-center text-xs text-text-faint">No assigned tasks yet.</div>
         ) : (
           <div className="flex gap-2 overflow-x-auto pb-1">
             {memberStats.map((m) => {
@@ -569,17 +568,17 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
                   type="button"
                   onClick={() => setMemberFilter(memberFilter === m.id ? "" : m.id)}
                   className={cn(
-                    "min-w-[160px] shrink-0 rounded-xl border border-slate-200 p-3 text-left transition hover:shadow-sm",
-                    memberFilter === m.id && "ring-2 ring-slate-900",
+                    "min-w-[160px] shrink-0 rounded-xl border border-line-hairline p-3 text-left transition hover:shadow-ds-1",
+                    memberFilter === m.id && "ring-2 ring-graphite-90",
                   )}
                 >
                   <div className="truncate text-sm font-medium">{m.name}</div>
                   <div className="mt-1 flex flex-wrap gap-1 text-[10px]">
-                    <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-slate-600">
+                    <span className="rounded-full bg-surface-sunken px-1.5 py-0.5 text-text-body">
                       {m.open} open
                     </span>
                     {m.overdue > 0 && (
-                      <span className="rounded-full bg-red-50 px-1.5 py-0.5 text-red-700">
+                      <span className="rounded-sm bg-status-blocked-bg px-1.5 py-0.5 text-status-blocked-fg">
                         {m.overdue} overdue
                       </span>
                     )}
@@ -595,7 +594,7 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
                       : `${Math.round(cap.utilizationPct)}% week load`}
                   </div>
                   {cap && (
-                    <div className="mt-1 text-[10px] tabular-nums text-slate-500">
+                    <div className="mt-1 text-[10px] tabular-nums text-text-muted">
                       {Math.round(cap.plannedHours)}h / {Math.round(cap.availableHours)}h available
                     </div>
                   )}
@@ -652,8 +651,8 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
           onOpenTask={openTask}
           onViewAll={() => setFilter("blocked")}
         />
-        <div className="flex flex-col justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-4 text-xs text-slate-500">
-          <span className="font-semibold text-slate-700">Exceptions</span>
+        <div className="flex flex-col justify-center rounded-2xl border border-dashed border-line-hairline bg-surface-page/60 p-4 text-xs text-text-muted">
+          <span className="font-semibold text-text-body">Exceptions</span>
           <span className="mt-1">
             Surfaces work that needs a manager decision this week. Click a card, or use the status
             filters below, to drill in.
@@ -661,15 +660,15 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+      <section className="rounded-2xl border border-line-hairline bg-surface-card shadow-ds-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-hairline px-4 py-3">
           <div className="flex flex-wrap gap-1">
             {filters.map((f) => (
               <Button
                 key={f.key}
                 size="sm"
                 variant={filter === f.key ? "default" : "outline"}
-                className={cn("h-7 gap-1 rounded-lg text-xs", filter === f.key && "bg-slate-900")}
+                className={cn("h-7 gap-1 rounded-lg text-xs", filter === f.key && "bg-surface-inverse")}
                 onClick={() => setFilter(f.key)}
               >
                 {f.label}
@@ -680,7 +679,7 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
           <select
             value={memberFilter}
             onChange={(e) => setMemberFilter(e.target.value)}
-            className="h-7 w-44 rounded-lg border border-slate-200 bg-white px-2 text-xs outline-none"
+            className="h-7 w-44 rounded-lg border border-line-hairline bg-surface-card px-2 text-xs outline-none"
           >
             <option value="">All members</option>
             {members.map((m) => (
@@ -696,12 +695,12 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
             <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
           </div>
         ) : rows.length === 0 ? (
-          <div className="py-16 text-center text-sm text-slate-500">No team tasks here.</div>
+          <div className="py-16 text-center text-sm text-text-muted">No team tasks here.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-100 text-[11px] uppercase tracking-wide text-slate-400">
+                <tr className="border-b border-line-hairline text-[11px] font-mono uppercase tracking-[0.09em] text-text-faint">
                   <th className="px-4 py-2 font-medium">Task</th>
                   <th className="px-4 py-2 font-medium">Project</th>
                   <th className="px-4 py-2 font-medium">Owner</th>
@@ -711,23 +710,23 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
                   <th className="px-4 py-2 font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50">
+              <tbody className="divide-y divide-line-hairline">
                 {rows.map((t) => {
                   const isOverdue = isActiveTask(t) && t.end_date && t.end_date < today;
                   const isBlocked = isActiveTask(t) && (t.is_blocked || t.status === "blocked");
                   return (
                     <tr
                       key={t.id}
-                      className="cursor-pointer hover:bg-slate-50"
+                      className="cursor-pointer hover:bg-surface-hover"
                       onClick={() => openTask(t.id)}
                     >
                       <td className="max-w-[260px] px-4 py-2.5">
                         <div className="truncate font-medium">
-                          <span className="font-mono text-xs text-slate-400">{t.task_code}</span>{" "}
+                          <span className="font-mono text-xs text-text-faint">{t.task_code}</span>{" "}
                           {t.task_name}
                         </div>
                       </td>
-                      <td className="max-w-[200px] truncate px-4 py-2.5 text-xs text-slate-500">
+                      <td className="max-w-[200px] truncate px-4 py-2.5 text-xs text-text-muted">
                         {projectLabel(t)}
                       </td>
                       <td className="px-4 py-2.5 text-xs" onClick={(e) => e.stopPropagation()}>
@@ -736,7 +735,7 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
                             value={t.owner_id ?? ""}
                             disabled={savingId === t.id}
                             onChange={(e) => void reassign(t, e.target.value)}
-                            className="h-7 max-w-[160px] rounded-lg border border-slate-200 bg-white px-1.5 text-xs outline-none disabled:opacity-50"
+                            className="h-7 max-w-[160px] rounded-lg border border-line-hairline bg-surface-card px-1.5 text-xs outline-none disabled:opacity-50"
                           >
                             <option value="">Unassigned</option>
                             {t.owner_id && !profiles.some((p) => p.id === t.owner_id) && (
@@ -749,30 +748,30 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
                             ))}
                           </select>
                         ) : (
-                          (t.owner_name ?? <span className="text-amber-600">Unassigned</span>)
+                          (t.owner_name ?? <span className="text-status-atrisk-fg">Unassigned</span>)
                         )}
                       </td>
-                      <td className={cn("px-4 py-2.5 text-xs tabular-nums", isOverdue && "font-semibold text-red-600")}>
+                      <td className={cn("px-4 py-2.5 text-xs tabular-nums", isOverdue && "font-semibold text-status-blocked-fg")}>
                         {t.end_date ?? "—"}
                       </td>
                       <td className="px-4 py-2.5 text-xs tabular-nums">{Math.round(t.progress ?? 0)}%</td>
                       <td className="px-4 py-2.5">
                         <div className="flex flex-wrap gap-1">
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                          <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-[10px] font-medium text-text-body">
                             {label(t.status)}
                           </span>
                           {returnedIds.has(t.id) && (
-                            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
+                            <span className="rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-[10px] font-medium text-status-atrisk-fg">
                               Returned
                             </span>
                           )}
                           {isOverdue && (
-                            <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-700">
+                            <span className="rounded-sm bg-status-blocked-bg px-2 py-0.5 text-[10px] font-medium text-status-blocked-fg">
                               Overdue
                             </span>
                           )}
                           {isBlocked && (
-                            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
+                            <span className="rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-[10px] font-medium text-status-atrisk-fg">
                               Blocked
                             </span>
                           )}
@@ -783,7 +782,7 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
                           {isMyReview(t) && (
                             <Button
                               size="sm"
-                              className="h-7 gap-1 rounded-lg bg-emerald-600 px-2 text-[11px] hover:bg-emerald-700"
+                              className="h-7 gap-1 rounded-lg px-2 text-[11px]"
                               onClick={() => setReviewTarget(t)}
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" /> Review
@@ -799,7 +798,7 @@ export function TeamMonitor({ viewer }: { viewer: TaskViewer }) {
                               <Wrench className="h-3.5 w-3.5" /> Resolve
                             </Button>
                           )}
-                          {!isMyReview(t) && !hasOpenBlocker(t) && <span className="text-xs text-slate-300">—</span>}
+                          {!isMyReview(t) && !hasOpenBlocker(t) && <span className="text-xs text-text-faint">—</span>}
                         </div>
                       </td>
                     </tr>

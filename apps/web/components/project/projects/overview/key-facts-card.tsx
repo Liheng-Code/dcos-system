@@ -14,8 +14,8 @@ import { sectorLabel, buildingTypeLabel } from "@/lib/project-categories";
 // Status is set here except Active, which goes through activation (the setup checklist).
 const STATUS_OPTIONS = [
   { value: "draft", label: "Draft" },
-  { value: "pending_approval", label: "Pending Approval" },
-  { value: "on_hold", label: "On Hold" },
+  { value: "pending_approval", label: "Pending approval" },
+  { value: "on_hold", label: "On hold" },
   { value: "completed", label: "Completed" },
   { value: "archived", label: "Archived" },
 ];
@@ -107,7 +107,7 @@ export function KeyFactsCard({ project, onUpdated }: KeyFactsCardProps) {
               <input type="date" autoFocus value={draft.start} onChange={(e) => setDraft({ ...draft, start: e.target.value })} onKeyDown={keyHandler(saveDates)} className={cn(inputClass, "w-auto")} aria-label="Start date" />
               <span className="text-muted-foreground">→</span>
               <input type="date" value={draft.end} onChange={(e) => setDraft({ ...draft, end: e.target.value })} onKeyDown={keyHandler(saveDates)} className={cn(inputClass, "w-auto")} aria-label="End date" />
-              <button type="button" onClick={saveDates} disabled={saving} className="rounded p-1 text-emerald-600 hover:bg-muted" aria-label="Save dates">
+              <button type="button" onClick={saveDates} disabled={saving} className="rounded p-1 text-status-ontrack-fg hover:bg-muted" aria-label="Save dates">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
               </button>
               <button type="button" onClick={() => setEditing(null)} disabled={saving} className="rounded p-1 text-muted-foreground hover:bg-muted" aria-label="Cancel">

@@ -147,7 +147,7 @@ export function BoqItemActivitiesTab({
         <div>
           {canManage && (
             <SearchPopover
-              label="Add Master Activity" variant="default" excludeIds={new Set(activities.map((a) => a.master.id))}
+              label="Add master activity" variant="default" excludeIds={new Set(activities.map((a) => a.master.id))}
               footer="Only draft activities can be linked. Approved or active activities are locked: create a new version of the activity first."
               search={async (q) => (await searchDraftMasters(db, q)).map((m) => ({ id: m.id, label: m.name, sub: m.visible_code ?? m.code }))}
               onPick={async (o) => {

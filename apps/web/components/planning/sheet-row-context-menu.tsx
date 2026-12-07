@@ -68,7 +68,7 @@ export function SheetRowContextMenu({ x, y, items, onClose }: Props) {
         role="menu"
         onMouseDown={(e) => e.stopPropagation()}
         style={{ left: pos.left, top: pos.top }}
-        className="absolute min-w-[190px] overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10"
+        className="absolute min-w-[190px] overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-ds-3 ring-1 ring-foreground/10"
       >
         {items.map((it, i) => (
           <div key={i}>

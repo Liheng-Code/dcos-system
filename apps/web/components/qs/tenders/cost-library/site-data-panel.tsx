@@ -228,7 +228,7 @@ export default function SiteDataPanel({ params, profile, caseContext, onParamsCh
         {/* Top row: Case selector + title */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <h3 className="text-sm font-semibold whitespace-nowrap">Site Data Parameters</h3>
+            <h3 className="text-sm font-semibold whitespace-nowrap">Site data parameters</h3>
             {/* Case dropdown */}
             <div className="contents" ref={dropdownRef}>
               <button
@@ -240,7 +240,7 @@ export default function SiteDataPanel({ params, profile, caseContext, onParamsCh
                 <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               </button>
               {dropdownOpen && (
-                <div className="relative z-10 mt-1 basis-full w-80 max-w-full rounded-lg border border-border bg-background shadow-md">
+                <div className="relative z-10 mt-1 basis-full w-80 max-w-full rounded-lg border border-border bg-background shadow-ds-2">
                   <div className="max-h-60 overflow-y-auto p-2">
                     {cases.map((c) => (
                       <div key={c.id} className="flex items-center gap-1 group">
@@ -261,7 +261,7 @@ export default function SiteDataPanel({ params, profile, caseContext, onParamsCh
                             type="button"
                             onClick={() => handleSwitchCase(c.id)}
                             className={`flex-1 text-left rounded px-2 py-1.5 text-sm truncate transition-colors ${
-                              c.id === activeCaseId ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 font-medium" : "hover:bg-muted/50"
+                              c.id === activeCaseId ? "bg-surface-info-soft text-tone-info-fg font-medium" : "hover:bg-muted/50"
                             }`}
                           >
                             {c.name}<span className="ml-1 text-[10px] text-muted-foreground">· {PRELIM_PROFILES.find((item) => item.code === c.profile_code)?.name ?? "Legacy"}</span>
@@ -288,7 +288,7 @@ export default function SiteDataPanel({ params, profile, caseContext, onParamsCh
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleDelete(c.id); }}
-                              className="p-1 rounded hover:bg-red-50 hover:text-red-600"
+                              className="p-1 rounded hover:bg-status-blocked-bg hover:text-status-blocked-fg"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -333,7 +333,7 @@ export default function SiteDataPanel({ params, profile, caseContext, onParamsCh
 
         {/* New case dialog */}
         {!collapsed && showNewDialog && (
-          <div className="space-y-2 rounded-lg border border-blue-200 bg-blue-50/50 p-3 dark:border-blue-800 dark:bg-blue-950/20">
+          <div className="space-y-2 rounded-lg border border-status-complete-line bg-surface-info-soft/50 p-3">
             <div className="flex items-center gap-2">
               <label className="text-xs text-muted-foreground shrink-0">Duplicate from:</label>
               <select
@@ -399,7 +399,7 @@ export default function SiteDataPanel({ params, profile, caseContext, onParamsCh
           })}
         </div>
         {missingParams.length > 0 ? (
-          <p className="text-xs text-amber-700 dark:text-amber-400">
+          <p className="text-xs text-status-atrisk-fg">
             Required site data is missing: {missingParams.map((key) => `${key} ${SITE_DATA_META[key].label}`).join(", ")}. Enter measured values before relying on this estimate.
           </p>
         ) : (

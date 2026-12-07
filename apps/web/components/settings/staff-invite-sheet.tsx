@@ -113,11 +113,11 @@ export function StaffInviteSheet({ departments, onClose, onInvited }: StaffInvit
       <div className="absolute inset-0 bg-black/20" onClick={onClose} />
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="relative w-full max-w-lg bg-background border-l border-border shadow-lg overflow-y-auto"
+        className="relative w-full max-w-lg bg-background border-l border-border shadow-ds-3 overflow-y-auto"
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold">Invite New User</h2>
+            <h2 className="text-base font-semibold">Invite new user</h2>
             <p className="text-xs text-muted-foreground">Sends an email activation link — no password is set here.</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
@@ -128,9 +128,9 @@ export function StaffInviteSheet({ departments, onClose, onInvited }: StaffInvit
         <div className="flex flex-col gap-5 p-5">
           {/* Employee Information */}
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Employee Information</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Employee information</legend>
             <div className="space-y-1.5">
-              <Label htmlFor="full_name">Full Name</Label>
+              <Label htmlFor="full_name">Full name</Label>
               <Input id="full_name" {...register("full_name")} aria-invalid={!!errors.full_name} />
               {errors.full_name && <p className="text-xs text-destructive">{errors.full_name.message}</p>}
             </div>
@@ -161,7 +161,7 @@ export function StaffInviteSheet({ departments, onClose, onInvited }: StaffInvit
 
           {/* Login Information */}
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Login Information</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Login information</legend>
             <div className="space-y-1.5">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" {...register("email")} aria-invalid={!!errors.email} />
@@ -174,9 +174,9 @@ export function StaffInviteSheet({ departments, onClose, onInvited }: StaffInvit
 
           {/* Access Control */}
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Access Control</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Access control</legend>
             <div className="space-y-1.5">
-              <Label htmlFor="role">System Role</Label>
+              <Label htmlFor="role">System role</Label>
               <select
                 id="role"
                 {...register("role")}

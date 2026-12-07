@@ -383,13 +383,13 @@ export default function CheckInPage() {
     <div className="space-y-6">
       <div className="-ml-56 flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold">Attendance Check-in</h1>
+          <h1 className="text-2xl font-semibold">Attendance check-in</h1>
           <p className="text-sm text-muted-foreground mt-1">{today}</p>
         </div>
         {!installHintDismissed && canInstall && (
           <Button variant="outline" size="sm" className="gap-2" onClick={promptInstall}>
             <Download className="h-4 w-4" />
-            Install App for Faster Scan
+            Install app for faster scan
           </Button>
         )}
         {!installHintDismissed && isIOS && !canInstall && (
@@ -499,7 +499,7 @@ export default function CheckInPage() {
 
       {status?.checked_in && status.checked_out && (
         <div className="flex items-center gap-3 rounded-lg border bg-muted/40 px-4 py-3">
-          <CheckCircle className="h-5 w-5 text-green-600" />
+          <CheckCircle className="h-5 w-5 text-status-ontrack-fg" />
           <span className="text-sm text-muted-foreground">Attendance complete for today</span>
         </div>
       )}
@@ -535,7 +535,7 @@ export default function CheckInPage() {
           {!siteRequired && (
           <TabsContent value="web" className="space-y-4">
               <CardHeader className="pt-4">
-                <CardTitle className="text-base">Web Check-in</CardTitle>
+                <CardTitle className="text-base">Web check-in</CardTitle>
                 <CardDescription>For office and remote staff. One-click attendance.</CardDescription>
               </CardHeader>
               <CardContent className="pb-4">
@@ -551,7 +551,7 @@ export default function CheckInPage() {
           {!siteRequired && (
           <TabsContent value="gps" className="space-y-4">
               <CardHeader className="pt-4">
-                <CardTitle className="text-base">GPS + Selfie Check-in</CardTitle>
+                <CardTitle className="text-base">GPS + selfie check-in</CardTitle>
                 <CardDescription>For site/field workers. Validates your location and identity.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 pb-4">
@@ -586,7 +586,7 @@ export default function CheckInPage() {
                 <div className={`space-y-2 transition-opacity ${capturedPhoto ? "opacity-100" : "opacity-40 pointer-events-none"}`}>
                   <p className="text-sm font-medium">Step 2 — Confirm location</p>
                   {gpsCoords ? (
-                    <div className="flex items-center gap-2 rounded-md border bg-green-50 dark:bg-green-950/20 px-3 py-2 text-sm text-green-700 dark:text-green-400">
+                    <div className="flex items-center gap-2 rounded-md border bg-status-ontrack-bg px-3 py-2 text-sm text-status-ontrack-fg">
                       <MapPin className="h-4 w-4 shrink-0" />
                       Location captured · ±{Math.round(gpsCoords.accuracy)}m accuracy
                     </div>
@@ -634,10 +634,10 @@ export default function CheckInPage() {
 
                   {qrTokenConfirmed ? (
                     /* Token confirmed — show green pill + change button */
-                    <div className="flex items-center justify-between rounded-md border bg-green-50 dark:bg-green-950/20 px-3 py-2">
+                    <div className="flex items-center justify-between rounded-md border bg-status-ontrack-bg px-3 py-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <QrCode className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" />
-                        <span className="text-sm text-green-700 dark:text-green-400 font-mono truncate">
+                        <QrCode className="h-4 w-4 shrink-0 text-status-ontrack-fg" />
+                        <span className="text-sm text-status-ontrack-fg font-mono truncate">
                           {qrInput.length > 20 ? `${qrInput.slice(0, 8)}…${qrInput.slice(-8)}` : qrInput}
                         </span>
                       </div>
@@ -670,7 +670,7 @@ export default function CheckInPage() {
                             <span className="absolute bottom-0 right-0 w-7 h-7 border-b-[3px] border-r-[3px] border-white rounded-br-sm" />
                             {/* Scanning indicator */}
                             {qrScannerReady && (
-                              <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 bg-green-400/80 animate-pulse" />
+                              <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 bg-status-ontrack-dot/80 animate-pulse" />
                             )}
                           </div>
                           <p className="mt-3 text-xs text-white/80">
@@ -725,7 +725,7 @@ export default function CheckInPage() {
                 <div className={`space-y-2 transition-opacity ${qrTokenConfirmed ? "opacity-100" : "opacity-40 pointer-events-none"}`}>
                   <p className="text-sm font-medium">Step 2 — Confirm location</p>
                   {qrGpsCoords ? (
-                    <div className="flex items-center gap-2 rounded-md border bg-green-50 dark:bg-green-950/20 px-3 py-2 text-sm text-green-700 dark:text-green-400">
+                    <div className="flex items-center gap-2 rounded-md border bg-status-ontrack-bg px-3 py-2 text-sm text-status-ontrack-fg">
                       <MapPin className="h-4 w-4 shrink-0" />
                       Location captured · ±{Math.round(qrGpsCoords.accuracy)}m accuracy
                     </div>
@@ -763,7 +763,7 @@ export default function CheckInPage() {
       )}
 
       <Button variant="ghost" size="sm" className="w-full" onClick={() => router.push("/dashboard/hr/attendance/my")}>
-        View My Attendance History
+        View my attendance history
       </Button>
       </div>
       </div>

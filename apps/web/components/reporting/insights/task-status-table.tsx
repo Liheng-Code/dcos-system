@@ -18,20 +18,20 @@ interface Props {
 }
 
 const STATUS_COLUMNS = [
-  { key: "open",        label: "Open",       className: "text-slate-600 bg-slate-50" },
-  { key: "in_progress", label: "In Progress", className: "text-blue-700 bg-blue-50" },
-  { key: "paused",      label: "Paused",      className: "text-slate-500 bg-slate-50" },
-  { key: "blocked",     label: "Blocked",     className: "text-amber-700 bg-amber-50" },
-  { key: "review",      label: "Review",      className: "text-violet-700 bg-violet-50" },
-  { key: "submitted",   label: "Submitted",   className: "text-indigo-700 bg-indigo-50" },
-  { key: "completed",   label: "Completed",   className: "text-emerald-700 bg-emerald-50" },
-  { key: "closed",      label: "Closed",      className: "text-emerald-800 bg-emerald-50" },
-  { key: "cancelled",   label: "Cancelled",   className: "text-slate-400 bg-slate-50" },
-  { key: "rejected",    label: "Rejected",    className: "text-red-700 bg-red-50" },
+  { key: "open",        label: "Open",       className: "text-text-body bg-surface-page" },
+  { key: "in_progress", label: "In Progress", className: "text-tone-info-fg bg-surface-info-soft" },
+  { key: "paused",      label: "Paused",      className: "text-text-muted bg-surface-page" },
+  { key: "blocked",     label: "Blocked",     className: "text-status-atrisk-fg bg-status-atrisk-bg" },
+  { key: "review",      label: "Review",      className: "text-trade-finishes bg-trade-finishes/10" },
+  { key: "submitted",   label: "Submitted",   className: "text-tone-info-fg bg-surface-info-soft" },
+  { key: "completed",   label: "Completed",   className: "text-status-ontrack-fg bg-status-ontrack-bg" },
+  { key: "closed",      label: "Closed",      className: "text-status-ontrack-fg bg-status-ontrack-bg" },
+  { key: "cancelled",   label: "Cancelled",   className: "text-text-faint bg-surface-page" },
+  { key: "rejected",    label: "Rejected",    className: "text-status-blocked-fg bg-status-blocked-bg" },
 ] as const;
 
 function StatusBadge({ count, className }: { count: number; className: string }) {
-  if (count === 0) return <span className="text-slate-300">—</span>;
+  if (count === 0) return <span className="text-text-faint">—</span>;
   return (
     <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold", className)}>
       {count}
@@ -42,24 +42,24 @@ function StatusBadge({ count, className }: { count: number; className: string })
 export function TaskStatusTable({ disciplines, loading, onDrillDown }: Props) {
   if (loading) {
     return (
-      <div className="h-40 animate-pulse rounded-xl bg-slate-100" />
+      <div className="h-40 animate-pulse rounded-xl bg-surface-sunken" />
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+    <div className="overflow-x-auto rounded-xl border border-line-hairline shadow-ds-1">
       <Table>
         <TableHeader>
-          <TableRow className="bg-slate-50 text-xs">
-            <TableHead className="w-36 font-semibold text-slate-700">Module</TableHead>
+          <TableRow className="bg-surface-page text-xs">
+            <TableHead className="w-36 font-semibold text-text-body">Module</TableHead>
             {STATUS_COLUMNS.map((col) => (
-              <TableHead key={col.key} className="text-center font-semibold text-slate-700">
+              <TableHead key={col.key} className="text-center font-semibold text-text-body">
                 {col.label}
               </TableHead>
             ))}
-            <TableHead className="text-center font-semibold text-slate-700">Total</TableHead>
-            <TableHead className="text-center font-semibold text-slate-700">% Done</TableHead>
-            <TableHead className="text-center font-semibold text-slate-700">Overdue</TableHead>
+            <TableHead className="text-center font-semibold text-text-body">Total</TableHead>
+            <TableHead className="text-center font-semibold text-text-body">% done</TableHead>
+            <TableHead className="text-center font-semibold text-text-body">Overdue</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -70,9 +70,9 @@ export function TaskStatusTable({ disciplines, loading, onDrillDown }: Props) {
               d.totalTasks > 0 ? Math.round((doneCount / d.totalTasks) * 100) : 0;
 
             return (
-              <TableRow key={d.discipline} className={cn("text-xs hover:bg-slate-50/60", d.discipline && onDrillDown && "cursor-pointer")}>
+              <TableRow key={d.discipline} className={cn("text-xs hover:bg-surface-hover/60", d.discipline && onDrillDown && "cursor-pointer")}>
                 <TableCell
-                  className="font-semibold text-slate-800"
+                  className="font-semibold text-text-strong"
                   onClick={() => onDrillDown?.(d.discipline)}
                 >{d.discipline}</TableCell>
                 {STATUS_COLUMNS.map((col) => (
@@ -87,16 +87,16 @@ export function TaskStatusTable({ disciplines, loading, onDrillDown }: Props) {
                 <TableCell className="text-center">
                   <span className={cn(
                     "font-semibold",
-                    donePct >= 80 ? "text-emerald-600" : donePct >= 50 ? "text-blue-600" : "text-slate-600",
+                    donePct >= 80 ? "text-status-ontrack-fg" : donePct >= 50 ? "text-text-link" : "text-text-body",
                   )}>
                     {donePct}%
                   </span>
                 </TableCell>
                 <TableCell className="text-center">
                   {d.overdueCount > 0 ? (
-                    <span className="font-semibold text-red-600">{d.overdueCount}</span>
+                    <span className="font-semibold text-status-blocked-fg">{d.overdueCount}</span>
                   ) : (
-                    <span className="text-slate-300">—</span>
+                    <span className="text-text-faint">—</span>
                   )}
                 </TableCell>
               </TableRow>

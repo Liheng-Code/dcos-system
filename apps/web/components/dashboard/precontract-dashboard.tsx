@@ -113,14 +113,14 @@ export function PrecontractDashboard({ projectId, projectName }: PrecontractDash
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Deadline Countdown */}
-        <div className={cn("rounded-xl border bg-card p-5 border-t-4", deadlineUrgent ? "border-t-red-500 border-red-200" : deadlineWarning ? "border-t-amber-500 border-amber-200" : "border-t-blue-500 border-border")}>
+        <div className={cn("rounded-xl border bg-card p-5 border-t-4", deadlineUrgent ? "border-t-status-blocked-dot border-status-blocked-line" : deadlineWarning ? "border-t-status-atrisk-dot border-status-atrisk-line" : "border-t-status-complete-dot border-border")}>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Submission Deadline</p>
-            <div className={cn("rounded-lg p-1.5", deadlineUrgent ? "bg-red-50" : deadlineWarning ? "bg-amber-50" : "bg-blue-50")}>
-              <Clock className={cn("h-4 w-4", deadlineUrgent ? "text-red-600" : deadlineWarning ? "text-amber-600" : "text-blue-600")} />
+            <p className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Submission deadline</p>
+            <div className={cn("rounded-lg p-1.5", deadlineUrgent ? "bg-status-blocked-bg" : deadlineWarning ? "bg-status-atrisk-bg" : "bg-surface-info-soft")}>
+              <Clock className={cn("h-4 w-4", deadlineUrgent ? "text-status-blocked-fg" : deadlineWarning ? "text-status-atrisk-fg" : "text-text-link")} />
             </div>
           </div>
-          <p className={cn("text-2xl font-bold", deadlineUrgent ? "text-red-700" : deadlineWarning ? "text-amber-700" : "text-foreground")}>
+          <p className={cn("text-2xl font-bold", deadlineUrgent ? "text-status-blocked-fg" : deadlineWarning ? "text-status-atrisk-fg" : "text-foreground")}>
             {daysUntilDeadline !== null ? (
               daysUntilDeadline > 0 ? `${daysUntilDeadline} days` : daysUntilDeadline === 0 ? "Today" : "Overdue"
             ) : "Not set"}
@@ -133,14 +133,14 @@ export function PrecontractDashboard({ projectId, projectName }: PrecontractDash
         </div>
 
         {/* Bid Price */}
-        <div className="rounded-xl border border-t-emerald-500 border-border bg-card p-5">
+        <div className="rounded-xl border border-t-status-ontrack-dot border-border bg-card p-5">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Bid Price</p>
-            <div className="rounded-lg bg-emerald-50 p-1.5">
-              <DollarSign className="h-4 w-4 text-emerald-600" />
+            <p className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Bid price</p>
+            <div className="rounded-lg bg-status-ontrack-bg p-1.5">
+              <DollarSign className="h-4 w-4 text-status-ontrack-fg" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-emerald-600">
+          <p className="text-2xl font-bold text-status-ontrack-fg">
             {value.amount != null
               ? `${value.kind === "approved" ? "" : "~"}${details?.bid_currency ?? ""} ${value.amount.toLocaleString()}`
               : "—"}
@@ -149,31 +149,31 @@ export function PrecontractDashboard({ projectId, projectName }: PrecontractDash
         </div>
 
         {/* Risk Summary */}
-        <div className="rounded-xl border border-t-amber-500 border-border bg-card p-5">
+        <div className="rounded-xl border border-t-status-atrisk-dot border-border bg-card p-5">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Risk Summary</p>
-            <div className="rounded-lg bg-amber-50 p-1.5">
-              <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <p className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Risk summary</p>
+            <div className="rounded-lg bg-status-atrisk-bg p-1.5">
+              <AlertTriangle className="h-4 w-4 text-status-atrisk-fg" />
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {riskSummary.critical > 0 && (
-              <span className="inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+              <span className="inline-flex items-center rounded-sm bg-status-blocked-bg px-2 py-0.5 text-xs font-medium text-status-blocked-fg">
                 {riskSummary.critical} Critical
               </span>
             )}
             {riskSummary.high > 0 && (
-              <span className="inline-flex items-center rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700">
+              <span className="inline-flex items-center rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-xs font-medium text-status-atrisk-fg">
                 {riskSummary.high} High
               </span>
             )}
             {riskSummary.medium > 0 && (
-              <span className="inline-flex items-center rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700">
+              <span className="inline-flex items-center rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-xs font-medium text-status-atrisk-fg">
                 {riskSummary.medium} Medium
               </span>
             )}
             {riskSummary.low > 0 && (
-              <span className="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+              <span className="inline-flex items-center rounded-sm bg-status-ontrack-bg px-2 py-0.5 text-xs font-medium text-status-ontrack-fg">
                 {riskSummary.low} Low
               </span>
             )}
@@ -184,14 +184,14 @@ export function PrecontractDashboard({ projectId, projectName }: PrecontractDash
         </div>
 
         {/* Award Status */}
-        <div className="rounded-xl border border-t-purple-500 border-border bg-card p-5">
+        <div className="rounded-xl border border-t-trade-finishes border-border bg-card p-5">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Award Status</p>
-            <div className="rounded-lg bg-purple-50 p-1.5">
-              <FileSearch className="h-4 w-4 text-purple-600" />
+            <p className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Award status</p>
+            <div className="rounded-lg bg-trade-finishes/10 p-1.5">
+              <FileSearch className="h-4 w-4 text-trade-finishes" />
             </div>
           </div>
-          <p className={cn("text-2xl font-bold", details?.award_status === "awarded" ? "text-emerald-600" : "text-foreground")}>
+          <p className={cn("text-2xl font-bold", details?.award_status === "awarded" ? "text-status-ontrack-fg" : "text-foreground")}>
             {details?.award_status?.replace(/_/g, " ") ?? "Pending"}
           </p>
         </div>
@@ -199,7 +199,7 @@ export function PrecontractDashboard({ projectId, projectName }: PrecontractDash
 
       {/* Cost Estimation Progress */}
       <div className="rounded-xl border border-border bg-card p-5">
-        <h3 className="text-sm font-semibold mb-4">Cost Estimation Progress</h3>
+        <h3 className="text-sm font-semibold mb-4">Cost estimation progress</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <div className="flex items-center justify-between mb-1">

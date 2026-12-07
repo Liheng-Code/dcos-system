@@ -46,7 +46,7 @@ export function PlanAiSuggestionList({
             <span className="inline-flex items-center gap-1 rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-primary"><Sparkles className="h-3 w-3" /> AI · {KIND_LABEL[s.kind]}</span>
             <span className="text-xs text-muted-foreground" title="How sure the model is. Low confidence means thin evidence.">confidence {Math.round(s.confidence * 100)}%</span>
             <span className="h-1.5 w-20 overflow-hidden rounded bg-muted"><span className="block h-full bg-primary" style={{ width: `${Math.round(s.confidence * 100)}%` }} /></span>
-            {s.status !== "pending" && <span className={cn("ml-auto text-[11px] font-semibold uppercase", s.status === "accepted" ? "text-emerald-500" : "text-muted-foreground")}>{s.status}</span>}
+            {s.status !== "pending" && <span className={cn("ml-auto text-[11px] font-semibold uppercase", s.status === "accepted" ? "text-status-ontrack-fg" : "text-muted-foreground")}>{s.status}</span>}
           </div>
           <p className="mt-2 font-medium">{s.recommendation}</p>
           {s.reason && <p className="mt-1 text-muted-foreground">{s.reason}</p>}

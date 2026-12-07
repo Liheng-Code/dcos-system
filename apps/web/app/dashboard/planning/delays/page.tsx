@@ -29,7 +29,7 @@ function PlanDelaysPageContent() {
             href={`/dashboard/planning/delays?sub=${t.id}`}
             className={cn(
               "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-              tab === t.id ? "bg-slate-900 text-white" : "bg-muted text-muted-foreground hover:text-foreground",
+              tab === t.id ? "bg-surface-inverse text-white" : "bg-muted text-muted-foreground hover:text-foreground",
             )}
           >
             {t.label}

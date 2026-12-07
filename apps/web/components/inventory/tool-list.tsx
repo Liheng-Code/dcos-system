@@ -90,7 +90,7 @@ export function ToolList() {
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >
-          <option value="">All Statuses</option>
+          <option value="">All statuses</option>
           <option value="available">Available</option>
           <option value="issued">Issued</option>
           <option value="maintenance">Maintenance</option>
@@ -152,7 +152,7 @@ export function ToolList() {
                     <td className="px-4 py-3 font-mono text-xs font-semibold">
                       <div className="flex items-center gap-1.5">
                         {tool.tool_code}
-                        {tool.is_restricted && <Lock className="h-3 w-3 text-amber-600" />}
+                        {tool.is_restricted && <Lock className="h-3 w-3 text-status-atrisk-fg" />}
                       </div>
                     </td>
                     <td className="px-4 py-3 font-medium">{tool.name}</td>

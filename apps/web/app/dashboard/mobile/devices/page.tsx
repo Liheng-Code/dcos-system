@@ -22,7 +22,7 @@ export default function MobileDevicesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Registered Devices</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Registered devices</h1>
         <p className="text-sm text-muted-foreground">Field devices connected to the platform</p>
       </div>
 
@@ -35,7 +35,7 @@ export default function MobileDevicesPage() {
           {devices.map((d) => (
             <Card key={d.id}>
               <CardContent className="flex items-center gap-4 p-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-info-soft text-text-link">
                   <Smartphone className="h-4 w-4" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -43,9 +43,9 @@ export default function MobileDevicesPage() {
                   <p className="text-xs text-muted-foreground">{d.device_type} · v{d.app_version || "—"} · {d.os_version || "—"}</p>
                 </div>
                 {d.is_active ? (
-                  <span className="inline-flex items-center gap-1 text-xs text-emerald-600"><CheckCircle className="h-3 w-3" /> Active</span>
+                  <span className="inline-flex items-center gap-1 text-xs text-status-ontrack-fg"><CheckCircle className="h-3 w-3" /> Active</span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-xs text-red-600"><XCircle className="h-3 w-3" /> Inactive</span>
+                  <span className="inline-flex items-center gap-1 text-xs text-status-blocked-fg"><XCircle className="h-3 w-3" /> Inactive</span>
                 )}
                 <span className="text-xs text-muted-foreground">{d.last_sync_at ? new Date(d.last_sync_at).toLocaleString() : "Never synced"}</span>
               </CardContent>

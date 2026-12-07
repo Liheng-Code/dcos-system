@@ -13,10 +13,10 @@ import { reconcileBudget, type BudgetLineStatus } from "@/lib/planning/cost-plan
 import { getBudgetReconciliation } from "@/lib/planning/cost-plan/cost-plan-service";
 
 const STATUS: Record<BudgetLineStatus, { label: string; cls: string }> = {
-  not_loaded: { label: "Not in the programme", cls: "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" },
-  under: { label: "Partly in the programme", cls: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" },
-  over: { label: "More than the BOQ", cls: "bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300" },
-  matched: { label: "Matches", cls: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" },
+  not_loaded: { label: "Not in the programme", cls: "bg-status-draft-bg text-status-draft-fg" },
+  under: { label: "Partly in the programme", cls: "bg-status-ontrack-bg text-status-ontrack-fg" },
+  over: { label: "More than the BOQ", cls: "bg-status-blocked-bg text-status-blocked-fg" },
+  matched: { label: "Matches", cls: "bg-status-complete-bg text-status-complete-fg" },
   unapproved: { label: "Not approved yet", cls: "bg-muted text-muted-foreground" },
 };
 const ISSUES: BudgetLineStatus[] = ["not_loaded", "under", "over", "unapproved"];
@@ -31,7 +31,7 @@ export function BudgetReconciliationCard({ projectId }: { projectId: string | nu
   if (error) {
     return (
       <div className="rounded-xl border border-border p-4 text-sm">
-        <p className="text-red-600">{error}</p>
+        <p className="text-status-blocked-fg">{error}</p>
         <button type="button" onClick={retry} className="mt-1 text-xs underline">Retry</button>
       </div>
     );
@@ -44,7 +44,7 @@ export function BudgetReconciliationCard({ projectId }: { projectId: string | nu
   const ok = s.approvedBudget > 0 && Math.abs(s.gap) < 0.5 && s.counts.not_loaded + s.counts.under + s.counts.over === 0;
 
   return (
-    <section className="rounded-xl border border-border bg-card shadow-sm">
+    <section className="rounded-xl border border-border bg-card shadow-ds-1">
       <div className="flex flex-wrap items-start gap-3 border-b border-border px-4 py-3">
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold">Budget check</h3>
@@ -54,8 +54,8 @@ export function BudgetReconciliationCard({ projectId }: { projectId: string | nu
         </div>
         {s.approvedBudget > 0 && (
           ok
-            ? <span className="flex items-center gap-1 text-xs font-medium text-emerald-600"><CheckCircle2 className="h-4 w-4" /> The programme carries the whole approved budget</span>
-            : <span className="flex items-center gap-1 text-xs font-medium text-amber-600"><AlertTriangle className="h-4 w-4" /> {money(Math.abs(s.gap))}{cur} {s.gap > 0 ? "of the approved budget is not in the programme" : "more in the programme than approved"}</span>
+            ? <span className="flex items-center gap-1 text-xs font-medium text-status-ontrack-fg"><CheckCircle2 className="h-4 w-4" /> The programme carries the whole approved budget</span>
+            : <span className="flex items-center gap-1 text-xs font-medium text-status-atrisk-fg"><AlertTriangle className="h-4 w-4" /> {money(Math.abs(s.gap))}{cur} {s.gap > 0 ? "of the approved budget is not in the programme" : "more in the programme than approved"}</span>
         )}
       </div>
 
@@ -112,7 +112,7 @@ export function BudgetReconciliationCard({ projectId }: { projectId: string | nu
                       <td className="px-3 py-1"><span className={cn("rounded px-1.5 py-0.5 text-[10px] font-medium", STATUS[l.status_check].cls)}>{STATUS[l.status_check].label}</span></td>
                       <td className="px-3 py-1 text-right tabular-nums">{money(l.amount)}</td>
                       <td className="px-3 py-1 text-right tabular-nums">{money(l.loaded)}</td>
-                      <td className={cn("px-3 py-1 text-right tabular-nums", l.difference < 0 ? "text-red-600" : l.difference > 0 ? "text-violet-600" : "")}>
+                      <td className={cn("px-3 py-1 text-right tabular-nums", l.difference < 0 ? "text-status-blocked-fg" : l.difference > 0 ? "text-trade-finishes" : "")}>
                         {l.difference === 0 ? "–" : `${l.difference > 0 ? "+" : ""}${money(l.difference)}`}
                       </td>
                       <td className="px-3 py-1 text-right tabular-nums">{l.tasks}</td>
@@ -146,7 +146,7 @@ function Figure({ label, value, hint, tone }: { label: string; value: string; hi
   return (
     <div className="min-w-0">
       <p className="text-muted-foreground">{label}</p>
-      <p className={cn("text-sm font-semibold tabular-nums", tone === "warn" && "text-amber-600")}>{value}</p>
+      <p className={cn("text-sm font-semibold tabular-nums", tone === "warn" && "text-status-atrisk-fg")}>{value}</p>
       {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );

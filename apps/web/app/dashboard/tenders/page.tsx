@@ -7,11 +7,11 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 
 const QUICK_LINKS = [
-  { href: "/dashboard/tenders/register", label: "Tender Register", icon: FileSearch, desc: "Active and past tenders", color: "bg-blue-50 text-blue-600" },
-  { href: "/dashboard/tenders/tender-management", label: "Tender Management", icon: ClipboardList, desc: "Invitations, addenda, Q&A", color: "bg-cyan-50 text-cyan-600" },
-  { href: "/dashboard/tenders/cost-estimation", label: "Cost Estimation", icon: Calculator, desc: "Tender BOQ, unit rates, bid build-up", color: "bg-emerald-50 text-emerald-600" },
-  { href: "/dashboard/tenders/submissions", label: "Submissions", icon: DollarSign, desc: "Bidder submissions and pricing", color: "bg-amber-50 text-amber-600" },
-  { href: "/dashboard/tenders/bid-evaluation", label: "Bid Evaluation", icon: Award, desc: "Scoring, comparison, award", color: "bg-purple-50 text-purple-600" },
+  { href: "/dashboard/tenders/register", label: "Tender Register", icon: FileSearch, desc: "Active and past tenders", color: "bg-surface-info-soft text-text-link" },
+  { href: "/dashboard/tenders/tender-management", label: "Tender Management", icon: ClipboardList, desc: "Invitations, addenda, Q&A", color: "bg-surface-info-soft text-text-link" },
+  { href: "/dashboard/tenders/cost-estimation", label: "Cost Estimation", icon: Calculator, desc: "Tender BOQ, unit rates, bid build-up", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+  { href: "/dashboard/tenders/submissions", label: "Submissions", icon: DollarSign, desc: "Bidder submissions and pricing", color: "bg-status-atrisk-bg text-status-atrisk-fg" },
+  { href: "/dashboard/tenders/bid-evaluation", label: "Bid Evaluation", icon: Award, desc: "Scoring, comparison, award", color: "bg-trade-finishes/10 text-trade-finishes" },
 ];
 
 export default function TendersDashboardPage() {
@@ -47,16 +47,16 @@ export default function TendersDashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <FileSearch className="h-5 w-5 text-blue-600" />
+            <FileSearch className="h-5 w-5 text-text-link" />
             <div>
               <p className="text-2xl font-bold">{stats.total}</p>
-              <p className="text-xs text-muted-foreground">Total Tenders</p>
+              <p className="text-xs text-muted-foreground">Total tenders</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <TrendingUp className="h-5 w-5 text-green-600" />
+            <TrendingUp className="h-5 w-5 text-status-ontrack-fg" />
             <div>
               <p className="text-2xl font-bold">{stats.active}</p>
               <p className="text-xs text-muted-foreground">Active</p>
@@ -65,7 +65,7 @@ export default function TendersDashboardPage() {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <DollarSign className="h-5 w-5 text-amber-600" />
+            <DollarSign className="h-5 w-5 text-status-atrisk-fg" />
             <div>
               <p className="text-2xl font-bold">{stats.submissions}</p>
               <p className="text-xs text-muted-foreground">Submissions</p>
@@ -74,7 +74,7 @@ export default function TendersDashboardPage() {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <Award className="h-5 w-5 text-purple-600" />
+            <Award className="h-5 w-5 text-trade-finishes" />
             <div>
               <p className="text-2xl font-bold">{stats.awarded}</p>
               <p className="text-xs text-muted-foreground">Awards</p>

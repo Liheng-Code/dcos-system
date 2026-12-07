@@ -56,7 +56,7 @@ export function JournalEntryList() {
       <div className="rounded-lg border">
         <table className="w-full">
           <thead>
-            <tr className="border-b bg-muted/20 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <tr className="border-b bg-muted/20 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">
               <th className="text-left px-4 py-2">Entry No</th>
               <th className="text-left px-4 py-2">Date</th>
               <th className="text-left px-4 py-2">Source</th>
@@ -75,7 +75,7 @@ export function JournalEntryList() {
                 <td className="px-4 py-2"><Badge variant="outline" className="text-[10px]">{e.source}</Badge></td>
                 <td className="px-4 py-2">{e.description ?? "—"}</td>
                 <td className="px-4 py-2 text-center">
-                  {e.is_approved ? <Badge className="bg-green-100 text-green-700 border-0 text-[10px]">Yes</Badge> : <Badge className="bg-gray-100 text-gray-500 border-0 text-[10px]">No</Badge>}
+                  {e.is_approved ? <Badge className="bg-status-ontrack-bg text-status-ontrack-fg border-0 text-[10px]">Yes</Badge> : <Badge className="bg-surface-sunken text-text-muted border-0 text-[10px]">No</Badge>}
                 </td>
                 <td className="px-4 py-2 text-right">
                   <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => { setEditing(e); setShowForm(true); }}>
@@ -230,15 +230,15 @@ function JournalEntryForm({ entry: raw, onSaved, onCancel }: { entry: JeEntry | 
                         <Input className="h-8 text-xs" value={line.line_desc} onChange={e => updateLine(i, "line_desc", e.target.value)} placeholder="Line desc" />
                       </td>
                       <td className="px-3 py-1.5 text-center">
-                        <button type="button" className="text-red-500 text-xs" onClick={() => removeLine(i)} disabled={lines.length <= 1}>×</button>
+                        <button type="button" className="text-status-blocked-fg text-xs" onClick={() => removeLine(i)} disabled={lines.length <= 1}>×</button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               <div className="px-3 py-2 border-t flex items-center justify-between">
-                <button type="button" className="text-xs text-primary font-medium" onClick={addLine}>+ Add Line</button>
-                <span className={`text-xs font-semibold ${isBalanced ? "text-green-600" : "text-red-600"}`}>
+                <button type="button" className="text-xs text-primary font-medium" onClick={addLine}>+ add line</button>
+                <span className={`text-xs font-semibold ${isBalanced ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
                   Debit: ${totalDebit.toFixed(2)} &nbsp; Credit: ${totalCredit.toFixed(2)} &nbsp;
                   {isBalanced ? "✓ Balanced" : "✗ Not balanced"}
                 </span>

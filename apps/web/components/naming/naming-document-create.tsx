@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { getCompanyById, getDocumentRunningNumberByProjectIdAndDisciplineCodeAndDocumentTypeCode, getDocumentTypeByCode, getProfileById, getProjectById, getProjectNumberingRuleByProjectId, insertDocuments, listBuildingCodesWithIsActive, upsertDocumentRunningNumber } from "@/lib/naming/naming-queries";
+import { listActiveDisciplines, type ActiveDisciplineOption } from "@/lib/master-libraries";
 
 interface NamingDocumentCreateProps {
   projectId: string;
@@ -28,6 +29,7 @@ export function NamingDocumentCreate({ projectId, onCreated }: NamingDocumentCre
   const [projectCode, setProjectCode] = useState("");
   const [companyCode, setCompanyCode] = useState("");
   const [buildingCodes, setBuildingCodes] = useState<{ code: string; name: string }[]>([]);
+  const [masterDisciplines, setMasterDisciplines] = useState<ActiveDisciplineOption[]>([]);
 
   const [selectedDisc, setSelectedDisc] = useState("");
   const [selectedBuilding, setSelectedBuilding] = useState("");
@@ -45,11 +47,14 @@ export function NamingDocumentCreate({ projectId, onCreated }: NamingDocumentCre
         getProjectNumberingRuleByProjectId(projectId),
         getProjectById(projectId, "project_code"),
         listBuildingCodesWithIsActive("code, name"),
-      ]).then(([ruleRes, projRes, bldRes]) => {
+        listActiveDisciplines(supabase).catch(() => [] as ActiveDisciplineOption[]),
+      ]).then(([ruleRes, projRes, bldRes, discList]) => {
+        setMasterDisciplines(discList);
         if (ruleRes.data) {
           const r = ruleRes.data as typeof rules & { format_mask: string; revision_format: string; running_number_scope: string; discipline_codes: string[]; document_types: string[] };
           setRules(r);
           if (r.discipline_codes?.length) setSelectedDisc(r.discipline_codes[0]);
+          else if (discList.length) setSelectedDisc(discList[0].code);
           if (r.document_types?.length) setSelectedDocType(r.document_types[0]);
           setSelectedLevel("G00");
 
@@ -158,7 +163,7 @@ export function NamingDocumentCreate({ projectId, onCreated }: NamingDocumentCre
     <div className="rounded-xl border-2 border-primary/20 bg-primary/5 p-4 space-y-4">
       <div className="flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-primary" />
-        <span className="text-sm font-medium text-primary">Auto-Generated Document</span>
+        <span className="text-sm font-medium text-primary">Auto-generated document</span>
       </div>
       <div className="rounded-lg bg-muted/30 p-3 font-mono text-sm break-all text-center">
         {currentNumber}
@@ -171,9 +176,12 @@ export function NamingDocumentCreate({ projectId, onCreated }: NamingDocumentCre
             onChange={(e) => setSelectedDisc(e.target.value)}
             className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-mono outline-hidden focus:border-primary"
           >
-            {rules.discipline_codes.map((dc) => (
-              <option key={dc} value={dc}>{dc}</option>
-            ))}
+            {(rules.discipline_codes.length > 0 ? rules.discipline_codes : masterDisciplines.map((d) => d.code)).map((dc) => {
+              const label = masterDisciplines.find((d) => d.code === dc)?.name;
+              return (
+                <option key={dc} value={dc}>{label ? `${dc} — ${label}` : dc}</option>
+              );
+            })}
           </select>
         </div>
         <div className="space-y-1.5">
@@ -196,18 +204,18 @@ export function NamingDocumentCreate({ projectId, onCreated }: NamingDocumentCre
             onChange={(e) => setSelectedLevel(e.target.value)}
             className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-mono outline-hidden focus:border-primary"
           >
-            <option value="G00">G00 — Ground Floor</option>
-            <option value="B01">B01 — Basement 1</option>
-            <option value="B02">B02 — Basement 2</option>
-            <option value="B03">B03 — Basement 3</option>
-            <option value="L01">L01 — Level 1</option>
-            <option value="L02">L02 — Level 2</option>
-            <option value="L03">L03 — Level 3</option>
-            <option value="R00">R00 — Roof</option>
+            <option value="G00">G00 — ground floor</option>
+            <option value="B01">B01 — basement 1</option>
+            <option value="B02">B02 — basement 2</option>
+            <option value="B03">B03 — basement 3</option>
+            <option value="L01">L01 — level 1</option>
+            <option value="L02">L02 — level 2</option>
+            <option value="L03">L03 — level 3</option>
+            <option value="R00">R00 — roof</option>
           </select>
         </div>
         <div className="space-y-1.5">
-          <Label>Document Type</Label>
+          <Label>Document type</Label>
           <select
             value={selectedDocType}
             onChange={(e) => setSelectedDocType(e.target.value)}

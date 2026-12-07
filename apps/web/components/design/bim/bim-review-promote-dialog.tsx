@@ -284,7 +284,7 @@ export function BimReviewPromoteDialog({ open, onOpenChange, modelId, projectId 
                           {r.promotion ? (
                             <div className="flex items-center gap-1.5">
                               <Badge variant="secondary" className="text-[10px]">Promoted</Badge>
-                              <button onClick={() => handleUnpromote(r.promotion!.id)} className="text-muted-foreground hover:text-red-600" title="Unlink">
+                              <button onClick={() => handleUnpromote(r.promotion!.id)} className="text-muted-foreground hover:text-status-blocked-fg" title="Unlink">
                                 <Unlink className="h-3.5 w-3.5" />
                               </button>
                             </div>

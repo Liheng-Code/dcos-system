@@ -256,7 +256,7 @@ export function DwlLaborRateFormDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="code">Labor Code *</Label>
+              <Label htmlFor="code">Labor code *</Label>
               <Input
                 id="code"
                 placeholder="L-MAS-001"
@@ -267,7 +267,7 @@ export function DwlLaborRateFormDialog({
               {errors.code && <p className="text-xs text-destructive">{errors.code.message}</p>}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="skill_level">Skill Level *</Label>
+              <Label htmlFor="skill_level">Skill level *</Label>
               <select id="skill_level" {...register("skill_level")} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm">
                 {DWL_LABOR_SKILL_LEVELS.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
@@ -276,14 +276,14 @@ export function DwlLaborRateFormDialog({
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="description">Trade Craft Description *</Label>
+            <Label htmlFor="description">Trade craft description *</Label>
             <Input id="description" placeholder="e.g. Master Carpenter / Formwork Lead" {...register("description")} />
             {errors.description && <p className="text-xs text-destructive">{errors.description.message}</p>}
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="unit">Rate Basis *</Label>
+              <Label htmlFor="unit">Rate basis *</Label>
               <select id="unit" {...register("unit")} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm">
                 <option value="day">Day (8 hrs)</option>
                 <option value="month">Month (8 hrs)</option>
@@ -303,7 +303,7 @@ export function DwlLaborRateFormDialog({
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="standard_productivity_note">Standard Productivity Constant</Label>
+            <Label htmlFor="standard_productivity_note">Standard productivity constant</Label>
             <Input id="standard_productivity_note" placeholder="e.g. 15 m2 formwork / day / pair" {...register("standard_productivity_note")} />
           </div>
 
@@ -354,7 +354,7 @@ export function DwlLaborRateFormDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={isSubmitting}>
+            <Button type="submit"  disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Save Labor Rate
             </Button>

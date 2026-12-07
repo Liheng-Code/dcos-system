@@ -92,14 +92,14 @@ export function CertificationPage({ claim, items }: Props) {
           </Button>
           <div>
             <h1 className="text-lg font-semibold">Certify IPC #{claim.claim_number}</h1>
-            <p className="text-xs text-slate-400">{projectName} · {claim.period_start} to {claim.period_end}</p>
+            <p className="text-xs text-text-faint">{projectName} · {claim.period_start} to {claim.period_end}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => printIpcCertificate(claim, items, projectName)} className="gap-1.5">
             <Printer className="h-3.5 w-3.5" /> Print
           </Button>
-          <Button size="sm" onClick={() => void handleSubmit()} disabled={submitting || !canSubmit} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+          <Button size="sm" onClick={() => void handleSubmit()} disabled={submitting || !canSubmit} className="gap-1.5">
             {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
             Confirm Certification
           </Button>
@@ -107,21 +107,21 @@ export function CertificationPage({ claim, items }: Props) {
       </div>
 
       {!canSubmit && (
-        <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+        <div className="rounded-lg bg-status-atrisk-bg px-3 py-2 text-xs text-status-atrisk-fg">
           {missingReasons.length} line{missingReasons.length !== 1 ? "s" : ""} where certified differs from claimed require a reason before this IPC can be certified.
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
         <table className="w-full text-xs">
           <thead>
-            <tr className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
+            <tr className="font-mono bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-faint">
               <th className="px-3 py-2 text-left">Description</th>
               <th className="px-3 py-2 text-right w-24">Claimed (Period)</th>
               <th className="px-3 py-2 text-right w-24">Claimed (Stored)</th>
               <th className="px-3 py-2 text-right w-28">Certified (Period)</th>
               <th className="px-3 py-2 text-right w-28">Certified (Stored)</th>
-              <th className="px-3 py-2 text-left w-52">Variance Reason</th>
+              <th className="px-3 py-2 text-left w-52">Variance reason</th>
             </tr>
           </thead>
           <tbody>
@@ -129,10 +129,10 @@ export function CertificationPage({ claim, items }: Props) {
               const l = lines[item.id];
               const variance = hasVariance(item);
               return (
-                <tr key={item.id} className={cn("border-t border-slate-100", variance && "bg-amber-50/40")}>
-                  <td className="px-3 py-2 text-slate-700">{item.description}</td>
-                  <td className="px-3 py-2 text-right text-slate-500">{fmt(Number(item.this_period))}</td>
-                  <td className="px-3 py-2 text-right text-slate-500">{fmt(Number(item.materials_stored ?? 0))}</td>
+                <tr key={item.id} className={cn("border-t border-line-hairline", variance && "bg-status-atrisk-bg/40")}>
+                  <td className="px-3 py-2 text-text-body">{item.description}</td>
+                  <td className="px-3 py-2 text-right text-text-muted">{fmt(Number(item.this_period))}</td>
+                  <td className="px-3 py-2 text-right text-text-muted">{fmt(Number(item.materials_stored ?? 0))}</td>
                   <td className="px-2 py-1.5">
                     <input type="number" min="0" step="any" value={l?.this_period ?? ""}
                       onChange={(e) => updateLine(item.id, "this_period", e.target.value)}
@@ -149,7 +149,7 @@ export function CertificationPage({ claim, items }: Props) {
                       placeholder={variance ? "Required…" : "—"}
                       className={cn(
                         "w-full rounded border bg-background px-2 py-1 text-xs outline-none focus:border-primary",
-                        variance && !l?.reason.trim() ? "border-red-300" : "border-input",
+                        variance && !l?.reason.trim() ? "border-status-blocked-line" : "border-input",
                       )} />
                   </td>
                 </tr>

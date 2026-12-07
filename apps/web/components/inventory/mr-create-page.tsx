@@ -219,7 +219,7 @@ export function MrCreatePage() {
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
             <ClipboardList className="h-5 w-5 text-muted-foreground" />
-            New Material Requisition
+            New material requisition
           </h1>
           <p className="text-sm text-muted-foreground">Request materials from the project store for a task</p>
         </div>
@@ -227,7 +227,7 @@ export function MrCreatePage() {
 
       {/* Header form */}
       <Card>
-        <CardHeader><CardTitle className="text-base">Requisition Details</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Requisition details</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label>Store <span className="text-destructive">*</span></Label>
@@ -242,7 +242,7 @@ export function MrCreatePage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label>WBS Node <span className="text-destructive">*</span></Label>
+            <Label>WBS node <span className="text-destructive">*</span></Label>
             <select
               className="flex w-full h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
               value={wbsNodeId}
@@ -281,7 +281,7 @@ export function MrCreatePage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Required By Date <span className="text-destructive">*</span></Label>
+            <Label>Required by date <span className="text-destructive">*</span></Label>
             <Input type="date" value={requiredDate} onChange={e => setRequiredDate(e.target.value)} />
           </div>
 
@@ -295,7 +295,7 @@ export function MrCreatePage() {
       {/* Item search + lines */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Items to Request</CardTitle>
+          <CardTitle className="text-base">Items to request</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Item search */}
@@ -308,7 +308,7 @@ export function MrCreatePage() {
               onChange={e => setItemSearch(e.target.value)}
             />
             {(searchLoading || searchResults.length > 0) && (
-              <div className="absolute top-full left-0 right-0 z-10 mt-1 max-h-60 overflow-y-auto rounded-md border border-border bg-popover shadow-md">
+              <div className="absolute top-full left-0 right-0 z-10 mt-1 max-h-60 overflow-y-auto rounded-md border border-border bg-popover shadow-ds-2">
                 {searchLoading ? (
                   <div className="py-3 text-center text-sm text-muted-foreground">Searching…</div>
                 ) : searchResults.map(item => (
@@ -345,7 +345,7 @@ export function MrCreatePage() {
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Item</th>
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">UoM</th>
                     <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Available</th>
-                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground w-32">Requested Qty</th>
+                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground w-32">Requested qty</th>
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Notes</th>
                     <th className="px-4 py-2.5 w-10" />
                   </tr>
@@ -355,14 +355,14 @@ export function MrCreatePage() {
                     const qty = parseFloat(line.quantity_requested) || 0
                     const insufficient = qty > line.available_stock && line.available_stock >= 0
                     return (
-                      <tr key={line.item_id} className={insufficient ? "bg-amber-50 dark:bg-amber-950/20" : ""}>
+                      <tr key={line.item_id} className={insufficient ? "bg-status-atrisk-bg" : ""}>
                         <td className="px-4 py-3">
                           <div className="font-medium text-xs">{line.item_code}</div>
                           <div className="text-muted-foreground text-xs">{line.item_name}</div>
                         </td>
                         <td className="px-4 py-3 text-xs text-muted-foreground">{line.unit_of_measure}</td>
                         <td className="px-4 py-3 text-right text-xs">
-                          <span className={line.available_stock === 0 ? "text-red-600 font-semibold" : ""}>
+                          <span className={line.available_stock === 0 ? "text-status-blocked-fg font-semibold" : ""}>
                             {line.available_stock}
                           </span>
                         </td>
@@ -377,7 +377,7 @@ export function MrCreatePage() {
                               onChange={e => updateLine(idx, "quantity_requested", e.target.value)}
                             />
                             {insufficient && (
-                              <div className="flex items-center gap-1 text-xs text-amber-700">
+                              <div className="flex items-center gap-1 text-xs text-status-atrisk-fg">
                                 <AlertTriangle className="h-3 w-3" />
                                 Insufficient stock
                               </div>

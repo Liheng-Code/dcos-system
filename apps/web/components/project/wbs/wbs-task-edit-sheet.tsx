@@ -63,20 +63,20 @@ function wbsOptionLabel(node: WbsNodeRecord) {
 
 function statusColor(status: string) {
   const map: Record<string, string> = {
-    open: "bg-slate-100 text-slate-700 border-slate-200",
-    assigned: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    in_progress: "bg-blue-50 text-blue-700 border-blue-200",
-    paused: "bg-amber-50 text-amber-700 border-amber-200",
-    blocked: "bg-red-50 text-red-700 border-red-200",
-    review: "bg-purple-50 text-purple-700 border-purple-200",
-    submitted: "bg-cyan-50 text-cyan-700 border-cyan-200",
-    approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    closed: "bg-emerald-100 text-emerald-800 border-emerald-300",
-    cancelled: "bg-gray-100 text-gray-500 border-gray-200",
-    completed: "bg-gray-100 text-gray-600 border-gray-200",
-    rejected: "bg-rose-50 text-rose-700 border-rose-200",
+    open: "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line",
+    assigned: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+    in_progress: "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line",
+    paused: "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line",
+    blocked: "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line",
+    review: "bg-status-live-bg text-status-live-fg border-status-live-line",
+    submitted: "bg-status-live-bg text-status-live-fg border-status-live-line",
+    approved: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+    closed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+    cancelled: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+    completed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+    rejected: "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line",
   };
-  return map[status] ?? "bg-slate-100 text-slate-700 border-slate-200";
+  return map[status] ?? "bg-surface-sunken text-text-body border-line-hairline";
 }
 
 function actionIcon(action: string) {
@@ -861,20 +861,20 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 p-5 min-h-0 flex-1 lg:overflow-hidden">
       {showRejectModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4" onClick={closeRejectModal}>
-          <div className="w-full max-w-lg rounded-xl border border-border bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-lg rounded-xl border border-border bg-surface-card p-5 shadow-ds-3" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">{rejectMode === "approval" ? "Reject task" : "Reject assignment"}</h3>
-                <p className="mt-1 text-xs text-slate-500">Provide the reject reason and attach supporting files if needed.</p>
+                <h3 className="text-sm font-semibold text-text-strong">{rejectMode === "approval" ? "Reject task" : "Reject assignment"}</h3>
+                <p className="mt-1 text-xs text-text-muted">Provide the reject reason and attach supporting files if needed.</p>
               </div>
-              <button type="button" onClick={closeRejectModal} disabled={saving} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50">
+              <button type="button" onClick={closeRejectModal} disabled={saving} className="rounded-lg p-1 text-text-faint hover:bg-surface-active hover:text-text-body disabled:opacity-50">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="space-y-4">
               <div>
-                <Label className="mb-1.5 block text-[11px]">Reject reason <span className="text-red-500">*</span></Label>
+                <Label className="mb-1.5 block text-[11px]">Reject reason <span className="text-status-blocked-fg">*</span></Label>
                 <textarea
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
@@ -885,12 +885,12 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
               </div>
 
               <div>
-                <Label className="mb-1.5 block text-[11px]">Attachment <span className="font-normal text-slate-400">(Optional)</span></Label>
+                <Label className="mb-1.5 block text-[11px]">Attachment <span className="font-normal text-text-faint">(Optional)</span></Label>
                 <button
                   type="button"
                   onClick={() => rejectFileInputRef.current?.click()}
                   disabled={saving}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-200 px-4 py-3 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-line-hairline px-4 py-3 text-xs text-text-muted transition-colors hover:border-line-strong hover:text-text-body disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Paperclip className="h-4 w-4" />
                   Add PDF, document, or photo
@@ -899,11 +899,11 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                 {rejectFiles.length > 0 && (
                   <div className="mt-2 space-y-1">
                     {rejectFiles.map((f, i) => (
-                      <div key={`${f.name}-${i}`} className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-1.5 text-xs">
-                        {f.type.startsWith("image/") ? <FilePreview file={f} /> : <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-border bg-white"><FileText className="h-5 w-5 text-slate-400" /></div>}
-                        <span className="min-w-0 flex-1 truncate text-slate-600">{f.name}</span>
-                        <span className="shrink-0 text-[9px] text-slate-400">{(f.size / 1024).toFixed(0)} KB</span>
-                        <button type="button" onClick={() => removeRejectFile(i)} disabled={saving} className="shrink-0 text-slate-400 hover:text-red-500 disabled:opacity-50">&times;</button>
+                      <div key={`${f.name}-${i}`} className="flex items-center gap-2 rounded-lg bg-surface-page px-3 py-1.5 text-xs">
+                        {f.type.startsWith("image/") ? <FilePreview file={f} /> : <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-border bg-surface-card"><FileText className="h-5 w-5 text-text-faint" /></div>}
+                        <span className="min-w-0 flex-1 truncate text-text-body">{f.name}</span>
+                        <span className="shrink-0 text-[9px] text-text-faint">{(f.size / 1024).toFixed(0)} KB</span>
+                        <button type="button" onClick={() => removeRejectFile(i)} disabled={saving} className="shrink-0 text-text-faint hover:text-status-blocked-fg disabled:opacity-50">&times;</button>
                       </div>
                     ))}
                   </div>
@@ -912,7 +912,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
 
               <div className="flex justify-end gap-2 border-t border-border pt-4">
                 <Button onClick={closeRejectModal} disabled={saving} size="sm" variant="outline" className="rounded-lg text-xs">Cancel</Button>
-                <Button onClick={rejectMode === "approval" ? handleReject : handleRejectAssignment} disabled={saving || !rejectReason.trim()} size="sm" className="rounded-lg bg-red-600 text-xs hover:bg-red-700">
+                <Button onClick={rejectMode === "approval" ? handleReject : handleRejectAssignment} disabled={saving || !rejectReason.trim()} size="sm" variant="destructive" className="text-xs">
                   {saving && <Loader2 className="mr-1 h-3 w-3 animate-spin" />} {rejectMode === "approval" ? "Reject Task" : "Reject and Redo"}
                 </Button>
               </div>
@@ -921,20 +921,20 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
         </div>
       )}
       {isTaskLocked && (
-        <div className="lg:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-700">
+        <div className="lg:col-span-2 rounded-xl border border-status-ontrack-line bg-status-ontrack-bg px-4 py-3 text-xs text-status-ontrack-fg">
           This approved task is locked and available for view only.
         </div>
       )}
       {/* LEFT COLUMN: Assignee (top) + Receiver (bottom) */}
       <div className="grid grid-rows-[auto_1fr] gap-5 min-h-0">
         {/* ASSIGNEE CARD */}
-        <div className="rounded-xl border border-border bg-white shadow-sm p-5 space-y-4 min-h-0 overflow-y-auto">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+        <div className="rounded-xl border border-border bg-surface-card shadow-ds-1 p-5 space-y-4 min-h-0 overflow-y-auto">
+          <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground flex items-center gap-1.5">
             <UserCheck className="h-3.5 w-3.5" /> Assignee
           </h3>
 
           <div className="relative">
-            <Label className="text-[11px] mb-1.5 block">Assign to <span className="text-red-400 cursor-help" title="Required">*</span></Label>
+            <Label className="text-[11px] mb-1.5 block">Assign to <span className="text-status-blocked-dot cursor-help" title="Required">*</span></Label>
             <button
               type="button"
               onClick={() => { if (canEditAssignee) setStaffOpen((o) => !o); }}
@@ -951,7 +951,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
             {staffOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setStaffOpen(false)} />
-                <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-lg border border-border bg-background shadow-lg">
+                <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-lg border border-border bg-background shadow-ds-3">
                   <div className="p-2 border-b border-border">
                     <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs outline-hidden focus:border-primary">
                       <option value="">All departments</option>
@@ -961,16 +961,16 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                   <div className="max-h-48 overflow-y-auto p-1">
                     {filteredProfiles.length === 0 && <p className="px-2 py-3 text-[10px] text-center text-muted-foreground">No staff found</p>}
                     {filteredProfiles.map((p) => (
-                      <button key={p.id} type="button" onClick={() => { setSelectedStaffId(p.id); setStaffOpen(false); }} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-left hover:bg-muted transition-colors ${p.id === selectedStaffId ? "bg-blue-50 text-blue-700" : ""}`}>
+                      <button key={p.id} type="button" onClick={() => { setSelectedStaffId(p.id); setStaffOpen(false); }} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-left hover:bg-muted transition-colors ${p.id === selectedStaffId ? "bg-surface-info-soft text-tone-info-fg" : ""}`}>
                         <div className="relative shrink-0">
-                          {p.avatar_url ? <img src={p.avatar_url} alt="" className="h-6 w-6 rounded-full object-cover" /> : <div className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[9px] font-medium text-slate-500">{p.full_name.charAt(0).toUpperCase()}</div>}
+                          {p.avatar_url ? <img src={p.avatar_url} alt="" className="h-6 w-6 rounded-full object-cover" /> : <div className="flex h-6 w-6 items-center justify-center rounded-full bg-line-hairline text-[9px] font-medium text-text-muted">{p.full_name.charAt(0).toUpperCase()}</div>}
                         </div>
                         <div className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{p.full_name}</span>
                           <span className="block text-[9px] text-muted-foreground">{p.role}{p.department ? ` · ${p.department}` : ""}</span>
                         </div>
                         {p.id === selectedStaffId && (
-                          <span role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); setSelectedStaffId(""); setStaffOpen(false); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); setSelectedStaffId(""); setStaffOpen(false); } }} className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-red-500 cursor-pointer" title="Remove assignment">
+                          <span role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); setSelectedStaffId(""); setStaffOpen(false); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); setSelectedStaffId(""); setStaffOpen(false); } }} className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-status-blocked-fg cursor-pointer" title="Remove assignment">
                             <X className="h-3 w-3" />
                           </span>
                         )}
@@ -984,11 +984,11 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-[11px]">Plan Start <span className="text-red-400 cursor-help" title="Required">*</span></Label>
+              <Label className="text-[11px]">Plan start <span className="text-status-blocked-dot cursor-help" title="Required">*</span></Label>
               <input type="date" value={planStart} onChange={(e) => setPlanStart(e.target.value)} disabled={!canEditAssignee} className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs outline-hidden focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed" />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px]">Plan Finish <span className="text-red-400 cursor-help" title="Required">*</span></Label>
+              <Label className="text-[11px]">Plan finish <span className="text-status-blocked-dot cursor-help" title="Required">*</span></Label>
               <input type="date" value={planFinish} onChange={(e) => setPlanFinish(e.target.value)} disabled={!canEditAssignee} className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs outline-hidden focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed" />
             </div>
           </div>
@@ -1036,7 +1036,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                       type="button"
                       aria-label="Remove predecessor"
                       onClick={() => setDeps((prev) => prev.filter((_, i) => i !== k))}
-                      className="shrink-0 text-muted-foreground hover:text-red-500"
+                      className="shrink-0 text-muted-foreground hover:text-status-blocked-fg"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -1056,7 +1056,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                 {depPickerOpen && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setDepPickerOpen(false)} />
-                    <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-lg border border-border bg-background shadow-lg">
+                    <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-lg border border-border bg-background shadow-ds-3">
                       <div className="p-2 border-b border-border">
                         <input
                           autoFocus
@@ -1087,7 +1087,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
               </div>
             )}
             {depCycleError && (
-              <p className="text-[10px] text-red-600">That predecessor would create a scheduling loop.</p>
+              <p className="text-[10px] text-status-blocked-fg">That predecessor would create a scheduling loop.</p>
             )}
             {canEditAssignee && (
               <Button onClick={handleSaveDependency} disabled={savingDep} size="sm" variant="outline"
@@ -1108,7 +1108,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
               onClick={handleSetBaseline}
               disabled={settingBaseline || saving}
               size="sm" variant="outline"
-              className="w-full rounded-lg text-xs border-amber-300 text-amber-700 hover:bg-amber-50"
+              className="w-full rounded-lg text-xs border-status-atrisk-line text-status-atrisk-fg hover:bg-status-atrisk-bg"
             >
               {settingBaseline
                 ? <Loader2 className="mr-1 h-3 w-3 animate-spin" />
@@ -1117,30 +1117,30 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
             </Button>
           )}
           {baselineFinish && (
-            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 space-y-1">
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
-                <Flag className="h-3 w-3 text-amber-500" /> Baseline Locked
+            <div className="rounded-lg border border-line-hairline bg-surface-page px-3 py-2 space-y-1">
+              <div className="flex items-center gap-1.5 text-[10px] font-medium text-text-muted font-mono uppercase tracking-[0.09em]">
+                <Flag className="h-3 w-3 text-status-atrisk-fg" /> Baseline Locked
               </div>
               <div className="grid grid-cols-2 gap-x-3 text-[10px]">
-                <div><span className="block text-slate-400">Baseline Start</span><span className="font-medium">{formatDate(baselineStart)}</span></div>
-                <div><span className="block text-slate-400">Baseline Finish</span><span className="font-medium">{formatDate(baselineFinish)}</span></div>
+                <div><span className="block text-text-faint">Baseline Start</span><span className="font-medium">{formatDate(baselineStart)}</span></div>
+                <div><span className="block text-text-faint">Baseline Finish</span><span className="font-medium">{formatDate(baselineFinish)}</span></div>
               </div>
-              {baselineSetAt && <div className="text-[9px] text-slate-400">Set on {formatDate(baselineSetAt)}</div>}
+              {baselineSetAt && <div className="text-[9px] text-text-faint">Set on {formatDate(baselineSetAt)}</div>}
             </div>
           )}
 
           {(task.status === "submitted" || task.status === "review") && (canApprove || canReject) && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 space-y-2">
-              <h4 className="text-[11px] font-semibold text-amber-700">Approval Required</h4>
-              <p className="text-[10px] text-slate-500">This task is pending approval.</p>
+            <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg/40 p-3 space-y-2">
+              <h4 className="text-[11px] font-semibold text-status-atrisk-fg">Approval required</h4>
+              <p className="text-[10px] text-text-muted">This task is pending approval.</p>
               <div className="flex gap-2">
                 {canApprove && (
-                  <Button onClick={handleApprove} disabled={saving} size="sm" className="flex-1 rounded-lg text-xs bg-emerald-600 hover:bg-emerald-700">
+                  <Button onClick={handleApprove} disabled={saving} size="sm" className="flex-1 text-xs">
                     {saving && <Loader2 className="mr-1 h-3 w-3 animate-spin" />} Approve
                   </Button>
                 )}
                 {canReject && (
-                  <Button onClick={() => { setRejectMode("approval"); setShowRejectModal(true); }} disabled={saving} size="sm" variant="outline" className="flex-1 rounded-lg text-xs border-red-300 text-red-600 hover:bg-red-50">
+                  <Button onClick={() => { setRejectMode("approval"); setShowRejectModal(true); }} disabled={saving} size="sm" variant="outline" className="flex-1 rounded-lg text-xs border-status-blocked-line text-status-blocked-fg hover:bg-status-blocked-bg">
                     {saving && <Loader2 className="mr-1 h-3 w-3 animate-spin" />} Reject
                   </Button>
                 )}
@@ -1150,32 +1150,32 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
         </div>
 
         {/* RECEIVER CARD */}
-        <div className="rounded-xl border border-border bg-white shadow-sm p-5 space-y-5 min-h-0 overflow-y-auto">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+        <div className="rounded-xl border border-border bg-surface-card shadow-ds-1 p-5 space-y-5 min-h-0 overflow-y-auto">
+          <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground flex items-center gap-1.5">
             <User className="h-3.5 w-3.5" /> Receiver
           </h3>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+          <div className="rounded-lg border border-line-hairline bg-surface-page px-3 py-2">
             <Label className="text-[11px] mb-1.5 block">Assigned by</Label>
             <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-line-hairline text-[10px] font-semibold text-text-body">
                 {assignerName.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-slate-800">{assignerName}</p>
-                {assignerRole && <p className="truncate text-[10px] text-slate-500">{assignerRole}</p>}
+                <p className="truncate text-xs font-medium text-text-strong">{assignerName}</p>
+                {assignerRole && <p className="truncate text-[10px] text-text-muted">{assignerRole}</p>}
               </div>
             </div>
           </div>
 
           {task.owner_id === userId && (task.status === "open" || task.status === "assigned" || task.status === "rejected") && (
-            <div className="rounded-lg border border-blue-200 bg-blue-50/40 p-3 space-y-2">
-              <p className="text-[10px] text-slate-600">You have been assigned this task.</p>
+            <div className="rounded-lg border border-status-complete-line bg-surface-info-soft/40 p-3 space-y-2">
+              <p className="text-[10px] text-text-body">You have been assigned this task.</p>
               <div className="flex gap-2">
-                <Button onClick={handleAccept} disabled={saving} size="sm" className="flex-1 rounded-lg text-xs bg-emerald-600 hover:bg-emerald-700">
+                <Button onClick={handleAccept} disabled={saving} size="sm" className="flex-1 text-xs">
                   {saving && <Loader2 className="mr-1 h-3 w-3 animate-spin" />} Accept
                 </Button>
-                <Button onClick={() => { setRejectMode("assignment"); setShowRejectModal(true); }} disabled={saving} size="sm" variant="outline" className="flex-1 rounded-lg text-xs border-red-300 text-red-600 hover:bg-red-50">
+                <Button onClick={() => { setRejectMode("assignment"); setShowRejectModal(true); }} disabled={saving} size="sm" variant="outline" className="flex-1 rounded-lg text-xs border-status-blocked-line text-status-blocked-fg hover:bg-status-blocked-bg">
                   Reject
                 </Button>
               </div>
@@ -1187,10 +1187,10 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
             <div className="flex items-center gap-3">
               <input type="number" min="0" max="100" value={progressVal} onChange={(e) => setProgressVal(e.target.value)} disabled={!canEditReceiver || hasActivitySteps} className="w-20 rounded-lg border border-border bg-background px-3 py-2 text-sm text-center outline-hidden focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed" />
               <span className="text-sm text-muted-foreground">%</span>
-              <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
-                <div className="h-full rounded-full bg-blue-600 transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, progressNum))}%` }} />
+              <div className="flex-1 h-2 rounded-full bg-surface-sunken overflow-hidden">
+                <div className="h-full rounded-full bg-blueprint-50 transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, progressNum))}%` }} />
               </div>
-              <span className="text-sm font-semibold tabular-nums text-muted-foreground">{progressNum}%<span className="text-slate-300">/100%</span></span>
+              <span className="text-sm font-semibold tabular-nums text-muted-foreground">{progressNum}%<span className="text-text-faint">/100%</span></span>
             </div>
             {hasActivitySteps && (
               <p className="mt-1 text-[10px] text-muted-foreground">Calculated automatically from this activity&apos;s steps below — edit step % complete to change it.</p>
@@ -1211,12 +1211,12 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
           )}
 
           <div>
-            <Label className="text-[11px] mb-1.5 block">Status <span className="text-red-400 cursor-help" title="Required">*</span></Label>
+            <Label className="text-[11px] mb-1.5 block">Status <span className="text-status-blocked-dot cursor-help" title="Required">*</span></Label>
             <textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} disabled={!canEditReceiver} placeholder="Write an update on the current status..." rows={3} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary resize-none disabled:opacity-50 disabled:cursor-not-allowed" />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-[11px] block">Delay Status</Label>
+            <Label className="text-[11px] block">Delay status</Label>
             <select
               value={delayStatus}
               onChange={(e) => setDelayStatus(e.target.value)}
@@ -1235,15 +1235,15 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                 disabled={!canEditReceiver}
                 placeholder={delayStatus === "blocked" ? "What is blocking this task?" : "Why is this task delayed?"}
                 rows={2}
-                className="w-full rounded-lg border border-amber-300 bg-amber-50/40 px-3 py-2 text-xs outline-hidden focus:border-amber-500 resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full rounded-lg border border-status-atrisk-line bg-status-atrisk-bg/40 px-3 py-2 text-xs outline-hidden focus:border-status-atrisk-dot resize-none disabled:opacity-50 disabled:cursor-not-allowed"
               />
             )}
           </div>
 
           <div>
-            <Label className="text-[11px] mb-1.5 block">Files <span className="font-normal text-slate-400">(Optional)</span></Label>
+            <Label className="text-[11px] mb-1.5 block">Files <span className="font-normal text-text-faint">(Optional)</span></Label>
             <div className="space-y-2">
-              <div onClick={() => { if (canEditReceiver) fileInputRef.current?.click(); }} className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-3 text-xs transition-colors ${canEditReceiver ? "border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-600" : "border-slate-100 text-slate-300 cursor-not-allowed"}`}>
+              <div onClick={() => { if (canEditReceiver) fileInputRef.current?.click(); }} className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-3 text-xs transition-colors ${canEditReceiver ? "border-line-hairline text-text-muted hover:border-line-strong hover:text-text-body" : "border-line-hairline text-text-faint cursor-not-allowed"}`}>
                 <Upload className="h-4 w-4" />
                 Click to add files (documents, images, etc.)
               </div>
@@ -1251,11 +1251,11 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
               {selectedFiles.length > 0 && (
                 <div className="space-y-1">
                   {selectedFiles.map((f, i) => (
-                    <div key={i} className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-1.5 text-xs">
-                      {f.type.startsWith("image/") ? <FilePreview file={f} /> : <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-border bg-white"><FileText className="h-5 w-5 text-slate-400" /></div>}
-                      <span className="flex-1 truncate text-slate-600">{f.name}</span>
-                      <span className="shrink-0 text-[9px] text-slate-400">{(f.size / 1024).toFixed(0)} KB</span>
-                      <button onClick={() => removeFile(i)} className="shrink-0 text-slate-400 hover:text-red-500 ml-1">&times;</button>
+                    <div key={i} className="flex items-center gap-2 rounded-lg bg-surface-page px-3 py-1.5 text-xs">
+                      {f.type.startsWith("image/") ? <FilePreview file={f} /> : <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-border bg-surface-card"><FileText className="h-5 w-5 text-text-faint" /></div>}
+                      <span className="flex-1 truncate text-text-body">{f.name}</span>
+                      <span className="shrink-0 text-[9px] text-text-faint">{(f.size / 1024).toFixed(0)} KB</span>
+                      <button onClick={() => removeFile(i)} className="shrink-0 text-text-faint hover:text-status-blocked-fg ml-1">&times;</button>
                     </div>
                   ))}
                 </div>
@@ -1266,7 +1266,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
           <Button onClick={handlePostUpdate} disabled={saving || !canEditReceiver} className="w-full rounded-lg">
             {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
             <Upload className="mr-1.5 h-4 w-4" />
-            Post Update
+            Post update
           </Button>
         </div>
       </div>
@@ -1274,12 +1274,12 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
       {/* RIGHT COLUMN: Details (top) + Activity (bottom) */}
       <div className="grid grid-rows-[auto_1fr] gap-5 min-h-0">
         {/* DETAILS CARD */}
-        <div className="rounded-xl border border-border bg-white shadow-sm p-5 space-y-4 min-h-0 overflow-y-auto">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+        <div className="rounded-xl border border-border bg-surface-card shadow-ds-1 p-5 space-y-4 min-h-0 overflow-y-auto">
+          <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5" /> Details
           </h3>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-            <div><span className="text-muted-foreground block text-[10px]">Task Code</span><span className="font-medium">{task.task_code}</span></div>
+            <div><span className="text-muted-foreground block text-[10px]">Task code</span><span className="font-medium">{task.task_code}</span></div>
             <div><span className="text-muted-foreground block text-[10px]">Status</span><span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium mt-0.5 ${statusColor(task.status)}`}>{task.status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</span></div>
             <div className="col-span-2"><span className="text-muted-foreground block text-[10px]">Task Name</span><span className="font-medium">{task.task_name}</span></div>
             <div><span className="text-muted-foreground block text-[10px]">Discipline</span><span>{task.discipline || "-"}</span></div>
@@ -1287,17 +1287,17 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
             <div className="col-span-2"><span className="text-muted-foreground block text-[10px]">WBS</span><span className="font-medium">{wbsNode ? `${wbsNode.wbs_code} · ${wbsNode.wbs_name}` : "-"}</span></div>
             {task.delay_status !== "on_track" && (
               <div className="col-span-2">
-                <span className="text-muted-foreground block text-[10px]">Delay Status</span>
-                <span className="font-medium capitalize text-amber-600">{task.delay_status.replace(/_/g, " ")}</span>
-                {task.delay_reason && <p className="mt-0.5 text-[10px] text-amber-700/80">{task.delay_reason}</p>}
+                <span className="text-muted-foreground block text-[10px]">Delay status</span>
+                <span className="font-medium capitalize text-status-atrisk-fg">{task.delay_status.replace(/_/g, " ")}</span>
+                {task.delay_reason && <p className="mt-0.5 text-[10px] text-status-atrisk-fg/80">{task.delay_reason}</p>}
               </div>
             )}
-            {task.task_type && <div><span className="text-muted-foreground block text-[10px]">Task Type</span><span className="font-medium capitalize">{task.task_type.replace(/_/g, " ")}</span></div>}
+            {task.task_type && <div><span className="text-muted-foreground block text-[10px]">Task type</span><span className="font-medium capitalize">{task.task_type.replace(/_/g, " ")}</span></div>}
             {task.category && <div><span className="text-muted-foreground block text-[10px]">Category</span><span className="font-medium capitalize">{task.category.replace(/_/g, " ")}</span></div>}
             {scheduleVarianceDays !== null && (
               <div className="col-span-2">
-                <span className="text-muted-foreground block text-[10px]">Schedule Variance</span>
-                <span className={`font-medium text-xs ${scheduleVarianceDays > 0 ? "text-red-600" : scheduleVarianceDays < 0 ? "text-emerald-600" : "text-slate-600"}`}>
+                <span className="text-muted-foreground block text-[10px]">Schedule variance</span>
+                <span className={`font-medium text-xs ${scheduleVarianceDays > 0 ? "text-status-blocked-fg" : scheduleVarianceDays < 0 ? "text-status-ontrack-fg" : "text-text-body"}`}>
                   {scheduleVarianceDays > 0 ? `+${scheduleVarianceDays}d` : scheduleVarianceDays < 0 ? `${scheduleVarianceDays}d` : "On Baseline"}
                 </span>
               </div>
@@ -1306,42 +1306,42 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
           <div>
             <div className="flex items-center justify-between text-xs mb-1">
               <span className="text-muted-foreground text-[10px]">Progress</span>
-              <span className="font-semibold tabular-nums text-xs">{task.progress}%<span className="text-slate-300">/100%</span></span>
+              <span className="font-semibold tabular-nums text-xs">{task.progress}%<span className="text-text-faint">/100%</span></span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${task.progress}%` }} />
+            <div className="h-2 rounded-full bg-surface-sunken overflow-hidden">
+              <div className="h-full rounded-full bg-blueprint-50 transition-all" style={{ width: `${task.progress}%` }} />
             </div>
           </div>
           {task.description && (
-            <div><span className="text-muted-foreground block text-[10px] mb-1">Description</span><p className="text-xs text-slate-700 leading-relaxed">{task.description}</p></div>
+            <div><span className="text-muted-foreground block text-[10px] mb-1">Description</span><p className="text-xs text-text-body leading-relaxed">{task.description}</p></div>
           )}
         </div>
 
         {/* ACTIVITY CARD */}
-        <div className="rounded-xl border border-border bg-white shadow-sm p-5 space-y-3 min-h-0 overflow-y-auto">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+        <div className="rounded-xl border border-border bg-surface-card shadow-ds-1 p-5 space-y-3 min-h-0 overflow-y-auto">
+          <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5" /> Activity
           </h3>
           <div className="space-y-2">
-            {auditLogs.length === 0 && <p className="text-[10px] text-slate-400">No activity yet</p>}
+            {auditLogs.length === 0 && <p className="text-[10px] text-text-faint">No activity yet</p>}
             {auditLogs.map((log, idx) => {
               const Icon = actionIcon(log.action);
               const isLatest = idx === 0;
               return (
-                <div key={log.id} className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 ${isLatest ? "border-blue-200 bg-blue-50/60 ring-1 ring-blue-200/50" : "border-border bg-slate-50/50"}`}>
-                  <div className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${isLatest ? "bg-blue-200" : "bg-slate-200"}`}>
-                    <Icon className={`h-3 w-3 ${isLatest ? "text-blue-600" : "text-slate-500"}`} />
+                <div key={log.id} className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 ${isLatest ? "border-status-complete-line bg-surface-info-soft/60 ring-1 ring-status-complete-line/50" : "border-border bg-surface-page/50"}`}>
+                  <div className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${isLatest ? "bg-tone-info-bg" : "bg-line-hairline"}`}>
+                    <Icon className={`h-3 w-3 ${isLatest ? "text-text-link" : "text-text-muted"}`} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className={`text-[11px] font-semibold ${isLatest ? "text-blue-800" : "text-slate-700"}`}>{log.action}</span>
-                        {isLatest && <span className="shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-[8px] font-semibold text-blue-700 border border-blue-200">Latest</span>}
+                        <span className={`text-[11px] font-semibold ${isLatest ? "text-tone-info-fg" : "text-text-body"}`}>{log.action}</span>
+                        {isLatest && <span className="shrink-0 rounded-sm bg-tone-info-bg px-1.5 py-0.5 text-[8px] font-semibold text-tone-info-fg border border-status-complete-line">Latest</span>}
                       </div>
-                      <span className="shrink-0 text-[9px] text-slate-400">{formatDate(log.created_at)} {formatTime(log.created_at)}</span>
+                      <span className="shrink-0 text-[9px] text-text-faint">{formatDate(log.created_at)} {formatTime(log.created_at)}</span>
                     </div>
                     {log.field_name && (
-                      <p className={`mt-0.5 text-[10px] ${isLatest ? "text-blue-600/70" : "text-slate-500"}`}>
+                      <p className={`mt-0.5 text-[10px] ${isLatest ? "text-text-link/70" : "text-text-muted"}`}>
                         {log.field_name.replace(/_/g, " ")}
                         {log.old_value ? `: ${log.old_value} → ${log.new_value}` : log.new_value ? `: ${log.new_value}` : ""}
                       </p>
@@ -1354,23 +1354,23 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
         </div>
 
         {/* COMMENTS CARD */}
-        <div className="rounded-xl border border-border bg-white shadow-sm p-5 space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+        <div className="rounded-xl border border-border bg-surface-card shadow-ds-1 p-5 space-y-3">
+          <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground flex items-center gap-1.5">
             <Paperclip className="h-3.5 w-3.5" /> Comments
           </h3>
           <div className="space-y-2">
-            {(task.comments ?? []).length === 0 && <p className="text-[10px] text-slate-400">No comments yet</p>}
+            {(task.comments ?? []).length === 0 && <p className="text-[10px] text-text-faint">No comments yet</p>}
             {(task.comments ?? []).map((c, i) => (
-              <div key={i} className="flex items-start gap-2.5 rounded-lg border border-border bg-slate-50/50 px-3 py-2">
-                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[9px] font-bold text-slate-600">
+              <div key={i} className="flex items-start gap-2.5 rounded-lg border border-border bg-surface-page/50 px-3 py-2">
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-line-hairline text-[9px] font-bold text-text-body">
                   {c.user?.charAt(0)?.toUpperCase() ?? "?"}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-slate-700">{c.user}</span>
-                    <span className="shrink-0 text-[9px] text-slate-400">{formatDate(c.timestamp)} {formatTime(c.timestamp)}</span>
+                    <span className="text-[11px] font-semibold text-text-body">{c.user}</span>
+                    <span className="shrink-0 text-[9px] text-text-faint">{formatDate(c.timestamp)} {formatTime(c.timestamp)}</span>
                   </div>
-                  <p className="mt-0.5 text-[10px] text-slate-600 leading-relaxed">{c.text}</p>
+                  <p className="mt-0.5 text-[10px] text-text-body leading-relaxed">{c.text}</p>
                 </div>
               </div>
             ))}
@@ -1398,7 +1398,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
     return (
       <div className="flex h-full flex-col">
         <div className="shrink-0 px-5 pt-5">
-          <div className="flex items-center justify-between rounded-xl border border-border bg-white px-5 py-3 shadow-sm">
+          <div className="flex items-center justify-between rounded-xl border border-border bg-surface-card px-5 py-3 shadow-ds-1">
             <div className="flex items-center gap-3 min-w-0">
               <button type="button" onClick={() => router.back()} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted transition-colors shrink-0">
                 <ArrowLeft className="h-4 w-4" />
@@ -1407,7 +1407,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                 <h2 className="text-base font-semibold truncate">{task ? form.task_name : "New Task"}</h2>
                 <p className="text-xs text-muted-foreground">{task ? form.task_code : ""}</p>
                 {task?.requesting_department_id && (
-                  <p className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-indigo-600">
+                  <p className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-text-link">
                     <ArrowLeftRight className="h-3 w-3" /> Cross-department · {task.cross_dept_status ?? "requested"}
                   </p>
                 )}
@@ -1424,9 +1424,9 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
           {isCreating ? (
             <div className="flex flex-col gap-5 p-5 max-w-2xl mx-auto">
               <fieldset className="space-y-3">
-                <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Task Details</legend>
+                <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Task details</legend>
                 <div className="space-y-1.5">
-                  <Label htmlFor="wbs_node_id">WBS Location *</Label>
+                  <Label htmlFor="wbs_node_id">WBS location *</Label>
                   <select id="wbs_node_id" value={form.wbs_node_id} onChange={(e) => update("wbs_node_id", e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary">
                     <option value="">Select WBS location</option>
                     {wbsNodes.map((node) => (
@@ -1436,7 +1436,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="task_code">Task Code *</Label>
+                    <Label htmlFor="task_code">Task code *</Label>
                     <input id="task_code" value={form.task_code} onChange={(e) => update("task_code", e.target.value)} placeholder="e.g. T-STR-001" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
                   </div>
                   <div className="space-y-1.5">
@@ -1447,7 +1447,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="task_name">Task Title *</Label>
+                  <Label htmlFor="task_name">Task title *</Label>
                   <input id="task_name" value={form.task_name} onChange={(e) => update("task_name", e.target.value)} placeholder="e.g. Rebar fixing for L05 slab" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
                 </div>
                 <div className="space-y-1.5">
@@ -1456,13 +1456,13 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="task_type">Task Type *</Label>
+                    <Label htmlFor="task_type">Task type *</Label>
                     <select id="task_type" value={form.task_type} onChange={(e) => update("task_type", e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary">
                       {TASK_TYPES.map((t) => <option key={t} value={t}>{t ? t.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "Select type"}</option>)}
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="category">Task Category *</Label>
+                    <Label htmlFor="category">Task category *</Label>
                     <select id="category" value={form.category} onChange={(e) => update("category", e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary">
                       {TASK_CATEGORIES.map((c) => <option key={c} value={c}>{c ? c.replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase()) : "Select category"}</option>)}
                     </select>
@@ -1479,17 +1479,17 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="end_date">Due Date</Label>
+                    <Label htmlFor="end_date">Due date</Label>
                     <input id="end_date" type="date" value={form.end_date} onChange={(e) => update("end_date", e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
                   </div>
                 </div>
               </fieldset>
               <fieldset className="space-y-3 rounded-lg border border-border p-3">
                 <div className="flex items-center justify-between">
-                  <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recurring Schedule</legend>
+                  <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Recurring schedule</legend>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" checked={recurringEnabled} onChange={(e) => setRecurringEnabled(e.target.checked)} className="h-3.5 w-3.5 rounded accent-slate-900" />
-                    <span className="text-xs text-slate-600">Enable</span>
+                    <span className="text-xs text-text-body">Enable</span>
                   </label>
                 </div>
                 {recurringEnabled && (
@@ -1532,13 +1532,13 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="relative w-full max-w-7xl bg-background border-l border-border shadow-lg overflow-y-auto">
+      <div className="relative w-full max-w-7xl bg-background border-l border-border shadow-ds-3 overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-base font-semibold truncate">{task ? form.task_name : "New Task"}</h2>
             <p className="text-xs text-muted-foreground">{task ? form.task_code : `WBS Node: ${wbsNodeId?.slice(0, 8) ?? "-"}`}</p>
             {task?.requesting_department_id && (
-              <p className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-indigo-600">
+              <p className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-text-link">
                 <ArrowLeftRight className="h-3 w-3" /> Cross-department · {task.cross_dept_status ?? "requested"}
               </p>
             )}
@@ -1552,7 +1552,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
               }}
               className="mr-3 whitespace-nowrap text-[11px] font-medium text-primary hover:underline"
             >
-              View in Gantt Chart →
+              View in Gantt chart →
             </button>
           )}
           {!isCreating && task && (
@@ -1568,9 +1568,9 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
         {isCreating ? (
           <div className="flex flex-col gap-5 p-5">
             <fieldset className="space-y-3">
-              <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Task Details</legend>
+              <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Task details</legend>
               <div className="space-y-1.5">
-                <Label htmlFor="sheet_wbs_node_id">WBS Location *</Label>
+                <Label htmlFor="sheet_wbs_node_id">WBS location *</Label>
                 <select id="sheet_wbs_node_id" value={form.wbs_node_id} onChange={(e) => update("wbs_node_id", e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary">
                   <option value="">Select WBS location</option>
                   {wbsNodes.map((node) => (
@@ -1580,7 +1580,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="task_code">Task Code *</Label>
+                  <Label htmlFor="task_code">Task code *</Label>
                   <input id="task_code" value={form.task_code} onChange={(e) => update("task_code", e.target.value)} placeholder="e.g. T-STR-001" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
                 </div>
                 <div className="space-y-1.5">
@@ -1591,7 +1591,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="task_name">Task Title *</Label>
+                <Label htmlFor="task_name">Task title *</Label>
                 <input id="task_name" value={form.task_name} onChange={(e) => update("task_name", e.target.value)} placeholder="e.g. Rebar fixing for L05 slab" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
               </div>
               <div className="space-y-1.5">
@@ -1600,13 +1600,13 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="task_type">Task Type *</Label>
+                  <Label htmlFor="task_type">Task type *</Label>
                   <select id="task_type" value={form.task_type} onChange={(e) => update("task_type", e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary">
                     {TASK_TYPES.map((t) => <option key={t} value={t}>{t ? t.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "Select type"}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="category">Task Category *</Label>
+                  <Label htmlFor="category">Task category *</Label>
                   <select id="category" value={form.category} onChange={(e) => update("category", e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary">
                     {TASK_CATEGORIES.map((c) => <option key={c} value={c}>{c ? c.replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase()) : "Select category"}</option>)}
                   </select>
@@ -1623,28 +1623,28 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="end_date">Due Date</Label>
+                  <Label htmlFor="end_date">Due date</Label>
                   <input id="end_date" type="date" value={form.end_date} onChange={(e) => update("end_date", e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
                 </div>
               </div>
             </fieldset>
             <fieldset className="space-y-3 rounded-lg border border-border p-3">
               <div className="flex items-center justify-between">
-                <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Cross-Department Request</legend>
+                <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Cross-department request</legend>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={crossDeptEnabled} onChange={(e) => setCrossDeptEnabled(e.target.checked)} className="h-3.5 w-3.5 rounded accent-slate-900" />
-                  <span className="text-xs text-slate-600">Enable</span>
+                  <span className="text-xs text-text-body">Enable</span>
                 </label>
               </div>
               {crossDeptEnabled && (
                 <div className="space-y-3 pt-1">
                   {!myDepartmentId && (
-                    <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[10px] text-amber-700">
+                    <p className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-2.5 py-1.5 text-[10px] text-status-atrisk-fg">
                       Your profile has no department assigned — cross-department requests require one.
                     </p>
                   )}
                   <div className="space-y-1.5">
-                    <Label htmlFor="cross_dept">Executing Department *</Label>
+                    <Label htmlFor="cross_dept">Executing department *</Label>
                     <select
                       id="cross_dept"
                       value={crossDeptId}
@@ -1659,7 +1659,7 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
                     <p className="text-[10px] text-muted-foreground">The receiving department&apos;s head must accept this request before work starts.</p>
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="cross_dept_note">Scope / Notes</Label>
+                    <Label htmlFor="cross_dept_note">Scope / notes</Label>
                     <textarea
                       id="cross_dept_note"
                       value={crossDeptNote}
@@ -1674,10 +1674,10 @@ export function WbsTaskEditSheet({ task, projectId, wbsNodeId, wbsNodes: propWbs
             </fieldset>
             <fieldset className="space-y-3 rounded-lg border border-border p-3">
               <div className="flex items-center justify-between">
-                <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recurring Schedule</legend>
+                <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Recurring schedule</legend>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={recurringEnabled} onChange={(e) => setRecurringEnabled(e.target.checked)} className="h-3.5 w-3.5 rounded accent-slate-900" />
-                  <span className="text-xs text-slate-600">Enable</span>
+                  <span className="text-xs text-text-body">Enable</span>
                 </label>
               </div>
               {recurringEnabled && (

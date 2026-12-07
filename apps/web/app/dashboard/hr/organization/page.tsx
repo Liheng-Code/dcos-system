@@ -78,9 +78,9 @@ interface OrgTree {
 
 const STATUS_OPTIONS: EmployeeStatus[] = ["active", "inactive", "resigned"];
 const STATUS_CLASSES: Record<EmployeeStatus, string> = {
-  active: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  inactive: "border-amber-200 bg-amber-50 text-amber-700",
-  resigned: "border-slate-200 bg-slate-100 text-slate-600",
+  active: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  inactive: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
+  resigned: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
 };
 
 function initials(name: string) {
@@ -368,7 +368,7 @@ export default function OrganizationPage() {
         </div>
         <Button className="gap-2" disabled title="Department setup CRUD will be added in a later release">
           <Plus className="h-4 w-4" />
-          Add Department
+          Add department
         </Button>
       </div>
 
@@ -376,8 +376,8 @@ export default function OrganizationPage() {
         <SummaryCard title="Departments" value={stats.departments} icon={Building2} />
         <SummaryCard title="Teams" value={stats.teams} icon={Users} />
         <SummaryCard title="Positions" value={stats.positions} icon={Users} />
-        <SummaryCard title="Active Employees" value={stats.active} icon={Users} tone="success" />
-        <SummaryCard title="Top Level" value={stats.roots} icon={ChevronsUpDown} />
+        <SummaryCard title="Active employees" value={stats.active} icon={Users} tone="success" />
+        <SummaryCard title="Top level" value={stats.roots} icon={ChevronsUpDown} />
         <SummaryCard title="Warnings" value={stats.warnings} icon={AlertTriangle} tone="warning" />
       </div>
 
@@ -386,7 +386,7 @@ export default function OrganizationPage() {
           <CardHeader className="gap-2">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <CardTitle>Organization Chart</CardTitle>
+                <CardTitle>Organization chart</CardTitle>
                 <CardDescription>Employee reporting hierarchy based on Employee Master manager assignments</CardDescription>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -447,7 +447,7 @@ export default function OrganizationPage() {
             ) : (
               <>
                 {stats.warnings > 0 && (
-                  <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                  <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3 text-sm text-status-atrisk-fg">
                     {orgTree.missingManagerIds.size > 0 && <span>{orgTree.missingManagerIds.size} employee(s) reference a missing manager. </span>}
                     {orgTree.cyclicIds.size > 0 && <span>{orgTree.cyclicIds.size} employee(s) are in circular reporting lines.</span>}
                   </div>
@@ -517,7 +517,7 @@ function SummaryCard({
   icon: typeof Users;
   tone?: "default" | "success" | "warning";
 }) {
-  const toneClass = tone === "success" ? "text-emerald-600" : tone === "warning" ? "text-amber-600" : "text-primary";
+  const toneClass = tone === "success" ? "text-status-ontrack-fg" : tone === "warning" ? "text-status-atrisk-fg" : "text-primary";
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -579,7 +579,7 @@ function OrgTreeNode({
         <button
           type="button"
           onClick={() => onToggle(node.profile.id)}
-          className="mt-2 inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-1 text-xs text-muted-foreground shadow-sm hover:bg-muted"
+          className="mt-2 inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-1 text-xs text-muted-foreground shadow-ds-1 hover:bg-muted"
         >
           {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
           {visibleChildren.length}
@@ -639,9 +639,9 @@ function EmployeeNodeCard({
       type="button"
       onClick={onSelect}
       className={cn(
-        "w-64 rounded-lg border bg-background p-3 text-left shadow-sm transition hover:border-primary/50 hover:shadow-md",
+        "w-64 rounded-lg border bg-background p-3 text-left shadow-ds-1 transition hover:border-primary/50 hover:shadow-ds-2",
         selected && "border-primary ring-2 ring-primary/20",
-        warning && "border-amber-300 bg-amber-50/70",
+        warning && "border-status-atrisk-line bg-status-atrisk-bg/70",
       )}
     >
       <div className="flex items-start gap-3">
@@ -652,7 +652,7 @@ function EmployeeNodeCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="truncate font-medium">{profile.full_name}</p>
-            {warning && <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />}
+            {warning && <AlertTriangle className="h-4 w-4 shrink-0 text-status-atrisk-fg" />}
           </div>
           <p className="truncate text-xs text-muted-foreground">{profile.employee_id ?? "-"}</p>
         </div>
@@ -705,7 +705,7 @@ function EmployeePanel({
       <Card className="xl:sticky xl:top-6 xl:self-start">
         <CardHeader className="flex-row items-start justify-between space-y-0">
           <div className="space-y-1">
-            <CardTitle>Employee Details</CardTitle>
+            <CardTitle>Employee details</CardTitle>
             <CardDescription>Select a chart node to view details and edit reporting line</CardDescription>
           </div>
           <Button
@@ -759,7 +759,7 @@ function EmployeePanel({
     <Card className="xl:sticky xl:top-6 xl:self-start">
       <CardHeader className="flex-row items-start justify-between space-y-0">
         <div className="space-y-1">
-          <CardTitle>Employee Details</CardTitle>
+          <CardTitle>Employee details</CardTitle>
           <CardDescription>Quick manager edit writes back to Employee Master</CardDescription>
         </div>
         <Button variant="ghost" size="icon" onClick={onToggleCollapsed} aria-label="Collapse employee details">
@@ -779,18 +779,18 @@ function EmployeePanel({
         </div>
 
         {hasWarning && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-sm text-status-atrisk-fg">
             This employee has a reporting-line warning. Choose a valid manager to repair it.
           </div>
         )}
 
         <div className="grid gap-3 text-sm">
-          <DetailRow label="Current Manager" value={manager?.full_name ?? (selected.report_to ? "Missing manager" : "Top level")} />
+          <DetailRow label="Current manager" value={manager?.full_name ?? (selected.report_to ? "Missing manager" : "Top level")} />
           <DetailRow label="Department" value={labelize(selected.department)} />
           <DetailRow label="Team" value={teamName ?? "-"} />
           <DetailRow label="Position" value={positionName ?? selected.job_title ?? "-"} />
-          <DetailRow label="Grade / Level" value={selected.grade || selected.level || "-"} />
-          <DetailRow label="Direct Reports" value={`${directReports.length}`} />
+          <DetailRow label="Grade / level" value={selected.grade || selected.level || "-"} />
+          <DetailRow label="Direct reports" value={`${directReports.length}`} />
         </div>
 
         <div className="space-y-2">
@@ -809,7 +809,7 @@ function EmployeePanel({
         </div>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium">Direct Reports</p>
+          <p className="text-sm font-medium">Direct reports</p>
           {directReports.length === 0 ? (
             <p className="rounded-md bg-muted/50 px-3 py-4 text-center text-sm text-muted-foreground">No direct reports.</p>
           ) : (

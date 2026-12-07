@@ -84,7 +84,7 @@ export function PlanLevellingPanel() {
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Scale className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-semibold">Resource Levelling</span>
+            <span className="text-sm font-semibold">Resource levelling</span>
             <span className="text-xs text-muted-foreground">— priority-within-float</span>
           </div>
           <Button size="sm" variant="outline" disabled={running} onClick={() => void runPreview()}>
@@ -108,7 +108,7 @@ export function PlanLevellingPanel() {
                   {resourceLabel(p.resourceId)} peak: <strong>{p.before}</strong> → <strong>{p.after}</strong>
                 </span>
               ))}
-              <span className={cn("font-semibold", result.overAllocationResolved ? "text-emerald-600" : "text-amber-600")}>
+              <span className={cn("font-semibold", result.overAllocationResolved ? "text-status-ontrack-fg" : "text-status-atrisk-fg")}>
                 {result.overAllocationResolved ? "Fully resolved within float" : `${result.residual.length} residual conflict(s)`}
               </span>
             </div>
@@ -117,10 +117,10 @@ export function PlanLevellingPanel() {
               <div className="overflow-x-auto rounded-md border border-border">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-border bg-muted/30 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <tr className="border-b border-border bg-muted/30 text-left text-[10px] font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                       <th className="px-2 py-1.5">Task</th>
-                      <th className="px-2 py-1.5">Old Start</th>
-                      <th className="px-2 py-1.5">New Start</th>
+                      <th className="px-2 py-1.5">Old start</th>
+                      <th className="px-2 py-1.5">New start</th>
                       <th className="px-2 py-1.5 text-right">Shift (wd)</th>
                     </tr>
                   </thead>
@@ -139,13 +139,13 @@ export function PlanLevellingPanel() {
             )}
 
             {result.residual.length > 0 && (
-              <div className="space-y-1.5 rounded-md border border-amber-200 bg-amber-50 p-2.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
+              <div className="space-y-1.5 rounded-md border border-status-atrisk-line bg-status-atrisk-bg p-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-status-atrisk-fg">
                   <TriangleAlert className="h-3.5 w-3.5" />
                   Residual conflicts ({result.stoppedAtLimit ? "pass limit reached" : "float exhausted"})
                 </div>
                 {result.residual.map((r, i) => (
-                  <p key={i} className="text-[11px] text-amber-800">
+                  <p key={i} className="text-[11px] text-status-atrisk-fg">
                     {resourceLabel(r.resource)} on {r.date}: demand {r.demand} vs capacity {r.capacity} —{" "}
                     {r.committers.map((c) => c.task_code).join(", ")}
                   </p>

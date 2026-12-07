@@ -178,7 +178,7 @@ export default function DwlEquipmentRatesListPage() {
           )}
           <Button
             size="sm"
-            className="bg-emerald-600 hover:bg-emerald-700"
+            
             onClick={() => { setEditRow(null); setShowForm(true); }}
             disabled={!tenantId || !canCreate}
             title={!canCreate ? "You do not have permission to add equipment" : undefined}
@@ -238,7 +238,7 @@ export default function DwlEquipmentRatesListPage() {
                 <TableHead className="w-32">Rate Basis</TableHead>
                 <TableHead className="w-28 text-right">Rate</TableHead>
                 <TableHead className="w-40">Includes</TableHead>
-                <TableHead className="w-28">Min. Hire / Mob.</TableHead>
+                <TableHead className="w-28">Min. hire / mob.</TableHead>
                 <TableHead className="w-24">Price Date</TableHead>
                 <TableHead className="w-16 text-center">Actions</TableHead>
               </TableRow>

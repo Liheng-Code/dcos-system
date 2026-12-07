@@ -124,7 +124,7 @@ export function DrFollowUps({
 
       {issues.length > 0 ? (
         <div className="mt-3 space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Issues</h4>
+          <h4 className="text-xs font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">Issues</h4>
           {issues.map((i) => {
             const link = linkOf("RFI", i.line_id);
             return (
@@ -171,7 +171,7 @@ export function DrFollowUps({
 
       {inspections.length > 0 ? (
         <div className="mt-3 space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Inspections asked for</h4>
+          <h4 className="text-xs font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">Inspections asked for</h4>
           {inspections.map((q) => {
             const link = linkOf("INSPECTION_REQUEST", q.line_id);
             return (
@@ -212,7 +212,7 @@ export function DrFollowUps({
       ) : null}
 
       <div className="mt-3 space-y-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Safety</h4>
+        <h4 className="text-xs font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">Safety</h4>
         <div className="rounded-md border border-border px-3 py-2 text-sm">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <p>

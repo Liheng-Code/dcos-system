@@ -55,7 +55,7 @@ export function PlanningScurveCard({ projectId, dataDate, refreshKey = 0 }: Plan
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">S-Curve — Planned vs Actual</h2>
+          <h2 className="text-sm font-semibold text-foreground">S-curve — planned vs actual</h2>
           <p className="text-xs text-muted-foreground">Cumulative progress against the baseline plan</p>
         </div>
         <Link

@@ -29,11 +29,11 @@ export function RightPanel() {
         <p className="mt-6 text-center text-xs text-muted-foreground">
           By continuing, you agree to our{" "}
           <button type="button" className="underline hover:text-foreground transition-colors">
-            Terms of Service
+            Terms of service
           </button>{" "}
           and{" "}
           <button type="button" className="underline hover:text-foreground transition-colors">
-            Privacy Policy
+            Privacy policy
           </button>
         </p>
       </div>

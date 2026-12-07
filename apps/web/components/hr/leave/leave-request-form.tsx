@@ -478,26 +478,26 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
       <div className="min-w-0 space-y-5">
 
         {/* 1. Request details */}
-        <Card className="rounded-xl py-0 shadow-sm">
+        <Card className="rounded-xl py-0 shadow-ds-1">
           <CardContent className="px-5 py-5 space-y-5">
-            <div className="flex items-center gap-2 text-sm text-slate-700">
-              <FileText className="h-4 w-4 text-slate-500" />
+            <div className="flex items-center gap-2 text-sm text-text-body">
+              <FileText className="h-4 w-4 text-text-muted" />
               <span className="font-medium">Request details</span>
             </div>
 
             {/* Period year + Leave type */}
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-900">Period year</Label>
+                <Label className="text-xs font-semibold text-text-strong">Period year</Label>
                 <Input
                   value={currentYear}
                   disabled
-                  className="h-10 bg-slate-50 text-slate-500"
+                  className="h-10 bg-surface-page text-text-muted"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-900">
-                  Leave type <span className="text-red-500">*</span>
+                <Label className="text-xs font-semibold text-text-strong">
+                  Leave type <span className="text-status-blocked-fg">*</span>
                 </Label>
                 <select
                   className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
@@ -517,7 +517,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
                   })}
                 </select>
                 {selectedType?.requires_document && (
-                  <p className="text-xs text-amber-600">Document required for this leave type.</p>
+                  <p className="text-xs text-status-atrisk-fg">Document required for this leave type.</p>
                 )}
               </div>
             </div>
@@ -525,8 +525,8 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
             {/* Start + End date */}
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-900">
-                  Start date <span className="text-red-500">*</span>
+                <Label className="text-xs font-semibold text-text-strong">
+                  Start date <span className="text-status-blocked-fg">*</span>
                 </Label>
                 <Input
                   type="date"
@@ -547,8 +547,8 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-900">
-                  End date <span className="text-red-500">*</span>
+                <Label className="text-xs font-semibold text-text-strong">
+                  End date <span className="text-status-blocked-fg">*</span>
                 </Label>
                 <Input
                   type="date"
@@ -568,7 +568,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
 
             {/* Reason */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-slate-900">Reason</Label>
+              <Label className="text-xs font-semibold text-text-strong">Reason</Label>
               <textarea
                 className="min-h-[88px] w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 placeholder="Why are you taking this leave?"
@@ -580,19 +580,19 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
         </Card>
 
         {/* 2. Per-day selection */}
-        <Card className="rounded-xl py-0 shadow-sm">
+        <Card className="rounded-xl py-0 shadow-ds-1">
           <CardContent className="px-5 py-5 space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-sm text-slate-700">
-                <CalendarDays className="h-4 w-4 text-slate-500" />
+              <div className="flex items-center gap-2 text-sm text-text-body">
+                <CalendarDays className="h-4 w-4 text-text-muted" />
                 <span className="font-medium">Per-day selection</span>
               </div>
-              <span className="rounded-full bg-slate-50 px-2.5 py-1 text-xs text-slate-600">
+              <span className="rounded-full bg-surface-page px-2.5 py-1 text-xs text-text-body">
                 {requestableDates.length} {requestableDates.length === 1 ? "day" : "days"} in range
               </span>
             </div>
 
-            <div className="flex items-start gap-2 text-xs text-slate-600">
+            <div className="flex items-start gap-2 text-xs text-text-body">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>Sundays and public holidays are auto-excluded. Click Override to include one.</span>
             </div>
@@ -612,14 +612,14 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
                   return (
                     <div
                       key={key}
-                      className={`flex min-h-14 items-center justify-between gap-3 border-b border-border px-4 last:border-b-0${isHoliday ? " border border-red-300 rounded-md" : ""}`}
+                      className={`flex min-h-14 items-center justify-between gap-3 border-b border-border px-4 last:border-b-0${isHoliday ? " border border-status-blocked-line rounded-md" : ""}`}
                     >
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">
+                        <p className="text-sm font-semibold text-text-strong">
                           {format(day, "EEE, MMM d, yyyy")}
                         </p>
                         {excluded && (
-                          <p className={`text-xs ${isHoliday ? "font-semibold text-red-600" : "text-muted-foreground"}`}>
+                          <p className={`text-xs ${isHoliday ? "font-semibold text-status-blocked-fg" : "text-muted-foreground"}`}>
                             {isHoliday ? `Public Holiday: ${publicHolidays[key]}` : "Auto-excluded Sunday"}
                           </p>
                         )}
@@ -678,12 +678,12 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
         </Card>
 
         {/* 2. CC (optional) */}
-        <Card className="rounded-xl py-0 shadow-sm">
+        <Card className="rounded-xl py-0 shadow-ds-1">
           <CardContent className="px-5 py-5 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-slate-500" />
-                <span className="text-sm font-medium text-slate-700">
+                <Users className="h-4 w-4 text-text-muted" />
+                <span className="text-sm font-medium text-text-body">
                   CC{" "}
                   <span className="font-normal text-muted-foreground text-xs">(optional)</span>
                 </span>
@@ -695,7 +695,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
 
             {/* Teammates */}
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+              <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground mb-2">
                 Teammates
               </p>
               {ccTeammates.length > 0 && (
@@ -731,7 +731,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
 
             {/* External emails */}
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+              <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground mb-2">
                 External emails
               </p>
               {ccEmails.length > 0 && (
@@ -771,12 +771,12 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
         </Card>
 
         {/* 3. Attachments (optional) */}
-        <Card className="rounded-xl py-0 shadow-sm">
+        <Card className="rounded-xl py-0 shadow-ds-1">
           <CardContent className="px-5 py-5 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Paperclip className="h-4 w-4 text-slate-500" />
-                <span className="text-sm font-medium text-slate-700">
+                <Paperclip className="h-4 w-4 text-text-muted" />
+                <span className="text-sm font-medium text-text-body">
                   Attachments{" "}
                   <span className="font-normal text-muted-foreground text-xs">(optional)</span>
                 </span>
@@ -787,7 +787,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex h-10 w-full items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium text-slate-800 transition-colors hover:border-primary hover:text-foreground"
+              className="flex h-10 w-full items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium text-text-strong transition-colors hover:border-primary hover:text-foreground"
             >
               <Paperclip className="h-4 w-4" />
               Choose files (PDF, image, doc)
@@ -831,16 +831,16 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
 
         {/* Balance indicator */}
         {isBalanceTracked && daysRequested > 0 && (
-          <Card className={`rounded-xl py-0 shadow-sm ${isOverBalance ? 'border-red-300' : ''}`}>
+          <Card className={`rounded-xl py-0 shadow-ds-1 ${isOverBalance ? 'border-status-blocked-line' : ''}`}>
             <CardContent className="px-5 py-4">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Leave Balance
+                <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+                  Leave balance
                 </p>
-                <p className={`text-xs font-medium ${isOverBalance ? 'text-red-600' : 'text-muted-foreground'}`}>
+                <p className={`text-xs font-medium ${isOverBalance ? 'text-status-blocked-fg' : 'text-muted-foreground'}`}>
                   {employmentPolicy?.monthly_accrual && !employmentPolicy?.usable ? (
                     <span className="inline-flex items-center gap-1">
-                      <Lock className="h-3 w-3 text-amber-600" />
+                      <Lock className="h-3 w-3 text-status-atrisk-fg" />
                       {availableBalance} day{availableBalance !== 1 ? 's' : ''} accrued (locked)
                     </span>
                   ) : (
@@ -850,12 +850,12 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
               </div>
               <div className="h-2 rounded-full bg-muted overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all ${isOverBalance ? 'bg-red-500' : balanceRatio > 0.75 ? 'bg-amber-500' : 'bg-primary'}`}
+                  className={`h-full rounded-full transition-all ${isOverBalance ? 'bg-status-blocked-dot' : balanceRatio > 0.75 ? 'bg-status-atrisk-dot' : 'bg-primary'}`}
                   style={{ width: `${balanceRatio * 100}%` }}
                 />
               </div>
               {isOverBalance && (
-                <p className="mt-1.5 text-xs text-red-600 font-medium">
+                <p className="mt-1.5 text-xs text-status-blocked-fg font-medium">
                   Requesting {daysRequested} day{daysRequested !== 1 ? 's' : ''} — exceeds your balance by {balanceShortfall} day{balanceShortfall !== 1 ? 's' : ''}. Reduce your date range or contact HR.
                 </p>
               )}
@@ -865,7 +865,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
 
         {/* Validation error */}
         {validationError && (
-          <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+          <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-4 py-3 text-sm text-status-blocked-fg">
             {validationError}
           </div>
         )}
@@ -874,16 +874,16 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
       {/* ── RIGHT: summary panel ──────────────────────────── */}
       <div className="min-w-0 self-stretch">
         <div className="sticky top-3 space-y-3">
-          <Card className="rounded-xl py-0 shadow-sm">
+          <Card className="rounded-xl py-0 shadow-ds-1">
             <CardContent className="px-5 py-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">
+              <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground mb-4">
                 Summary
               </p>
 
               {/* Leave type */}
               <div className="mb-4">
                 <p className="text-xs text-muted-foreground mb-0.5">Leave type</p>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-sm font-medium text-text-strong">
                   {selectedType?.leave_name ?? <span className="text-muted-foreground">-</span>}
                 </p>
               </div>
@@ -891,7 +891,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
               {/* Date range */}
               <div className="mb-4">
                 <p className="text-xs text-muted-foreground mb-0.5">Date range</p>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-sm font-medium text-text-strong">
                   {startDate && endDate
                     ? `${format(new Date(startDate), "EEE, MMM d, yyyy")} - ${format(new Date(endDate), "EEE, MMM d, yyyy")}`
                     : <span className="text-muted-foreground">Pick a date range</span>}
@@ -900,15 +900,15 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
 
               {/* Days requested + Remaining */}
               <div className="grid grid-cols-2 gap-3 mb-5">
-                <div className="rounded-xl border border-border bg-slate-50 p-3">
+                <div className="rounded-xl border border-border bg-surface-page p-3">
                   <p className="text-[10px] text-muted-foreground mb-1">Days requested</p>
                   <p className="text-2xl font-bold leading-none text-primary">{daysRequested}</p>
                 </div>
-                <div className="rounded-xl border border-border bg-slate-50 p-3">
+                <div className="rounded-xl border border-border bg-surface-page p-3">
                   <p className="text-[10px] text-muted-foreground mb-1">Remaining</p>
                   <p className="text-2xl font-bold leading-none">
                     {selectedType ? (
-                      <span className={(availableBalance - daysRequested) < 0 ? "text-red-500" : "text-muted-foreground"}>
+                      <span className={(availableBalance - daysRequested) < 0 ? "text-status-blocked-fg" : "text-muted-foreground"}>
                         {availableBalance - daysRequested}
                       </span>
                     ) : (
@@ -933,7 +933,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
             </CardContent>
           </Card>
 
-          <div className="flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground shadow-sm">
+          <div className="flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground shadow-ds-1">
             <Info className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary" />
             <span>CC&apos;d teammates get an in-app notification. External emails are recorded with the request for reference.</span>
           </div>
@@ -944,19 +944,19 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
       {/* ── Conflict alert dialog ─────────────────────────── */}
       {conflictDates.length > 0 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-background rounded-xl shadow-xl w-96 p-6">
+          <div className="bg-background rounded-xl shadow-ds-3 w-96 p-6">
             <div className="flex items-center gap-3 mb-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100">
-                <X className="h-5 w-5 text-red-600" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-status-blocked-bg">
+                <X className="h-5 w-5 text-status-blocked-fg" />
               </div>
-              <h3 className="text-sm font-semibold text-slate-900">Leave Date Conflict</h3>
+              <h3 className="text-sm font-semibold text-text-strong">Leave date conflict</h3>
             </div>
-            <p className="text-sm text-slate-600 mb-3">
+            <p className="text-sm text-text-body mb-3">
               You already have an active leave request on the following date(s):
             </p>
-            <ul className="mb-4 space-y-1 rounded-lg bg-red-50 px-4 py-3">
+            <ul className="mb-4 space-y-1 rounded-lg bg-status-blocked-bg px-4 py-3">
               {conflictDates.map((d) => (
-                <li key={d} className="text-sm font-medium text-red-600">• {d}</li>
+                <li key={d} className="text-sm font-medium text-status-blocked-fg">• {d}</li>
               ))}
             </ul>
             <p className="text-xs text-muted-foreground mb-5">
@@ -975,14 +975,14 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
       {/* ── Insufficient balance dialog ──────────────────── */}
       {showBalanceModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-background rounded-xl shadow-xl w-96 p-6">
+          <div className="bg-background rounded-xl shadow-ds-3 w-96 p-6">
             <div className="flex items-center gap-3 mb-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100">
-                <X className="h-5 w-5 text-red-600" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-status-blocked-bg">
+                <X className="h-5 w-5 text-status-blocked-fg" />
               </div>
-              <h3 className="text-sm font-semibold text-slate-900">Insufficient Leave Balance</h3>
+              <h3 className="text-sm font-semibold text-text-strong">Insufficient leave balance</h3>
             </div>
-            <p className="text-sm text-slate-600 mb-5">
+            <p className="text-sm text-text-body mb-5">
               Apply leave days exceeding leave balance. Contact HR.
             </p>
             <div className="flex justify-end">
@@ -997,7 +997,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
       {/* ── Teammate picker modal ──────────────────────────── */}
       {showTeammatePicker && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShowTeammatePicker(false)}>
-          <div className="bg-background rounded-xl shadow-xl w-80 max-h-[70vh] flex flex-col p-5" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-background rounded-xl shadow-ds-3 w-80 max-h-[70vh] flex flex-col p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold">Select teammates</h3>
               <button type="button" onClick={() => setShowTeammatePicker(false)} className="text-muted-foreground hover:text-foreground">

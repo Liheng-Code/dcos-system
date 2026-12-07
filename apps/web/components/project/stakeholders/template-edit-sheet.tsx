@@ -291,7 +291,7 @@ export function TemplateEditSheet({ template, onClose, onSave }: TemplateEditShe
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="relative w-full max-w-xl bg-background border-l border-border shadow-lg overflow-y-auto">
+      <div className="relative w-full max-w-xl bg-background border-l border-border shadow-ds-3 overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="text-base font-semibold">
@@ -313,8 +313,8 @@ export function TemplateEditSheet({ template, onClose, onSave }: TemplateEditShe
         <div className="flex flex-col gap-5 p-5">
           {/* Template Info */}
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Template Info
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+              Template info
             </legend>
             <div className="space-y-1.5">
               <Label htmlFor="template_name">Name *</Label>
@@ -341,8 +341,8 @@ export function TemplateEditSheet({ template, onClose, onSave }: TemplateEditShe
 
           {/* Placeholders */}
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Company Placeholders
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+              Company placeholders
             </legend>
 
             {placeholders.length === 0 && !showPlaceholderForm ? (
@@ -384,7 +384,7 @@ export function TemplateEditSheet({ template, onClose, onSave }: TemplateEditShe
                       <button
                         type="button"
                         onClick={() => handleRemovePlaceholder(ph.id)}
-                        className="rounded p-1 text-muted-foreground hover:text-red-600 hover:bg-red-500/10 transition-colors"
+                        className="rounded p-1 text-muted-foreground hover:text-status-blocked-fg hover:bg-status-blocked-dot/10 transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -454,7 +454,7 @@ export function TemplateEditSheet({ template, onClose, onSave }: TemplateEditShe
                         <button
                           type="button"
                           onClick={() => handlePlaceholderTeamRemove(i)}
-                          className="rounded p-1 text-muted-foreground hover:text-red-600 mt-0.5 transition-colors"
+                          className="rounded p-1 text-muted-foreground hover:text-status-blocked-fg mt-0.5 transition-colors"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -466,7 +466,7 @@ export function TemplateEditSheet({ template, onClose, onSave }: TemplateEditShe
                       className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
                     >
                       <Plus className="h-3 w-3" />
-                      Add Team
+                      Add team
                     </button>
                   </div>
                 </div>
@@ -498,7 +498,7 @@ export function TemplateEditSheet({ template, onClose, onSave }: TemplateEditShe
                 className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add Company Placeholder
+                Add company placeholder
               </button>
             )}
           </fieldset>

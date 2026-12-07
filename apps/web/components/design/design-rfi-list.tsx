@@ -17,8 +17,8 @@ interface RfiItem {
   discipline: string;
 }
 
-const statusColors: Record<string, string> = { open: "bg-blue-100 text-blue-700", answered: "bg-green-100 text-green-700", closed: "bg-gray-100 text-gray-500", cancelled: "bg-red-100 text-red-700" };
-const priorityColors: Record<string, string> = { low: "bg-gray-100 text-gray-500", normal: "bg-blue-100 text-blue-700", high: "bg-orange-100 text-orange-700", critical: "bg-red-100 text-red-700" };
+const statusColors: Record<string, string> = { open: "bg-status-ontrack-bg text-status-ontrack-fg", answered: "bg-status-complete-bg text-status-complete-fg", closed: "bg-status-complete-bg text-status-complete-fg", cancelled: "bg-status-draft-bg text-status-draft-fg" };
+const priorityColors: Record<string, string> = { low: "bg-surface-sunken text-text-muted", normal: "bg-tone-info-bg text-tone-info-fg", high: "bg-status-atrisk-bg text-status-atrisk-fg", critical: "bg-status-blocked-bg text-status-blocked-fg" };
 
 export function DesignRfiList({ discipline }: { discipline: string }) {
   const { selectedProjectId } = useProject();
@@ -58,7 +58,7 @@ export function DesignRfiList({ discipline }: { discipline: string }) {
       <div className="rounded-lg border">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/20 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <tr className="border-b bg-muted/20 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">
               <th className="text-left px-4 py-2">RFI No</th>
               <th className="text-left px-4 py-2">Title</th>
               <th className="text-center px-4 py-2">Priority</th>
@@ -122,7 +122,7 @@ function DesignRfiForm({ projectId, discipline, item, onSaved, onCancel }: { pro
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5"><Label>RFI No</Label><Input value={rfiNo} onChange={e => setRfiNo(e.target.value)} required /></div>
-            <div className="space-y-1.5"><Label>Due Date</Label><Input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label>Due date</Label><Input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} /></div>
             <div className="col-span-2 space-y-1.5"><Label>Title</Label><Input value={title} onChange={e => setTitle(e.target.value)} required /></div>
             <div className="col-span-2 space-y-1.5"><Label>Question</Label><textarea className="flex h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={question} onChange={e => setQuestion(e.target.value)} required /></div>
             <div className="space-y-1.5">

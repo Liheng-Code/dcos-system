@@ -24,20 +24,20 @@ interface Props {
 }
 
 const DISCIPLINE_META: Record<string, { icon: React.ElementType; color: string }> = {
-  Design:        { icon: HardHat,       color: "text-violet-600 bg-violet-50" },
-  Procurement:   { icon: ShoppingCart,  color: "text-blue-600 bg-blue-50" },
-  Construction:  { icon: Hammer,        color: "text-orange-600 bg-orange-50" },
-  "QA/QC":       { icon: ClipboardCheck,color: "text-emerald-600 bg-emerald-50" },
-  HSE:           { icon: ShieldCheck,   color: "text-red-600 bg-red-50" },
+  Design:        { icon: HardHat,       color: "text-tone-neutral-fg bg-tone-neutral-bg" },
+  Procurement:   { icon: ShoppingCart,  color: "text-tone-neutral-fg bg-tone-neutral-bg" },
+  Construction:  { icon: Hammer,        color: "text-tone-neutral-fg bg-tone-neutral-bg" },
+  "QA/QC":       { icon: ClipboardCheck,color: "text-tone-neutral-fg bg-tone-neutral-bg" },
+  HSE:           { icon: ShieldCheck,   color: "text-tone-neutral-fg bg-tone-neutral-bg" },
 };
 
 function disciplineMeta(name: string) {
-  return DISCIPLINE_META[name] ?? { icon: Layers, color: "text-slate-600 bg-slate-100" };
+  return DISCIPLINE_META[name] ?? { icon: Layers, color: "text-text-body bg-surface-sunken" };
 }
 
 function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-slate-100", className)}>
+    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken", className)}>
       <div
         className="h-full rounded-full bg-primary transition-all duration-500"
         style={{ width: `${Math.min(value, 100)}%` }}
@@ -55,7 +55,7 @@ export function ModuleOverviewCards({ disciplines, previousDisciplines, loading 
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-40 animate-pulse rounded-xl bg-slate-100" />
+          <div key={i} className="h-40 animate-pulse rounded-xl bg-surface-sunken" />
         ))}
       </div>
     );
@@ -89,7 +89,7 @@ export function ModuleOverviewCards({ disciplines, previousDisciplines, loading 
           : null;
 
         return (
-          <Card key={d.discipline} className="rounded-xl border-slate-200 shadow-sm">
+          <Card key={d.discipline} className="rounded-xl border-line-hairline shadow-ds-1">
             <CardContent className="p-4">
               {/* Header row */}
               <div className="mb-3 flex items-center gap-2.5">
@@ -111,8 +111,8 @@ export function ModuleOverviewCards({ disciplines, previousDisciplines, loading 
                     {d.avgProgress}%
                     {progTrend !== null && progTrend !== 0 && (
                       progTrend > 0
-                        ? <TrendingUp className="h-3 w-3 text-emerald-500" />
-                        : <TrendingDown className="h-3 w-3 text-red-500" />
+                        ? <TrendingUp className="h-3 w-3 text-status-ontrack-fg" />
+                        : <TrendingDown className="h-3 w-3 text-status-blocked-fg" />
                     )}
                   </span>
                 </div>
@@ -122,7 +122,7 @@ export function ModuleOverviewCards({ disciplines, previousDisciplines, loading 
               {/* Badge row */}
               <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
                 {d.overdueCount > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-red-700">
+                  <span className="inline-flex items-center gap-1 rounded-sm bg-status-blocked-bg px-2 py-0.5 text-status-blocked-fg">
                     <Clock className="h-3 w-3" />
                     {d.overdueCount} overdue
                     {overdueTrend !== null && overdueTrend > 0 && (
@@ -134,7 +134,7 @@ export function ModuleOverviewCards({ disciplines, previousDisciplines, loading 
                   </span>
                 )}
                 {(d.blockedCount > 0 || (blockedTrend !== null && blockedTrend > 0)) && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-amber-700">
+                  <span className="inline-flex items-center gap-1 rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-status-atrisk-fg">
                     <AlertTriangle className="h-3 w-3" />
                     {d.blockedCount} blocked
                     {blockedTrend !== null && blockedTrend > 0 && (
@@ -146,7 +146,7 @@ export function ModuleOverviewCards({ disciplines, previousDisciplines, loading 
                   </span>
                 )}
                 {doneCount > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">
+                  <span className="inline-flex items-center gap-1 rounded-sm bg-status-ontrack-bg px-2 py-0.5 text-status-ontrack-fg">
                     {donePct}% done
                     {doneTrend !== null && doneTrend > 0 && (
                       <TrendingUp className="ml-0.5 h-3 w-3" />
@@ -160,11 +160,11 @@ export function ModuleOverviewCards({ disciplines, previousDisciplines, loading 
 
               {/* Cost variance */}
               {hasVariance && (
-                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
+                <div className="mt-3 flex items-center justify-between border-t border-line-hairline pt-2.5 text-xs">
                   <span className="text-muted-foreground">Cost variance</span>
                   <span className={cn(
                     "inline-flex items-center gap-0.5 font-semibold",
-                    overBudget ? "text-red-600" : "text-emerald-600",
+                    overBudget ? "text-status-blocked-fg" : "text-status-ontrack-fg",
                   )}>
                     {overBudget
                       ? <TrendingUp className="h-3.5 w-3.5" />

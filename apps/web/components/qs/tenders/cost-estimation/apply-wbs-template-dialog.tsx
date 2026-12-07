@@ -181,8 +181,8 @@ export function ApplyWbsTemplateDialog({ tenderId, open, onOpenChange, onSuccess
       <DialogContent className="max-w-3xl max-h-[88vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-bold">
-            <Layers className="h-5 w-5 text-blue-600" />
-            Apply Standard WBS Template
+            <Layers className="h-5 w-5 text-text-link" />
+            Apply standard WBS template
           </DialogTitle>
           <DialogDescription>
             Scaffold a standardized Tender BOQ structure pre-configured with international CBS, Planning, and Procurement frameworks.
@@ -191,14 +191,14 @@ export function ApplyWbsTemplateDialog({ tenderId, open, onOpenChange, onSuccess
 
         {loading ? (
           <div className="flex flex-col items-center justify-center py-12 gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-text-link" />
             <p className="text-sm text-muted-foreground">Loading template specifications...</p>
           </div>
         ) : step === 1 ? (
           <div className="space-y-6 py-2">
             {/* Step 1: Template Selection */}
             <div>
-              <Label className="text-sm font-semibold mb-2 block">1. Select Standard Template</Label>
+              <Label className="text-sm font-semibold mb-2 block">1. select standard template</Label>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {templates.map((tpl, index) => {
                   const isSelected = tpl.id === selectedTemplateId;
@@ -213,8 +213,8 @@ export function ApplyWbsTemplateDialog({ tenderId, open, onOpenChange, onSuccess
                       onClick={() => setSelectedTemplateId(tpl.id)}
                       className={`cursor-pointer transition-all border ${
                         isSelected
-                          ? "border-blue-600 bg-blue-50/50 dark:bg-blue-950/20 shadow-sm"
-                          : "hover:border-slate-300"
+                          ? "border-blueprint-50 bg-surface-info-soft/50 shadow-ds-1"
+                          : "hover:border-line-strong"
                       }`}
                     >
                       <CardContent className="p-3.5 space-y-1.5">
@@ -273,7 +273,7 @@ export function ApplyWbsTemplateDialog({ tenderId, open, onOpenChange, onSuccess
             {/* Location Checkboxes */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <Label className="text-sm font-semibold">2. Select Target Locations</Label>
+                <Label className="text-sm font-semibold">2. select target locations</Label>
                 <span className="text-xs text-muted-foreground">
                   {selectedLocationsList.length} of {templateLocations.length} patterns selected
                 </span>
@@ -315,30 +315,30 @@ export function ApplyWbsTemplateDialog({ tenderId, open, onOpenChange, onSuccess
           <div className="space-y-5 py-2">
             {/* Top Stat Summary */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="p-3 rounded-lg border bg-blue-50/50 dark:bg-blue-950/20 text-center">
-                <div className="text-2xl font-bold text-blue-600">{totalLinesToGenerate}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Total BOQ Lines</div>
+              <div className="p-3 rounded-lg border bg-surface-info-soft/50 text-center">
+                <div className="text-2xl font-bold text-text-link">{totalLinesToGenerate}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Total BOQ lines</div>
               </div>
-              <div className="p-3 rounded-lg border bg-emerald-50/50 dark:bg-emerald-950/20 text-center">
-                <div className="text-2xl font-bold text-emerald-600">{templateItems.length}</div>
+              <div className="p-3 rounded-lg border bg-status-ontrack-bg/50 text-center">
+                <div className="text-2xl font-bold text-status-ontrack-fg">{templateItems.length}</div>
                 <div className="text-xs text-muted-foreground mt-0.5">Elemental Types (CBS)</div>
               </div>
-              <div className="p-3 rounded-lg border bg-amber-50/50 dark:bg-amber-950/20 text-center">
-                <div className="text-2xl font-bold text-amber-600">{uniquePackages.length}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Procurement Packages</div>
+              <div className="p-3 rounded-lg border bg-status-atrisk-bg/50 text-center">
+                <div className="text-2xl font-bold text-status-atrisk-fg">{uniquePackages.length}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Procurement packages</div>
               </div>
             </div>
 
             {/* Integration Highlights */}
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Automated Downstream Connections
+              <div className="font-mono text-xs font-medium text-muted-foreground uppercase tracking-[0.09em]">
+                Automated downstream connections
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div className="p-3 rounded-md border bg-muted/40 space-y-1.5">
                   <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                    <Calendar className="h-4 w-4 text-blue-600" />
-                    Planning / Scheduling Connection
+                    <Calendar className="h-4 w-4 text-text-link" />
+                    Planning / scheduling connection
                   </div>
                   <p className="text-muted-foreground">
                     All lines match <span className="font-mono text-foreground">plan_act_qs_bridge</span> rules. Durations will calculate automatically using standard productivity norms.
@@ -347,8 +347,8 @@ export function ApplyWbsTemplateDialog({ tenderId, open, onOpenChange, onSuccess
 
                 <div className="p-3 rounded-md border bg-muted/40 space-y-1.5">
                   <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                    <ShoppingCart className="h-4 w-4 text-amber-600" />
-                    Procurement Connection
+                    <ShoppingCart className="h-4 w-4 text-status-atrisk-fg" />
+                    Procurement connection
                   </div>
                   <p className="text-muted-foreground">
                     Items are pre-tagged with MasterFormat packages (e.g. Ready-Mix, Rebar) for instant consolidated PR/RFQ drafting.
@@ -359,8 +359,8 @@ export function ApplyWbsTemplateDialog({ tenderId, open, onOpenChange, onSuccess
 
             {/* Scaffold Preview List */}
             <div>
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-                Sample Scaffolded Items Preview
+              <div className="font-mono text-xs font-medium text-muted-foreground uppercase tracking-[0.09em] mb-2">
+                Sample scaffolded items preview
               </div>
               <div className="border rounded-md divide-y max-h-56 overflow-y-auto text-xs">
                 {templateItems.slice(0, 5).map((item) => (
@@ -406,9 +406,9 @@ export function ApplyWbsTemplateDialog({ tenderId, open, onOpenChange, onSuccess
             <>
               <Button variant="outline" onClick={() => setStep(1)} disabled={submitting} className="gap-1.5">
                 <ArrowLeft className="h-4 w-4" />
-                Back to Config
+                Back to config
               </Button>
-              <Button onClick={handleApply} disabled={submitting} className="gap-1.5 bg-blue-600 hover:bg-blue-700">
+              <Button onClick={handleApply} disabled={submitting} className="gap-1.5">
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />

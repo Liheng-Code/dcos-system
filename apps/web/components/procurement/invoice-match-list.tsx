@@ -24,11 +24,11 @@ interface InvoiceMatch {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-gray-500/10 text-gray-500 border-gray-200",
-  matched: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  variance_detected: "bg-red-500/10 text-red-600 border-red-200",
-  approved: "bg-blue-500/10 text-blue-600 border-blue-200",
-  rejected: "bg-orange-500/10 text-orange-600 border-orange-200",
+  pending: "bg-status-live-bg text-status-live-fg border-status-live-line",
+  matched: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  variance_detected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  rejected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
 };
 
 export function InvoiceMatchList() {
@@ -67,10 +67,10 @@ export function InvoiceMatchList() {
             <Input placeholder="Search invoices..." className="pl-8" value={search} onChange={e => setSearch(e.target.value)} />
           </div>
           <select className="flex h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-            <option value="">All Statuses</option>
+            <option value="">All statuses</option>
             <option value="pending">Pending</option>
             <option value="matched">Matched</option>
-            <option value="variance_detected">Variance Detected</option>
+            <option value="variance_detected">Variance detected</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
           </select>
@@ -84,10 +84,10 @@ export function InvoiceMatchList() {
         <table className="w-full">
           <thead>
             <tr className="border-b bg-muted/50">
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Invoice Ref</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Invoice ref</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">PO</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Supplier</th>
-              <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">Invoice Amt</th>
+              <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">Invoice amt</th>
               <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">Variance</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Status</th>
               <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">Actions</th>
@@ -103,7 +103,7 @@ export function InvoiceMatchList() {
                   <td className="px-4 py-3 text-sm text-muted-foreground">{m.procurement_pos?.po_number ?? "—"}</td>
                   <td className="px-4 py-3 text-sm text-muted-foreground">{m.procurement_suppliers?.supplier_name ?? "—"}</td>
                   <td className="px-4 py-3 text-sm text-right">${m.invoice_amount.toLocaleString()}</td>
-                  <td className={`px-4 py-3 text-sm text-right font-medium ${Math.abs(m.variance_amount) > 0 ? "text-red-600" : "text-emerald-600"}`}>
+                  <td className={`px-4 py-3 text-sm text-right font-medium ${Math.abs(m.variance_amount) > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg"}`}>
                     ${m.variance_amount.toLocaleString()}
                   </td>
                   <td className="px-4 py-3">

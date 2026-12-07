@@ -40,13 +40,13 @@ function StatCard({
   href?: string
 }) {
   const inner = (
-    <Card className={cn("transition-shadow", href && "hover:shadow-md cursor-pointer")}>
+    <Card className={cn("transition-shadow", href && "hover:shadow-ds-2 cursor-pointer")}>
       <CardContent className="flex items-start gap-4 pt-5 pb-5 px-5">
         <div className={cn(
           "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-          alert ? "bg-orange-100" : "bg-primary/10",
+          alert ? "bg-status-atrisk-bg" : "bg-primary/10",
         )}>
-          <Icon className={cn("h-5 w-5", alert ? "text-orange-600" : "text-primary")} />
+          <Icon className={cn("h-5 w-5", alert ? "text-status-atrisk-fg" : "text-primary")} />
         </div>
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground truncate">{label}</p>
@@ -168,13 +168,13 @@ export function InvDashboardPage() {
       {/* Summary cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <StatCard
-          label="Total Stock Value"
+          label="Total stock value"
           value={`$${s.totalStockValue.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`}
           icon={DollarSign}
           href="/dashboard/inventory/stock"
         />
         <StatCard
-          label="Below Reorder Point"
+          label="Below reorder point"
           value={s.itemsBelowReorder}
           icon={AlertTriangle}
           alert={s.itemsBelowReorder > 0}
@@ -195,51 +195,51 @@ export function InvDashboardPage() {
           href="/dashboard/inventory/mrs?status=submitted"
         />
         <StatCard
-          label="Pending Transfers"
+          label="Pending transfers"
           value={s.pendingTransfers}
           icon={ArrowLeftRight}
           href="/dashboard/inventory/transfers"
         />
-        <Card className={cn(s.stockTakeInProgress ? "border-red-300 bg-red-50/50" : "")}>
+        <Card className={cn(s.stockTakeInProgress ? "border-status-blocked-line bg-status-blocked-bg/50" : "")}>
           <CardContent className="flex items-start gap-4 pt-5 pb-5 px-5">
             <div className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-              s.stockTakeInProgress ? "bg-red-100" : "bg-muted",
+              s.stockTakeInProgress ? "bg-status-blocked-bg" : "bg-muted",
             )}>
-              <Package className={cn("h-5 w-5", s.stockTakeInProgress ? "text-red-600" : "text-muted-foreground")} />
+              <Package className={cn("h-5 w-5", s.stockTakeInProgress ? "text-status-blocked-fg" : "text-muted-foreground")} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">Stock Take</p>
+              <p className="text-xs text-muted-foreground">Stock take</p>
               <p className="mt-0.5 text-sm font-semibold leading-tight">
                 {s.stockTakeInProgress ? "In Progress" : "None active"}
               </p>
               {s.stockTakeInProgress && (
-                <Badge variant="outline" className="mt-1 text-xs border-red-300 text-red-700 bg-red-50">Store Locked</Badge>
+                <Badge variant="outline" className="mt-1 text-xs border-status-blocked-line text-status-blocked-fg bg-status-blocked-bg">Store locked</Badge>
               )}
             </div>
           </CardContent>
         </Card>
         <StatCard
-          label="Pending Returns"
+          label="Pending returns"
           value={s.pendingReturns}
           sub="to inspect / post"
           icon={Undo2}
           href="/dashboard/inventory/returns"
         />
-        <Card className={cn(s.toolsOverdue > 0 ? "border-red-300 bg-red-50/50" : "")}>
+        <Card className={cn(s.toolsOverdue > 0 ? "border-status-blocked-line bg-status-blocked-bg/50" : "")}>
           <CardContent className="flex items-start gap-4 pt-5 pb-5 px-5">
             <div className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-              s.toolsOverdue > 0 ? "bg-red-100" : "bg-primary/10",
+              s.toolsOverdue > 0 ? "bg-status-blocked-bg" : "bg-primary/10",
             )}>
-              <Wrench className={cn("h-5 w-5", s.toolsOverdue > 0 ? "text-red-600" : "text-primary")} />
+              <Wrench className={cn("h-5 w-5", s.toolsOverdue > 0 ? "text-status-blocked-fg" : "text-primary")} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs text-muted-foreground truncate">Tool Utilization</p>
+              <p className="text-xs text-muted-foreground truncate">Tool utilization</p>
               <p className="mt-0.5 text-2xl font-bold tabular-nums leading-none">{s.toolsIssued} / {s.toolsIssued + s.toolsAvailable}</p>
               <p className="mt-1 text-xs text-muted-foreground">issued of total tracked</p>
               {s.toolsOverdue > 0 && (
-                <Badge variant="outline" className="mt-1 text-xs border-red-300 text-red-700 bg-red-50">
+                <Badge variant="outline" className="mt-1 text-xs border-status-blocked-line text-status-blocked-fg bg-status-blocked-bg">
                   {s.toolsOverdue} overdue
                 </Badge>
               )}
@@ -271,7 +271,7 @@ export function InvDashboardPage() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-semibold">Recent Movements</CardTitle>
+            <CardTitle className="text-sm font-semibold">Recent movements</CardTitle>
             <Button variant="ghost" size="sm" asChild>
               <Link href="/dashboard/inventory/movements">View all</Link>
             </Button>
@@ -308,7 +308,7 @@ export function InvDashboardPage() {
                         </td>
                         <td className={cn(
                           "px-4 py-2.5 text-right font-mono font-medium tabular-nums",
-                          m.quantity > 0 ? "text-emerald-700" : "text-red-700",
+                          m.quantity > 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg",
                         )}>
                           {m.quantity > 0 ? "+" : ""}{m.quantity.toFixed(2)} {item?.unit_of_measure}
                         </td>

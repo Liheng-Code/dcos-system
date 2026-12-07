@@ -73,7 +73,7 @@ export function ReturnList() {
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >
-          <option value="">All Statuses</option>
+          <option value="">All statuses</option>
           <option value="draft">Draft</option>
           <option value="submitted">Submitted</option>
           <option value="inspected">Inspected</option>
@@ -86,7 +86,7 @@ export function ReturnList() {
           value={storeId}
           onChange={(e) => setStoreId(e.target.value)}
         >
-          <option value="">All Stores</option>
+          <option value="">All stores</option>
           {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
 
@@ -125,7 +125,7 @@ export function ReturnList() {
               <tr className="border-b border-border bg-muted/40">
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Return No.</th>
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Store</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Return Date</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Return date</th>
                 <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Lines</th>
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Status</th>
                 <th className="px-4 py-2.5" />

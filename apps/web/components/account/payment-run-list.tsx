@@ -55,7 +55,7 @@ export function PaymentRunList() {
 
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
 
-  const statusColors: Record<string, string> = { draft: "bg-gray-100 text-gray-600", approved: "bg-blue-100 text-blue-700", completed: "bg-green-100 text-green-700", cancelled: "bg-red-100 text-red-700" };
+  const statusColors: Record<string, string> = { draft: "bg-status-draft-bg text-status-draft-fg", approved: "bg-status-complete-bg text-status-complete-fg", completed: "bg-status-complete-bg text-status-complete-fg", cancelled: "bg-status-draft-bg text-status-draft-fg" };
 
   return (
     <div className="space-y-4">
@@ -72,7 +72,7 @@ export function PaymentRunList() {
       <div className="rounded-lg border">
         <table className="w-full">
           <thead>
-            <tr className="border-b bg-muted/20 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <tr className="border-b bg-muted/20 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">
               <th className="text-left px-4 py-2">Run No</th>
               <th className="text-left px-4 py-2">Date</th>
               <th className="text-left px-4 py-2">Description</th>
@@ -93,7 +93,7 @@ export function PaymentRunList() {
                 <td className="px-4 py-2 text-center">{r.voucher_count}</td>
                 <td className="px-4 py-2 text-right font-mono">${r.total_amount.toFixed(2)}</td>
                 <td className="px-4 py-2 text-center">
-                  <Badge className={`border-0 text-[10px] ${statusColors[r.status] || "bg-gray-100 text-gray-600"}`}>{r.status}</Badge>
+                  <Badge className={`border-0 text-[10px] ${statusColors[r.status] || "bg-surface-sunken text-text-body"}`}>{r.status}</Badge>
                 </td>
                 <td className="px-4 py-2 text-right space-x-1">
                   {r.status === "draft" && (
@@ -102,7 +102,7 @@ export function PaymentRunList() {
                     </Button>
                   )}
                   {r.status === "approved" && (
-                    <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-green-600" onClick={() => handleComplete(r)}>
+                    <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-status-ontrack-fg" onClick={() => handleComplete(r)}>
                       <CheckCircle className="h-3 w-3" /> Complete
                     </Button>
                   )}
@@ -143,7 +143,7 @@ function PaymentRunForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: 
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="sm" onClick={onCancel}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button>
-        <h2 className="text-lg font-semibold">New Payment Run</h2>
+        <h2 className="text-lg font-semibold">New payment run</h2>
       </div>
       <Card>
         <CardContent className="pt-5">
@@ -154,7 +154,7 @@ function PaymentRunForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: 
                 <Input value={runNo} onChange={e => setRunNo(e.target.value)} required />
               </div>
               <div className="space-y-1.5">
-                <Label>Run Date</Label>
+                <Label>Run date</Label>
                 <Input type="date" value={runDate} onChange={e => setRunDate(e.target.value)} required />
               </div>
             </div>

@@ -158,7 +158,7 @@ export function DepartmentWorkspace() {
     return (
       <div className="flex flex-col items-center justify-center gap-2 py-24 text-muted-foreground">
         <Building2 className="h-8 w-8 opacity-40" />
-        <p className="text-sm font-medium text-red-600">Could not load the department workspace</p>
+        <p className="text-sm font-medium text-status-blocked-fg">Could not load the department workspace</p>
         <p className="max-w-md text-center text-xs">{viewerError}</p>
       </div>
     );
@@ -178,11 +178,11 @@ export function DepartmentWorkspace() {
 
   return (
     <div className="flex h-full flex-col gap-4 overflow-auto p-4">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line-hairline bg-surface-card px-5 py-4 shadow-ds-1">
         <div>
-          <div className="text-xs font-medium text-slate-500">DCOS / Department</div>
+          <div className="text-xs font-medium text-text-muted">DCOS / department</div>
           <h1 className="text-xl font-bold tracking-tight">{viewer.departmentName ?? "Department"}</h1>
-          <div className="mt-0.5 text-xs text-slate-500">
+          <div className="mt-0.5 text-xs text-text-muted">
             Team workspace · {activeCounts.active} active · {activeCounts.overdue} overdue · {activeCounts.unassigned} unassigned
             {!viewer.isDeptHead && " · read-only"}
           </div>
@@ -217,15 +217,15 @@ export function DepartmentWorkspace() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-1">
           {([
-            { key: "team_tasks", label: "My Team Tasks", icon: ClipboardList },
-            { key: "team_planning", label: "Team Planning", icon: CalendarRange },
-            { key: "plan_publish", label: "Capacity & Publish", icon: Rocket },
+            { key: "team_tasks", label: "My team tasks", icon: ClipboardList },
+            { key: "team_planning", label: "Team planning", icon: CalendarRange },
+            { key: "plan_publish", label: "Capacity & publish", icon: Rocket },
           ] as const).map(({ key, label, icon: Icon }) => (
             <Button
               key={key}
               size="sm"
               variant={tab === key ? "default" : "outline"}
-              className={cn("h-7 gap-1 rounded-lg text-xs", tab === key && "bg-slate-900")}
+              className={cn("h-7 gap-1 rounded-lg text-xs", tab === key && "bg-surface-inverse")}
               onClick={() => setTab(key)}
             >
               <Icon className="h-3.5 w-3.5" /> {label}
@@ -242,7 +242,7 @@ export function DepartmentWorkspace() {
                     key={view}
                     size="sm"
                     variant={taskView === view ? "default" : "outline"}
-                    className={cn("h-7 w-7 rounded-lg p-0", taskView === view && "bg-slate-900")}
+                    className={cn("h-7 w-7 rounded-lg p-0", taskView === view && "bg-surface-inverse")}
                     onClick={() => setTaskView(view)}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -252,7 +252,7 @@ export function DepartmentWorkspace() {
               <select
                 value={memberFilter}
                 onChange={(e) => setMemberFilter(e.target.value)}
-                className="h-7 w-44 rounded-lg border border-slate-200 bg-white px-2 text-xs outline-none"
+                className="h-7 w-44 rounded-lg border border-line-hairline bg-surface-card px-2 text-xs outline-none"
               >
                 <option value="">All members</option>
                 {members.map((m) => (
@@ -261,11 +261,11 @@ export function DepartmentWorkspace() {
               </select>
             </>
           )}
-          <span className="text-xs text-slate-500">{filteredTasks.length} task{filteredTasks.length === 1 ? "" : "s"}</span>
+          <span className="text-xs text-text-muted">{filteredTasks.length} task{filteredTasks.length === 1 ? "" : "s"}</span>
         </div>
       </div>
 
-      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line-hairline bg-surface-card shadow-ds-1">
         <div className="min-h-0 flex-1 overflow-auto p-3">
           {tab === "plan_publish" ? (
             <ManagerPlanPanel

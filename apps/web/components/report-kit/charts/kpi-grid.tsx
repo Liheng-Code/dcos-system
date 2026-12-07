@@ -40,10 +40,10 @@ export function KpiGrid({ cards, columns = 4, loading }: KpiGridProps) {
         {Array.from({ length: columns }).map((_, i) => (
           <div
             key={i}
-            className="rounded-xl border border-slate-100 bg-white p-4 animate-pulse"
+            className="rounded-xl border border-line-hairline bg-surface-card p-4 animate-pulse"
           >
-            <div className="h-3 w-20 rounded bg-slate-100 mb-2" />
-            <div className="h-6 w-16 rounded bg-slate-100" />
+            <div className="h-3 w-20 rounded bg-surface-sunken mb-2" />
+            <div className="h-6 w-16 rounded bg-surface-sunken" />
           </div>
         ))}
       </div>
@@ -56,8 +56,8 @@ export function KpiGrid({ cards, columns = 4, loading }: KpiGridProps) {
         <div
           key={i}
           className={cn(
-            "rounded-xl border border-slate-100 bg-white p-4 transition-colors",
-            card.onClick && "cursor-pointer hover:border-slate-200 hover:shadow-sm",
+            "rounded-xl border border-line-hairline bg-surface-card p-4 transition-colors",
+            card.onClick && "cursor-pointer hover:border-line-hairline hover:shadow-ds-1",
           )}
           onClick={card.onClick}
           role={card.onClick ? "button" : undefined}
@@ -74,12 +74,12 @@ export function KpiGrid({ cards, columns = 4, loading }: KpiGridProps) {
           }
         >
           <div className="flex items-start justify-between">
-            <p className="text-xs font-medium text-slate-500">{card.label}</p>
+            <p className="text-xs font-medium text-text-muted">{card.label}</p>
             {card.icon && (
               <div
                 className={cn(
                   "flex h-7 w-7 items-center justify-center rounded-lg",
-                  card.color ?? "bg-slate-50 text-slate-400",
+                  card.color ?? "bg-surface-page text-text-faint",
                 )}
               >
                 {card.icon}
@@ -87,16 +87,16 @@ export function KpiGrid({ cards, columns = 4, loading }: KpiGridProps) {
             )}
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-xl font-semibold text-slate-900">
+            <span className="text-xl font-semibold text-text-strong">
               {card.value}
             </span>
             {card.trend && (
               <span
                 className={cn(
                   "inline-flex items-center gap-0.5 text-xs font-medium",
-                  card.trend === "up" && "text-emerald-600",
-                  card.trend === "down" && "text-red-500",
-                  card.trend === "neutral" && "text-slate-400",
+                  card.trend === "up" && "text-status-ontrack-fg",
+                  card.trend === "down" && "text-status-blocked-fg",
+                  card.trend === "neutral" && "text-text-faint",
                 )}
               >
                 <span>{TREND_ICONS[card.trend]}</span>
@@ -105,7 +105,7 @@ export function KpiGrid({ cards, columns = 4, loading }: KpiGridProps) {
             )}
           </div>
           {card.subtitle && (
-            <p className="mt-0.5 text-[10px] text-slate-400">{card.subtitle}</p>
+            <p className="mt-0.5 text-[10px] text-text-faint">{card.subtitle}</p>
           )}
         </div>
       ))}

@@ -1341,9 +1341,9 @@ export function DrawingViewer({
               <Undo2 className="h-3.5 w-3.5" />
             </Button>
             {(tool === "polyline" || tool === "area" || tool === "perimeter" || tool === "count") && (
-              <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={finish} title="Finish (Enter)">Finish</Button>
+              <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={finish} title="Finish (enter)">Finish</Button>
             )}
-            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={cancelDraft} title="Cancel (Esc)">
+            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={cancelDraft} title="Cancel (esc)">
               <X className="h-3.5 w-3.5" />
             </Button>
           </div>
@@ -1351,7 +1351,7 @@ export function DrawingViewer({
         <div className="ml-auto flex items-center gap-1">
           <span
             className={cn("mr-1 hidden max-w-[16rem] truncate rounded px-1.5 py-0.5 text-[11px] md:inline",
-              calibration ? "bg-muted text-muted-foreground" : "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200")}
+              calibration ? "bg-muted text-muted-foreground" : "bg-status-atrisk-bg text-status-atrisk-fg")}
             title={calibration
               ? `Scale (page ${currentPage}): 1 page unit = ${fmt(calibration.metresPerUnit * 1000, 4)} mm, from a ${fmt(calibration.knownDistance)} ${calibration.knownUnit} reference`
               : `Page ${currentPage} is not calibrated. Pick a drawing scale, or use Scale on a known dimension.`}
@@ -1404,7 +1404,7 @@ export function DrawingViewer({
 
       <div
         ref={viewportRef}
-        className={cn("relative flex-1 overflow-hidden", cad ? (darkSheet ? "bg-black" : "bg-white") : darkSheet ? "bg-neutral-900" : "bg-muted/30")}
+        className={cn("relative flex-1 overflow-hidden", cad ? (darkSheet ? "bg-black" : "bg-surface-card") : darkSheet ? "bg-surface-inverse" : "bg-muted/30")}
         style={{ cursor: readOnly ? undefined : "none" }}
         onPointerDown={(e) => {
           // Off the sheet: middle button pans in any tool. On a CAD drawing the left button selects, never
@@ -1472,7 +1472,7 @@ export function DrawingViewer({
             top: PAGE_OFFSET,
           }}
         >
-          <div className={cn("relative", !cad && "shadow-lg", !cad && (darkSheet ? "bg-black" : "bg-white"))}
+          <div className={cn("relative", !cad && "shadow-ds-3", !cad && (darkSheet ? "bg-black" : "bg-surface-card"))}
             style={cad && pageSize ? { width: pageSize.w, height: pageSize.h } : undefined}>
             <canvas ref={canvasRef} className={cad ? "hidden" : cn("block", sourceHidden && "invisible")} style={darkSheet ? { filter: "invert(1) hue-rotate(180deg)" } : undefined} />
             {pageSize && (
@@ -1589,7 +1589,7 @@ export function DrawingViewer({
                         vectorEffect: "non-scaling-stroke" as const,
                         pointerEvents: canEdit ? ("all" as const) : ("none" as const),
                         onPointerDown: start,
-                        className: canEdit ? "cursor-move hover:fill-red-500" : undefined,
+                        className: canEdit ? "cursor-move hover:fill-status-blocked-dot" : undefined,
                       };
                       return g.kind === "vertex" ? (
                         <rect key={`g-${m.id}-v${g.index}`} x={g.at.x - size / 2} y={g.at.y - size / 2} width={size} height={size} {...common}>
@@ -1700,7 +1700,7 @@ export function DrawingViewer({
             text = `Ortho: ${cal ? `${fmt(lengthInMetres(d, cal), 3)} m` : `${fmt(d, 1)} u`} < ${Math.round(ang)}°`;
           }
           return text ? (
-            <div className="pointer-events-none absolute z-30 rounded-sm bg-neutral-700/90 px-1.5 py-0.5 text-[11px] text-white"
+            <div className="pointer-events-none absolute z-30 rounded-sm bg-graphite-70/90 px-1.5 py-0.5 text-[11px] text-white"
               style={{ left: screenCursor.x + 16, top: screenCursor.y + 14 }}>{text}</div>
           ) : null;
         })()}
@@ -1732,7 +1732,7 @@ export function DrawingViewer({
           );
         })()}
         {takeoffChip && activeTakeoff && (
-          <div className="absolute right-3 top-3 z-20 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-md border border-border bg-background/95 px-2 py-1 text-xs shadow">
+          <div className="absolute right-3 top-3 z-20 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-md border border-border bg-background/95 px-2 py-1 text-xs shadow-ds-1">
             <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: activeTakeoff.color }} />
             <span className="min-w-0 max-w-[14rem] truncate font-medium">{activeTakeoff.name}</span>
             <span className="tabular-nums text-primary">{activeTakeoff.total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {activeTakeoff.unit}</span>
@@ -1778,7 +1778,7 @@ export function DrawingViewer({
             </div>
           );
           return (
-            <div role="dialog" aria-label="CAD objects selected" className="absolute bottom-3 left-1/2 z-30 w-[min(30rem,90%)] -translate-x-1/2 rounded-md border border-border bg-background p-3 text-xs shadow-lg">
+            <div role="dialog" aria-label="CAD objects selected" className="absolute bottom-3 left-1/2 z-30 w-[min(30rem,90%)] -translate-x-1/2 rounded-md border border-border bg-background p-3 text-xs shadow-ds-3">
               <p className="font-semibold">{shownSelection.mode === "window" ? "Window: objects wholly inside" : "Crossing: objects inside or touching"} · visible layers only</p>
               <div className="mt-1">
                 {row(`closed object${shownSelection.areas.length === 1 ? "" : "s"}`, shownSelection.areas.length, `${fmt(area, 3)} m²`, "area", shownSelection.areas, "Add as Area")}
@@ -1796,7 +1796,7 @@ export function DrawingViewer({
           const rest = traceDraft.layerOpenings.filter((h) => !keys.has(holeKey(h)));
           const deducted = traceDraft.holes.reduce((t, h) => t + cadQty(h), 0);
           return (
-            <div role="dialog" aria-label="Traced area" className="absolute bottom-3 left-1/2 z-30 w-[min(30rem,90%)] -translate-x-1/2 rounded-md border border-border bg-background p-3 text-xs shadow-lg">
+            <div role="dialog" aria-label="Traced area" className="absolute bottom-3 left-1/2 z-30 w-[min(30rem,90%)] -translate-x-1/2 rounded-md border border-border bg-background p-3 text-xs shadow-ds-3">
               <p className="font-semibold">Area on {traceDraft.base.layer}: {fmt(cadQty(traceShape), 3)} {cadUnit}</p>
               <p className="mt-0.5 text-muted-foreground">
                 {traceDraft.holes.length
@@ -1804,8 +1804,8 @@ export function DrawingViewer({
                   : "Click an opening's line to deduct it (any layer); click it again to put it back."}
               </p>
               <p className="mt-1 flex items-center gap-3 text-muted-foreground">
-                <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm border border-green-600 bg-green-500/40" />Area kept</span>
-                <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm border border-dashed border-red-600 bg-red-500/50" />Deducted</span>
+                <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm border border-status-ontrack-dot bg-status-ontrack-dot/40" />Area kept</span>
+                <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm border border-dashed border-status-blocked-dot bg-status-blocked-dot/50" />Deducted</span>
               </p>
               <div className="mt-2 flex flex-wrap justify-end gap-2">
                 {rest.length > 0 && (
@@ -1821,7 +1821,7 @@ export function DrawingViewer({
           );
         })()}
         {cadPending && (
-          <div role="dialog" aria-label="Add CAD selection" className="absolute bottom-3 left-1/2 z-30 w-[min(28rem,90%)] -translate-x-1/2 rounded-md border border-border bg-background p-3 text-xs shadow-lg">
+          <div role="dialog" aria-label="Add CAD selection" className="absolute bottom-3 left-1/2 z-30 w-[min(28rem,90%)] -translate-x-1/2 rounded-md border border-border bg-background p-3 text-xs shadow-ds-3">
             <p className="font-semibold">
               {cadPending.by === "window" ? `${cadPending.objs.length} object${cadPending.objs.length === 1 ? "" : "s"} ${cadPending.win === "window" ? "wholly inside the window" : "touched by the crossing box"}` : <>{cadPending.objs.length} {cadPending.by === "block" ? `× block ${cadPending.ref.block}` : cadPending.by === "hatch" ? `${cadPending.objs.length === 1 ? "hatch" : "hatches"} ${cadPending.ref.pattern}` : `${cadPending.ref.type.toLowerCase()} objects`} on {cadPending.ref.layer}</>}
             </p>
@@ -1838,14 +1838,14 @@ export function DrawingViewer({
           </div>
         )}
         {liveText && tool !== "dimension" && (
-          <div className={cn("pointer-events-none absolute left-3 max-w-[42%] truncate rounded-md bg-background/95 px-2 py-1 text-xs shadow", takeoffChip ? "top-14" : "top-3")} title={liveText}>{liveText}</div>
+          <div className={cn("pointer-events-none absolute left-3 max-w-[42%] truncate rounded-md bg-background/95 px-2 py-1 text-xs shadow-ds-1", takeoffChip ? "top-14" : "top-3")} title={liveText}>{liveText}</div>
         )}
       </div>
 
       {/* Status bar: coordinates, snap and ortho */}
       <div className="flex items-center gap-3 overflow-hidden whitespace-nowrap border-t border-border bg-background px-2 py-1 text-[11px] text-muted-foreground">
         <span ref={coordsRef} className="tabular-nums">{coordText(cursor)}</span>
-        {measuring && hoverSnap && <span className="font-medium text-emerald-700 dark:text-emerald-400">{SNAP_LABEL[hoverSnap.kind]}</span>}
+        {measuring && hoverSnap && <span className="font-medium text-status-ontrack-fg">{SNAP_LABEL[hoverSnap.kind]}</span>}
         {activeHint && !readOnly && <span className="hidden min-w-0 flex-1 truncate lg:inline">{activeHint}</span>}
         {!readOnly && (
           <div className="ml-auto flex items-center gap-1">

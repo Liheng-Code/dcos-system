@@ -30,7 +30,7 @@ export default function StockBalancePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Stock Balance</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Stock balance</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">
           Current stock levels across all stores
         </p>

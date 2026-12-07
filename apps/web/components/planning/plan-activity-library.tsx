@@ -331,7 +331,7 @@ export function PlanActivityLibrary() {
           ) : (
             <table className="w-full border-collapse overflow-hidden rounded-lg border border-border bg-card text-sm">
               <thead>
-                <tr className="whitespace-nowrap bg-muted/50 text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <tr className="whitespace-nowrap bg-muted/50 text-left text-[11px] font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">
                   {canManage && (
                     <th className="w-8 px-3 py-2">
                       <input
@@ -365,7 +365,7 @@ export function PlanActivityLibrary() {
                       <td className="px-3 py-2 text-xs" title={m.csi_section_code ? sectionName.get(m.csi_section_code) ?? undefined : divisionName.get(m.csi_division_code ?? "") ?? undefined}>
                         {m.csi_section_code
                           ? <span className="whitespace-nowrap font-mono">{m.csi_section_code}</span>
-                          : <span className="text-amber-600">{m.csi_division_code ? `Div ${m.csi_division_code}, no section` : "No division"}</span>}
+                          : <span className="text-status-atrisk-fg">{m.csi_division_code ? `Div ${m.csi_division_code}, no section` : "No division"}</span>}
                       </td>
                       <td className="px-3 py-2 text-xs">{m.trade ?? "—"}</td>
                       <td className="px-3 py-2">{m.default_unit ?? "—"}</td>

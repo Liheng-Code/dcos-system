@@ -48,11 +48,11 @@ interface POItem {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-gray-500/10 text-gray-500 border-gray-200",
-  matched: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  variance_detected: "bg-red-500/10 text-red-600 border-red-200",
-  approved: "bg-blue-500/10 text-blue-600 border-blue-200",
-  rejected: "bg-orange-500/10 text-orange-600 border-orange-200",
+  pending: "bg-status-live-bg text-status-live-fg border-status-live-line",
+  matched: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  variance_detected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  rejected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
 };
 
 export function InvoiceMatchDetail({ id }: { id: string }) {
@@ -133,13 +133,13 @@ export function InvoiceMatchDetail({ id }: { id: string }) {
         </div>
         <div className="flex items-center gap-2">
           {canApprove && (
-            <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={handleApprove} disabled={actionLoading === "approve"}>
+            <Button size="sm"  onClick={handleApprove} disabled={actionLoading === "approve"}>
               {actionLoading === "approve" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <CheckCircle className="h-4 w-4 mr-1" />}
               Approve & Close PO
             </Button>
           )}
           {canReject && (
-            <Button size="sm" variant="outline" className="text-red-600" onClick={() => setDialog("reject")} disabled={actionLoading === "reject"}>
+            <Button size="sm" variant="outline" className="text-status-blocked-fg" onClick={() => setDialog("reject")} disabled={actionLoading === "reject"}>
               {actionLoading === "reject" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <XCircle className="h-4 w-4 mr-1" />}
               Reject
             </Button>
@@ -169,11 +169,11 @@ export function InvoiceMatchDetail({ id }: { id: string }) {
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div><span className="text-muted-foreground">PO</span><p className="font-medium">{poNumber || "—"}</p></div>
               <div><span className="text-muted-foreground">Supplier</span><p className="font-medium">{supplierName || "—"}</p></div>
-              <div><span className="text-muted-foreground">Invoice Date</span><p className="font-medium">{match.invoice_date}</p></div>
-              <div><span className="text-muted-foreground">Invoice Ref</span><p className="font-medium">{match.invoice_ref}</p></div>
+              <div><span className="text-muted-foreground">Invoice date</span><p className="font-medium">{match.invoice_date}</p></div>
+              <div><span className="text-muted-foreground">Invoice ref</span><p className="font-medium">{match.invoice_ref}</p></div>
             </div>
             {match.notes && <div className="text-sm"><span className="text-muted-foreground">Notes</span><p>{match.notes}</p></div>}
-            {match.variance_reason && <div className="text-sm"><span className="text-muted-foreground">Variance Reason</span><p>{match.variance_reason}</p></div>}
+            {match.variance_reason && <div className="text-sm"><span className="text-muted-foreground">Variance reason</span><p>{match.variance_reason}</p></div>}
           </CardContent>
         </Card>
 
@@ -194,13 +194,13 @@ export function InvoiceMatchDetail({ id }: { id: string }) {
                 <span className="font-semibold">${match.matched_gr_amount.toLocaleString()}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Invoice Amount</span>
+                <span className="text-muted-foreground">Invoice amount</span>
                 <span className="font-semibold">${match.invoice_amount.toLocaleString()}</span>
               </div>
               <hr />
               <div className="flex justify-between items-center text-base font-bold">
                 <span>Variance</span>
-                <span className={Math.abs(match.variance_amount) > 0 ? "text-red-600" : "text-emerald-600"}>
+                <span className={Math.abs(match.variance_amount) > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg"}>
                   ${match.variance_amount.toLocaleString()}
                 </span>
               </div>
@@ -214,7 +214,7 @@ export function InvoiceMatchDetail({ id }: { id: string }) {
           <CardContent className="pt-5 space-y-3">
             <h3 className="font-semibold text-sm">Approval</h3>
             <div className="text-sm space-y-1">
-              <div className="flex justify-between"><span className="text-muted-foreground">Approved At</span><span>{new Date(match.approved_at).toLocaleString()}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Approved at</span><span>{new Date(match.approved_at).toLocaleString()}</span></div>
             </div>
           </CardContent>
         </Card>
@@ -223,7 +223,7 @@ export function InvoiceMatchDetail({ id }: { id: string }) {
       {poItems.length > 0 && (
         <Card>
           <CardContent className="pt-5">
-            <h3 className="font-semibold text-sm mb-3">PO Items — Qty Comparison</h3>
+            <h3 className="font-semibold text-sm mb-3">PO items — qty comparison</h3>
             <table className="w-full">
               <thead>
                 <tr className="border-b bg-muted/50">
@@ -232,7 +232,7 @@ export function InvoiceMatchDetail({ id }: { id: string }) {
                   <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Ordered</th>
                   <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Delivered</th>
                   <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Accepted</th>
-                  <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Unit Price</th>
+                  <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Unit price</th>
                   <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Total</th>
                 </tr>
               </thead>
@@ -245,7 +245,7 @@ export function InvoiceMatchDetail({ id }: { id: string }) {
                       <td className="px-3 py-2 text-sm">{item.item_description}</td>
                       <td className="px-3 py-2 text-sm text-right">{item.quantity_ordered}</td>
                       <td className="px-3 py-2 text-sm text-right">{item.quantity_delivered}</td>
-                      <td className={`px-3 py-2 text-sm text-right font-medium ${qtyMatch ? "text-emerald-600" : "text-amber-600"}`}>
+                      <td className={`px-3 py-2 text-sm text-right font-medium ${qtyMatch ? "text-status-ontrack-fg" : "text-status-atrisk-fg"}`}>
                         {item.quantity_accepted}
                         {!qtyMatch && <span className="ml-1 text-xs">⚠</span>}
                       </td>

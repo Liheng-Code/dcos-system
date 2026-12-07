@@ -213,8 +213,8 @@ export function DwlEquipmentRateImportDialog({ open, onOpenChange, tenantId, use
 
   const STATUS_LABEL: Record<Status, string> = { new: "New", price: "Rate changed", unchanged: "Unchanged" };
   const STATUS_CLASS: Record<Status, string> = {
-    new: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    price: "border-violet-200 bg-violet-50 text-violet-700",
+    new: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
+    price: "border-line-hairline bg-tone-neutral-bg text-tone-neutral-fg",
     unchanged: "border-border bg-muted text-muted-foreground",
   };
 
@@ -233,7 +233,7 @@ export function DwlEquipmentRateImportDialog({ open, onOpenChange, tenantId, use
 
         <div className="space-y-4">
           <div className="rounded-lg border border-border p-3">
-            <p className="text-sm font-medium">Download Standardized Template</p>
+            <p className="text-sm font-medium">Download standardized template</p>
             <p className="text-xs text-muted-foreground">
               One row per plant item. New codes must match E-GRP-NNN (e.g. E-EXC-001); existing codes (e.g. PL-PLT-05) may be
               used to update their rate. Rate Basis: hour / day / week / month / unit_output.
@@ -315,7 +315,7 @@ export function DwlEquipmentRateImportDialog({ open, onOpenChange, tenantId, use
 
           {report && (
             <div className="rounded-lg border border-border p-3 text-sm">
-              <p className="flex items-center gap-1.5 font-medium"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Import report</p>
+              <p className="flex items-center gap-1.5 font-medium"><CheckCircle2 className="h-3.5 w-3.5 text-status-ontrack-fg" /> Import report</p>
               <p className="mt-1 text-muted-foreground">
                 {report.created} new equipment item(s), {report.prices} rate update(s), {report.failed} failed.
               </p>
@@ -326,7 +326,7 @@ export function DwlEquipmentRateImportDialog({ open, onOpenChange, tenantId, use
 
         <DialogFooter className="pt-2">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="button" className="bg-emerald-600 hover:bg-emerald-700"
+          <Button type="button" 
             disabled={toApply.length === 0 || fileLevelError || importing || parsing || !!report}
             onClick={() => void confirmImport()}>
             {importing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

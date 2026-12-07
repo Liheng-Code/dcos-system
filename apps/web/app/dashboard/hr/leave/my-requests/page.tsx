@@ -37,13 +37,13 @@ function getPendingApproverId(req: LeaveRequest): string | null {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft:                "bg-gray-100 text-gray-600",
-  submitted:            "bg-amber-100 text-amber-700",
-  approved:             "bg-green-100 text-green-700",
-  rejected:             "bg-red-100 text-red-700",
-  cancelled:            "bg-gray-100 text-gray-500",
-  withdrawn:            "bg-purple-100 text-purple-700",
-  pending_cancellation: "bg-orange-100 text-orange-700",
+  draft:                "bg-status-draft-bg text-status-draft-fg",
+  submitted:            "bg-status-live-bg text-status-live-fg",
+  approved:             "bg-status-complete-bg text-status-complete-fg",
+  rejected:             "bg-status-blocked-bg text-status-blocked-fg",
+  cancelled:            "bg-status-draft-bg text-status-draft-fg",
+  withdrawn:            "bg-status-draft-bg text-status-draft-fg",
+  pending_cancellation: "bg-status-atrisk-bg text-status-atrisk-fg",
 };
 
 function MyRequestsContent() {
@@ -169,11 +169,11 @@ function MyRequestsContent() {
                       <Badge variant="outline" className="text-xs">
                         {req.leave_types.leave_name}
                       </Badge>
-                      <Badge className={`text-xs ${STATUS_COLORS[req.status] || "bg-gray-100 text-gray-600"}`}>
+                      <Badge className={`text-xs ${STATUS_COLORS[req.status] || "bg-surface-sunken text-text-body"}`}>
                         {req.status.replace(/_/g, " ").toUpperCase()}
                       </Badge>
                       {req.is_half_day && (
-                        <Badge variant="outline" className="text-xs text-blue-600">Half-day</Badge>
+                        <Badge variant="outline" className="text-xs text-text-link">Half-day</Badge>
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground mt-1 truncate">{req.reason}</p>
@@ -190,9 +190,9 @@ function MyRequestsContent() {
                     if (!approver) return null;
                     return (
                       <div className="ml-4 flex-shrink-0 text-right text-xs leading-relaxed">
-                        <p className="text-muted-foreground">Pending Approval from:</p>
-                        <p className="font-semibold text-red-600">{approver.full_name}</p>
-                        <p className="text-red-400">{approver.employee_id}</p>
+                        <p className="text-muted-foreground">Pending approval from:</p>
+                        <p className="font-semibold text-status-blocked-fg">{approver.full_name}</p>
+                        <p className="text-status-blocked-dot">{approver.employee_id}</p>
                       </div>
                     );
                   })()}

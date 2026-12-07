@@ -10,11 +10,11 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 
 const MODULES = [
-  { href: "/dashboard/hse/permits",          label: "Work Permits",       icon: FileText,        desc: "PTW system",           color: "bg-blue-50 text-blue-600" },
-  { href: "/dashboard/hse/toolbox-talks",    label: "Toolbox Talks",      icon: MessageSquare,   desc: "Daily safety briefings", color: "bg-green-50 text-green-600" },
-  { href: "/dashboard/hse/incidents",        label: "Incidents",          icon: AlertTriangle,   desc: "Incident register",    color: "bg-red-50 text-red-600" },
-  { href: "/dashboard/hse/risk-assessments", label: "Risk Assessments",   icon: ClipboardList,   desc: "HIRA & JSA",           color: "bg-orange-50 text-orange-600" },
-  { href: "/dashboard/hse/observations",     label: "Observations",       icon: Eye,             desc: "Safety observations",  color: "bg-purple-50 text-purple-600" },
+  { href: "/dashboard/hse/permits",          label: "Work Permits",       icon: FileText,        desc: "PTW system",           color: "bg-surface-info-soft text-text-link" },
+  { href: "/dashboard/hse/toolbox-talks",    label: "Toolbox Talks",      icon: MessageSquare,   desc: "Daily safety briefings", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+  { href: "/dashboard/hse/incidents",        label: "Incidents",          icon: AlertTriangle,   desc: "Incident register",    color: "bg-status-blocked-bg text-status-blocked-fg" },
+  { href: "/dashboard/hse/risk-assessments", label: "Risk Assessments",   icon: ClipboardList,   desc: "HIRA & JSA",           color: "bg-status-atrisk-bg text-status-atrisk-fg" },
+  { href: "/dashboard/hse/observations",     label: "Observations",       icon: Eye,             desc: "Safety observations",  color: "bg-trade-finishes/10 text-trade-finishes" },
 ];
 
 export default function HsePage() {
@@ -30,8 +30,8 @@ export default function HsePage() {
       countHseObservations(),
     ]).then(([pm, tb, ic, ra, ob]) => {
       setCounts({
-        permits: pm.count ?? 0, toolbox: tb.count ?? 0, incidents: ic.count ?? 0,
-        risk: ra.count ?? 0, observations: ob.count ?? 0,
+        permits: pm.count ?? 0, "toolbox-talks": tb.count ?? 0, incidents: ic.count ?? 0,
+        "risk-assessments": ra.count ?? 0, observations: ob.count ?? 0,
       });
       setLoading(false);
     });

@@ -204,7 +204,7 @@ export function TenderPlanningBridgeDialog({ tenderId, open, onOpenChange, onSuc
       <DialogContent className="max-w-3xl max-h-[88vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-bold">
-            <GitMerge className="h-5 w-5 text-blue-600" />
+            <GitMerge className="h-5 w-5 text-text-link" />
             Sync with Planning Schedule (QS Bridge)
           </DialogTitle>
           <DialogDescription>
@@ -214,13 +214,13 @@ export function TenderPlanningBridgeDialog({ tenderId, open, onOpenChange, onSuc
 
         {loading ? (
           <div className="flex flex-col items-center justify-center py-12 gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-text-link" />
             <p className="text-sm text-muted-foreground">Evaluating Planning Bridge rules and locations...</p>
           </div>
         ) : !tenderProject?.projectId ? (
           <div className="p-6 text-center space-y-3">
-            <AlertTriangle className="h-10 w-10 text-amber-500 mx-auto" />
-            <div className="font-semibold text-base">Tender Not Linked to a Project</div>
+            <AlertTriangle className="h-10 w-10 text-status-atrisk-fg mx-auto" />
+            <div className="font-semibold text-base">Tender not linked to a project</div>
             <p className="text-xs text-muted-foreground max-w-md mx-auto">
               This tender does not have a linked Project ID. Please assign this tender to a project in Tender Settings so its BOQ quantities can feed into the project schedule.
             </p>
@@ -230,8 +230,8 @@ export function TenderPlanningBridgeDialog({ tenderId, open, onOpenChange, onSuc
             {/* Project Link Banner */}
             <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/40">
               <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-blue-600" />
-                <span className="text-xs font-semibold text-foreground">Target Project Schedule:</span>
+                <Calendar className="h-4 w-4 text-text-link" />
+                <span className="text-xs font-semibold text-foreground">Target project schedule:</span>
                 <Badge variant="outline" className="font-mono text-xs">
                   {tenderProject.projectCode}
                 </Badge>
@@ -240,7 +240,7 @@ export function TenderPlanningBridgeDialog({ tenderId, open, onOpenChange, onSuc
               <Link
                 href="/dashboard/planning/activity-library/qs-bridge"
                 target="_blank"
-                className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline font-medium"
+                className="inline-flex items-center gap-1 text-xs text-text-link hover:underline font-medium"
               >
                 Open Full QS Bridge <ExternalLink className="h-3 w-3" />
               </Link>
@@ -248,24 +248,24 @@ export function TenderPlanningBridgeDialog({ tenderId, open, onOpenChange, onSuc
 
             {/* Bridge Status Cards */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="p-3 rounded-lg border bg-blue-50/50 dark:bg-blue-950/20 text-center">
-                <div className="text-2xl font-bold text-blue-600">{calc?.links.length ?? 0}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Matched BOQ Links</div>
+              <div className="p-3 rounded-lg border bg-surface-info-soft/50 text-center">
+                <div className="text-2xl font-bold text-text-link">{calc?.links.length ?? 0}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Matched BOQ links</div>
               </div>
-              <div className="p-3 rounded-lg border bg-emerald-50/50 dark:bg-emerald-950/20 text-center">
-                <div className="text-2xl font-bold text-emerald-600">{confirmedLocations} / {levels.length}</div>
+              <div className="p-3 rounded-lg border bg-status-ontrack-bg/50 text-center">
+                <div className="text-2xl font-bold text-status-ontrack-fg">{confirmedLocations} / {levels.length}</div>
                 <div className="text-xs text-muted-foreground mt-0.5">Confirmed Floors (LBS)</div>
               </div>
-              <div className="p-3 rounded-lg border bg-purple-50/50 dark:bg-purple-950/20 text-center">
-                <div className="text-2xl font-bold text-purple-600">{activitySummary.length}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">Calculated Schedule Activities</div>
+              <div className="p-3 rounded-lg border bg-trade-finishes/50 dark:bg-trade-finishes/20 text-center">
+                <div className="text-2xl font-bold text-trade-finishes">{activitySummary.length}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Calculated schedule activities</div>
               </div>
             </div>
 
             {/* Location Notice if any unallocated */}
             {calc && calc.unallocatedLines > 0 && (
-              <div className="p-2.5 rounded-md border border-amber-200 bg-amber-50/50 dark:border-amber-900/50 dark:bg-amber-950/20 flex items-center gap-2 text-xs text-amber-800 dark:text-amber-200">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+              <div className="p-2.5 rounded-md border border-status-atrisk-line bg-status-atrisk-bg/50 flex items-center gap-2 text-xs text-status-atrisk-fg">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-status-atrisk-fg" />
                 <span>
                   {calc.unallocatedLines} BOQ lines have unconfirmed locations. They will not drive schedule durations until confirmed on the Location Map.
                 </span>
@@ -275,8 +275,8 @@ export function TenderPlanningBridgeDialog({ tenderId, open, onOpenChange, onSuc
             {/* Calculated Activities Preview Table */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Quantity-Driven Schedule Durations Preview
+                <span className="font-mono text-xs font-medium text-muted-foreground uppercase tracking-[0.09em]">
+                  Quantity-driven schedule durations preview
                 </span>
                 <span className="text-[11px] text-muted-foreground">
                   {appliedStats.count > 0
@@ -311,7 +311,7 @@ export function TenderPlanningBridgeDialog({ tenderId, open, onOpenChange, onSuc
                             {item.calculatedDays} <span className="text-[11px] font-normal text-muted-foreground">wd (total)</span>
                           </div>
                         ) : (
-                          <span className="text-amber-600 text-[11px] font-medium">No standard norm</span>
+                          <span className="text-status-atrisk-fg text-[11px] font-medium">No standard norm</span>
                         )}
                         <div className="text-[10px] text-muted-foreground">
                           {item.outputPerDay ? `Norm: ${item.outputPerDay} ${item.unit}/day` : "Needs calibration"}
@@ -340,17 +340,17 @@ export function TenderPlanningBridgeDialog({ tenderId, open, onOpenChange, onSuc
               <Button
                 onClick={handleApplyBridge}
                 disabled={running || !calc || calc.links.length === 0}
-                className="gap-1.5 bg-blue-600 hover:bg-blue-700 font-semibold"
+                className="gap-1.5 font-semibold"
               >
                 {running ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Syncing Schedule...
+                    Syncing schedule...
                   </>
                 ) : (
                   <>
                     <RefreshCw className="h-4 w-4" />
-                    Write Quantities to Schedule
+                    Write quantities to schedule
                   </>
                 )}
               </Button>

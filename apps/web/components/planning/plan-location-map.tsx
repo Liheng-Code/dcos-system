@@ -36,13 +36,13 @@ import { EmptyNote } from "./plan-act-shared";
 import { parseChainageRange } from "@/lib/chainage";
 
 const STATUS: Record<LocationStatus, { label: string; cls: string }> = {
-  confirmed: { label: "Confirmed", cls: "bg-emerald-100 text-emerald-700" },
-  split: { label: "Split", cls: "bg-emerald-100 text-emerald-700" },
-  ignored: { label: "Ignored", cls: "bg-slate-100 text-slate-600" },
-  suggested: { label: "Suggested", cls: "bg-sky-100 text-sky-700" },
-  unmatched: { label: "Choose a level", cls: "bg-amber-100 text-amber-700" },
-  ambiguous: { label: "Several match", cls: "bg-amber-100 text-amber-700" },
-  project_wide: { label: "Project-wide", cls: "bg-amber-100 text-amber-700" },
+  confirmed: { label: "Confirmed", cls: "bg-status-complete-bg text-status-complete-fg" },
+  split: { label: "Split", cls: "bg-tone-neutral-bg text-tone-neutral-fg" },
+  ignored: { label: "Ignored", cls: "bg-surface-sunken text-text-body" },
+  suggested: { label: "Suggested", cls: "bg-status-draft-bg text-status-draft-fg" },
+  unmatched: { label: "Choose a level", cls: "bg-status-complete-bg text-status-complete-fg" },
+  ambiguous: { label: "Several match", cls: "bg-status-atrisk-bg text-status-atrisk-fg" },
+  project_wide: { label: "Project-wide", cls: "bg-tone-neutral-bg text-tone-neutral-fg" },
 };
 
 const SPLIT_LABEL: Record<SplitRule, string> = {
@@ -175,7 +175,7 @@ export function PlanLocationMap({ projectId, lines }: { projectId: string; lines
         <p className="text-xs text-muted-foreground">
           Which WBS level each BOQ location is. Levels are read as the company standard (B01, G00, M01, L01…, R00); only <b>confirmed</b> rows are used to put quantities on floors.
         </p>
-        <span className={cn("rounded px-2 py-0.5 text-xs font-semibold", open ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700")}>
+        <span className={cn("rounded px-2 py-0.5 text-xs font-semibold", open ? "bg-status-atrisk-bg text-status-atrisk-fg" : "bg-status-ontrack-bg text-status-ontrack-fg")}>
           {open ? `${open} need a decision` : "All locations decided"}
         </span>
         {!readOnly && suggested.length > 0 && (
@@ -236,7 +236,7 @@ export function PlanLocationMap({ projectId, lines }: { projectId: string; lines
                       onChange={(e) => { if (e.target.value) void persist([decision(r, { wbs_node_id: e.target.value, split_rule: "none" })]); }}
                       className={cn(
                         "w-full rounded-md border bg-background px-2 py-1 text-xs outline-none focus:border-primary disabled:opacity-60",
-                        r.status === "suggested" ? "border-sky-300" : "border-border",
+                        r.status === "suggested" ? "border-status-complete-line" : "border-border",
                       )}
                     >
                       <option value="">Choose a level…</option>
@@ -265,14 +265,14 @@ export function PlanLocationMap({ projectId, lines }: { projectId: string; lines
                 <td className="px-3 py-1.5">
                   <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-semibold", STATUS[r.status].cls)}>{STATUS[r.status].label}</span>
                   {r.status === "confirmed" && r.wbs_node_id && levelById.get(r.wbs_node_id) && r.canonical && wbsLevelCanonical(levelById.get(r.wbs_node_id)!)?.code !== r.canonical && (
-                    <div className="mt-0.5 text-[10px] text-amber-600">Reads {r.canonical} but mapped to another level</div>
+                    <div className="mt-0.5 text-[10px] text-status-atrisk-fg">Reads {r.canonical} but mapped to another level</div>
                   )}
                 </td>
                 <td className="whitespace-nowrap px-3 py-1.5 text-right">
                   {!readOnly && (
                     <>
                       {r.status === "suggested" && (
-                        <button type="button" disabled={busy} title="Confirm" className="mr-2 text-sky-700 hover:text-sky-900" onClick={() => void persist([decision(r, {})])}>
+                        <button type="button" disabled={busy} title="Confirm" className="mr-2 text-tone-info-fg hover:text-tone-info-fg" onClick={() => void persist([decision(r, {})])}>
                           <CheckCheck className="h-3.5 w-3.5" />
                         </button>
                       )}

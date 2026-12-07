@@ -14,9 +14,9 @@ import { nextStep, type ReadinessStep, type StepStatus } from "@/lib/planning/re
 import { loadProgrammeReadiness } from "@/lib/planning/readiness/readiness-service";
 
 const STATUS: Record<StepStatus, { icon: typeof Circle; cls: string; label: string }> = {
-  done: { icon: CheckCircle2, cls: "text-emerald-600", label: "Done" },
-  attention: { icon: AlertTriangle, cls: "text-amber-600", label: "Needs attention" },
-  waiting: { icon: Clock, cls: "text-sky-600", label: "Waiting for approval" },
+  done: { icon: CheckCircle2, cls: "text-status-complete-fg", label: "Done" },
+  attention: { icon: AlertTriangle, cls: "text-status-atrisk-fg", label: "Needs attention" },
+  waiting: { icon: Clock, cls: "text-status-live-fg", label: "Waiting for approval" },
   todo: { icon: Circle, cls: "text-muted-foreground", label: "To do" },
 };
 
@@ -45,7 +45,7 @@ export function PlanProgrammeReadiness() {
   const next = nextStep(steps);
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4 shadow-sm">
+    <section className="rounded-xl border border-border bg-card p-4 shadow-ds-1">
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold">Programme readiness</h2>
@@ -59,7 +59,7 @@ export function PlanProgrammeReadiness() {
         </button>
       </div>
       <div className="mb-3 flex h-1.5 overflow-hidden rounded-full bg-muted">
-        <div className="h-full bg-emerald-500" style={{ width: `${(done / steps.length) * 100}%` }} />
+        <div className="h-full bg-status-ontrack-dot" style={{ width: `${(done / steps.length) * 100}%` }} />
       </div>
       <ol className="divide-y divide-border">
         {steps.map((s) => {

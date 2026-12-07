@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { EditableList } from "@/components/qs/dwl-cost-item-general-edit-dialog";
 import {
   DWL_DISCIPLINES,
@@ -109,10 +110,10 @@ interface Template {
 
 const TEMPLATES: Template[] = [
   {
-    label: "Acoustic Ceiling",
+    label: "Acoustic ceiling",
     categoryCode: "CAT-CEIL",
     values: {
-      name: "Acoustic Mineral Fiber Ceiling Tile 600x600",
+      name: "Acoustic mineral fiber ceiling tile 600x600",
       short_description: "Suspended acoustic ceiling with exposed T-grid.",
       discipline: "Architectural", unit: "m2",
       thickness: "15mm tile + 38mm suspension grid",
@@ -120,10 +121,10 @@ const TEMPLATES: Template[] = [
     },
   },
   {
-    label: "Drywall Partition",
+    label: "Drywall partition",
     categoryCode: null,
     values: {
-      name: "Gypsum Board Partition Wall 100mm Stud",
+      name: "Gypsum board partition wall 100mm stud",
       short_description: "Single-layer gypsum board partition on galvanized steel studs.",
       discipline: "Architectural", unit: "m2",
       thickness: "12.5mm board + 75mm stud + 12.5mm board",
@@ -131,10 +132,10 @@ const TEMPLATES: Template[] = [
     },
   },
   {
-    label: "Structural Concrete",
+    label: "Structural concrete",
     categoryCode: null,
     values: {
-      name: "Reinforced Concrete Column Grade C30/37",
+      name: "Reinforced concrete column grade C30/37",
       short_description: "Cast in-situ reinforced concrete, formwork and curing included.",
       discipline: "Structural", unit: "m3",
       material_core: "Grade C30/37",
@@ -142,10 +143,10 @@ const TEMPLATES: Template[] = [
     },
   },
   {
-    label: "Ceramic Tiles",
+    label: "Ceramic tiles",
     categoryCode: "CAT-TILE",
     values: {
-      name: "Ceramic Floor Tile 600x600 Adhesive Fixed",
+      name: "Ceramic floor tile 600x600 adhesive fixed",
       short_description: "Ceramic tile flooring, thin-bed adhesive fixed with grout joints.",
       discipline: "Architectural", unit: "m2",
       moisture_resistance: "Water absorption < 3%",
@@ -362,34 +363,34 @@ export function DwlCostItemCreateDialog({
   }
 
   const TABS: { key: typeof tab; label: string }[] = [
-    { key: "general", label: "1. General & Classification" },
-    { key: "commercial", label: "2. Commercial & Rates" },
-    { key: "specs", label: "3. Technical Specs" },
-    { key: "knowledge", label: "4. Knowledge & Rules" },
+    { key: "general", label: "1. general & classification" },
+    { key: "commercial", label: "2. commercial & rates" },
+    { key: "specs", label: "3. technical specs" },
+    { key: "knowledge", label: "4. knowledge & rules" },
   ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto p-0 sm:max-w-4xl">
-        <div className="rounded-t-lg bg-slate-900 p-4 text-white">
+        <div className="rounded-t-lg bg-surface-inverse p-4 text-white">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600/20">
-                <Blocks className="h-4.5 w-4.5 text-emerald-400" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-dot/20">
+                <Blocks className="h-4.5 w-4.5 text-status-ontrack-dot" />
               </div>
               <DialogTitle className="flex items-center gap-2 text-white">
-                Create New Cost Item
-                <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-white">Rate Master</span>
+                Create new cost item
+                <Badge variant="success">Rate master</Badge>
               </DialogTitle>
             </div>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-text-faint">
               Define work breakdown item with technical specifications, markups, and transparent rate build-up.
             </DialogDescription>
           </DialogHeader>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
-          <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-700"><Sparkles className="h-3 w-3" /> Fast Setup Templates:</span>
+          <span className="flex items-center gap-1 text-[11px] font-medium text-status-ontrack-fg"><Sparkles className="h-3 w-3" /> Fast setup templates:</span>
           {TEMPLATES.map((t) => (
             <button
               key={t.label}
@@ -410,7 +411,7 @@ export function DwlCostItemCreateDialog({
               onClick={() => setTab(t.key)}
               className={cn(
                 "border-b-2 px-2.5 py-1.5 text-xs font-medium",
-                tab === t.key ? "border-emerald-600 text-emerald-700" : "border-transparent text-muted-foreground hover:text-foreground"
+                tab === t.key ? "border-status-ontrack-dot text-status-ontrack-fg" : "border-transparent text-muted-foreground hover:text-foreground"
               )}
             >
               {t.label}
@@ -424,8 +425,8 @@ export function DwlCostItemCreateDialog({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="code">Item Code *</Label>
-                    <button type="button" onClick={() => void suggestCode()} disabled={suggesting} className="flex items-center gap-1 text-[11px] text-emerald-700 hover:underline disabled:opacity-50">
+                    <Label htmlFor="code">Item code *</Label>
+                    <button type="button" onClick={() => void suggestCode()} disabled={suggesting} className="flex items-center gap-1 text-[11px] text-status-ontrack-fg hover:underline disabled:opacity-50">
                       <Sparkles className="h-3 w-3" /> {suggesting ? "Generating…" : "Auto-generate"}
                     </button>
                   </div>
@@ -444,13 +445,13 @@ export function DwlCostItemCreateDialog({
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="name">Cost Item Name *</Label>
+                <Label htmlFor="name">Cost item name *</Label>
                 <Input id="name" placeholder="e.g., Suspended Mineral Fiber Ceiling Tile 600x600 with Exposed T-Grid" {...register("name")} />
                 {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="short_description">Short Specification Description</Label>
+                <Label htmlFor="short_description">Short specification description</Label>
                 <Input id="short_description" placeholder="Concise 1-line item specification for Bill of Quantities (BOQ)" {...register("short_description")} />
               </div>
 
@@ -467,7 +468,7 @@ export function DwlCostItemCreateDialog({
                     }}
                     className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
                   >
-                    <option value="">— Select —</option>
+                    <option value="">— select —</option>
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>{c.code ? `${c.code} · ` : ""}{c.name}</option>
                     ))}
@@ -477,12 +478,12 @@ export function DwlCostItemCreateDialog({
                 <div className="space-y-1">
                   <Label htmlFor="discipline">Discipline</Label>
                   <select id="discipline" {...register("discipline")} className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm">
-                    <option value="">— None —</option>
+                    <option value="">— none —</option>
                     {DWL_DISCIPLINES.map((d) => <option key={d} value={d}>{d}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="unit">Unit of Measure *</Label>
+                  <Label htmlFor="unit">Unit of measure *</Label>
                   <select id="unit" {...register("unit")} className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm">
                     {DWL_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
                   </select>
@@ -491,11 +492,11 @@ export function DwlCostItemCreateDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="flex items-center gap-1.5"><Blocks className="h-3.5 w-3.5 text-emerald-600" /> Link to Construction Assembly (Optional)</Label>
+                <Label className="flex items-center gap-1.5"><Blocks className="h-3.5 w-3.5 text-status-ontrack-fg" /> Link to Construction Assembly (Optional)</Label>
                 {selectedWorkItem ? (
                   <div className="flex items-center justify-between rounded-lg border border-input px-2.5 py-1.5 text-sm">
                     <span><span className="font-mono text-xs font-medium">{selectedWorkItem.code}</span> {selectedWorkItem.description}</span>
-                    <button type="button" className="text-xs text-blue-600 hover:underline" onClick={() => setSelectedWorkItemId("")}>Change</button>
+                    <button type="button" className="text-xs text-text-link hover:underline" onClick={() => setSelectedWorkItemId("")}>Change</button>
                   </div>
                 ) : (
                   <div className="space-y-1.5">
@@ -533,21 +534,21 @@ export function DwlCostItemCreateDialog({
 
           {tab === "commercial" && (
             <div className="flex flex-col gap-4">
-              <div className="rounded-xl border border-emerald-900/40 bg-slate-900 p-4 text-white">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-400">Unit Rate Calculation Preview</p>
+              <div className="rounded-xl border border-status-ontrack-fg/40 bg-surface-inverse p-4 text-white">
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-status-ontrack-dot">Unit rate calculation preview</p>
                 <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <p className="text-2xl font-bold">{formatMoney(previewWithMarkup)} <span className="text-sm font-normal text-slate-400">/{watch("unit")}</span></p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-2xl font-bold">{formatMoney(previewWithMarkup)} <span className="text-sm font-normal text-text-faint">/{watch("unit")}</span></p>
+                    <p className="text-[11px] text-text-faint">
                       Direct Cost: {formatMoney(previewDirect)} + Total Markups: +{(markupPct * 100).toFixed(1)}% ({formatMoney(previewWithMarkup - previewDirect)})
                     </p>
                     {!isStandalone && (
-                      <p className="mt-1 text-[10px] text-amber-300">Linked to a work item — the real Direct Cost is calculated from its BOQ after saving, not the figure above.</p>
+                      <p className="mt-1 text-[10px] text-status-atrisk-line">Linked to a work item — the real Direct Cost is calculated from its BOQ after saving, not the figure above.</p>
                     )}
                   </div>
-                  <div className="rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2 text-right">
-                    <p className="text-[9px] uppercase text-slate-400">Tender Rate + Tax ({(vatPct * 100).toFixed(0)}%)</p>
-                    <p className="text-lg font-semibold text-emerald-400">{formatMoney(previewTender)} <span className="text-xs font-normal text-slate-400">/{watch("unit")}</span></p>
+                  <div className="rounded-lg border border-graphite-70 bg-surface-inverse-2/60 px-3 py-2 text-right">
+                    <p className="text-[9px] uppercase text-text-faint">Tender Rate + Tax ({(vatPct * 100).toFixed(0)}%)</p>
+                    <p className="text-lg font-semibold text-status-ontrack-dot">{formatMoney(previewTender)} <span className="text-xs font-normal text-text-faint">/{watch("unit")}</span></p>
                   </div>
                 </div>
               </div>
@@ -618,10 +619,10 @@ export function DwlCostItemCreateDialog({
 
           {tab === "knowledge" && (
             <div className="flex flex-col gap-4">
-              <EditableList label="Key Estimating Assumptions" hint="Standard working conditions this rate assumes." rows={assumptions} onChange={setAssumptions} emphasize />
+              <EditableList label="Key estimating assumptions" hint="Standard working conditions this rate assumes." rows={assumptions} onChange={setAssumptions} emphasize />
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <EditableList label="Inclusions in Unit Rate" rows={inclusions} onChange={setInclusions} />
-                <EditableList label="Exclusions from Unit Rate" rows={exclusions} onChange={setExclusions} />
+                <EditableList label="Inclusions in unit rate" rows={inclusions} onChange={setInclusions} />
+                <EditableList label="Exclusions from unit rate" rows={exclusions} onChange={setExclusions} />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="estimator_guidance">Estimator Guidance &amp; Historical Lessons</Label>
@@ -635,7 +636,7 @@ export function DwlCostItemCreateDialog({
             <p className="text-[11px] text-muted-foreground">Fill in required fields (*) to register cost item</p>
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button type="submit" className="bg-emerald-600 text-white hover:bg-emerald-700" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Save &amp; Register Cost Item
               </Button>

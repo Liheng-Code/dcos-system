@@ -7,9 +7,9 @@ export function BimStatusBar() {
   const { fps } = useBimFps();
 
   return (
-    <div className="flex items-center justify-between px-4 py-1.5 text-xs text-gray-400">
+    <div className="flex items-center justify-between px-4 py-1.5 text-xs text-text-faint">
       <div className="flex items-center gap-4">
-        <span className="font-medium text-gray-300">{modelName || "No model loaded"}</span>
+        <span className="font-medium text-text-faint">{modelName || "No model loaded"}</span>
         {revision && <span>Revision {revision}</span>}
         <span>{elementCount.toLocaleString()} elements</span>
       </div>

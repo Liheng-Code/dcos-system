@@ -107,7 +107,7 @@ export function DwlModelFormDialog({ open, onOpenChange, tenantId, onCreated }: 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add Quantity Model</DialogTitle>
+          <DialogTitle>Add quantity model</DialogTitle>
           <DialogDescription>
             A parametric model (Level 4) — a set of per-assembly quantity ratios calibrated against
             real projects. Stores no price itself; add factor lines afterward to drive estimates.
@@ -122,7 +122,7 @@ export function DwlModelFormDialog({ open, onOpenChange, tenantId, onCreated }: 
               {errors.code && <p className="text-xs text-destructive">{errors.code.message}</p>}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="building_type">Building Type *</Label>
+              <Label htmlFor="building_type">Building type *</Label>
               <Input id="building_type" placeholder="school / office / apartment…" {...register("building_type")} />
               {errors.building_type && (
                 <p className="text-xs text-destructive">{errors.building_type.message}</p>
@@ -141,7 +141,7 @@ export function DwlModelFormDialog({ open, onOpenChange, tenantId, onCreated }: 
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="basis_note">Basis Note *</Label>
+            <Label htmlFor="basis_note">Basis note *</Label>
             <Input
               id="basis_note"
               placeholder="Calibrated against Project X, Project Y as-built quantities"

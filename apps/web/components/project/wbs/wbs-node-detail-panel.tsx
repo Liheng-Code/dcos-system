@@ -65,9 +65,9 @@ export function WbsNodeDetailPanel({ node, nodeRecord, tasks, auditLogs, project
   if (!node) {
     return (
       <aside className="space-y-3">
-        <Card className="rounded-xl border-slate-200 shadow-sm">
+        <Card className="rounded-xl border-line-hairline shadow-ds-1">
           <CardContent className="p-4">
-            <div className="flex flex-col items-center justify-center py-8 text-slate-400">
+            <div className="flex flex-col items-center justify-center py-8 text-text-faint">
               <Eye className="h-8 w-8 mb-2" />
               <p className="text-xs">Select a node to view details</p>
             </div>
@@ -92,10 +92,10 @@ export function WbsNodeDetailPanel({ node, nodeRecord, tasks, auditLogs, project
   return (
     <aside className="space-y-3 overflow-y-auto">
       {/* Node Detail */}
-      <Card className="rounded-xl border-slate-200 shadow-sm">
+      <Card className="rounded-xl border-line-hairline shadow-ds-1">
         <CardContent className="p-3">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-xs font-semibold">Node Detail</h2>
+            <h2 className="text-xs font-semibold">Node detail</h2>
             <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
@@ -113,21 +113,21 @@ export function WbsNodeDetailPanel({ node, nodeRecord, tasks, auditLogs, project
             </div>
           </div>
           <div className="space-y-2 text-[10px]">
-            <div className="rounded-lg bg-slate-50 p-2">
-              <span className="text-slate-500">Code</span>
+            <div className="rounded-lg bg-surface-page p-2">
+              <span className="text-text-muted">Code</span>
               <div className="font-semibold text-xs">{node.wbs_code}</div>
             </div>
-            <div className="rounded-lg bg-slate-50 p-2">
-              <span className="text-slate-500">Path</span>
+            <div className="rounded-lg bg-surface-page p-2">
+              <span className="text-text-muted">Path</span>
               <div className="font-semibold text-[10px] font-mono">{nodeRecord?.full_path ?? "—"}</div>
             </div>
-            <div className="rounded-lg bg-slate-50 p-2">
-              <span className="text-slate-500">Responsible</span>
+            <div className="rounded-lg bg-surface-page p-2">
+              <span className="text-text-muted">Responsible</span>
               <div className="font-semibold text-xs">—</div>
             </div>
             {(node.budget_cost != null || node.actual_cost != null) && (
-              <div className="rounded-lg bg-slate-50 p-2">
-                <span className="text-slate-500">Cost</span>
+              <div className="rounded-lg bg-surface-page p-2">
+                <span className="text-text-muted">Cost</span>
                 <div className="flex gap-2 mt-0.5">
                   {node.budget_cost != null && <span className="text-[10px]">Budget: ${node.budget_cost.toLocaleString()}</span>}
                   {node.actual_cost != null && <span className="text-[10px]">Actual: ${node.actual_cost.toLocaleString()}</span>}
@@ -139,24 +139,24 @@ export function WbsNodeDetailPanel({ node, nodeRecord, tasks, auditLogs, project
       </Card>
 
       {/* Linked Control Items */}
-      <Card className="rounded-xl border-slate-200 shadow-sm">
+      <Card className="rounded-xl border-line-hairline shadow-ds-1">
         <CardContent className="p-3">
-          <h2 className="mb-2 text-xs font-semibold">Linked Control Items</h2>
+          <h2 className="mb-2 text-xs font-semibold">Linked control items</h2>
           <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-            <div className="rounded-lg border border-slate-200 p-2">
-              <FileText className="mb-1 h-3.5 w-3.5 text-slate-500" />
+            <div className="rounded-lg border border-line-hairline p-2">
+              <FileText className="mb-1 h-3.5 w-3.5 text-text-muted" />
               Documents<br /><b>{linkedDocs}</b>
             </div>
-            <div className="rounded-lg border border-slate-200 p-2">
-              <ClipboardCheck className="mb-1 h-3.5 w-3.5 text-slate-500" />
+            <div className="rounded-lg border border-line-hairline p-2">
+              <ClipboardCheck className="mb-1 h-3.5 w-3.5 text-text-muted" />
               QA Checks<br /><b>{qaChecks}</b>
             </div>
-            <div className="rounded-lg border border-slate-200 p-2">
-              <MessageSquare className="mb-1 h-3.5 w-3.5 text-slate-500" />
+            <div className="rounded-lg border border-line-hairline p-2">
+              <MessageSquare className="mb-1 h-3.5 w-3.5 text-text-muted" />
               RFIs<br /><b>{rfis}</b>
             </div>
-            <div className="rounded-lg border border-slate-200 p-2">
-              <ShieldCheck className="mb-1 h-3.5 w-3.5 text-slate-500" />
+            <div className="rounded-lg border border-line-hairline p-2">
+              <ShieldCheck className="mb-1 h-3.5 w-3.5 text-text-muted" />
               Approvals<br /><b>{approvals}</b>
             </div>
           </div>
@@ -164,15 +164,15 @@ export function WbsNodeDetailPanel({ node, nodeRecord, tasks, auditLogs, project
       </Card>
 
       {/* Activity Timeline */}
-      <Card className="rounded-xl border-slate-200 shadow-sm">
+      <Card className="rounded-xl border-line-hairline shadow-ds-1">
         <CardContent className="p-3">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-xs font-semibold">Activity Timeline</h2>
-            <span className="text-[10px] text-slate-400">{auditLogs.length} events</span>
+            <h2 className="text-xs font-semibold">Activity timeline</h2>
+            <span className="text-[10px] text-text-faint">{auditLogs.length} events</span>
           </div>
           <div className="space-y-2 text-[10px]">
             {auditLogs.length === 0 ? (
-              <div className="py-4 text-center text-slate-400">No activity yet</div>
+              <div className="py-4 text-center text-text-faint">No activity yet</div>
             ) : (
               auditLogs.slice(0, 10).map((log) => {
                 const Icon = auditIcon(log.action);
@@ -180,14 +180,14 @@ export function WbsNodeDetailPanel({ node, nodeRecord, tasks, auditLogs, project
                   <div key={log.id} className="flex gap-2">
                     <Icon className={cn(
                       "mt-0.5 h-3 w-3 shrink-0",
-                      log.action === "insert" ? "text-emerald-500" :
-                      log.action === "delete" ? "text-red-500" : "text-amber-500",
+                      log.action === "insert" ? "text-status-ontrack-fg" :
+                      log.action === "delete" ? "text-status-blocked-fg" : "text-status-atrisk-fg",
                     )} />
                     <div className="min-w-0">
                       <b className="capitalize">{LABELS[log.action] ?? log.action}</b>
                       {log.field_name && <span> {log.field_name}</span>}
                       <br />
-                      <span className="text-slate-400">
+                      <span className="text-text-faint">
                         {log.new_value && <span>→ {log.new_value}</span>}
                         {log.created_at && <span> · {new Date(log.created_at).toLocaleDateString()}</span>}
                       </span>

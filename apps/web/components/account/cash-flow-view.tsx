@@ -60,16 +60,16 @@ export function CashFlowView() {
       {summary.length > 0 && (
         <div className="grid grid-cols-3 gap-4">
           <Card><CardContent className="pt-4">
-            <div className="text-xs text-muted-foreground">Projected Inflow</div>
-            <div className="text-lg font-semibold text-green-600">${totalInflow.toFixed(2)}</div>
+            <div className="text-xs text-muted-foreground">Projected inflow</div>
+            <div className="text-lg font-semibold text-status-ontrack-fg">${totalInflow.toFixed(2)}</div>
           </CardContent></Card>
           <Card><CardContent className="pt-4">
-            <div className="text-xs text-muted-foreground">Projected Outflow</div>
-            <div className="text-lg font-semibold text-red-600">${totalOutflow.toFixed(2)}</div>
+            <div className="text-xs text-muted-foreground">Projected outflow</div>
+            <div className="text-lg font-semibold text-status-blocked-fg">${totalOutflow.toFixed(2)}</div>
           </CardContent></Card>
           <Card><CardContent className="pt-4">
-            <div className="text-xs text-muted-foreground">Net Position</div>
-            <div className={`text-lg font-semibold ${totalInflow - totalOutflow >= 0 ? "text-green-600" : "text-red-600"}`}>
+            <div className="text-xs text-muted-foreground">Net position</div>
+            <div className={`text-lg font-semibold ${totalInflow - totalOutflow >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
               ${(totalInflow - totalOutflow).toFixed(2)}
             </div>
           </CardContent></Card>
@@ -81,7 +81,7 @@ export function CashFlowView() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search entries..." value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <Button size="sm" onClick={() => setShowForm(true)} className="gap-2"><Plus className="h-4 w-4" /> New Entry</Button>
+        <Button size="sm" onClick={() => setShowForm(true)} className="gap-2"><Plus className="h-4 w-4" /> New entry</Button>
       </div>
 
       <div className="rounded-lg border">
@@ -142,23 +142,23 @@ function CashFlowForm({ onSaved, onCancel }: { onSaved: () => void; onCancel: ()
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="sm" onClick={onCancel}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button>
-        <h2 className="text-lg font-semibold">New Cash Flow Entry</h2>
+        <h2 className="text-lg font-semibold">New cash flow entry</h2>
       </div>
       <Card><CardContent className="pt-5">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Forecast Date</Label>
+              <Label>Forecast date</Label>
               <Input type="date" value={forecastDate} onChange={e => setForecastDate(e.target.value)} required />
             </div>
             <div className="space-y-1.5">
               <Label>Category</Label>
               <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={category} onChange={e => setCategory(e.target.value)}>
-                <option value="inflow_ar">AR Collection</option>
-                <option value="inflow_other">Other Inflow</option>
-                <option value="outflow_ap">AP Payment</option>
+                <option value="inflow_ar">AR collection</option>
+                <option value="inflow_other">Other inflow</option>
+                <option value="outflow_ap">AP payment</option>
                 <option value="outflow_payroll">Payroll</option>
-                <option value="outflow_other">Other Outflow</option>
+                <option value="outflow_other">Other outflow</option>
               </select>
             </div>
             <div className="space-y-1.5">

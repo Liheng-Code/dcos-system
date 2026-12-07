@@ -108,15 +108,15 @@ export function PlanActivityBim() {
                     <td className="px-3 py-1.5 font-semibold">{Math.round(c.usableShare * 100)}%</td>
                     <td className="px-3 py-1.5 text-xs text-muted-foreground">{c.units.join(", ") || "—"}</td>
                     <td className="px-3 py-1.5">
-                      {c.ready ? <span className="inline-flex items-center gap-1 text-emerald-500"><Check className="h-4 w-4" /> yes</span>
-                        : <span className="inline-flex items-center gap-1 text-amber-500"><AlertTriangle className="h-4 w-4" /> no (needs {Math.round(COVERAGE_MIN * 100)}%)</span>}
+                      {c.ready ? <span className="inline-flex items-center gap-1 text-status-ontrack-fg"><Check className="h-4 w-4" /> yes</span>
+                        : <span className="inline-flex items-center gap-1 text-status-atrisk-fg"><AlertTriangle className="h-4 w-4" /> no (needs {Math.round(COVERAGE_MIN * 100)}%)</span>}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {!anyReady && (
-              <p className="mt-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-500">
+              <p className="mt-2 rounded-md border border-status-atrisk-dot/40 bg-status-atrisk-dot/10 p-3 text-sm text-status-atrisk-fg">
                 The BIM extract does not carry usable quantities and storeys yet, so the BIM provider returns nothing and generation falls back to BOQ links, manual and calculated quantities.
                 The Design/BIM team delivers this (see the brief in the Phase 3 plan). You can already map the storeys below.
               </p>

@@ -131,26 +131,26 @@ export function ItemForm({ item, open, onOpenChange, onSaved }: ItemFormProps) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Unit of Measure <span className="text-destructive">*</span></Label>
+              <Label>Unit of measure <span className="text-destructive">*</span></Label>
               <Input value={form.unit_of_measure} onChange={e => update("unit_of_measure", e.target.value)} placeholder="e.g. kg, nos, m3" />
             </div>
             <div className="space-y-1.5">
-              <Label>Default Cost Code</Label>
+              <Label>Default cost code</Label>
               <Input value={form.default_cost_code} onChange={e => update("default_cost_code", e.target.value)} placeholder="Optional" />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <Label>Min Stock Level</Label>
+              <Label>Min stock level</Label>
               <Input type="number" min="0" step="any" value={form.min_stock_level} onChange={e => update("min_stock_level", e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>Max Stock Level</Label>
+              <Label>Max stock level</Label>
               <Input type="number" min="0" step="any" value={form.max_stock_level} onChange={e => update("max_stock_level", e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>Reorder Quantity</Label>
+              <Label>Reorder quantity</Label>
               <Input type="number" min="0" step="any" value={form.reorder_quantity} onChange={e => update("reorder_quantity", e.target.value)} />
             </div>
           </div>
@@ -178,7 +178,7 @@ export function ItemForm({ item, open, onOpenChange, onSaved }: ItemFormProps) {
                 checked={form.is_inspection_required}
                 onChange={e => update("is_inspection_required", e.target.checked)}
               />
-              Inspection Required
+              Inspection required
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -196,7 +196,7 @@ export function ItemForm({ item, open, onOpenChange, onSaved }: ItemFormProps) {
                 checked={form.is_batch_managed}
                 onChange={e => update("is_batch_managed", e.target.checked)}
               />
-              Batch Managed
+              Batch managed
             </label>
             {item && (
               <label className="flex items-center gap-2 text-sm">

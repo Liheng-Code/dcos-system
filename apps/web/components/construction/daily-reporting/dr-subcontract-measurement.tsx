@@ -67,7 +67,7 @@ export function DrSubcontractMeasurement({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+      <div className="rounded-md border border-status-complete-line bg-surface-info-soft p-3 text-sm text-tone-info-fg">
         <p className="font-medium">For reference when certifying. Not a measurement for payment.</p>
         <p className="mt-0.5 text-xs">
           Quantities come from approved daily reports. &quot;Reported&quot; is what the site team stated; &quot;verified&quot; is what the approver
@@ -120,7 +120,7 @@ export function DrSubcontractMeasurement({
       </div>
 
       {!valid ? (
-        <p className="text-sm text-red-700">The start date must not be after the end date.</p>
+        <p className="text-sm text-status-blocked-fg">The start date must not be after the end date.</p>
       ) : !data ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -137,7 +137,7 @@ export function DrSubcontractMeasurement({
             {data.coverage.no_work > 0 ? `, ${data.coverage.no_work} of them "no work"` : ""}
           </p>
           {data.coverage.pending > 0 ? (
-            <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
               {data.coverage.pending} report{data.coverage.pending === 1 ? " is" : "s are"} not approved yet and {data.coverage.pending === 1 ? "is" : "are"} not
               included. The figures below are incomplete until the Project Manager decides on {data.coverage.pending === 1 ? "it" : "them"}.
             </p>

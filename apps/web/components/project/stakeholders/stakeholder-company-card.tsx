@@ -112,7 +112,7 @@ export function StakeholderCompanyCard({
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-ds-1">
       <div className={cn("h-1 shrink-0", TYPE_ACCENTS[stakeholder.stakeholder_type] ?? "bg-primary")} />
 
       <div className="flex flex-1 flex-col gap-3 p-4">
@@ -138,8 +138,8 @@ export function StakeholderCompanyCard({
           <span className={cn(
             "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold",
             isExternal
-              ? "border-amber-200 bg-amber-500/10 text-amber-600"
-              : "border-indigo-200 bg-indigo-500/10 text-indigo-600",
+              ? "border-status-atrisk-line bg-status-atrisk-dot/10 text-status-atrisk-fg"
+              : "border-status-complete-line bg-blueprint-50/10 text-text-link",
           )}>
             {isExternal ? "External" : "Internal"}
           </span>
@@ -159,8 +159,8 @@ export function StakeholderCompanyCard({
 
         {/* Company metrics */}
         <div className="rounded-lg border border-border/70 bg-muted/30 p-3">
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Company Metrics
+          <p className="mb-2 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+            Company metrics
           </p>
           <div className="grid grid-cols-3 gap-2 text-center">
             <Metric value={staff.length} label="Roster" caption="Personnel" />
@@ -173,8 +173,8 @@ export function StakeholderCompanyCard({
         {/* Assignment trend */}
         <div className="rounded-lg border border-border/70 p-3">
           <div className="mb-1 flex items-center justify-between">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Assignment Trend
+            <p className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+              Assignment trend
             </p>
             <span className="text-[10px] font-medium uppercase text-muted-foreground">
               {trend.labels[0]} – {trend.labels[trend.labels.length - 1]}
@@ -192,7 +192,7 @@ export function StakeholderCompanyCard({
         <div className="flex flex-col gap-2">
           <Button
             size="sm"
-            className="w-full bg-orange-500 text-white hover:enabled:bg-orange-600 active:enabled:bg-orange-700 disabled:bg-orange-500 disabled:text-white disabled:opacity-100"
+            className="w-full hover:enabled: active:enabled: disabled:opacity-100"
             disabled={!hasProject || isConnected || busy}
             onClick={onConnect}
             title={!hasProject ? "Select a project to assign" : undefined}
@@ -202,23 +202,23 @@ export function StakeholderCompanyCard({
           </Button>
           <Button
             size="sm"
-            className="w-full bg-orange-500 text-white hover:bg-orange-600 active:bg-orange-700 disabled:bg-orange-500/40 disabled:text-white/60"
+            className="w-full"
             disabled={!hasProject || busy}
             onClick={onBulkAssign}
             title={!hasProject ? "Select a project to assign" : undefined}
           >
             <Users2 className="h-3.5 w-3.5" />
-            Member Assign
+            Member assign
           </Button>
         </div>
 
         {/* Project assignment toggle */}
         <div className="rounded-lg bg-muted/30 p-2.5">
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-medium">Project Assignment</span>
+            <span className="text-xs font-medium">Project assignment</span>
             <span className={cn(
               "text-xs font-semibold",
-              isConnected ? "text-emerald-600" : "text-muted-foreground",
+              isConnected ? "text-status-ontrack-fg" : "text-muted-foreground",
             )}>
               {isConnected ? "Active" : "Inactive"}
             </span>
@@ -275,7 +275,7 @@ export function StakeholderCompanyCard({
                         )}
                       </div>
                       {member.is_primary_contact && (
-                        <Crown className="h-3 w-3 shrink-0 text-amber-500" aria-label="Primary contact" />
+                        <Crown className="h-3 w-3 shrink-0 text-status-atrisk-fg" aria-label="Primary contact" />
                       )}
                     </div>
                   ))}
@@ -285,7 +285,7 @@ export function StakeholderCompanyCard({
               {showAddMember ? (
                 <div className="space-y-2 rounded-md border border-border bg-muted/40 p-2.5">
                   <div>
-                    <label className="text-[10px] font-medium text-muted-foreground">Full Name *</label>
+                    <label className="text-[10px] font-medium text-muted-foreground">Full name *</label>
                     <input
                       value={memberForm.full_name}
                       onChange={(e) => setMemberForm((f) => ({ ...f, full_name: e.target.value }))}
@@ -294,7 +294,7 @@ export function StakeholderCompanyCard({
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-medium text-muted-foreground">Job Title</label>
+                    <label className="text-[10px] font-medium text-muted-foreground">Job title</label>
                     <input
                       value={memberForm.job_title}
                       onChange={(e) => setMemberForm((f) => ({ ...f, job_title: e.target.value }))}
@@ -356,10 +356,10 @@ export function StakeholderCompanyCard({
                 <button
                   type="button"
                   onClick={openAddMember}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-orange-600 active:bg-orange-700"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-status-atrisk-dot px-3 py-2 text-xs font-semibold text-white shadow-ds-1 transition-colors hover:bg-status-atrisk-dot active:bg-status-atrisk-dot"
                 >
                   <UserPlus className="h-4 w-4" />
-                  Add Member
+                  Add member
                 </button>
               )}
             </div>
@@ -404,7 +404,7 @@ export function StakeholderCompanyCard({
 function Metric({ value, label, caption }: { value: number; label: string; caption: string }) {
   return (
     <div>
-      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{caption}</p>
+      <p className="text-[10px] font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">{caption}</p>
       <p className="text-lg font-bold tabular-nums leading-tight">{value}</p>
       <p className="text-[10px] text-muted-foreground">{label}</p>
     </div>

@@ -240,7 +240,7 @@ export function ApplyWbsTemplateDialog({ projectId, open, onOpenChange, onApplie
                 <Button size="sm" variant="outline" onClick={() => { addBuilding(); setShowBuildings(true); }}><Plus className="mr-1 h-3.5 w-3.5" /> Add building</Button>
               </div>
               {!showBuildings && buildingsWithoutLevels.length > 0 && (
-                <p className="text-xs text-amber-700 dark:text-amber-300">
+                <p className="text-xs text-status-atrisk-fg">
                   {buildingsWithoutLevels.join(", ")}: no levels selected.
                 </p>
               )}
@@ -302,7 +302,7 @@ export function ApplyWbsTemplateDialog({ projectId, open, onOpenChange, onApplie
               <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs">
                 Adds <strong>{newNodes}</strong> nodes · <strong>{preview.expanded.payload.tasks.length}</strong> activities
                 {selected && selected.droppedLinks > 0 && (
-                  <span className="text-amber-700 dark:text-amber-300"> · {selected.droppedLinks} link{selected.droppedLinks === 1 ? "" : "s"} left out</span>
+                  <span className="text-status-atrisk-fg"> · {selected.droppedLinks} link{selected.droppedLinks === 1 ? "" : "s"} left out</span>
                 )}
               </p>
             )}

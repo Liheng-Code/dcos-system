@@ -159,7 +159,7 @@ export default function BudgetCodesPage() {
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1"><label className="text-xs font-medium">Code *</label><input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" placeholder="e.g. B.05" /></div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Group Letter *</label>
+                <label className="text-xs font-medium">Group letter *</label>
                 <select value={form.code_letter} onChange={(e) => setForm({ ...form, code_letter: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
                   {tree.map((g) => <option key={g.group.code_letter} value={g.group.code_letter}>{g.group.code_letter} — {g.group.name}</option>)}
                 </select>
@@ -213,7 +213,7 @@ export default function BudgetCodesPage() {
                               </td>
                               <td className="px-4 py-1.5 w-20">
                                 <div className="flex items-center gap-1">
-                                  <button onClick={handleUpdate} className="text-muted-foreground hover:text-green-600" disabled={savingEdit || !editForm.description.trim()}>
+                                  <button onClick={handleUpdate} className="text-muted-foreground hover:text-status-ontrack-fg" disabled={savingEdit || !editForm.description.trim()}>
                                     {savingEdit ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                                   </button>
                                   <button onClick={cancelEdit} className="text-muted-foreground hover:text-foreground">
@@ -232,12 +232,12 @@ export default function BudgetCodesPage() {
                               <td className="px-4 py-1.5 w-20">
                                 <div className="flex items-center gap-1">
                                   {can("qs_libraries", "edit") && (
-                                    <button onClick={() => startEdit(c.id, c.code, c.code_letter, c.description)} className="text-muted-foreground hover:text-blue-600">
+                                    <button onClick={() => startEdit(c.id, c.code, c.code_letter, c.description)} className="text-muted-foreground hover:text-text-link">
                                       <Pencil className="h-3.5 w-3.5" />
                                     </button>
                                   )}
                                   {can("qs_libraries", "delete") && (
-                                    <button onClick={() => handleDelete(c.id)} className="text-muted-foreground hover:text-red-600" disabled={deletingId === c.id}>
+                                    <button onClick={() => handleDelete(c.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === c.id}>
                                       {deletingId === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                                     </button>
                                   )}
@@ -260,7 +260,7 @@ export default function BudgetCodesPage() {
                                   </td>
                                   <td className="px-4 py-1.5 w-20">
                                     <div className="flex items-center gap-1">
-                                      <button onClick={handleUpdate} className="text-muted-foreground hover:text-green-600" disabled={savingEdit || !editForm.description.trim()}>
+                                      <button onClick={handleUpdate} className="text-muted-foreground hover:text-status-ontrack-fg" disabled={savingEdit || !editForm.description.trim()}>
                                         {savingEdit ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                                       </button>
                                       <button onClick={cancelEdit} className="text-muted-foreground hover:text-foreground">
@@ -279,12 +279,12 @@ export default function BudgetCodesPage() {
                                   <td className="px-4 py-1.5 w-20">
                                     <div className="flex items-center gap-1">
                                       {can("qs_libraries", "edit") && (
-                                        <button onClick={() => startEdit(child.id, child.code, child.code_letter, child.description)} className="text-muted-foreground hover:text-blue-600">
+                                        <button onClick={() => startEdit(child.id, child.code, child.code_letter, child.description)} className="text-muted-foreground hover:text-text-link">
                                           <Pencil className="h-3.5 w-3.5" />
                                         </button>
                                       )}
                                       {can("qs_libraries", "delete") && (
-                                        <button onClick={() => handleDelete(child.id)} className="text-muted-foreground hover:text-red-600" disabled={deletingId === child.id}>
+                                        <button onClick={() => handleDelete(child.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === child.id}>
                                           {deletingId === child.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                                         </button>
                                       )}

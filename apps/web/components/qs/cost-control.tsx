@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  Activity, BadgeCheck, BarChart3, CircleDollarSign,
   Loader2, RefreshCw, TrendingUp,
 } from "lucide-react";
 import { ProjectScurveCard } from "@/components/project/scurve/project-scurve-card";
@@ -14,11 +13,13 @@ import { BudgetView } from "@/components/qs/budget-view";
 import { BudgetRevisions } from "@/components/qs/budget-revisions";
 import { CostEntry } from "@/components/qs/cost-entry";
 import { CostPerM2Dashboard } from "@/components/qs/cost-per-m2-dashboard";
+import { CostSummaryCards, MetricTile, dsNumber, dsSigned } from "@/components/qs/cost-summary-cards";
 import {
-  getBudgetSummary, getProgressClaims, getVariationOrders,
+  getBudgetSummary, getProgressClaims, getVariationOrders, summariseCommercialTotals,
   type BudgetSummary, type QsProgressClaim, type QsVariationOrder,
 } from "@/lib/qs/qs-service";
 import { cn } from "@/lib/utils";
+import { StatusPill, type DsStatus } from "@/components/ui/status-pill";
 
 const SUB_TABS = [
   { id: "overview", label: "Cost Dashboard" },
@@ -39,30 +40,52 @@ const shortDate = (value: string | null) => value
   ? new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
   : "Not set";
 
-function statusClass(status: string) {
-  if (["approved", "certified", "paid", "implemented"].includes(status)) return "bg-emerald-50 text-emerald-700";
-  if (["submitted", "client_reviewed"].includes(status)) return "bg-amber-50 text-amber-700";
-  return "bg-muted text-muted-foreground";
+// VO / claim workflow states onto the system's six fixed states; the word shown is the record's own.
+function statusOf(status: string): DsStatus {
+  if (["certified", "paid", "implemented"].includes(status)) return "complete";
+  if (status === "approved") return "ontrack";
+  if (["submitted", "client_reviewed"].includes(status)) return "atrisk";
+  if (status === "rejected") return "blocked";
+  return "draft";
 }
+const statusLabel = (status: string) => {
+  const s = status.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
 
+/** Kept for existing callers (Cost / m²); renders the DCOS Design System MetricTile. */
 export function MetricCard({ label, value, detail, icon: Icon, tone = "slate" }: {
   label: string; value: string; detail: string; icon: typeof TrendingUp; tone?: "slate" | "blue" | "emerald";
 }) {
-  const gradient = { slate: "from-slate-500 to-slate-700", blue: "from-blue-500 to-indigo-600", emerald: "from-emerald-500 to-teal-600" }[tone];
   return (
-    <section className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-      <div className={cn("absolute inset-x-0 top-0 h-1 bg-gradient-to-r", gradient)} />
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <span className={cn("flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br text-white", gradient)}><Icon className="h-3.5 w-3.5" /></span>
-        </div>
-        <p className="mt-3 text-2xl font-semibold tracking-tight text-foreground">{value}</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">{detail}</p>
+    <MetricTile
+      label={label}
+      value={value}
+      caption={detail}
+      icon={<Icon aria-hidden />}
+      marker={tone === "emerald" ? "ontrack" : tone === "blue" ? "complete" : undefined}
+    />
+  );
+}
+
+/** Section card: hairline, 4px radius, optional 3px status marker, Archivo title, mono-eyebrow aside. */
+function Panel({ title, aside, marker, children }: { title: string; aside?: React.ReactNode; marker?: "atrisk" | "complete"; children: React.ReactNode }) {
+  return (
+    <section className={cn(
+      "rounded-lg border border-border bg-card p-4 shadow-ds-1",
+      marker === "atrisk" && "border-t-[3px] border-t-status-atrisk-dot",
+      marker === "complete" && "border-t-[3px] border-t-status-complete-dot",
+    )}>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h3 className="font-display text-base font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
+        {aside && <span className="text-xs text-muted-foreground">{aside}</span>}
       </div>
+      {children}
     </section>
   );
 }
+
+const mono = "font-mono tabular-nums";
 
 export function CostDashboard({ projectId, projectName }: Props) {
   const [summary, setSummary] = useState<BudgetSummary | null>(null);
@@ -88,8 +111,7 @@ export function CostDashboard({ projectId, projectName }: Props) {
     name: section.title, budget: section.budget, committed: section.committed,
     percentage: section.budget > 0 ? Math.round((section.committed / section.budget) * 100) : 0,
   })), [summary]);
-  const approvedVariations = variations.filter((item) => ["approved", "implemented"].includes(item.status));
-  const certifiedClaims = claims.filter((item) => ["certified", "paid"].includes(item.status));
+  const totals = useMemo(() => summariseCommercialTotals(variations, claims), [variations, claims]);
   const contractSum = claims[0] ? Number(claims[0].original_contract_sum) : summary?.totalBudget ?? 0;
   const projectedMargin = contractSum - (summary?.totalForecast ?? 0);
 
@@ -98,59 +120,67 @@ export function CostDashboard({ projectId, projectName }: Props) {
 
   return (
     <div className="space-y-4">
-      <section className="overflow-hidden rounded-xl bg-slate-950 px-5 py-4 text-white shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/15 pb-4">
-          <div>
-            <div className="mb-1 flex items-center gap-2"><span className="rounded bg-blue-400/20 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-blue-200">LIVE</span><span className="text-[11px] font-medium text-slate-300">PROJECT COST CONTROL</span></div>
-            <h2 className="text-base font-semibold">{projectName || "Selected Project"}</h2>
-            <p className="mt-1 text-xs text-slate-400">A real-time view of project cost, certification, and budget exposure</p>
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-3">
+        <div>
+          <div className="mb-1 flex items-center gap-2">
+            <StatusPill status="live" size="sm" />
+            <span className="ds-eyebrow">Project cost control</span>
           </div>
-          <Button variant="outline" size="sm" onClick={load} className="border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white"><RefreshCw className="mr-1.5 h-3.5 w-3.5" />Refresh</Button>
+          <h2 className="font-display text-[19px] font-semibold leading-[1.24] tracking-[-0.02em] text-foreground">{projectName || "Selected project"}</h2>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">Cost, certification and budget exposure from the project record</p>
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div><p className="text-[10px] font-medium uppercase tracking-wider text-sky-300/75">Budget baseline</p><p className="mt-1 text-sm font-semibold">{money(summary.totalBudget)}</p></div>
-          <div><p className="text-[10px] font-medium uppercase tracking-wider text-sky-300/75">Committed cost</p><p className="mt-1 text-sm font-semibold">{money(summary.totalCommitted)}</p></div>
-          <div><p className="text-[10px] font-medium uppercase tracking-wider text-sky-300/75">Actual cost</p><p className="mt-1 text-sm font-semibold">{money(summary.totalActual)}</p></div>
-          <div><p className="text-[10px] font-medium uppercase tracking-wider text-sky-300/75">Contract sum</p><p className="mt-1 text-sm font-semibold text-emerald-400">{money(contractSum)}</p></div>
-        </div>
-      </section>
+        <Button variant="outline" size="sm" onClick={load}><RefreshCw className="h-3.5 w-3.5" />Refresh</Button>
+      </header>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard label="Forecast at Completion" value={money(summary.totalForecast)} detail={`Budget baseline: ${money(summary.totalBudget)}`} icon={TrendingUp} tone="blue" />
-        <MetricCard label="Committed Cost (POs)" value={money(summary.totalCommitted)} detail={`${summary.committedPct.toFixed(1)}% of budget`} icon={CircleDollarSign} tone="blue" />
-        <MetricCard label="Certified Claims Sum" value={money(certifiedClaims.reduce((sum, item) => sum + Number(item.certified_amount ?? item.current_payment_due), 0))} detail={`${certifiedClaims.length} certified claim${certifiedClaims.length === 1 ? "" : "s"}`} icon={BadgeCheck} tone="emerald" />
-        <MetricCard label="Projected Profit Margin" value={`${contractSum > 0 ? ((projectedMargin / contractSum) * 100).toFixed(1) : "0.0"}%`} detail={`Expected margin: ${money(projectedMargin)}`} icon={Activity} tone="emerald" />
+      <CostSummaryCards summary={summary} />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <MetricTile
+          label="Contract sum"
+          value={dsNumber(contractSum)}
+          unit="USD"
+          caption={claims[0] ? "From the latest progress claim" : "No claims yet · budget shown"}
+        />
+        <MetricTile
+          label="Certified claims"
+          value={dsNumber(totals.certifiedClaimValue)}
+          unit="USD"
+          caption={<><span className="font-mono tabular-nums">{totals.certifiedClaimCount}</span> certified or paid</>}
+        />
+        <MetricTile
+          label="Projected margin"
+          value={contractSum > 0 ? ((projectedMargin / contractSum) * 100).toFixed(1) : "0.0"}
+          unit="%"
+          delta={`${dsSigned(projectedMargin)} USD`}
+          deltaTone={projectedMargin < 0 ? "down" : projectedMargin > 0 ? "up" : "neutral"}
+          marker={projectedMargin < 0 ? "blocked" : undefined}
+          caption="Contract sum less forecast at completion"
+        />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
         {/* The real project S-curve (doc 33): cost-loaded baseline vs earned, actual and certified. */}
         <ProjectScurveCard projectId={projectId} compact />
-        <section className="relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-sm">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
-          <div className="mb-4 flex items-center justify-between"><h3 className="text-xs font-semibold text-foreground">WBS Budget Utilization Profile</h3><BarChart3 className="h-4 w-4 text-muted-foreground" /></div>
-          {utilization.length === 0 ? <p className="py-12 text-center text-xs text-muted-foreground">Add BOQ sections to view utilization.</p> : <div className="space-y-4">
+        <Panel title="Budget utilisation by WBS section" aside="Committed against budget">
+          {utilization.length === 0 ? <p className="py-12 text-center text-[13px] text-muted-foreground">No BOQ sections yet · add sections to see utilisation</p> : <div className="space-y-4">
             {utilization.map((item) => <div key={item.name}>
-              <div className="mb-1 flex justify-between gap-3 text-xs"><span className="truncate font-medium text-foreground">{item.name}</span><span className={cn(item.percentage > 100 ? "text-red-600" : "text-muted-foreground")}>{item.percentage}%</span></div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className={cn("h-full rounded-full", item.percentage > 100 ? "bg-red-500" : item.percentage > 85 ? "bg-amber-500" : "bg-foreground/70")} style={{ width: `${Math.min(item.percentage, 100)}%` }} /></div>
-              <div className="mt-1 flex justify-between text-[10px] text-muted-foreground"><span>Committed: {money(item.committed)}</span><span>Budget: {money(item.budget)}</span></div>
+              <div className="mb-1 flex justify-between gap-3 text-[13px]"><span className="truncate font-medium text-foreground">{item.name}</span><span className={cn(mono, "text-xs", item.percentage > 100 ? "text-status-blocked-fg" : "text-muted-foreground")}>{item.percentage}%</span></div>
+              <div className="h-1.5 overflow-hidden rounded-[1px] bg-surface-sunken"><div className={cn("h-full transition-[width] duration-200", item.percentage > 100 ? "bg-status-blocked-dot" : item.percentage > 85 ? "bg-status-atrisk-dot" : "bg-graphite-60")} style={{ width: `${Math.min(item.percentage, 100)}%` }} /></div>
+              <div className={cn(mono, "mt-1 flex justify-between text-[11px] text-muted-foreground")}><span>Committed {money(item.committed)}</span><span>Budget {money(item.budget)}</span></div>
             </div>)}
           </div>}
-        </section>
+        </Panel>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <section className="relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-sm">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 to-orange-600" />
-          <div className="mb-3 flex items-center justify-between"><h3 className="text-xs font-semibold text-foreground">Variation Claims (VO Register)</h3><span className="text-[11px] text-muted-foreground">Approved: {money(approvedVariations.reduce((sum, item) => sum + Number(item.total_amount), 0))}</span></div>
-          {variations.length === 0 ? <p className="py-8 text-center text-xs text-muted-foreground">No variation orders have been raised.</p> : <div className="divide-y divide-border">{variations.slice(0, 3).map((item) => <div key={item.id} className="flex gap-3 py-2.5"><div className="min-w-0 flex-1"><div className="flex items-center gap-2"><span className="text-[11px] font-semibold text-foreground">{item.vo_number}</span><span className={cn("rounded px-1.5 py-0.5 text-[10px] font-bold uppercase", statusClass(item.status))}>{item.status}</span></div><p className="mt-1 truncate text-xs text-muted-foreground">{item.title}</p><p className="mt-0.5 text-[11px] text-muted-foreground">Schedule impact: {item.schedule_impact_days} days</p></div><p className="pt-1 text-xs font-semibold text-foreground">{money(Number(item.total_amount))}</p></div>)}</div>}
-          <Link href="/dashboard/qs/variations" className="mt-3 block text-right text-[11px] font-medium text-primary hover:underline">View variation register →</Link>
-        </section>
-        <section className="relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-sm">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 to-blue-600" />
-          <div className="mb-3 flex items-center justify-between"><h3 className="text-xs font-semibold text-foreground">Interim Progress Claims</h3><span className="text-[11px] text-muted-foreground">Total claims: {claims.length}</span></div>
-          {claims.length === 0 ? <p className="py-8 text-center text-xs text-muted-foreground">No progress claims have been created.</p> : <div className="divide-y divide-border">{claims.slice(0, 3).map((item) => <div key={item.id} className="flex gap-3 py-2.5"><div className="min-w-0 flex-1"><div className="flex items-center gap-2"><span className="text-[11px] font-semibold text-foreground">Claim #{item.claim_number}</span><span className={cn("rounded px-1.5 py-0.5 text-[10px] font-bold uppercase", statusClass(item.status))}>{item.status}</span></div><p className="mt-1 text-[11px] text-muted-foreground">Period ending: {shortDate(item.period_end)} · Retention: {money(Number(item.retention_amount))}</p></div><p className="pt-1 text-xs font-semibold text-foreground">{money(Number(item.certified_amount ?? item.current_payment_due))}</p></div>)}</div>}
-          <Link href="/dashboard/qs/claims" className="mt-3 block text-right text-[11px] font-medium text-primary hover:underline">View progress claims →</Link>
-        </section>
+        <Panel title="Variation orders" marker="atrisk" aside={<>Approved <span className={cn(mono, "text-foreground")}>{money(totals.approvedVoValue)}</span></>}>
+          {variations.length === 0 ? <p className="py-8 text-center text-[13px] text-muted-foreground">No variation orders raised</p> : <div className="divide-y divide-border">{variations.slice(0, 3).map((item) => <div key={item.id} className="flex gap-3 py-2.5"><div className="min-w-0 flex-1"><div className="flex items-center gap-2"><span className={cn(mono, "text-xs font-medium text-foreground")}>{item.vo_number}</span><StatusPill size="sm" status={statusOf(item.status)} label={statusLabel(item.status)} /></div><p className="mt-1 truncate text-[13px] text-card-foreground">{item.title}</p><p className="mt-0.5 text-xs text-muted-foreground">Schedule impact <span className={mono}>{item.schedule_impact_days} days</span></p></div><p className={cn(mono, "pt-1 text-[13px] font-medium text-foreground")}>{money(Number(item.total_amount))}</p></div>)}</div>}
+          <Link href="/dashboard/qs/variations" className="mt-3 block text-right text-xs font-medium text-link hover:text-link-hover hover:underline">View variation register →</Link>
+        </Panel>
+        <Panel title="Progress claims" marker="complete" aside={<><span className={cn(mono, "text-foreground")}>{claims.length}</span> claims</>}>
+          {claims.length === 0 ? <p className="py-8 text-center text-[13px] text-muted-foreground">No progress claims created</p> : <div className="divide-y divide-border">{claims.slice(0, 3).map((item) => <div key={item.id} className="flex gap-3 py-2.5"><div className="min-w-0 flex-1"><div className="flex items-center gap-2"><span className={cn(mono, "text-xs font-medium text-foreground")}>Claim {item.claim_number}</span><StatusPill size="sm" status={statusOf(item.status)} label={statusLabel(item.status)} /></div><p className="mt-1 text-xs text-muted-foreground">Period end <span className={mono}>{shortDate(item.period_end)}</span> · retention <span className={mono}>{money(Number(item.retention_amount))}</span></p></div><p className={cn(mono, "pt-1 text-[13px] font-medium text-foreground")}>{money(Number(item.certified_amount ?? item.current_payment_due))}</p></div>)}</div>}
+          <Link href="/dashboard/qs/claims" className="mt-3 block text-right text-xs font-medium text-link hover:text-link-hover hover:underline">View progress claims →</Link>
+        </Panel>
       </div>
     </div>
   );

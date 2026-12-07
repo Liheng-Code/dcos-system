@@ -38,7 +38,7 @@ interface RfqComparisonProps {
 
 function SealedBanner({ until }: { until: Date }) {
   return (
-    <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300 dark:border-amber-500/30">
+    <div className="flex gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-dot/10 p-3 text-sm text-status-atrisk-fg">
       <Lock className="h-4 w-4 mt-0.5 shrink-0" />
       <div>
         <p className="font-medium">Bids sealed until {formatBangkok(until)} (Bangkok)</p>
@@ -86,10 +86,10 @@ function dateText(value: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? value : d.toLocaleString();
 }
 
-const AMBER_BADGE = "bg-amber-500/10 text-amber-600 border-amber-200 dark:text-amber-400 dark:border-amber-500/30";
-const RED_BADGE = "bg-red-500/10 text-red-600 border-red-200 dark:text-red-400 dark:border-red-500/30";
-const GREEN_BADGE = "bg-emerald-500/10 text-emerald-600 border-emerald-200 dark:text-emerald-400 dark:border-emerald-500/30";
-const BLUE_BADGE = "bg-blue-500/10 text-blue-600 border-blue-200 dark:text-blue-400 dark:border-blue-500/30";
+const AMBER_BADGE = "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line";
+const RED_BADGE = "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line";
+const GREEN_BADGE = "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line";
+const BLUE_BADGE = "bg-blueprint-50/10 text-text-link border-status-complete-line";
 
 export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, sealedUntil = null }: RfqComparisonProps) {
   const [data, setData] = useState<ComparisonData | null>(null);
@@ -157,7 +157,7 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
     return (
       <Card>
         <CardContent className="pt-5 flex flex-col items-center gap-3 py-8">
-          <p className="text-sm text-red-600">{error ?? "Failed to load comparison"}</p>
+          <p className="text-sm text-status-blocked-fg">{error ?? "Failed to load comparison"}</p>
           <Button size="sm" variant="outline" onClick={() => { setLoading(true); void load(); }}>
             <RefreshCw className="h-4 w-4 mr-1" /> Retry
           </Button>
@@ -174,7 +174,7 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
     return (
       <Card>
         <CardContent className="pt-5 space-y-3">
-          <h3 className="font-semibold text-sm">Quotation Comparison</h3>
+          <h3 className="font-semibold text-sm">Quotation comparison</h3>
           {sealedUntil && <SealedBanner until={sealedUntil} />}
           <p className="text-sm text-muted-foreground py-6 text-center">
             {sealedUntil
@@ -251,11 +251,11 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
       <CardContent className="pt-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="font-semibold text-sm">Quotation Comparison</h3>
+            <h3 className="font-semibold text-sm">Quotation comparison</h3>
             <p className="text-xs text-muted-foreground">
               Compared in {baseCurrency ?? "-"} on {comparison.lines.length} line{comparison.lines.length === 1 ? "" : "s"}.
               {exceptionKey && (
-                <span className="ml-1 text-amber-600 dark:text-amber-400">
+                <span className="ml-1 text-status-atrisk-fg">
                   {EXCEPTION_LABEL[exceptionKey] ?? exceptionKey} - award needs a documented reason.
                 </span>
               )}
@@ -265,7 +265,7 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
             <div className="flex flex-col items-end gap-1">
               <Button
                 size="sm"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                
                 onClick={() => void openDialog()}
                 disabled={isCreator || opening}
               >
@@ -283,9 +283,9 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
         {sealedUntil && <SealedBanner until={sealedUntil} />}
 
         {isAwarded && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-500/5 p-4 space-y-2 dark:border-emerald-500/30">
+          <div className="rounded-lg border border-status-ontrack-line bg-status-ontrack-dot/5 p-4 space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold">
-              <CheckCircle className="h-5 w-5 text-emerald-600" />
+              <CheckCircle className="h-5 w-5 text-status-ontrack-fg" />
               Awarded to {awardedSupplier?.supplierName ?? "supplier"}
               {rfq.award_overrides_recommendation && (
                 <Badge variant="outline" className={AMBER_BADGE}>Overrode recommendation</Badge>
@@ -320,14 +320,14 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
             <thead>
               <tr>
                 <th className={cn(stickyCell, "border-b bg-muted text-left px-3 py-2 text-xs font-semibold text-muted-foreground min-w-[240px] align-bottom")}>
-                  Line / Item
+                  Line / item
                 </th>
                 {suppliers.map(s => (
                   <th
                     key={s.quotationId}
                     className={cn(
                       "border-b bg-muted px-3 py-2 text-left align-top min-w-[190px] font-normal",
-                      s.isAwarded && "bg-emerald-500/10",
+                      s.isAwarded && "bg-status-ontrack-dot/10",
                     )}
                   >
                     <div className="font-semibold text-foreground">{s.supplierName}</div>
@@ -378,16 +378,16 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
                         key={s.quotationId}
                         className={cn(
                           "border-b px-3 py-2 align-top",
-                          cell.isLowest && "bg-emerald-500/10",
+                          cell.isLowest && "bg-status-ontrack-dot/10",
                           !s.comparable && "opacity-70",
                         )}
                       >
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className={cn("tabular-nums font-medium", cell.isLowest && "text-emerald-600 dark:text-emerald-400 font-bold")}>
+                          <span className={cn("tabular-nums font-medium", cell.isLowest && "text-status-ontrack-fg font-bold")}>
                             {money(cell.unitPrice, s.currency)}
                           </span>
                           {cell.isLowest && (
-                            <span className="text-[10px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">Lowest</span>
+                            <span className="text-[10px] font-semibold uppercase text-status-ontrack-fg">Lowest</span>
                           )}
                         </div>
                         <div className="text-xs text-muted-foreground tabular-nums">
@@ -400,12 +400,12 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
                           </div>
                         )}
                         {cell.qtyMismatch && (
-                          <div className="text-[11px] text-amber-600 dark:text-amber-400">
+                          <div className="text-[11px] text-status-atrisk-fg">
                             Qty {cell.quantity.toLocaleString()} differs from request
                           </div>
                         )}
                         {cell.lineTotalMismatch && (
-                          <div className="text-[11px] text-amber-600 dark:text-amber-400">Line total differs from qty x rate</div>
+                          <div className="text-[11px] text-status-atrisk-fg">Line total differs from qty x rate</div>
                         )}
                       </td>
                     );
@@ -419,11 +419,11 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
                 {suppliers.map(s => {
                   const isLowest = lowestTotal != null && s.eligible === true && s.compareTotal === lowestTotal;
                   return (
-                    <td key={s.quotationId} className={cn("border-b px-3 py-2 font-semibold tabular-nums bg-muted/50", isLowest && "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400")}>
+                    <td key={s.quotationId} className={cn("border-b px-3 py-2 font-semibold tabular-nums bg-muted/50", isLowest && "bg-status-ontrack-dot/10 text-status-ontrack-fg")}>
                       {money(s.compareTotal, s.currency)}
                       {isLowest && <span className="ml-1 text-[10px] font-semibold uppercase">Lowest</span>}
                       {s.totalMismatch && (
-                        <div className="text-[11px] font-normal text-red-600 dark:text-red-400">
+                        <div className="text-[11px] font-normal text-status-blocked-fg">
                           Header total {money(s.headerTotal, s.currency)}
                         </div>
                       )}
@@ -507,13 +507,13 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
           </div>
 
           {noRecommendation && (
-            <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300 dark:border-amber-500/30">
+            <div className="flex gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-dot/10 p-3 text-sm text-status-atrisk-fg">
               <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
               <span>No quotation qualifies for a system recommendation. This award will be recorded as an exception.</span>
             </div>
           )}
           {overriding && (
-            <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300 dark:border-amber-500/30">
+            <div className="flex gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-dot/10 p-3 text-sm text-status-atrisk-fg">
               <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
               <span>
                 You are overriding the system recommendation ({recommended?.supplierName}).
@@ -523,8 +523,8 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
             </div>
           )}
           {selected && uncoveredLines.length > 0 && (
-            <div className="rounded-md border border-amber-200 bg-amber-500/10 p-3 text-sm dark:border-amber-500/30">
-              <p className="font-medium text-amber-700 dark:text-amber-300">
+            <div className="rounded-md border border-status-atrisk-line bg-status-atrisk-dot/10 p-3 text-sm">
+              <p className="font-medium text-status-atrisk-fg">
                 This quotation does not cover {uncoveredLines.length} requested line{uncoveredLines.length === 1 ? "" : "s"}:
               </p>
               <ul className="mt-1 list-disc pl-5 text-xs text-muted-foreground">
@@ -535,7 +535,7 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
             </div>
           )}
           {exceptionKey && (
-            <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300 dark:border-amber-500/30">
+            <div className="flex gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-dot/10 p-3 text-sm text-status-atrisk-fg">
               <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
               <span>{EXCEPTION_LABEL[exceptionKey] ?? exceptionKey}: the award is recorded as an exception.</span>
             </div>
@@ -559,7 +559,7 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
                   ? <li>A reason is required.</li>
                   : reasonInfo.why.map(w => <li key={w}>Minimum {reasonInfo.min} characters because {w}.</li>)}
               </ul>
-              <span className={cn("tabular-nums", reasonLen >= reasonInfo.min ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
+              <span className={cn("tabular-nums", reasonLen >= reasonInfo.min ? "text-status-ontrack-fg" : "text-muted-foreground")}>
                 {reasonLen} / {reasonInfo.min} min
               </span>
             </div>
@@ -568,7 +568,7 @@ export function RfqComparison({ rfqId, canAward, refreshKey = 0, onAwarded, seal
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={submitting}>Cancel</Button>
             <Button
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              
               onClick={submitAward}
               disabled={!reasonOk || submitting}
             >

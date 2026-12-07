@@ -107,7 +107,7 @@ export function QtoItemPanel(props: ItemPanelProps) {
               : "Custom calculation: new measurements do not change it."}
           </p>
           {item.carry_status && (
-            <Badge variant="outline" className={cn("mt-1", item.carry_status === "UNVERIFIED" && "border-amber-500 text-amber-700 dark:text-amber-300")}>
+            <Badge variant="outline" className={cn("mt-1", item.carry_status === "UNVERIFIED" && "border-status-atrisk-dot text-status-atrisk-fg dark:text-status-atrisk-line")}>
               Carried forward · {item.carry_status.toLowerCase()}
             </Badge>
           )}
@@ -125,7 +125,7 @@ export function QtoItemPanel(props: ItemPanelProps) {
       )}
 
       {item.carry_status === "UNVERIFIED" && editable && (
-        <div className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg p-2 text-xs text-status-atrisk-fg dark:border-status-atrisk-fg dark:bg-status-atrisk-fg/40 dark:text-status-atrisk-line">
           This quantity was carried from the previous version and has not been checked against the new source.
           Remeasure it (recording a calculation does this), or confirm it is unchanged:
           <Button size="sm" variant="outline" className="ml-2 h-6 px-2 text-xs" onClick={() => void props.onSave({ carry_status: "REVALIDATED" })}>
@@ -332,7 +332,7 @@ function CalculationBuilder({
             {(ruleset?.rules ?? []).map((r) => <option key={r.code} value={r.code}>{r.code} · {r.name}</option>)}
           </select>
           {rule?.deduction_policy && <span className="text-[11px] text-muted-foreground">Deductions: {rule.deduction_policy}</span>}
-          {unitMismatch && <span className="text-[11px] text-amber-700 dark:text-amber-300">This rule measures in {rule!.unit}; the item is in {item.unit}.</span>}
+          {unitMismatch && <span className="text-[11px] text-status-atrisk-fg dark:text-status-atrisk-line">This rule measures in {rule!.unit}; the item is in {item.unit}.</span>}
         </label>
         <label className="flex flex-col gap-1">
           <span className={labelCls}>Formula (names, numbers, + − × ÷, min, max, abs, round)</span>

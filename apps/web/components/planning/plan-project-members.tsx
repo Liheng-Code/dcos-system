@@ -151,7 +151,7 @@ export function PlanProjectMembers() {
         </p>
         {canEdit && (
           <Button type="button" onClick={showAdd ? cancelAdd : openAdd} size="sm">
-            {showAdd ? <><X className="mr-1 h-4 w-4" />Cancel</> : <><UserPlus className="mr-1 h-4 w-4" />Add Member</>}
+            {showAdd ? <><X className="mr-1 h-4 w-4" />Cancel</> : <><UserPlus className="mr-1 h-4 w-4" />Add member</>}
           </Button>
         )}
       </div>
@@ -209,7 +209,7 @@ export function PlanProjectMembers() {
                 <th className="px-4 py-2.5 font-medium">Member</th>
                 <th className="px-4 py-2.5 font-medium">Email</th>
                 <th className="px-4 py-2.5 font-medium">Role</th>
-                <th className="px-4 py-2.5 font-medium">Added On</th>
+                <th className="px-4 py-2.5 font-medium">Added on</th>
                 {canEdit && <th className="w-14 px-4 py-2.5" />}
               </tr>
             </thead>

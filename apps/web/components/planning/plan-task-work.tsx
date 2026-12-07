@@ -348,9 +348,9 @@ export function PlanTaskWork() {
           { label: "Need attention", value: String(totals.attention), hint: "missing norm, unit mismatch…", warn: totals.attention > 0 },
           { label: "No quantity yet", value: String(totals.none), hint: "no work record" },
         ].map((k) => (
-          <div key={k.label} className={cn("rounded-lg border bg-card p-3", k.warn ? "border-amber-500/40" : "border-border")}>
+          <div key={k.label} className={cn("rounded-lg border bg-card p-3", k.warn ? "border-status-atrisk-dot/40" : "border-border")}>
             <p className="text-[11px] text-muted-foreground">{k.label}</p>
-            <p className={cn("text-xl font-bold tabular-nums", k.warn && "text-amber-400")}>{k.value}</p>
+            <p className={cn("text-xl font-bold tabular-nums", k.warn && "text-status-atrisk-dot")}>{k.value}</p>
             <p className="text-[10px] text-muted-foreground">{k.hint}</p>
           </div>
         ))}
@@ -378,12 +378,12 @@ export function PlanTaskWork() {
           )}
           <button type="button" onClick={recompute} disabled={recomputing || saving || work.size === 0}
             title="Recalculate after norms, task dates or calendar hours changed"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-orange-400 bg-orange-500 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-100 disabled:brightness-90 disabled:hover:bg-orange-500">
+            className="inline-flex items-center gap-1.5 rounded-lg border border-status-atrisk-dot bg-status-atrisk-dot px-3 py-2 text-xs font-bold text-white shadow-ds-1 hover:bg-status-atrisk-dot disabled:cursor-not-allowed disabled:opacity-100 disabled:brightness-90 disabled:hover:bg-status-atrisk-dot">
             {recomputing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />} Recalculate all
           </button>
           {!readOnly && (
             <button type="button" onClick={save} disabled={saving || dirtyIds.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-orange-400 bg-orange-500 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-100 disabled:brightness-90 disabled:hover:bg-orange-500">
+              className="inline-flex items-center gap-1.5 rounded-lg border border-status-atrisk-dot bg-status-atrisk-dot px-3 py-2 text-xs font-bold text-white shadow-ds-1 hover:bg-status-atrisk-dot disabled:cursor-not-allowed disabled:opacity-100 disabled:brightness-90 disabled:hover:bg-status-atrisk-dot">
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save {dirtyIds.length > 0 ? `${dirtyIds.length} change${dirtyIds.length === 1 ? "" : "s"}` : "changes"}
             </button>
           )}
@@ -482,7 +482,7 @@ export function PlanTaskWork() {
                         return <span className="text-muted-foreground" title={message ?? undefined}>{status === "partial_rate" || status === "no_rate" ? "no rate" : "—"}</span>;
                       }
                       return (
-                        <span title={message ?? undefined} className={status === "partial_rate" ? "text-amber-400" : undefined}>
+                        <span title={message ?? undefined} className={status === "partial_rate" ? "text-status-atrisk-dot" : undefined}>
                           ${plannedCost.toLocaleString(undefined, { maximumFractionDigits: 0 })}{status === "partial_rate" ? "*" : ""}
                         </span>
                       );
@@ -491,7 +491,7 @@ export function PlanTaskWork() {
                   <td className="px-2 py-1.5">
                     {r?.status ? (
                       <span title={r.message ?? undefined} className={cn("rounded-full border px-2 py-0.5 text-[10px] font-semibold",
-                        r.status === "ok" ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-400" : "border-amber-500/30 bg-amber-500/15 text-amber-400")}>
+                        r.status === "ok" ? "border-status-ontrack-dot/30 bg-status-ontrack-dot/15 text-status-ontrack-dot" : "border-status-atrisk-dot/30 bg-status-atrisk-dot/15 text-status-atrisk-dot")}>
                         {STATUS_LABEL[r.status as CalcStatus]}{dirty ? " · unsaved" : ""}
                       </span>
                     ) : <span className="text-muted-foreground">—</span>}
@@ -549,7 +549,7 @@ export function PlanTaskWork() {
       {pendingSave && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60" onClick={() => { setPendingSave(null); setRevisionReason(""); }} />
-          <div className="relative w-full max-w-md rounded-xl border border-border bg-card p-4 shadow-2xl">
+          <div className="relative w-full max-w-md rounded-xl border border-border bg-card p-4 shadow-ds-overlay">
             <h2 className="text-sm font-bold text-foreground">A reason is required</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               {pendingSave.filter((r) => r.quantity_reason === PENDING_REASON).length} of your changes replace an already-recorded quantity. Give one reason for the revision (applied to all of them).

@@ -889,7 +889,7 @@ export function PlanScheduleView({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
       {readOnlyView && (
-        <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-800">
+        <div className="flex items-center gap-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-3 py-1.5 text-[11px] font-medium text-status-atrisk-fg">
           <Eye className="h-3.5 w-3.5 shrink-0" />
           <span className="min-w-0 flex-1 truncate">
             Read-only — viewing <b>{viewLabel || "a saved schedule"}</b>. Editing is disabled.
@@ -897,9 +897,9 @@ export function PlanScheduleView({
           <button
             type="button"
             onClick={() => setViewKey("")}
-            className="shrink-0 rounded-md border border-amber-400 bg-white/70 px-2 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-white"
+            className="shrink-0 rounded-md border border-status-atrisk-dot bg-white/70 px-2 py-0.5 text-[11px] font-semibold text-status-atrisk-fg hover:bg-surface-card"
           >
-            Back to Live
+            Back to live
           </button>
         </div>
       )}

@@ -302,12 +302,12 @@ export function SiteManpower() {
               className={cn(
                 "rounded px-3 py-1 text-xs font-semibold transition-colors flex items-center gap-1.5",
                 activeTab === "variance"
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-background text-foreground shadow-ds-1"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
               <BarChart3 className="h-3.5 w-3.5 text-primary" />
-              Mobilization Variance
+              Mobilization variance
             </button>
             <button
               type="button"
@@ -315,7 +315,7 @@ export function SiteManpower() {
               className={cn(
                 "rounded px-3 py-1 text-xs font-semibold transition-colors flex items-center gap-1.5",
                 activeTab === "records"
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-background text-foreground shadow-ds-1"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -352,35 +352,35 @@ export function SiteManpower() {
 
       {/* KPI Cards for the selected date */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-3 border-border bg-card shadow-sm">
+        <Card className="p-3 border-border bg-card shadow-ds-1">
           <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5 text-blue-600" /> Total Actual Headcount
+            <Users className="h-3.5 w-3.5 text-text-link" /> Total Actual Headcount
           </p>
           <p className="text-2xl font-bold mt-1 text-foreground">{totalActualOnDate}</p>
           <p className="text-[11px] text-muted-foreground mt-0.5">Workers physically on site</p>
         </Card>
 
-        <Card className="p-3 border-border bg-card shadow-sm">
+        <Card className="p-3 border-border bg-card shadow-ds-1">
           <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
-            <Activity className="h-3.5 w-3.5 text-purple-600" /> Planned Demand
+            <Activity className="h-3.5 w-3.5 text-trade-finishes" /> Planned Demand
           </p>
           <p className="text-2xl font-bold mt-1 text-foreground">{totalPlannedOnDate}</p>
           <p className="text-[11px] text-muted-foreground mt-0.5">Planned in schedule</p>
         </Card>
 
-        <Card className="p-3 border-border bg-card shadow-sm">
+        <Card className="p-3 border-border bg-card shadow-ds-1">
           <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
             {totalNetVariance >= 0 ? (
-              <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
+              <TrendingUp className="h-3.5 w-3.5 text-status-ontrack-fg" />
             ) : (
-              <TrendingDown className="h-3.5 w-3.5 text-rose-600" />
+              <TrendingDown className="h-3.5 w-3.5 text-status-blocked-fg" />
             )}
             Net Variance (Δ)
           </p>
           <p
             className={cn(
               "text-2xl font-bold mt-1",
-              totalNetVariance >= 0 ? "text-emerald-600" : "text-rose-600"
+              totalNetVariance >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"
             )}
           >
             {totalNetVariance > 0 ? `+${totalNetVariance}` : totalNetVariance}
@@ -390,18 +390,18 @@ export function SiteManpower() {
           </p>
         </Card>
 
-        <Card className="p-3 border-border bg-card shadow-sm">
+        <Card className="p-3 border-border bg-card shadow-ds-1">
           <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Mobilization Rate
+            <CheckCircle2 className="h-3.5 w-3.5 text-status-ontrack-fg" /> Mobilization Rate
           </p>
           <p
             className={cn(
               "text-2xl font-bold mt-1",
               overallMobilizationPct >= 100
-                ? "text-emerald-600"
+                ? "text-status-ontrack-fg"
                 : overallMobilizationPct >= 80
-                ? "text-amber-600"
-                : "text-rose-600"
+                ? "text-status-atrisk-fg"
+                : "text-status-blocked-fg"
             )}
           >
             {overallMobilizationPct}%
@@ -416,13 +416,13 @@ export function SiteManpower() {
 
       {/* Under-mobilization Warning Banner */}
       {underMobilizedTrades.length > 0 && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3.5 flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
+        <div className="rounded-xl border border-status-blocked-line bg-status-blocked-bg/60 p-3.5 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-status-blocked-fg shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-rose-900">
+            <p className="text-xs font-semibold text-status-blocked-fg">
               Site Mobilization Deficit Alert ({selectedDate})
             </p>
-            <p className="text-xs text-rose-700 mt-0.5">
+            <p className="text-xs text-status-blocked-fg mt-0.5">
               The following trades are operating below planned gang strength:{" "}
               {underMobilizedTrades
                 .map((t) => `${t.trade} (${t.actual_workers}/${t.planned_workers} workers, Δ ${t.variance})`)
@@ -435,7 +435,7 @@ export function SiteManpower() {
 
       {/* Create / Edit Form */}
       {showForm && (
-        <Card className="border-primary/20 bg-card shadow-sm">
+        <Card className="border-primary/20 bg-card shadow-ds-1">
           <CardContent className="pt-5">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="flex items-center justify-between border-b pb-3">
@@ -449,7 +449,7 @@ export function SiteManpower() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Report Date *</Label>
+                  <Label className="text-xs font-semibold">Report date *</Label>
                   <Input
                     type="date"
                     value={reportDate}
@@ -460,7 +460,7 @@ export function SiteManpower() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Trade / Craft *</Label>
+                  <Label className="text-xs font-semibold">Trade / craft *</Label>
                   <Input
                     value={trade}
                     onChange={(e) => setTrade(e.target.value)}
@@ -471,7 +471,7 @@ export function SiteManpower() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Contractor / Gang Name</Label>
+                  <Label className="text-xs">Contractor / gang name</Label>
                   <Input
                     value={contractor}
                     onChange={(e) => setContractor(e.target.value)}
@@ -481,11 +481,11 @@ export function SiteManpower() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Linked Subcontract</Label>
+                  <Label className="text-xs">Linked subcontract</Label>
                   <select
                     value={subcontractId}
                     onChange={(e) => setSubcontractId(e.target.value)}
-                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                   >
                     <option value="">(None - Direct / General Labor)</option>
                     {subcontracts.map((sc) => (
@@ -497,11 +497,11 @@ export function SiteManpower() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Linked Schedule Activity</Label>
+                  <Label className="text-xs">Linked schedule activity</Label>
                   <select
                     value={wbsTaskId}
                     onChange={(e) => setWbsTaskId(e.target.value)}
-                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                   >
                     <option value="">(General Site Overhead)</option>
                     {tasks.map((t) => (
@@ -513,7 +513,7 @@ export function SiteManpower() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Foreman / Supervisor</Label>
+                  <Label className="text-xs">Foreman / supervisor</Label>
                   <Input
                     value={foreman}
                     onChange={(e) => setForeman(e.target.value)}
@@ -523,7 +523,7 @@ export function SiteManpower() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Total Workers Today *</Label>
+                  <Label className="text-xs font-semibold">Total workers today *</Label>
                   <Input
                     type="number"
                     min="0"
@@ -548,7 +548,7 @@ export function SiteManpower() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Skilled Workers</Label>
+                  <Label className="text-xs">Skilled workers</Label>
                   <Input
                     type="number"
                     min="0"
@@ -559,7 +559,7 @@ export function SiteManpower() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Unskilled Workers</Label>
+                  <Label className="text-xs">Unskilled workers</Label>
                   <Input
                     type="number"
                     min="0"
@@ -570,7 +570,7 @@ export function SiteManpower() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Regular Hours / Worker</Label>
+                  <Label className="text-xs font-semibold">Regular hours / worker</Label>
                   <Input
                     type="number"
                     step="0.5"
@@ -581,7 +581,7 @@ export function SiteManpower() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Overtime Hours / Worker</Label>
+                  <Label className="text-xs">Overtime hours / worker</Label>
                   <Input
                     type="number"
                     step="0.5"
@@ -595,7 +595,7 @@ export function SiteManpower() {
                   <Label className="text-xs">Site Observations & Gang Notes</Label>
                   <textarea
                     rows={2}
-                    className="w-full rounded-md border border-input bg-background p-2.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background p-2.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                     placeholder="Work location, gang deployment, reasons for shortage..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
@@ -634,7 +634,7 @@ export function SiteManpower() {
 
       {/* Main Tab 1: Mobilization Variance */}
       {activeTab === "variance" && (
-        <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
+        <div className="rounded-xl border border-border bg-card overflow-hidden shadow-ds-1">
           <div className="px-4 py-3 border-b border-border bg-muted/30 flex items-center justify-between">
             <div>
               <h3 className="text-xs font-semibold text-foreground">
@@ -650,11 +650,11 @@ export function SiteManpower() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-border bg-muted/40 font-semibold text-muted-foreground uppercase tracking-wider text-[11px]">
-                  <th className="px-4 py-3">Trade / Craft</th>
-                  <th className="px-4 py-3">Contractor / Gang</th>
+                <tr className="border-b border-border bg-muted/40 font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r text-[11px]">
+                  <th className="px-4 py-3">Trade / craft</th>
+                  <th className="px-4 py-3">Contractor / gang</th>
                   <th className="px-4 py-3 text-right">Planned (Target)</th>
-                  <th className="px-4 py-3 text-right">Actual on Site</th>
+                  <th className="px-4 py-3 text-right">Actual on site</th>
                   <th className="px-4 py-3 text-right">Variance (Δ)</th>
                   <th className="px-4 py-3 text-right">Mobilization %</th>
                   <th className="px-4 py-3 text-center">Status</th>
@@ -677,7 +677,7 @@ export function SiteManpower() {
                       <td
                         className={cn(
                           "px-4 py-3 text-right font-mono font-semibold",
-                          isUnder ? "text-rose-600" : isSurplus ? "text-blue-600" : "text-emerald-600"
+                          isUnder ? "text-status-blocked-fg" : isSurplus ? "text-text-link" : "text-status-ontrack-fg"
                         )}
                       >
                         {r.variance > 0 ? `+${r.variance}` : r.variance}
@@ -690,10 +690,10 @@ export function SiteManpower() {
                           className={cn(
                             "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold",
                             isUnder
-                              ? "bg-rose-50 text-rose-700 border-rose-200"
+                              ? "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line"
                               : isSurplus
-                              ? "bg-blue-50 text-blue-700 border-blue-200"
-                              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              ? "bg-surface-info-soft text-tone-info-fg border-status-complete-line"
+                              : "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line"
                           )}
                         >
                           {isUnder ? "Under-mobilized" : isSurplus ? "Surplus" : "Balanced"}
@@ -720,7 +720,7 @@ export function SiteManpower() {
 
       {/* Main Tab 2: Detailed Gang Records */}
       {activeTab === "records" && (
-        <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
+        <div className="rounded-xl border border-border bg-card overflow-hidden shadow-ds-1">
           <div className="p-3 border-b border-border bg-muted/20 flex items-center justify-between gap-3">
             <div className="relative w-64">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -739,11 +739,11 @@ export function SiteManpower() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-border bg-muted/40 font-semibold text-muted-foreground uppercase tracking-wider text-[11px]">
+                <tr className="border-b border-border bg-muted/40 font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r text-[11px]">
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Trade</th>
-                  <th className="px-4 py-3">Contractor / Gang</th>
-                  <th className="px-4 py-3">Linked Activity</th>
+                  <th className="px-4 py-3">Contractor / gang</th>
+                  <th className="px-4 py-3">Linked activity</th>
                   <th className="px-4 py-3 text-right">Total</th>
                   <th className="px-4 py-3 text-right">Skilled</th>
                   <th className="px-4 py-3 text-right">Unskilled</th>
@@ -764,12 +764,12 @@ export function SiteManpower() {
                     </td>
                     <td className="px-4 py-3">
                       {r.wbs_tasks ? (
-                        <div className="flex items-center gap-1 font-medium text-blue-600 truncate max-w-[160px]" title={r.wbs_tasks.task_name}>
+                        <div className="flex items-center gap-1 font-medium text-text-link truncate max-w-[160px]" title={r.wbs_tasks.task_name}>
                           <Layers className="h-3 w-3 shrink-0" />
                           <span className="truncate">{r.wbs_tasks.task_code} {r.wbs_tasks.task_name}</span>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground italic text-[11px]">General Overhead</span>
+                        <span className="text-muted-foreground italic text-[11px]">General overhead</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right font-mono font-bold text-foreground">

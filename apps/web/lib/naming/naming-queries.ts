@@ -11,28 +11,6 @@ import { createClient } from "@/lib/supabase/client";
 
 const db = () => createClient();
 
-// ── budget_package_sections ───────────────────────────────────────────────────
-
-// @table budget_package_sections
-export function deleteBudgetPackageSectionById(id: string | number | boolean) {
-  return db().from("budget_package_sections").delete().eq("id", id);
-}
-
-// @table budget_package_sections
-export function insertBudgetPackageSectionReturning(row: object) {
-  return db().from("budget_package_sections").insert([row]).select().single();
-}
-
-// @table budget_package_sections
-export function listBudgetPackageSections() {
-  return db().from("budget_package_sections").select("*").order("sort_order");
-}
-
-// @table budget_package_sections
-export function updateBudgetPackageSectionById(patch: object, id: string | number | boolean) {
-  return db().from("budget_package_sections").update(patch).eq("id", id);
-}
-
 // ── building_codes ────────────────────────────────────────────────────────────
 
 // @table building_codes
@@ -65,28 +43,6 @@ export function listCompaniesOrderedByCode() {
 // @table companies
 export function updateCompanyById(patch: object, id: string | number | boolean) {
   return db().from("companies").update(patch).eq("id", id);
-}
-
-// ── discipline_codes ──────────────────────────────────────────────────────────
-
-// @table discipline_codes
-export function deleteDisciplineCodeById(id: string | number | boolean) {
-  return db().from("discipline_codes").delete().eq("id", id);
-}
-
-// @table discipline_codes
-export function insertDisciplineCodeReturning(row: object) {
-  return db().from("discipline_codes").insert([row]).select().single();
-}
-
-// @table discipline_codes
-export function listDisciplineCodes() {
-  return db().from("discipline_codes").select("*").order("sort_order");
-}
-
-// @table discipline_codes
-export function updateDisciplineCodeById(patch: object, id: string | number | boolean) {
-  return db().from("discipline_codes").update(patch).eq("id", id);
 }
 
 // ── document_revisions ────────────────────────────────────────────────────────

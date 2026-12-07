@@ -74,17 +74,17 @@ export const PROFILE_SELECT_EXTENDED =
   "id, employee_id, full_name, email, role, avatar_url, gender, date_of_birth, nationality, phone, address, job_title, department, level, report_to, status, team_id, position_id, grade, employment_type, join_date, probation_status, probation_end_date, contract_end_date";
 
 export const STATUS_CLASSES: Record<string, string> = {
-  active: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  inactive: "border-amber-200 bg-amber-50 text-amber-700",
-  resigned: "border-slate-200 bg-slate-100 text-slate-600",
+  active: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  inactive: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
+  resigned: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
 };
 
 export const PROBATION_BADGE: Record<string, string> = {
-  active: "border-blue-200 bg-blue-50 text-blue-700",
-  completed: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  extended: "border-orange-200 bg-orange-50 text-orange-700",
-  failed: "border-red-200 bg-red-50 text-red-700",
-  not_applicable: "border-slate-200 bg-slate-100 text-slate-500",
+  active: "border-status-complete-line bg-surface-info-soft text-tone-info-fg",
+  completed: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  extended: "border-line-hairline bg-tone-neutral-bg text-tone-neutral-fg",
+  failed: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
+  not_applicable: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
 };
 
 export function initials(name: string) {

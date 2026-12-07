@@ -72,12 +72,12 @@ function specValues(specs: DwlAssemblySpec[], section: DwlAssemblySpec["section"
 
 type Tab = "general" | "calculator" | "boq" | "labour" | "specifications" | "cost_summary";
 const TABS: { key: Tab; label: string; shortLabel: string; icon: typeof Info }[] = [
-  { key: "general", label: "General Info", shortLabel: "General Info", icon: Info },
-  { key: "calculator", label: "Installed Cost Calculator", shortLabel: "Cost Calculator", icon: Wallet },
-  { key: "boq", label: "Bill of Quantities (Material Components)", shortLabel: "Bill of Quantities", icon: ListChecks },
-  { key: "labour", label: "Labour & Productivity", shortLabel: "Labour", icon: Users },
+  { key: "general", label: "General info", shortLabel: "General Info", icon: Info },
+  { key: "calculator", label: "Installed cost calculator", shortLabel: "Cost Calculator", icon: Wallet },
+  { key: "boq", label: "Bill of quantities (material components)", shortLabel: "Bill of Quantities", icon: ListChecks },
+  { key: "labour", label: "Labour & productivity", shortLabel: "Labour", icon: Users },
   { key: "specifications", label: "Specifications", shortLabel: "Specifications", icon: Layers },
-  { key: "cost_summary", label: "Cost Summary", shortLabel: "Cost Summary", icon: Ruler },
+  { key: "cost_summary", label: "Cost summary", shortLabel: "Cost Summary", icon: Ruler },
 ];
 
 // Simple least-squares linear regression, x = days since first point.
@@ -541,9 +541,9 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
     ? `${crew.length}-person installation gang (${crewRoleLabels}) for ${summary.description.split(" — ")[0]}.`
     : "No crew assigned yet.";
   const OPENINGS_PRESETS = [
-    { label: "Straight Walls (Few Openings)", value: 1.0 },
-    { label: "Moderate Openings", value: 1.15 },
-    { label: "Complex / Many Openings", value: 1.3 },
+    { label: "Straight walls (few openings)", value: 1.0 },
+    { label: "Moderate openings", value: 1.15 },
+    { label: "Complex / many openings", value: 1.3 },
   ];
   const simHeightFactor = simHeight <= 3.5 ? 1.0 : Math.max(0.6, 1 - (simHeight - 3.5) * 0.08);
   const simEffectiveOutput = (summary.daily_output ?? 0) * simHeightFactor / simOpeningsMultiplier;
@@ -570,7 +570,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge className="bg-emerald-600 text-white">{summary.code}</Badge>
+            <Badge variant="inverse" mono>{summary.code}</Badge>
             <Badge variant="secondary">{summary.element_group}</Badge>
             {summary.status && <Badge variant="outline">{summary.status}</Badge>}
           </div>
@@ -583,7 +583,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               className="text-primary hover:underline"
               title="Build this item from several work items using design ratios"
             >
-              Assembly Builder
+              Assembly builder
             </Link>
             <Link
               href={`/dashboard/qs/dwl-work-items?q=${encodeURIComponent(assemblyWorkItems[0]?.code ?? summary.code)}`}
@@ -601,11 +601,11 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
           </div>
           <div>
             <p className="text-[10px] uppercase text-muted-foreground">Direct Cost</p>
-            <p className="font-mono text-sm text-amber-600">{formatMoney(summary.direct_installed_cost)}/{summary.unit}</p>
+            <p className="font-mono text-sm text-status-atrisk-fg">{formatMoney(summary.direct_installed_cost)}/{summary.unit}</p>
           </div>
-          <div className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1">
-            <p className="text-[10px] uppercase text-emerald-700">Tender Cost</p>
-            <p className="font-mono text-sm font-semibold text-emerald-700">{formatMoney(summary.target_tender_rate)}/{summary.unit}</p>
+          <div className="rounded border border-status-ontrack-line bg-status-ontrack-bg px-2 py-1">
+            <p className="text-[10px] uppercase text-status-ontrack-fg">Tender Cost</p>
+            <p className="font-mono text-sm font-semibold text-status-ontrack-fg">{formatMoney(summary.target_tender_rate)}/{summary.unit}</p>
           </div>
         </div>
       </div>
@@ -613,26 +613,26 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
       {/* Persistent header — shown above the tabs on every tab */}
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <p className="text-xs font-medium text-muted-foreground">Direct Cost Component Weighting</p>
+          <p className="text-xs font-medium text-muted-foreground">Direct cost component weighting</p>
           <span className="font-mono text-xs font-semibold">{formatMoney(summary.direct_installed_cost)}/{summary.unit}</span>
         </div>
         <div className="flex h-4 w-full overflow-hidden rounded-full bg-muted">
-          <div className="bg-blue-500" style={{ width: `${(summary.material_total_cost / headerSafeTotal) * 100}%` }} title="Material" />
-          <div className="bg-amber-500" style={{ width: `${(summary.labor_cost_per_unit / headerSafeTotal) * 100}%` }} title="Labour" />
-          <div className="bg-violet-500" style={{ width: `${(summary.equipment_cost_per_unit / headerSafeTotal) * 100}%` }} title="Equipment" />
+          <div className="bg-blueprint-50" style={{ width: `${(summary.material_total_cost / headerSafeTotal) * 100}%` }} title="Material" />
+          <div className="bg-status-atrisk-dot" style={{ width: `${(summary.labor_cost_per_unit / headerSafeTotal) * 100}%` }} title="Labour" />
+          <div className="bg-trade-finishes" style={{ width: `${(summary.equipment_cost_per_unit / headerSafeTotal) * 100}%` }} title="Equipment" />
         </div>
         <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-muted-foreground">
-          <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-blue-500" />Material: {formatMoney(summary.material_total_cost)} ({pct(summary.material_total_cost / headerSafeTotal)})</span>
-          <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-500" />Labour: {formatMoney(summary.labor_cost_per_unit)} ({pct(summary.labor_cost_per_unit / headerSafeTotal)})</span>
-          <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-violet-500" />Equipment: {formatMoney(summary.equipment_cost_per_unit)} ({pct(summary.equipment_cost_per_unit / headerSafeTotal)})</span>
+          <span><span className="mr-1 inline-block h-2 w-2 rounded-[1px] bg-blueprint-50" />Material: {formatMoney(summary.material_total_cost)} ({pct(summary.material_total_cost / headerSafeTotal)})</span>
+          <span><span className="mr-1 inline-block h-2 w-2 rounded-[1px] bg-status-atrisk-dot" />Labour: {formatMoney(summary.labor_cost_per_unit)} ({pct(summary.labor_cost_per_unit / headerSafeTotal)})</span>
+          <span><span className="mr-1 inline-block h-2 w-2 rounded-[1px] bg-trade-finishes" />Equipment: {formatMoney(summary.equipment_cost_per_unit)} ({pct(summary.equipment_cost_per_unit / headerSafeTotal)})</span>
         </div>
       </div>
 
       {summary.guardrail_note && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+        <div className="flex items-start gap-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-xs text-status-atrisk-fg">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <div>
-            <p className="font-medium">Smart Estimator Guardrails</p>
+            <p className="font-medium">Smart estimator guardrails</p>
             <p className="mt-0.5">{summary.guardrail_note}</p>
           </div>
         </div>
@@ -649,7 +649,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
             className={cn(
               "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-all",
               tab === t.key
-                ? "bg-background text-emerald-700 shadow-sm"
+                ? "bg-background text-status-ontrack-fg shadow-ds-1"
                 : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
             )}
           >
@@ -679,17 +679,17 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               <dl className="space-y-1 text-xs">
                 <div className="flex justify-between"><dt className="text-muted-foreground">Item Code &amp; Name</dt><dd className="text-right font-medium">{summary.code} — {summary.description.split(" — ")[0]}</dd></div>
                 <div className="flex justify-between"><dt className="text-muted-foreground">Discipline &amp; Category</dt><dd>{summary.discipline ? `${summary.discipline} • ` : ""}{summary.element_group}</dd></div>
-                <div className="flex justify-between"><dt className="text-muted-foreground">Work Item Type</dt><dd>{summary.work_item_type ?? "—"}</dd></div>
-                <div className="flex justify-between"><dt className="text-muted-foreground">Measurement Unit</dt><dd>Per 1 {summary.unit}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">Work item type</dt><dd>{summary.work_item_type ?? "—"}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">Measurement unit</dt><dd>Per 1 {summary.unit}</dd></div>
               </dl>
             </div>
             <div className="rounded-lg border border-border p-3">
-              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Commercial Pricing Benchmarks</p>
+              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Commercial pricing benchmarks</p>
               <dl className="space-y-1 text-xs">
-                <div className="flex justify-between"><dt className="text-muted-foreground">Base Direct Cost</dt><dd className="font-mono">{formatMoney(summary.direct_installed_cost)}/{summary.unit}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">Base direct cost</dt><dd className="font-mono">{formatMoney(summary.direct_installed_cost)}/{summary.unit}</dd></div>
                 <div className="flex justify-between"><dt className="text-muted-foreground">Overheads ({pct(summary.overhead_pct ?? 0)})</dt><dd className="font-mono">{formatMoney(summary.direct_installed_cost * (summary.overhead_pct ?? 0))}</dd></div>
                 <div className="flex justify-between"><dt className="text-muted-foreground">Risk + Profit ({pct((summary.risk_pct ?? 0) + (summary.profit_pct ?? 0))})</dt><dd className="font-mono">{formatMoney(summary.target_tender_rate - summary.direct_installed_cost * (1 + (summary.overhead_pct ?? 0)))}</dd></div>
-                <div className="flex justify-between border-t border-border pt-1 font-medium"><dt>Target Tender Selling Rate</dt><dd className="font-mono text-emerald-700">{formatMoney(summary.target_tender_rate)}/{summary.unit}</dd></div>
+                <div className="flex justify-between border-t border-border pt-1 font-medium"><dt>Target tender selling rate</dt><dd className="font-mono text-status-ontrack-fg">{formatMoney(summary.target_tender_rate)}/{summary.unit}</dd></div>
               </dl>
             </div>
           </div>
@@ -707,7 +707,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               )}
             </div>
             <div className="rounded-lg border border-border p-3">
-              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Key Estimating Assumptions</p>
+              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Key estimating assumptions</p>
               {assumptionsIntro && <p className="mb-1.5 text-[11px] italic text-muted-foreground">{assumptionsIntro}</p>}
               {estimatingAssumptions.length === 0 ? (
                 <p className="text-xs text-muted-foreground">No assumptions recorded yet.</p>
@@ -720,14 +720,14 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
-              <p className="mb-1.5 text-xs font-semibold text-amber-900">Field Lessons &amp; Estimator Memory</p>
+            <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg/60 p-3">
+              <p className="mb-1.5 text-xs font-semibold text-status-atrisk-fg">Field Lessons &amp; Estimator Memory</p>
               {fieldLessons.length === 0 ? (
-                <p className="text-xs text-amber-800/70">No field lessons recorded yet.</p>
+                <p className="text-xs text-status-atrisk-fg/70">No field lessons recorded yet.</p>
               ) : (
                 <div className="space-y-1.5">
                   {fieldLessons.map((note, i) => (
-                    <div key={i} className="rounded border border-amber-200 bg-white px-2 py-1.5 text-xs text-amber-900">{note}</div>
+                    <div key={i} className="rounded border border-status-atrisk-line bg-surface-card px-2 py-1.5 text-xs text-status-atrisk-fg">{note}</div>
                   ))}
                 </div>
               )}
@@ -735,10 +735,10 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
             <div className="rounded-lg border border-border p-3">
               <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Audit Trail &amp; Specification Governance</p>
               <dl className="space-y-1 text-xs">
-                <div className="flex justify-between"><dt className="text-muted-foreground">Specification Version</dt><dd className="font-medium">{summary.version_label ?? "—"}</dd></div>
-                <div className="flex justify-between"><dt className="text-muted-foreground">Current Status</dt><dd className="font-medium capitalize text-emerald-700">{summary.status ?? "—"}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">Specification version</dt><dd className="font-medium">{summary.version_label ?? "—"}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">Current status</dt><dd className="font-medium capitalize text-status-ontrack-fg">{summary.status ?? "—"}</dd></div>
                 <div className="flex justify-between"><dt className="text-muted-foreground">Registered By</dt><dd>{summary.created_by_name ?? "—"}</dd></div>
-                <div className="flex justify-between"><dt className="text-muted-foreground">Last Review Date</dt><dd>{summary.updated_at ? new Date(summary.updated_at).toISOString().slice(0, 10) : "—"}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">Last review date</dt><dd>{summary.updated_at ? new Date(summary.updated_at).toISOString().slice(0, 10) : "—"}</dd></div>
               </dl>
             </div>
           </div>
@@ -748,78 +748,78 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
       {tab === "calculator" && (
         <div className="flex flex-col gap-5">
           {/* Automatic Installed Cost Engine */}
-          <div className="rounded-xl border border-emerald-900/40 bg-slate-900 p-4 text-white sm:p-5">
+          <div className="rounded-xl border border-status-ontrack-fg/40 bg-surface-inverse p-4 text-white sm:p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <Wallet className="h-3.5 w-3.5 text-emerald-400" />
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">Automatic Installed Cost Engine</p>
-              <Badge variant="outline" className="border-slate-600 bg-slate-800 text-slate-300">Linked Assembly</Badge>
+              <Wallet className="h-3.5 w-3.5 text-status-ontrack-dot" />
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-status-ontrack-dot">Automatic installed cost engine</p>
+              <Badge variant="outline" className="border-graphite-60 bg-surface-inverse-2 text-text-faint">Linked assembly</Badge>
             </div>
-            <h3 className="mt-2 text-base font-semibold">Total Installed Cost Calculation</h3>
+            <h3 className="mt-2 text-base font-semibold">Total installed cost calculation</h3>
 
             <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-[1fr_auto_auto] lg:items-stretch">
-              <div className="flex items-center rounded-lg bg-slate-800/60 p-3 font-mono text-[11px] leading-relaxed text-slate-200 sm:text-xs">
+              <div className="flex items-center rounded-lg bg-surface-inverse-2/60 p-3 font-mono text-[11px] leading-relaxed text-graphite-20 sm:text-xs">
                 <span>
-                  <span className="text-blue-300">Material ({formatMoney(calcMaterialBase)})</span>
+                  <span className="text-blueprint-20">Material ({formatMoney(calcMaterialBase)})</span>
                   {" + "}
-                  <span className="text-amber-300">Waste {pct(calcWastePct)} ({formatMoney(calcWasteAmount)})</span>
+                  <span className="text-status-atrisk-line">Waste {pct(calcWastePct)} ({formatMoney(calcWasteAmount)})</span>
                   {" + "}
-                  <span className="text-emerald-300">Labor ({formatMoney(calcLabor)})</span>
+                  <span className="text-status-ontrack-line">Labor ({formatMoney(calcLabor)})</span>
                   {" + "}
-                  <span className="text-violet-300">Equipment ({formatMoney(calcEquipment)})</span>
+                  <span className="text-trade-finishes">Equipment ({formatMoney(calcEquipment)})</span>
                   {" = "}
                   <span className="font-semibold text-white">{formatMoney(calcTotalInstalled)}/{summary.unit}</span>
                 </span>
               </div>
-              <div className="flex flex-col justify-center rounded-lg border border-emerald-700/40 bg-emerald-950/40 px-4 py-2.5 text-right">
-                <p className="text-[10px] uppercase tracking-wide text-emerald-400">Final Total Installed Cost</p>
-                <p className="text-2xl font-bold text-emerald-400 sm:text-3xl">
-                  {formatMoney(calcTotalInstalled)}<span className="ml-1 text-sm font-normal text-slate-400">/{summary.unit}</span>
+              <div className="flex flex-col justify-center rounded-lg border border-status-ontrack-fg/40 bg-status-ontrack-fg/40 px-4 py-2.5 text-right">
+                <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-status-ontrack-dot">Final total installed cost</p>
+                <p className="text-2xl font-bold text-status-ontrack-dot sm:text-3xl">
+                  {formatMoney(calcTotalInstalled)}<span className="ml-1 text-sm font-normal text-text-faint">/{summary.unit}</span>
                 </p>
-                <p className="text-[10px] text-slate-400">Sum of all 3 direct components</p>
+                <p className="text-[10px] text-text-faint">Sum of all 3 direct components</p>
               </div>
-              <div className="flex flex-col justify-center rounded-lg border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-right">
-                <p className="text-[10px] uppercase tracking-wide text-slate-400">Recommended Tender</p>
+              <div className="flex flex-col justify-center rounded-lg border border-graphite-70 bg-surface-inverse-2/60 px-4 py-2.5 text-right">
+                <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Recommended tender</p>
                 <p className="text-lg font-semibold text-white sm:text-xl">
-                  {formatMoney(calcRecommendedTender)}<span className="ml-1 text-xs font-normal text-slate-400">/{summary.unit}</span>
+                  {formatMoney(calcRecommendedTender)}<span className="ml-1 text-xs font-normal text-text-faint">/{summary.unit}</span>
                 </p>
-                <p className="text-[10px] text-slate-400">Incl. {pct(calcMarkupMultiplier - 1)} OH &amp; Profit</p>
+                <p className="text-[10px] text-text-faint">Incl. {pct(calcMarkupMultiplier - 1)} OH &amp; Profit</p>
               </div>
             </div>
           </div>
 
           {assemblyWorkItems.length === 0 && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              This is a standalone item with no linked Bill of Quantities, crew, or equipment — its Direct Cost comes from the <strong>Base Direct Cost</strong> field on the General Info tab, not from the tuning cards below. Use <strong>General Info → Edit General Info</strong> to set or change it; the tuning cards here are for items with real BOQ/crew/equipment data.
+            <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-xs text-status-atrisk-fg">
+              This is a standalone item with no linked Bill of Quantities, crew, or equipment — its Direct Cost comes from the <strong>Base direct cost</strong> field on the General Info tab, not from the tuning cards below. Use <strong>General info → edit general info</strong> to set or change it; the tuning cards here are for items with real BOQ/crew/equipment data.
             </div>
           )}
 
           {/* Component Weighting Distribution */}
           <div className="rounded-lg border border-border p-3.5">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
-              <p className="text-xs font-semibold text-muted-foreground">Component Weighting Distribution</p>
-              <span className="text-[10px] font-medium text-emerald-700">100% Direct Installed Rate</span>
+              <p className="text-xs font-semibold text-muted-foreground">Component weighting distribution</p>
+              <span className="text-[10px] font-medium text-status-ontrack-fg">100% direct installed rate</span>
             </div>
             <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-muted">
-              <div className="bg-blue-500" style={{ width: `${calcMaterialSharePct * 100}%` }} title="Base Material" />
-              <div className="bg-amber-500" style={{ width: `${calcWasteSharePct * 100}%` }} title="Waste Allowance" />
-              <div className="bg-emerald-500" style={{ width: `${calcLaborSharePct * 100}%` }} title="Labor Installation" />
-              <div className="bg-violet-500" style={{ width: `${calcEquipmentSharePct * 100}%` }} title="Equipment & Tools" />
+              <div className="bg-blueprint-50" style={{ width: `${calcMaterialSharePct * 100}%` }} title="Base material" />
+              <div className="bg-status-atrisk-dot" style={{ width: `${calcWasteSharePct * 100}%` }} title="Waste allowance" />
+              <div className="bg-status-ontrack-dot" style={{ width: `${calcLaborSharePct * 100}%` }} title="Labor installation" />
+              <div className="bg-trade-finishes" style={{ width: `${calcEquipmentSharePct * 100}%` }} title="Equipment & tools" />
             </div>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-blue-500" />Base Material: {formatMoney(calcMaterialBase)} ({pct(calcMaterialSharePct)})</span>
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-500" />Waste Allowance: {formatMoney(calcWasteAmount)} ({pct(calcWasteSharePct)})</span>
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />Labor Installation: {formatMoney(calcLabor)} ({pct(calcLaborSharePct)})</span>
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-violet-500" />Equipment &amp; Tools: {formatMoney(calcEquipment)} ({pct(calcEquipmentSharePct)})</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-[1px] bg-blueprint-50" />Base Material: {formatMoney(calcMaterialBase)} ({pct(calcMaterialSharePct)})</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-[1px] bg-status-atrisk-dot" />Waste Allowance: {formatMoney(calcWasteAmount)} ({pct(calcWasteSharePct)})</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-[1px] bg-status-ontrack-dot" />Labor Installation: {formatMoney(calcLabor)} ({pct(calcLaborSharePct)})</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-[1px] bg-trade-finishes" />Equipment &amp; Tools: {formatMoney(calcEquipment)} ({pct(calcEquipmentSharePct)})</span>
             </div>
           </div>
 
           {/* Tuning header */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="font-mono flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
                 Cost Item Components Breakdown &amp; Tuning
                 {summary?.is_tuned && (
-                  <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">Manually Tuned</Badge>
+                  <Badge className="bg-status-atrisk-bg text-status-atrisk-fg hover:bg-status-atrisk-bg">Manually tuned</Badge>
                 )}
               </p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
@@ -834,11 +834,11 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               </Button>
               {summary?.is_tuned && (
                 <Button variant="outline" size="sm" onClick={handleRevertTuning}>
-                  Revert to Computed
+                  Revert to computed
                 </Button>
               )}
               {canEditBoq && (
-                <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={handleApplyToItem}>
+                <Button size="sm" onClick={handleApplyToItem}>
                   <Check className="h-3.5 w-3.5" /> Apply to Cost Item
                 </Button>
               )}
@@ -847,12 +847,12 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
 
           {/* 4 tuning cards */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border border-blue-200 bg-blue-50/40 p-3">
+            <div className="rounded-lg border border-status-complete-line bg-surface-info-soft/40 p-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-900">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-tone-info-fg">
                   <Boxes className="h-3.5 w-3.5" /> 1. Material Base
                 </div>
-                <Badge className="bg-blue-600 text-white">{formatMoney(calcMaterialBase)}</Badge>
+                <Badge variant="info" mono>{formatMoney(calcMaterialBase)}</Badge>
               </div>
               <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">{calcMaterialDescLine || "No material components linked yet."}</p>
               <div className="mt-2.5 flex items-center justify-between text-[11px]">
@@ -862,7 +862,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               <input
                 type="range" min={0} max={calcMaterialBase * 2 || 10} step={0.01} value={calcMaterialBase}
                 onChange={(e) => setCalcMaterialBase(round2(Number(e.target.value)))}
-                className="mt-1.5 w-full accent-blue-600"
+                className="mt-1.5 w-full accent-blueprint-50"
               />
               <div className="relative mt-1.5">
                 <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">$</span>
@@ -870,22 +870,22 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               </div>
             </div>
 
-            <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3">
+            <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg/40 p-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-status-atrisk-fg">
                   <Percent className="h-3.5 w-3.5" /> 2. Waste Scrap %
                 </div>
-                <Badge className="bg-amber-500 text-white">+{formatMoney(calcWasteAmount)}</Badge>
+                <Badge variant="warning" mono>+{formatMoney(calcWasteAmount)}</Badge>
               </div>
               <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">Cutting loss, transport breakage &amp; corner-fitting allowance.</p>
               <div className="mt-2.5 flex items-center justify-between text-[11px]">
-                <span className="text-muted-foreground">Waste Rate:</span>
+                <span className="text-muted-foreground">Waste rate:</span>
                 <span className="font-mono font-medium">{pct(calcWastePct)}</span>
               </div>
               <input
                 type="range" min={0} max={0.15} step={0.0025} value={calcWastePct}
                 onChange={(e) => setCalcWastePct(Number(e.target.value))}
-                className="mt-1.5 w-full accent-amber-500"
+                className="mt-1.5 w-full accent-status-atrisk-dot"
               />
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {WASTE_PRESETS.map((p) => (
@@ -895,7 +895,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                     onClick={() => setCalcWastePct(p / 100)}
                     className={cn(
                       "rounded border px-1.5 py-0.5 text-[10px] font-medium",
-                      Math.abs(calcWastePct * 100 - p) < 0.01 ? "border-amber-500 bg-amber-500 text-white" : "border-input text-muted-foreground"
+                      Math.abs(calcWastePct * 100 - p) < 0.01 ? "border-primary bg-primary text-primary-foreground" : "border-input text-muted-foreground"
                     )}
                   >
                     {p}%
@@ -904,12 +904,12 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               </div>
             </div>
 
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3">
+            <div className="rounded-lg border border-status-ontrack-line bg-status-ontrack-bg/40 p-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-status-ontrack-fg">
                   <HardHat className="h-3.5 w-3.5" /> 3. Labor Install
                 </div>
-                <Badge className="bg-emerald-600 text-white">{formatMoney(calcLabor)}</Badge>
+                <Badge variant="success" mono>{formatMoney(calcLabor)}</Badge>
               </div>
               <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">{calcLaborDescLine || "No crew linked yet."}</p>
               <div className="mt-2.5 flex items-center justify-between text-[11px]">
@@ -919,7 +919,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               <input
                 type="range" min={0} max={calcLabor * 2 || 5} step={0.01} value={calcLabor}
                 onChange={(e) => setCalcLabor(round2(Number(e.target.value)))}
-                className="mt-1.5 w-full accent-emerald-600"
+                className="mt-1.5 w-full accent-status-ontrack-dot"
               />
               <div className="relative mt-1.5">
                 <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">$</span>
@@ -927,12 +927,12 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               </div>
             </div>
 
-            <div className="rounded-lg border border-violet-200 bg-violet-50/40 p-3">
+            <div className="rounded-lg border border-trade-finishes/40 bg-trade-finishes/40 p-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-violet-900">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-trade-finishes">
                   <Wrench className="h-3.5 w-3.5" /> 4. Equipment / Tools
                 </div>
-                <Badge className="bg-violet-600 text-white">{formatMoney(calcEquipment)}</Badge>
+                <Badge className="bg-trade-finishes text-white">{formatMoney(calcEquipment)}</Badge>
               </div>
               <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">{calcEquipmentDescLine || "No plant linked yet."}</p>
               <div className="mt-2.5 flex items-center justify-between text-[11px]">
@@ -942,7 +942,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               <input
                 type="range" min={0} max={calcEquipment * 2 || 5} step={0.01} value={calcEquipment}
                 onChange={(e) => setCalcEquipment(round2(Number(e.target.value)))}
-                className="mt-1.5 w-full accent-violet-600"
+                className="mt-1.5 w-full accent-trade-finishes"
               />
               <div className="relative mt-1.5">
                 <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">$</span>
@@ -955,7 +955,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="overflow-x-auto rounded-lg border border-border">
               <div className="border-b border-border bg-muted/40 px-3 py-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Item Rate Build-Up Summary (per 1 {summary.unit})</p>
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-muted-foreground">Item Rate Build-Up Summary (per 1 {summary.unit})</p>
               </div>
               <table className="w-full text-xs">
                 <thead>
@@ -963,23 +963,23 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                     <th className="p-2">Component</th>
                     <th className="p-2 text-right">Base</th>
                     <th className="p-2 text-right">Waste</th>
-                    <th className="p-2 text-right">Installed Rate</th>
-                    <th className="p-2 text-right">% Share</th>
+                    <th className="p-2 text-right">Installed rate</th>
+                    <th className="p-2 text-right">% share</th>
                   </tr>
                 </thead>
                 <tbody className="[&_td]:p-2">
                   <tr className="border-t border-border">
-                    <td className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-blue-500" />Material Base</td>
+                    <td className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-[1px] bg-blueprint-50" />Material base</td>
                     <td className="text-right font-mono">{formatMoney(calcMaterialBase)}</td>
                     <td className="text-right font-mono text-muted-foreground">—</td>
-                    <td className="text-right font-mono font-medium text-blue-700">{formatMoney(calcMaterialBase)}</td>
+                    <td className="text-right font-mono font-medium text-tone-info-fg">{formatMoney(calcMaterialBase)}</td>
                     <td className="text-right font-mono">{pct(calcMaterialSharePct)}</td>
                   </tr>
                   <tr className="border-t border-border">
-                    <td className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-500" />Waste Allowance</td>
+                    <td className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-[1px] bg-status-atrisk-dot" />Waste allowance</td>
                     <td className="text-right font-mono text-muted-foreground">—</td>
-                    <td className="text-right font-mono text-amber-600">+{pct(calcWastePct)}</td>
-                    <td className="text-right font-mono font-medium text-amber-600">+{formatMoney(calcWasteAmount)}</td>
+                    <td className="text-right font-mono text-status-atrisk-fg">+{pct(calcWastePct)}</td>
+                    <td className="text-right font-mono font-medium text-status-atrisk-fg">+{formatMoney(calcWasteAmount)}</td>
                     <td className="text-right font-mono">{pct(calcWasteSharePct)}</td>
                   </tr>
                   <tr className="border-t border-border bg-muted/30 text-muted-foreground">
@@ -990,22 +990,22 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                     <td className="text-right font-mono">{pct(calcMaterialGrossSharePct)}</td>
                   </tr>
                   <tr className="border-t border-border">
-                    <td className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />Direct Crew Labor</td>
+                    <td className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-[1px] bg-status-ontrack-dot" />Direct crew labor</td>
                     <td className="text-right font-mono">{formatMoney(calcLabor)}</td>
                     <td className="text-right font-mono text-muted-foreground">—</td>
-                    <td className="text-right font-mono font-medium text-emerald-700">{formatMoney(calcLabor)}</td>
+                    <td className="text-right font-mono font-medium text-status-ontrack-fg">{formatMoney(calcLabor)}</td>
                     <td className="text-right font-mono">{pct(calcLaborSharePct)}</td>
                   </tr>
                   <tr className="border-t border-border">
-                    <td className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-violet-500" />Equipment &amp; Tools</td>
+                    <td className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-[1px] bg-trade-finishes" />Equipment &amp; Tools</td>
                     <td className="text-right font-mono">{formatMoney(calcEquipment)}</td>
                     <td className="text-right font-mono text-muted-foreground">—</td>
-                    <td className="text-right font-mono font-medium text-violet-700">{formatMoney(calcEquipment)}</td>
+                    <td className="text-right font-mono font-medium text-trade-finishes">{formatMoney(calcEquipment)}</td>
                     <td className="text-right font-mono">{pct(calcEquipmentSharePct)}</td>
                   </tr>
-                  <tr className="border-t border-border bg-emerald-50 font-semibold text-emerald-700">
-                    <td>Total Installed Direct Cost</td>
-                    <td colSpan={2} className="text-right text-[10px] font-normal text-emerald-700/80">Material + Waste + Labor + Equipment</td>
+                  <tr className="border-t border-border bg-status-ontrack-bg font-semibold text-status-ontrack-fg">
+                    <td>Total installed direct cost</td>
+                    <td colSpan={2} className="text-right text-[10px] font-normal text-status-ontrack-fg/80">Material + waste + labor + equipment</td>
                     <td className="text-right font-mono">{formatMoney(calcTotalInstalled)}</td>
                     <td className="text-right font-mono">100%</td>
                   </tr>
@@ -1015,8 +1015,8 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
 
             <div className="rounded-lg border border-border p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Project Takeoff Multiplier</p>
-                <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">Live Procurement Model</Badge>
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-muted-foreground">Project takeoff multiplier</p>
+                <Badge variant="outline" className="border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg">Live procurement model</Badge>
               </div>
               <p className="mt-3 text-[11px] font-medium text-muted-foreground">Project Work Quantity ({summary.unit}):</p>
               <div className="relative mt-1">
@@ -1029,32 +1029,32 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                     key={q}
                     type="button"
                     onClick={() => setCalcQty(q)}
-                    className={cn("rounded-md border px-2.5 py-1 text-[11px] font-medium", calcQty === q ? "border-slate-900 bg-slate-900 text-white" : "border-input")}
+                    className={cn("rounded-md border px-2.5 py-1 text-[11px] font-medium", calcQty === q ? "border-graphite-90 bg-surface-inverse text-white" : "border-input")}
                   >
                     {q} {summary.unit}
                   </button>
                 ))}
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
-                <div className="rounded-lg border border-blue-200 bg-blue-50 p-2.5">
-                  <p className="text-[10px] font-medium uppercase text-blue-700">Material Order (inc. scrap)</p>
-                  <p className="mt-0.5 font-mono text-base font-semibold text-blue-900">{formatMoney(calcMaterialWithWaste * calcQty)}</p>
-                  <p className="text-[10px] text-blue-700">Incl. {formatMoney(calcWasteAmount * calcQty)} scrap</p>
+                <div className="rounded-lg border border-status-complete-line bg-surface-info-soft p-2.5">
+                  <p className="text-[10px] font-medium uppercase text-tone-info-fg">Material Order (inc. scrap)</p>
+                  <p className="mt-0.5 font-mono text-base font-semibold text-tone-info-fg">{formatMoney(calcMaterialWithWaste * calcQty)}</p>
+                  <p className="text-[10px] text-tone-info-fg">Incl. {formatMoney(calcWasteAmount * calcQty)} scrap</p>
                 </div>
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5">
-                  <p className="text-[10px] font-medium uppercase text-emerald-700">Labor Gang Budget</p>
-                  <p className="mt-0.5 font-mono text-base font-semibold text-emerald-900">{formatMoney(calcLabor * calcQty)}</p>
-                  <p className="text-[10px] text-emerald-700">Direct trade wages</p>
+                <div className="rounded-lg border border-status-ontrack-line bg-status-ontrack-bg p-2.5">
+                  <p className="text-[10px] font-medium uppercase text-status-ontrack-fg">Labor gang budget</p>
+                  <p className="mt-0.5 font-mono text-base font-semibold text-status-ontrack-fg">{formatMoney(calcLabor * calcQty)}</p>
+                  <p className="text-[10px] text-status-ontrack-fg">Direct trade wages</p>
                 </div>
-                <div className="rounded-lg border border-violet-200 bg-violet-50 p-2.5">
-                  <p className="text-[10px] font-medium uppercase text-violet-700">Equipment &amp; Tools</p>
-                  <p className="mt-0.5 font-mono text-base font-semibold text-violet-900">{formatMoney(calcEquipment * calcQty)}</p>
-                  <p className="text-[10px] text-violet-700">Staging &amp; rental</p>
+                <div className="rounded-lg border border-trade-finishes/40 bg-trade-finishes/10 p-2.5">
+                  <p className="text-[10px] font-medium uppercase text-trade-finishes">Equipment &amp; Tools</p>
+                  <p className="mt-0.5 font-mono text-base font-semibold text-trade-finishes">{formatMoney(calcEquipment * calcQty)}</p>
+                  <p className="text-[10px] text-trade-finishes">Staging &amp; rental</p>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-slate-900 p-2.5 text-white">
-                  <p className="text-[10px] font-medium uppercase text-slate-300">Total Project Installed</p>
+                <div className="rounded-lg border border-graphite-80 bg-surface-inverse p-2.5 text-white">
+                  <p className="text-[10px] font-medium uppercase text-text-faint">Total project installed</p>
                   <p className="mt-0.5 font-mono text-base font-semibold">{formatMoney(calcTotalInstalled * calcQty)}</p>
-                  <p className="text-[10px] text-slate-400">At {formatMoney(calcTotalInstalled)}/{summary.unit}</p>
+                  <p className="text-[10px] text-text-faint">At {formatMoney(calcTotalInstalled)}/{summary.unit}</p>
                 </div>
               </div>
               <p className="mt-2.5 text-[10px] text-muted-foreground">Quantity scales automatically with component unit rates.</p>
@@ -1067,7 +1067,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
         <div className="flex flex-col gap-4">
           {canCreateBoq && !extrasLoading && assemblyWorkItems.length === 0 && (
             <p className="text-[11px] text-muted-foreground">
-              This item has no Bill of Quantities yet — clicking <strong>Add Material</strong> will set one up automatically.
+              This item has no Bill of Quantities yet — clicking <strong>Add material</strong> will set one up automatically.
             </p>
           )}
           {canCreateBoq && (
@@ -1097,9 +1097,9 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                   <th className="p-2">Unit</th>
                   <th className="p-2 text-right">Consumption</th>
                   <th className="p-2 text-right">Waste %</th>
-                  <th className="p-2 text-right">Effective Qty</th>
-                  <th className="p-2 text-right">Unit Price</th>
-                  <th className="p-2 text-right">Cost Contribution</th>
+                  <th className="p-2 text-right">Effective qty</th>
+                  <th className="p-2 text-right">Unit price</th>
+                  <th className="p-2 text-right">Cost contribution</th>
                   {(canEditBoq || canDeleteBoq) && <th className="p-2" />}
                 </tr>
               </thead>
@@ -1150,7 +1150,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               </tbody>
               <tfoot>
                 <tr className="border-t border-border font-medium">
-                  <td colSpan={6} className="p-2 text-right">Total Material Cost:</td>
+                  <td colSpan={6} className="p-2 text-right">Total material cost:</td>
                   <td className="p-2 text-right font-mono">{formatMoney(summary.material_total_cost)}/{summary.unit}</td>
                   {(canEditBoq || canDeleteBoq) && <td className="p-2" />}
                 </tr>
@@ -1160,7 +1160,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-lg border border-border p-3">
-              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Approved Material Suppliers</p>
+              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Approved material suppliers</p>
               {suppliers.length === 0 ? (
                 <p className="text-xs text-muted-foreground">No approved suppliers linked yet.</p>
               ) : (
@@ -1168,15 +1168,15 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                   {suppliers.map((s) => (
                     <li key={s.id} className="flex items-center justify-between gap-2">
                       <span>{s.supplier_name}{s.supplier_code ? ` (${s.supplier_code})` : ""}</span>
-                      <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">Approved</Badge>
+                      <Badge variant="outline" className="border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg">Approved</Badge>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-              <p className="mb-1.5 text-xs font-semibold text-amber-800">Storage &amp; Handling Protocols</p>
-              <ul className="space-y-1.5 text-xs text-amber-800">
+            <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3">
+              <p className="mb-1.5 text-xs font-semibold text-status-atrisk-fg">Storage &amp; Handling Protocols</p>
+              <ul className="space-y-1.5 text-xs text-status-atrisk-fg">
                 {specs.filter((s) => s.section === "storage_protocol").map((s) => (
                   <li key={s.id}><span className="font-medium">{s.spec_label}:</span> {s.spec_value}</li>
                 ))}
@@ -1198,7 +1198,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
             </div>
             <div className="flex flex-wrap gap-1.5">
               <Badge variant="outline">Crew: {crewRoleLabels}</Badge>
-              <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">
+              <Badge variant="outline" className="border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg">
                 Direct Labour: {formatMoney(summary.labor_cost_per_unit)}/{summary.unit}
               </Badge>
             </div>
@@ -1241,14 +1241,14 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                 {c.benchmark_note && <p className="mt-2 border-t border-border pt-1.5 text-[10px] text-muted-foreground">{c.benchmark_note}</p>}
               </div>
             ))}
-            <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3">
-              <p className="flex items-center gap-1 text-[10px] uppercase text-emerald-700"><HardHat className="h-3 w-3" /> Daily Crew Productivity</p>
-              <p className="text-lg font-semibold text-emerald-700">{summary.daily_output ?? "—"} {summary.unit}/day</p>
-              <p className="mt-1 text-xs text-emerald-800">
+            <div className="rounded-lg border border-status-ontrack-line bg-status-ontrack-bg p-3">
+              <p className="flex items-center gap-1 text-[10px] uppercase text-status-ontrack-fg"><HardHat className="h-3 w-3" /> Daily crew productivity</p>
+              <p className="text-lg font-semibold text-status-ontrack-fg">{summary.daily_output ?? "—"} {summary.unit}/day</p>
+              <p className="mt-1 text-xs text-status-ontrack-fg">
                 Gang Daily Wage: {formatMoney(summary.crew_cost_per_day)}/day<br />
                 Unit Labour Rate: {formatMoney(summary.labor_cost_per_unit)}/{summary.unit}
               </p>
-              <p className="mt-1.5 border-t border-emerald-200 pt-1 text-[10px] text-emerald-700/80">
+              <p className="mt-1.5 border-t border-status-ontrack-line pt-1 text-[10px] text-status-ontrack-fg/80">
                 Rate Formula: Crew Cost ({formatMoney(summary.crew_cost_per_day)}) ÷ Daily Output ({summary.daily_output ?? "—"} {summary.unit})
               </p>
             </div>
@@ -1257,7 +1257,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
           {/* Interactive Site Productivity & Height Adjuster — client-side what-if, not persisted */}
           <div className="rounded-lg border border-border p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="font-mono flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
                 <Ruler className="h-3.5 w-3.5" /> Interactive Site Productivity &amp; Height Adjuster
               </p>
               <p className="text-[11px] text-muted-foreground">Simulate real site working height, wall openings, and wage adjustments</p>
@@ -1265,21 +1265,21 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-muted-foreground">Working Height:</span>
+                  <span className="text-muted-foreground">Working height:</span>
                   <span className="font-mono font-medium">{simHeight.toFixed(1)} m</span>
                 </div>
                 <input
                   type="range" min={2} max={6} step={0.1} value={simHeight}
                   onChange={(e) => setSimHeight(Number(e.target.value))}
-                  className="mt-1.5 w-full accent-emerald-600"
+                  className="mt-1.5 w-full accent-status-ontrack-dot"
                 />
-                <p className={cn("mt-1 text-[10px]", simHeight <= 3.5 ? "text-emerald-700" : "text-amber-700")}>
+                <p className={cn("mt-1 text-[10px]", simHeight <= 3.5 ? "text-status-ontrack-fg" : "text-status-atrisk-fg")}>
                   {simHeight <= 3.5 ? "✓ Standard floor height (≤3.5m)" : "⚠ Above standard height — verify aerial lift access"}
                 </p>
               </div>
               <div>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-muted-foreground">Openings Complexity:</span>
+                  <span className="text-muted-foreground">Openings complexity:</span>
                   <span className="font-mono font-medium">{simOpeningsMultiplier.toFixed(2)}x</span>
                 </div>
                 <select
@@ -1308,9 +1308,9 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-muted/50 px-3 py-2 text-[11px]">
               <span className="font-semibold text-muted-foreground">Simulated:</span>
-              <span>Effective Output: <span className="font-mono font-medium">{simEffectiveOutput.toFixed(1)} {summary.unit}/day</span></span>
-              <span>Gang Daily Wage: <span className="font-mono font-medium">{formatMoney(simGangDailyWage)}/day</span></span>
-              <span>Unit Labour Rate: <span className="font-mono font-medium">{formatMoney(simUnitLaborRate)}/{summary.unit}</span></span>
+              <span>Effective output: <span className="font-mono font-medium">{simEffectiveOutput.toFixed(1)} {summary.unit}/day</span></span>
+              <span>Gang daily wage: <span className="font-mono font-medium">{formatMoney(simGangDailyWage)}/day</span></span>
+              <span>Unit labour rate: <span className="font-mono font-medium">{formatMoney(simUnitLaborRate)}/{summary.unit}</span></span>
               <Button variant="outline" size="sm" className="ml-auto h-6 px-2 text-[10px]" onClick={resetSimulator}>
                 <RotateCcw className="h-3 w-3" /> Reset
               </Button>
@@ -1319,14 +1319,14 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
 
           {/* Plant / Tools table */}
           <div className="overflow-hidden rounded-lg border border-border">
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 px-3 py-2 text-white">
-              <p className="text-xs font-semibold uppercase tracking-wide">Small Plant, Tools &amp; Scaffolding Allocation</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-surface-inverse px-3 py-2 text-white">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.09em]">Small Plant, Tools &amp; Scaffolding Allocation</p>
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="border-slate-600 bg-slate-800 text-[10px] text-slate-200">
+                <Badge variant="outline" className="border-graphite-60 bg-surface-inverse-2 text-[10px] text-graphite-20">
                   Total Equipment: {formatMoney(summary.equipment_cost_per_unit)}/{summary.unit}
                 </Badge>
                 {canCreateBoq && (
-                  <Button variant="outline" size="sm" className="h-6 border-slate-600 bg-slate-800 px-2 text-[10px] text-slate-200 hover:bg-slate-700" onClick={() => setShowAddEquipment(true)}>
+                  <Button variant="outline" size="sm" className="h-6 border-graphite-60 bg-surface-inverse-2 px-2 text-[10px] text-graphite-20 hover:bg-graphite-70" onClick={() => setShowAddEquipment(true)}>
                     <Plus className="h-3 w-3" /> Add Equipment
                   </Button>
                 )}
@@ -1335,11 +1335,11 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
             <table className="w-full text-xs">
               <thead className="bg-muted/50">
                 <tr className="text-left text-[11px] text-muted-foreground">
-                  <th className="p-2">Plant / Tool Item</th>
-                  <th className="p-2">Scope / Specification</th>
+                  <th className="p-2">Plant / tool item</th>
+                  <th className="p-2">Scope / specification</th>
                   <th className="p-2 text-right">Unit</th>
-                  <th className="p-2 text-right">Daily / Rental Basis</th>
-                  <th className="p-2 text-right">Cost Contribution</th>
+                  <th className="p-2 text-right">Daily / rental basis</th>
+                  <th className="p-2 text-right">Cost contribution</th>
                   {(canEditBoq || canDeleteBoq) && <th className="p-2" />}
                 </tr>
               </thead>
@@ -1382,7 +1382,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-lg border border-border p-3">
-              <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="font-mono mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
                 <Ruler className="h-3.5 w-3.5" /> Historical Cambodia Site Productivity Benchmarks
               </p>
               <ul className="space-y-1.5 text-xs">
@@ -1394,12 +1394,12 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                 ))}
               </ul>
             </div>
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-              <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+            <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3">
+              <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-status-atrisk-fg">
                 <AlertTriangle className="h-3.5 w-3.5" /> In-House Labour vs Subcontract Supply &amp; Install
               </p>
               {specs.filter((s) => s.spec_label === "In-House vs Subcontract").map((s) => (
-                <p key={s.id} className="text-xs text-amber-800">{s.spec_value}</p>
+                <p key={s.id} className="text-xs text-status-atrisk-fg">{s.spec_value}</p>
               ))}
             </div>
           </div>
@@ -1408,34 +1408,34 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
 
       {tab === "specifications" && (
         <div className="flex flex-col gap-4">
-          <div className="overflow-hidden rounded-xl border border-slate-800">
+          <div className="overflow-hidden rounded-xl border border-graphite-80">
             {/* Dark header */}
-            <div className="bg-slate-900 p-4 text-white sm:p-5">
+            <div className="bg-surface-inverse p-4 text-white sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Layers className="h-3.5 w-3.5 text-emerald-400" />
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">Interactive Assembly Cross-Section</p>
-                    <Badge variant="outline" className="border-slate-600 bg-slate-800 text-[10px] text-slate-300">Code: {summary.code}</Badge>
+                    <Layers className="h-3.5 w-3.5 text-status-ontrack-dot" />
+                    <p className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-status-ontrack-dot">Interactive assembly cross-section</p>
+                    <Badge variant="outline" className="border-graphite-60 bg-surface-inverse-2 text-[10px] text-text-faint">Code: {summary.code}</Badge>
                   </div>
                   <h3 className="mt-1.5 text-base font-semibold">{summary.description.split(" — ")[0]} — Build-Up &amp; Material Layers Diagram</h3>
-                  <p className="mt-0.5 text-[11px] text-slate-400">
+                  <p className="mt-0.5 text-[11px] text-text-faint">
                     Interactive engineering cross-section of layers, specifications, and trade sequences for {summary.element_group}.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <div className="flex overflow-hidden rounded-md border border-slate-700">
+                  <div className="flex overflow-hidden rounded-md border border-graphite-70">
                     <button
                       type="button"
                       onClick={() => setLayerViewIs3D(true)}
-                      className={cn("px-2.5 py-1.5 text-[11px] font-medium", layerViewIs3D ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700")}
+                      className={cn("px-2.5 py-1.5 text-[11px] font-medium", layerViewIs3D ? "bg-primary text-primary-foreground" : "bg-surface-inverse-2 text-text-faint hover:bg-graphite-70")}
                     >
                       3D
                     </button>
                     <button
                       type="button"
                       onClick={() => setLayerViewIs3D(false)}
-                      className={cn("px-2.5 py-1.5 text-[11px] font-medium", !layerViewIs3D ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700")}
+                      className={cn("px-2.5 py-1.5 text-[11px] font-medium", !layerViewIs3D ? "bg-primary text-primary-foreground" : "bg-surface-inverse-2 text-text-faint hover:bg-graphite-70")}
                     >
                       2D
                     </button>
@@ -1447,7 +1447,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                       onClick={() => setLayerViewMode(key)}
                       className={cn(
                         "rounded-md border px-2.5 py-1.5 text-[11px] font-medium transition-colors",
-                        layerViewMode === key ? "border-emerald-500 bg-emerald-600 text-white" : "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"
+                        layerViewMode === key ? "border-primary bg-primary text-primary-foreground" : "border-graphite-70 bg-surface-inverse-2 text-text-faint hover:bg-graphite-70"
                       )}
                     >
                       {label}
@@ -1482,8 +1482,8 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-muted-foreground">Total Thickness: <span className="font-mono font-medium text-foreground">{totalVisibleThickness.toFixed(1)} mm</span></span>
-                <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-[10px] text-emerald-700">
+                <span className="text-[11px] text-muted-foreground">Total thickness: <span className="font-mono font-medium text-foreground">{totalVisibleThickness.toFixed(1)} mm</span></span>
+                <Badge variant="outline" className="border-status-ontrack-line bg-status-ontrack-bg text-[10px] text-status-ontrack-fg">
                   Estimated Build Cost: {formatMoney(summary.material_total_cost)}/{summary.unit}
                 </Badge>
               </div>
@@ -1494,11 +1494,11 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
               <div className="border-b border-border p-4 lg:border-b-0 lg:border-r">
                 <div className="mb-2 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-muted-foreground">X-Ray Opacity</span>
-                    <input type="range" min={20} max={100} value={layerOpacity} onChange={(e) => setLayerOpacity(Number(e.target.value))} className="w-28 accent-emerald-600" />
+                    <span className="text-[10px] text-muted-foreground">X-ray opacity</span>
+                    <input type="range" min={20} max={100} value={layerOpacity} onChange={(e) => setLayerOpacity(Number(e.target.value))} className="w-28 accent-status-ontrack-dot" />
                     <span className="font-mono text-[10px] text-muted-foreground">{layerOpacity}%</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground">Scale: 1:1 Assembly Detail</span>
+                  <span className="text-[10px] text-muted-foreground">Scale: 1:1 assembly detail</span>
                 </div>
 
                 {visibleLayers.length === 0 ? (
@@ -1535,7 +1535,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                             onClick={() => setSelectedLayerId(l.id)}
                             className={cn(
                               "flex flex-col items-center justify-start rounded-sm border-2 pt-1 text-[9px] font-medium text-white transition-all",
-                              selectedLayerId === l.id ? "border-emerald-400" : "border-transparent"
+                              selectedLayerId === l.id ? "border-status-ontrack-line" : "border-transparent"
                             )}
                             style={{
                               flex: l.thickness_mm,
@@ -1571,7 +1571,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                         {selectedLayer.layer_name.toUpperCase()}
                       </Badge>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-emerald-700">{formatMoney(selectedLayerCost)}/{summary.unit}</span>
+                        <span className="text-sm font-semibold text-status-ontrack-fg">{formatMoney(selectedLayerCost)}/{summary.unit}</span>
                         {(canEditBoq || canDeleteBoq) && (
                           <div className="flex items-center gap-0.5">
                             {canEditBoq && (
@@ -1592,11 +1592,11 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
 
                     <div className="grid grid-cols-2 gap-2">
                       <div className="rounded-lg border border-border p-2">
-                        <p className="text-[9px] uppercase text-muted-foreground">Layer Thickness</p>
+                        <p className="text-[9px] uppercase text-muted-foreground">Layer thickness</p>
                         <p className="font-mono text-sm font-medium">{selectedLayer.thickness_mm} mm</p>
                       </div>
                       <div className="rounded-lg border border-border p-2">
-                        <p className="text-[9px] uppercase text-muted-foreground">Linked Materials</p>
+                        <p className="text-[9px] uppercase text-muted-foreground">Linked materials</p>
                         <p className="font-mono text-sm font-medium">{selectedLayerMaterials.length}</p>
                       </div>
                     </div>
@@ -1610,12 +1610,12 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                       ) : (
                         <div className="space-y-1">
                           {selectedLayerMaterials.map((m) => (
-                            <div key={m.resource_id} className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-[11px]">
+                            <div key={m.resource_id} className="rounded-lg border border-status-ontrack-line bg-status-ontrack-bg px-2 py-1.5 text-[11px]">
                               <div className="flex items-center justify-between">
-                                <span className="font-mono font-medium text-emerald-800">{m.material_code}</span>
-                                <span className="font-mono text-emerald-800">{formatMoney(m.cost_contribution, m.currency ?? "USD")}</span>
+                                <span className="font-mono font-medium text-status-ontrack-fg">{m.material_code}</span>
+                                <span className="font-mono text-status-ontrack-fg">{formatMoney(m.cost_contribution, m.currency ?? "USD")}</span>
                               </div>
-                              <div className="flex items-center justify-between text-emerald-700">
+                              <div className="flex items-center justify-between text-status-ontrack-fg">
                                 <span className="truncate">{m.material_description}</span>
                                 <span className="shrink-0 font-mono">{m.effective_qty.toFixed(2)} {m.unit}</span>
                               </div>
@@ -1644,7 +1644,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                     </div>
 
                     <div>
-                      <p className="mb-1 text-[10px] font-semibold uppercase text-muted-foreground">Select Layer to Inspect</p>
+                      <p className="mb-1 text-[10px] font-semibold uppercase text-muted-foreground">Select layer to inspect</p>
                       <div className="flex flex-wrap gap-1">
                         {sortedLayers.map((l) => (
                           <button
@@ -1653,7 +1653,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
                             onClick={() => setSelectedLayerId(l.id)}
                             className={cn(
                               "rounded-md border px-2 py-1 text-[11px] font-medium",
-                              l.id === selectedLayerId ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-input text-muted-foreground hover:bg-accent"
+                              l.id === selectedLayerId ? "border-status-ontrack-dot bg-status-ontrack-bg text-status-ontrack-fg" : "border-input text-muted-foreground hover:bg-accent"
                             )}
                           >
                             {l.layer_name}
@@ -1669,7 +1669,7 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
 
           <div className="overflow-x-auto rounded-lg border border-border">
             <div className="border-b border-border bg-muted/40 px-3 py-2">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="font-mono flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.09em] text-muted-foreground">
                 <ListChecks className="h-3.5 w-3.5" /> Engineering Specifications &amp; Technical Conformance
               </p>
               <p className="text-[10px] text-muted-foreground">Technical performance requirements, fire, acoustic, and manufacturer standards compliance.</p>
@@ -1677,8 +1677,8 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
             <table className="w-full text-xs">
               <thead className="bg-muted/50">
                 <tr className="text-left text-[11px] text-muted-foreground">
-                  <th className="p-2">Specification Parameter</th>
-                  <th className="p-2">Requirement / Standard Conformance</th>
+                  <th className="p-2">Specification parameter</th>
+                  <th className="p-2">Requirement / standard conformance</th>
                 </tr>
               </thead>
               <tbody>
@@ -1696,13 +1696,13 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
 
       {tab === "cost_summary" && (
         <div className="flex flex-col gap-4">
-          <div className="rounded-lg border border-slate-800 bg-slate-900 p-4 text-white">
+          <div className="rounded-lg border border-graphite-80 bg-surface-inverse p-4 text-white">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-[10px] uppercase text-slate-400">Target Tender Selling Rate</p>
-                <p className="text-2xl font-semibold text-emerald-400">{formatMoney(summary.target_tender_rate)} <span className="text-sm font-normal text-slate-400">/{summary.unit}</span></p>
+                <p className="text-[10px] uppercase text-text-faint">Target tender selling rate</p>
+                <p className="text-2xl font-semibold text-status-ontrack-dot">{formatMoney(summary.target_tender_rate)} <span className="text-sm font-normal text-text-faint">/{summary.unit}</span></p>
               </div>
-              <p className="text-xs text-slate-400">Direct {formatMoney(summary.direct_installed_cost)} + Markup {pct((summary.overhead_pct ?? 0) + (summary.risk_pct ?? 0) + (summary.profit_pct ?? 0))}</p>
+              <p className="text-xs text-text-faint">Direct {formatMoney(summary.direct_installed_cost)} + Markup {pct((summary.overhead_pct ?? 0) + (summary.risk_pct ?? 0) + (summary.profit_pct ?? 0))}</p>
             </div>
           </div>
 
@@ -1710,20 +1710,20 @@ export function DwlCostItemDetail({ assemblyId, onChanged }: DwlCostItemDetailPr
             <table className="w-full text-xs">
               <thead className="bg-muted/50">
                 <tr className="text-left text-[11px] text-muted-foreground">
-                  <th className="p-2">Rate Build-Up Line</th>
+                  <th className="p-2">Rate build-up line</th>
                   <th className="p-2 text-right">Basis</th>
                   <th className="p-2 text-right">Value</th>
                 </tr>
               </thead>
               <tbody className="[&_td]:p-2">
                 <tr className="border-t border-border"><td>Direct Materials (incl. waste)</td><td className="text-right text-muted-foreground">Effective qty × price</td><td className="text-right font-mono">{formatMoney(summary.material_total_cost)}</td></tr>
-                <tr className="border-t border-border"><td>Direct Labor</td><td className="text-right text-muted-foreground">Gang cost/day ÷ daily output</td><td className="text-right font-mono">{formatMoney(summary.labor_cost_per_unit)}</td></tr>
+                <tr className="border-t border-border"><td>Direct labor</td><td className="text-right text-muted-foreground">Gang cost/day ÷ daily output</td><td className="text-right font-mono">{formatMoney(summary.labor_cost_per_unit)}</td></tr>
                 <tr className="border-t border-border"><td>Small Plant &amp; Scaffolding</td><td className="text-right text-muted-foreground">Plant cost/day ÷ daily output</td><td className="text-right font-mono">{formatMoney(summary.equipment_cost_per_unit)}</td></tr>
-                <tr className="border-t border-border font-medium"><td>Base Direct Cost</td><td /><td className="text-right font-mono">{formatMoney(summary.direct_installed_cost)}</td></tr>
+                <tr className="border-t border-border font-medium"><td>Base direct cost</td><td /><td className="text-right font-mono">{formatMoney(summary.direct_installed_cost)}</td></tr>
                 <tr className="border-t border-border"><td>Site &amp; Company Overheads</td><td className="text-right text-muted-foreground">{pct(summary.overhead_pct ?? 0)}</td><td className="text-right font-mono">{formatMoney(summary.direct_installed_cost * (summary.overhead_pct ?? 0))}</td></tr>
-                <tr className="border-t border-border"><td>Risk Contingency</td><td className="text-right text-muted-foreground">{pct(summary.risk_pct ?? 0)}</td><td className="text-right font-mono">{formatMoney(summary.direct_installed_cost * (1 + (summary.overhead_pct ?? 0)) * (summary.risk_pct ?? 0))}</td></tr>
+                <tr className="border-t border-border"><td>Risk contingency</td><td className="text-right text-muted-foreground">{pct(summary.risk_pct ?? 0)}</td><td className="text-right font-mono">{formatMoney(summary.direct_installed_cost * (1 + (summary.overhead_pct ?? 0)) * (summary.risk_pct ?? 0))}</td></tr>
                 <tr className="border-t border-border"><td>Profit</td><td className="text-right text-muted-foreground">{pct(summary.profit_pct ?? 0)}</td><td className="text-right font-mono">{formatMoney(summary.direct_installed_cost * (1 + (summary.overhead_pct ?? 0)) * (1 + (summary.risk_pct ?? 0)) * (summary.profit_pct ?? 0))}</td></tr>
-                <tr className="border-t border-border bg-emerald-50 font-semibold text-emerald-700"><td>Target Tender Selling Rate</td><td /><td className="text-right font-mono">{formatMoney(summary.target_tender_rate)}</td></tr>
+                <tr className="border-t border-border bg-status-ontrack-bg font-semibold text-status-ontrack-fg"><td>Target tender selling rate</td><td /><td className="text-right font-mono">{formatMoney(summary.target_tender_rate)}</td></tr>
               </tbody>
             </table>
           </div>
@@ -1880,13 +1880,13 @@ function PriceTrendChart({
       >
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-            <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} />
-            <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} width={70}
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--line-hairline)" vertical={false} />
+            <XAxis dataKey="date" tick={{ fontSize: 11, fill: "var(--text-muted)" }} tickLine={false} axisLine={{ stroke: "var(--line-hairline)" }} />
+            <YAxis tick={{ fontSize: 11, fill: "var(--text-muted)" }} tickLine={false} axisLine={false} width={70}
               tickFormatter={(v: number) => formatMoney(v, material?.currency ?? "USD")} />
             <Tooltip formatter={(val) => [formatMoney(Number(val), material?.currency ?? "USD"), "Unit price"]}
-              contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #e2e8f0" }} />
-            <Line type="monotone" dataKey="price" stroke="#2563eb" strokeWidth={2} dot={{ r: 4, fill: "#2563eb", strokeWidth: 0 }} activeDot={{ r: 6 }} />
+              contentStyle={{ fontSize: 12, borderRadius: 6, border: "1px solid var(--line-hairline)", boxShadow: "var(--shadow-3)" }} />
+            <Line type="monotone" dataKey="price" stroke="var(--chart-1)" strokeWidth={2} dot={{ r: 4, fill: "var(--chart-1)", strokeWidth: 0 }} activeDot={{ r: 6 }} />
           </LineChart>
         </ResponsiveContainer>
       </ChartWrapper>

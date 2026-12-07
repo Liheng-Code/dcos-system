@@ -21,12 +21,12 @@ interface GanttSummaryBarProps {
 // P6-style per-level bar colors: darkest at the project root, a distinct hue
 // per level down to sub-packages, then a neutral fallback for anything deeper.
 const LEVEL_BAR_COLORS = [
-  "bg-slate-900", // level 0 — project
+  "bg-surface-inverse", // level 0 — project
   "bg-[#1e3a5f]", // level 1 — phase (DCOS navy)
-  "bg-teal-700", // level 2 — sub-phase
-  "bg-amber-700", // level 3 — package
-  "bg-violet-700", // level 4 — sub-package
-  "bg-slate-600", // level 5+ — fallback
+  "bg-status-ontrack-dot", // level 2 — sub-phase
+  "bg-status-atrisk-dot", // level 3 — package
+  "bg-trade-finishes", // level 4 — sub-package
+  "bg-graphite-60", // level 5+ — fallback
 ];
 
 function levelBarColor(depth: number): string {
@@ -54,7 +54,7 @@ export const GanttSummaryBar = memo(function GanttSummaryBar({
       className="absolute top-1/2 -translate-y-1/2 cursor-default"
       style={{ left, width: minWidth, height }}
     >
-      <div className={`relative h-full w-full overflow-hidden rounded-md shadow-sm ${levelBarColor(depth)}`}>
+      <div className={`relative h-full w-full overflow-hidden rounded-md shadow-ds-1 ${levelBarColor(depth)}`}>
         <div
           className="absolute inset-y-0 left-0 rounded-md bg-black/25 transition-all"
           style={{ width: `${progress}%`, minWidth: progress > 0 ? 4 : 0 }}

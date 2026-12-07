@@ -33,13 +33,13 @@ interface StaffChainRow {
 
 function statusBadge(status: ChainStatus, hasOverride: boolean) {
   if (hasOverride)
-    return <Badge className="bg-purple-100 text-purple-700 text-xs border-0">Manual</Badge>;
+    return <Badge className="bg-trade-finishes/10 text-trade-finishes text-xs border-0">Manual</Badge>;
   switch (status) {
-    case "complete":     return <Badge className="bg-green-100 text-green-700 text-xs border-0">✓ Complete</Badge>;
-    case "missing_first": return <Badge className="bg-amber-100 text-amber-700 text-xs border-0">⚠ Missing First</Badge>;
-    case "missing_hr":  return <Badge className="bg-red-100 text-red-700 text-xs border-0">⚠ No HR Manager</Badge>;
-    case "excluded":    return <Badge className="bg-gray-100 text-gray-500 text-xs border-0">Excluded (L0)</Badge>;
-    case "functional":  return <Badge className="bg-blue-100 text-blue-700 text-xs border-0">HR Direct</Badge>;
+    case "complete":     return <Badge className="bg-status-ontrack-bg text-status-ontrack-fg text-xs border-0"> Complete</Badge>;
+    case "missing_first": return <Badge className="bg-status-atrisk-bg text-status-atrisk-fg text-xs border-0"> Missing first</Badge>;
+    case "missing_hr":  return <Badge className="bg-status-blocked-bg text-status-blocked-fg text-xs border-0"> No HR manager</Badge>;
+    case "excluded":    return <Badge className="bg-surface-sunken text-text-muted text-xs border-0">Excluded (L0)</Badge>;
+    case "functional":  return <Badge className="bg-tone-info-bg text-tone-info-fg text-xs border-0">HR direct</Badge>;
   }
 }
 
@@ -69,11 +69,11 @@ function ChainModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-md p-6 space-y-5">
+      <div className="bg-card rounded-xl shadow-ds-overlay w-full max-w-md p-6 space-y-5">
 
         <div className="flex items-center justify-between">
           <h3 className="text-base font-semibold">
-            Edit Approval Chain
+            Edit approval chain
           </h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
             <X className="h-4 w-4" />
@@ -88,8 +88,8 @@ function ChainModal({
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              First Approver
+            <label className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+              First approver
             </label>
             <select
               value={a1}
@@ -109,8 +109,8 @@ function ChainModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Final Approver
+            <label className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+              Final approver
             </label>
             <select
               value={a2}
@@ -305,21 +305,21 @@ export default function OtApprovalChainsPage() {
 
       <div className="flex items-start justify-between">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">All Approval Chains</h2>
+          <h2 className="text-2xl font-bold tracking-tight">All approval chains</h2>
           <p className="text-muted-foreground">
             OT approval chains for all staff — auto-derived from role hierarchy
           </p>
         </div>
         {!loading && (
           <div className="flex gap-3 text-sm">
-            <span className="text-green-700 font-medium">{complete} complete</span>
-            {warnings > 0 && <span className="text-amber-600 font-medium">{warnings} need attention</span>}
+            <span className="text-status-ontrack-fg font-medium">{complete} complete</span>
+            {warnings > 0 && <span className="text-status-atrisk-fg font-medium">{warnings} need attention</span>}
           </div>
         )}
       </div>
 
       {saveError && (
-        <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-4 py-3 text-sm text-status-blocked-fg">
           {saveError}
         </div>
       )}
@@ -327,17 +327,17 @@ export default function OtApprovalChainsPage() {
       {loading ? (
         <p className="text-muted-foreground">Computing chains for all staff...</p>
       ) : (
-        <div className="relative overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+        <div className="relative overflow-hidden rounded-lg border border-border bg-card shadow-ds-1">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
           <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 border-b border-border">
               <tr>
                 <th className="text-left font-medium py-3 px-4">Employee</th>
-                <th className="text-left font-medium py-3 px-4">Role / Level</th>
-                <th className="text-left font-medium py-3 px-4">First Approver</th>
-                <th className="text-left font-medium py-3 px-4">Approver Role</th>
-                <th className="text-left font-medium py-3 px-4">Final Approver</th>
+                <th className="text-left font-medium py-3 px-4">Role / level</th>
+                <th className="text-left font-medium py-3 px-4">First approver</th>
+                <th className="text-left font-medium py-3 px-4">Approver role</th>
+                <th className="text-left font-medium py-3 px-4">Final approver</th>
                 <th className="text-center font-medium py-3 px-4">Status</th>
                 {canManage && <th className="text-center font-medium py-3 px-4">Actions</th>}
               </tr>
@@ -370,7 +370,7 @@ export default function OtApprovalChainsPage() {
                     ) : row.firstApprover === null ? (
                       <span className="text-muted-foreground text-xs">Direct to HR</span>
                     ) : (
-                      <span className="text-amber-600 text-xs">Not assigned</span>
+                      <span className="text-status-atrisk-fg text-xs">Not assigned</span>
                     )}
                   </td>
 
@@ -384,7 +384,7 @@ export default function OtApprovalChainsPage() {
                     ) : row.hrApprover.name ? (
                       <span className="font-medium">{row.hrApprover.name}</span>
                     ) : (
-                      <span className="text-red-600 text-xs">Not assigned</span>
+                      <span className="text-status-blocked-fg text-xs">Not assigned</span>
                     )}
                   </td>
 

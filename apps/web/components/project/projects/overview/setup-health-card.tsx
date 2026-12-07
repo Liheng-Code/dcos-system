@@ -60,17 +60,17 @@ export function SetupHealthCard({ project, onUpdated }: SetupHealthCardProps) {
     item.fix.tab === "team" ? projectHref(project.project_code, "team") : settingsHref(project.project_code, item.fix.section);
 
   return (
-    <section className="rounded-xl border border-amber-200 bg-amber-50/40 dark:border-amber-900 dark:bg-amber-950/20">
-      <div className="flex items-center justify-between gap-2 border-b border-amber-200 px-5 py-3 dark:border-amber-900">
+    <section className="rounded-xl border border-status-atrisk-line bg-status-atrisk-bg/40">
+      <div className="flex items-center justify-between gap-2 border-b border-status-atrisk-line px-5 py-3">
         <h3 className="text-sm font-semibold">{isActive ? "Setup gaps" : "Ready to activate?"}</h3>
         <span className="text-xs text-muted-foreground">{items.length - missing.length} of {items.length} done</span>
       </div>
       {missing.length > 0 ? (
-        <ul className="divide-y divide-amber-200/60 dark:divide-amber-900/60">
+        <ul className="divide-y divide-status-atrisk-line/60">
           {missing.map((item) => (
             <li key={item.key}>
-              <Link href={fixHref(item)} className="flex items-center gap-2 px-5 py-2 text-sm hover:bg-amber-100/50 dark:hover:bg-amber-900/20">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+              <Link href={fixHref(item)} className="flex items-center gap-2 px-5 py-2 text-sm hover:bg-status-atrisk-bg/50">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-status-atrisk-fg" />
                 <span className="flex-1">{item.label}</span>
                 <span className="flex items-center text-xs font-medium text-primary">Fix <ChevronRight className="h-3 w-3" /></span>
               </Link>
@@ -79,7 +79,7 @@ export function SetupHealthCard({ project, onUpdated }: SetupHealthCardProps) {
         </ul>
       ) : (
         <p className="flex items-center gap-2 px-5 py-3 text-sm">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Everything required is set up.
+          <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg" /> Everything required is set up.
         </p>
       )}
       {!isActive && (

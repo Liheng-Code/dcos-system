@@ -49,35 +49,35 @@ interface WorkflowPanelProps {
 
 const WORKFLOW_ACTIONS: Record<string, { next: string; label: string; icon: typeof Send; color: string; }[]> = {
   draft: [
-    { next: "submitted", label: "Submit for Review", icon: Send, color: "bg-blue-500/10 text-blue-600 border-blue-200 hover:bg-blue-500/20" },
+    { next: "submitted", label: "Submit for review", icon: Send, color: "bg-blueprint-50/10 text-text-link border-status-complete-line hover:bg-blueprint-50/20" },
   ],
   submitted: [
-    { next: "under_review", label: "Start Review", icon: Eye, color: "bg-amber-500/10 text-amber-600 border-amber-200 hover:bg-amber-500/20" },
-    { next: "rejected", label: "Reject", icon: XCircle, color: "bg-red-500/10 text-red-600 border-red-200 hover:bg-red-500/20" },
+    { next: "under_review", label: "Start review", icon: Eye, color: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line hover:bg-status-atrisk-dot/20" },
+    { next: "rejected", label: "Reject", icon: XCircle, color: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line hover:bg-status-blocked-dot/20" },
   ],
   under_review: [
-    { next: "approved", label: "Approve", icon: CheckCircle, color: "bg-emerald-500/10 text-emerald-600 border-emerald-200 hover:bg-emerald-500/20" },
-    { next: "approved_with_comment", label: "Approve with Comments", icon: CheckCircle, color: "bg-teal-500/10 text-teal-600 border-teal-200 hover:bg-teal-500/20" },
-    { next: "rejected", label: "Reject", icon: XCircle, color: "bg-red-500/10 text-red-600 border-red-200 hover:bg-red-500/20" },
+    { next: "approved", label: "Approve", icon: CheckCircle, color: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line hover:bg-status-ontrack-dot/20" },
+    { next: "approved_with_comment", label: "Approve with comments", icon: CheckCircle, color: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line hover:bg-status-ontrack-dot/20" },
+    { next: "rejected", label: "Reject", icon: XCircle, color: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line hover:bg-status-blocked-dot/20" },
   ],
   approved: [
-    { next: "ifc", label: "Issue for Construction", icon: FileUp, color: "bg-green-500/10 text-green-600 border-green-200 hover:bg-green-500/20" },
+    { next: "ifc", label: "Issue for construction", icon: FileUp, color: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line hover:bg-status-ontrack-dot/20" },
   ],
   approved_with_comment: [
-    { next: "ifc", label: "Issue for Construction", icon: FileUp, color: "bg-green-500/10 text-green-600 border-green-200 hover:bg-green-500/20" },
+    { next: "ifc", label: "Issue for construction", icon: FileUp, color: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line hover:bg-status-ontrack-dot/20" },
   ],
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-500/10 text-gray-500 border-gray-200",
-  submitted: "bg-blue-500/10 text-blue-600 border-blue-200",
-  under_review: "bg-amber-500/10 text-amber-600 border-amber-200",
-  approved: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  approved_with_comment: "bg-teal-500/10 text-teal-600 border-teal-200",
-  rejected: "bg-red-500/10 text-red-600 border-red-200",
-  ifc: "bg-green-500/10 text-green-600 border-green-200",
-  superseded: "bg-purple-500/10 text-purple-600 border-purple-200",
-  archived: "bg-slate-500/10 text-slate-600 border-slate-200",
+  draft: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  submitted: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  under_review: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  approved_with_comment: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  rejected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  ifc: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  superseded: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  archived: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
 };
 
 export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: WorkflowPanelProps) {
@@ -153,7 +153,7 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="relative w-full max-w-xl bg-background border-l border-border shadow-lg overflow-y-auto">
+      <div className="relative w-full max-w-xl bg-background border-l border-border shadow-ds-3 overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="text-base font-semibold">{document.document_number}</h2>
@@ -163,7 +163,7 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
             <button
               type="button"
               onClick={() => setShowStampModal(true)}
-              title="Stamp & Issue Controlled Copy"
+              title="Stamp & issue controlled copy"
               className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             >
               <Printer className="h-4 w-4" />
@@ -189,7 +189,7 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
               { key: "workflow", label: "Workflow", icon: Send },
               { key: "audit", label: "Audit Log", icon: History },
               { key: "distribution", label: "Distribution", icon: Users },
-              { key: "tasks", label: "Task Links", icon: Link2 },
+              { key: "tasks", label: "Task links", icon: Link2 },
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -212,10 +212,10 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
           {activeTab === "workflow" && (
             <>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current Status</span>
+                <span className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Current status</span>
                 <span className={cn(
                   "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium capitalize",
-                  STATUS_COLORS[document.status] ?? "bg-gray-500/10 text-gray-500 border-gray-200",
+                  STATUS_COLORS[document.status] ?? "bg-graphite-50/10 text-text-muted border-line-hairline",
                 )}>
                   {document.status.replace(/_/g, " ")}
                 </span>
@@ -223,7 +223,7 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
 
               {availableActions.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Actions</p>
+                  <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Actions</p>
                   <div className="flex flex-wrap gap-2">
                     {availableActions.map((action) => (
                       <button
@@ -251,13 +251,13 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
               )}
 
               {document.status === "rejected" && (
-                <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                <div className="rounded-lg bg-status-blocked-bg border border-status-blocked-line px-4 py-3 text-sm text-status-blocked-fg">
                   This document has been rejected.
                 </div>
               )}
 
               {document.status === "ifc" && (
-                <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
+                <div className="rounded-lg bg-status-ontrack-bg border border-status-ontrack-line px-4 py-3 text-sm text-status-ontrack-fg">
                   This document has been issued for construction.
                 </div>
               )}
@@ -267,7 +267,7 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
                   variant="outline"
                   size="sm"
                   onClick={() => setShowStampModal(true)}
-                  className="w-full flex items-center justify-center gap-2 text-xs border-amber-500/30 text-amber-600 hover:bg-amber-500/10"
+                  className="w-full flex items-center justify-center gap-2 text-xs border-status-atrisk-dot/30 text-status-atrisk-fg hover:bg-status-atrisk-dot/10"
                 >
                   <Printer className="h-3.5 w-3.5" />
                   Stamp Controlled Copy & Jobsite QR Code
@@ -278,7 +278,7 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
 
           {activeTab === "audit" && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Activity Log</p>
+              <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Activity log</p>
               {loading ? (
                 <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
               ) : auditLog.length === 0 ? (
@@ -315,7 +315,7 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
           {activeTab === "distribution" && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Distribution List</p>
+                <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Distribution list</p>
                 <Button variant="outline" size="sm" onClick={() => setShowAddViewer(!showAddViewer)}>
                   <Users className="mr-1 h-3.5 w-3.5" />
                   Add
@@ -335,9 +335,9 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
                     onChange={(e) => setNewViewerPurpose(e.target.value as typeof newViewerPurpose)}
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
                   >
-                    <option value="info">For Information</option>
-                    <option value="review">For Review</option>
-                    <option value="approval">For Approval</option>
+                    <option value="info">For information</option>
+                    <option value="review">For review</option>
+                    <option value="approval">For approval</option>
                     <option value="distribution">Distribution</option>
                   </select>
                   <div className="flex justify-end gap-2">
@@ -375,7 +375,7 @@ export function DocumentWorkflowPanel({ document, onClose, onUpdate, onEdit }: W
 
           {activeTab === "tasks" && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Linked Tasks</p>
+              <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Linked tasks</p>
               {loading ? (
                 <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
               ) : taskLinks.length === 0 ? (

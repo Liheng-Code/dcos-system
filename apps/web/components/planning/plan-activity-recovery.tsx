@@ -24,7 +24,7 @@ interface Result {
   analysis: RecoveryAnalysis; settings: RecoverySettings; targetFinish: string | null; baselineFinish: string | null; tasks: number; elapsedMs: number; delays: OpenDelay[];
 }
 
-const RISK_STYLE = { low: "bg-emerald-500/15 text-emerald-500", medium: "bg-amber-500/15 text-amber-500", high: "bg-red-500/15 text-red-500" } as const;
+const RISK_STYLE = { low: "bg-status-ontrack-dot/15 text-status-ontrack-fg", medium: "bg-status-atrisk-dot/15 text-status-atrisk-fg", high: "bg-status-blocked-dot/15 text-status-blocked-fg" } as const;
 const sel = "h-9 rounded-md border border-input bg-background px-2 text-sm";
 
 const fmt = (d: string | null) => d ?? "—";
@@ -33,7 +33,7 @@ const REVISION_LABEL: Record<string, string> = {
   draft: "draft revision", submitted_internal: "submitted for approval", approved_internal: "approved internally",
   submitted_client: "submitted to the client", approved_client: "approved by the client", rejected: "revision rejected",
 };
-const LEVER_STATE = { held: "text-emerald-500", slipped: "text-amber-500", removed: "text-red-500", missing: "text-muted-foreground" } as const;
+const LEVER_STATE = { held: "text-status-atrisk-fg", slipped: "text-status-blocked-fg", removed: "text-status-draft-fg", missing: "text-muted-foreground" } as const;
 
 /**
  * Recovery scenarios: what is the smallest set of changes that brings the forecast back to a target, per family of levers
@@ -171,8 +171,8 @@ export function PlanActivityRecovery() {
             <>
               <label className="text-xs"><span className="mb-1 block text-muted-foreground">From</span><Input className="w-40" type="date" value={calFrom} onChange={(e) => setCalFrom(e.target.value)} /></label>
               <label className="text-xs"><span className="mb-1 block text-muted-foreground">To</span><Input className="w-40" type="date" value={calTo} min={calFrom || undefined} onChange={(e) => setCalTo(e.target.value)} /></label>
-              <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={calSun} onChange={(e) => setCalSun(e.target.checked)} /> Work Sundays</label>
-              <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={calSat} onChange={(e) => setCalSat(e.target.checked)} /> Work Saturdays</label>
+              <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={calSun} onChange={(e) => setCalSun(e.target.checked)} /> Work sundays</label>
+              <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={calSat} onChange={(e) => setCalSat(e.target.checked)} /> Work saturdays</label>
               <label className="text-xs"><span className="mb-1 block text-muted-foreground">Overtime on critical work (%)</span><Input className="w-24" type="number" min={0} max={50} value={otPct} onChange={(e) => setOtPct(e.target.value)} /></label>
               <span className="pb-2 text-xs text-muted-foreground">Only days the calendar does not already work; holidays stay off.</span>
             </>
@@ -229,7 +229,7 @@ export function PlanActivityRecovery() {
                 ))}
               </ul>
               {a.finishDrivers.some((d) => d.constraintType || d.predecessors === 0 || d.anchored) && (
-                <p className="mt-1 text-xs text-amber-500">
+                <p className="mt-1 text-xs text-status-atrisk-fg">
                   A date held by a constraint, an activity without predecessors, or fixed (started / manual) work cannot be recovered by crews, methods or calendars.
                   Link these activities to the work they follow, or review the constraint, then analyse again.
                 </p>
@@ -254,8 +254,8 @@ export function PlanActivityRecovery() {
                       <h3 className="text-sm font-semibold">{s.name}</h3>
                       <span className={cn("rounded px-2 py-0.5 text-[11px] font-semibold uppercase", RISK_STYLE[s.risk])}>{s.risk} risk</span>
                       {s.meetsTarget
-                        ? <span className="inline-flex items-center gap-1 text-sm text-emerald-500"><Check className="h-4 w-4" /> meets the target</span>
-                        : <span className="inline-flex items-center gap-1 text-sm text-amber-500"><X className="h-4 w-4" /> {s.remainingGapWd} wd still missing</span>}
+                        ? <span className="inline-flex items-center gap-1 text-sm text-status-ontrack-fg"><Check className="h-4 w-4" /> meets the target</span>
+                        : <span className="inline-flex items-center gap-1 text-sm text-status-atrisk-fg"><X className="h-4 w-4" /> {s.remainingGapWd} wd still missing</span>}
                       <div className="ml-auto flex gap-2">
                         <Button size="sm" variant="outline" onClick={() => void copy(s)}><Copy className="mr-1 h-4 w-4" /> Copy change list</Button>
                         <Button size="sm" disabled={s.recoveredWd <= 0} title={s.recoveredWd <= 0 ? "It does not bring the finish forward" : undefined} onClick={() => void save(s)}>Save for discussion</Button>
@@ -263,7 +263,7 @@ export function PlanActivityRecovery() {
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">{s.description}</p>
                     {s.recoveredWd <= 0 && (
-                      <p className="mt-1 text-xs text-amber-500">This change does not bring the finish forward: the finish is set by work it cannot move (see “What sets the finish” below).</p>
+                      <p className="mt-1 text-xs text-status-atrisk-fg">This change does not bring the finish forward: the finish is set by work it cannot move (see “What sets the finish” below).</p>
                     )}
                     <div className="mt-3 flex flex-wrap gap-6 text-sm">
                       <span>Finish <b className="font-mono">{s.finish}</b></span><span>Recovers <b className="font-mono">{s.recoveredWd} wd</b></span><span>{s.levers.length} change{s.levers.length === 1 ? "" : "s"}</span>
@@ -276,7 +276,7 @@ export function PlanActivityRecovery() {
                           <tr key={i} className="border-t border-border">
                             <td className="py-1.5 pr-2 text-muted-foreground">{i + 1}</td>
                             <td className="pr-3"><span className="font-mono text-xs text-primary">{l.code}</span> {l.name}</td>
-                            <td className="pr-3">{l.label}{delayedTasks.has(l.taskId) && <span className="ml-2 rounded bg-amber-500/15 px-1.5 text-[10px] font-semibold text-amber-500" title={delayedTasks.get(l.taskId)?.cause ?? ""}>delay logged: {delayedTasks.get(l.taskId)?.cause ?? delayedTasks.get(l.taskId)?.code ?? "see register"}</span>}</td>
+                            <td className="pr-3">{l.label}{delayedTasks.has(l.taskId) && <span className="ml-2 rounded bg-status-atrisk-dot/15 px-1.5 text-[10px] font-semibold text-status-atrisk-fg" title={delayedTasks.get(l.taskId)?.cause ?? ""}>delay logged: {delayedTasks.get(l.taskId)?.cause ?? delayedTasks.get(l.taskId)?.code ?? "see register"}</span>}</td>
                             <td className="text-right font-mono">{l.gainWd > 0 ? `+${l.gainWd} wd` : "—"}</td>
                           </tr>
                         ))}
@@ -315,7 +315,7 @@ export function PlanActivityRecovery() {
               {saved.map((s) => (
                 <tr key={s.id} className="border-t border-border">
                   <td className="px-3 py-1.5">{s.name}<div className="text-xs text-muted-foreground">{s.levers.length} change(s) · {s.resource_note}</div></td>
-                  <td className="px-3 py-1.5">{fmt(s.target_finish)}</td><td className="px-3 py-1.5">{fmt(s.scenario_finish)}{!s.meets_target && <span className="ml-1 text-xs text-amber-500">+{s.remaining_gap_wd} wd short</span>}</td>
+                  <td className="px-3 py-1.5">{fmt(s.target_finish)}</td><td className="px-3 py-1.5">{fmt(s.scenario_finish)}{!s.meets_target && <span className="ml-1 text-xs text-status-atrisk-fg">+{s.remaining_gap_wd} wd short</span>}</td>
                   <td className="px-3 py-1.5">{s.recovered_wd} wd</td>
                   <td className="px-3 py-1.5"><span className={cn("rounded px-2 py-0.5 text-[11px] font-semibold uppercase", RISK_STYLE[s.risk])}>{s.risk}</span></td>
                   <td className="px-3 py-1.5 text-xs">
@@ -355,7 +355,7 @@ export function PlanActivityRecovery() {
                   <div className="flex flex-wrap items-baseline gap-4">
                     <b>{x.name}</b>
                     <span>Planned <b className="font-mono">{e.plannedWd} wd</b></span>
-                    <span>Achieved <b className={cn("font-mono", e.achievedWd != null && e.achievedWd < e.plannedWd ? "text-amber-500" : "text-emerald-500")}>{e.achievedWd ?? "—"} wd</b>{e.achievedPct != null && <span className="text-muted-foreground"> ({e.achievedPct}%)</span>}</span>
+                    <span>Achieved <b className={cn("font-mono", e.achievedWd != null && e.achievedWd < e.plannedWd ? "text-status-atrisk-fg" : "text-status-ontrack-fg")}>{e.achievedWd ?? "—"} wd</b>{e.achievedPct != null && <span className="text-muted-foreground"> ({e.achievedPct}%)</span>}</span>
                     <span className="text-xs text-muted-foreground">forecast {fmt(e.forecastBefore)} when applied → {fmt(e.forecastNow)} now</span>
                     <span className="text-xs text-muted-foreground">{e.held} change(s) still in the programme, {e.slipped} not</span>
                   </div>

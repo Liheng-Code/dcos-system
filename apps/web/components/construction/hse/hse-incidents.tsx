@@ -15,12 +15,12 @@ const STATUSES = ["reported","investigating","resolved","closed"];
 const SEVERITIES = ["minor","moderate","serious","critical"];
 
 const SEVERITY_COLORS: Record<string, string> = {
-  minor: "bg-yellow-100 text-yellow-700", moderate: "bg-orange-100 text-orange-700",
-  serious: "bg-red-100 text-red-700", critical: "bg-red-200 text-red-900",
+  minor: "bg-status-atrisk-bg text-status-atrisk-fg", moderate: "bg-status-atrisk-bg text-status-atrisk-fg",
+  serious: "bg-status-blocked-bg text-status-blocked-fg", critical: "bg-status-blocked-bg text-status-blocked-fg",
 };
 const STATUS_COLORS: Record<string, string> = {
-  reported: "bg-red-100 text-red-700", investigating: "bg-blue-100 text-blue-700",
-  resolved: "bg-green-100 text-green-700", closed: "bg-gray-200 text-gray-500",
+  reported: "bg-status-live-bg text-status-live-fg", investigating: "bg-status-live-bg text-status-live-fg",
+  resolved: "bg-status-complete-bg text-status-complete-fg", closed: "bg-line-hairline text-text-muted",
 };
 
 export function HseIncidents() {
@@ -130,13 +130,13 @@ export function HseIncidents() {
                   {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
-              <div className="space-y-1.5"><Label>Reported By</Label><Input value={reportedBy} onChange={e => setReportedBy(e.target.value)} /></div>
-              <div className="space-y-1.5"><Label>Affected Person</Label><Input value={affectedPerson} onChange={e => setAffectedPerson(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>Reported by</Label><Input value={reportedBy} onChange={e => setReportedBy(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>Affected person</Label><Input value={affectedPerson} onChange={e => setAffectedPerson(e.target.value)} /></div>
               <div className="col-span-2 space-y-1.5"><Label>Description *</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={desc} onChange={e => setDesc(e.target.value)} required /></div>
-              <div className="col-span-2 space-y-1.5"><Label>Immediate Action Taken</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={immediateAction} onChange={e => setImmediateAction(e.target.value)} /></div>
-              <div className="col-span-2 space-y-1.5"><Label>Root Cause</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={rootCause} onChange={e => setRootCause(e.target.value)} /></div>
-              <div className="col-span-2 space-y-1.5"><Label>Corrective Action</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={correctiveAction} onChange={e => setCorrectiveAction(e.target.value)} /></div>
-              <div className="col-span-2 space-y-1.5"><Label>Preventive Action</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={preventiveAction} onChange={e => setPreventiveAction(e.target.value)} /></div>
+              <div className="col-span-2 space-y-1.5"><Label>Immediate action taken</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={immediateAction} onChange={e => setImmediateAction(e.target.value)} /></div>
+              <div className="col-span-2 space-y-1.5"><Label>Root cause</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={rootCause} onChange={e => setRootCause(e.target.value)} /></div>
+              <div className="col-span-2 space-y-1.5"><Label>Corrective action</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={correctiveAction} onChange={e => setCorrectiveAction(e.target.value)} /></div>
+              <div className="col-span-2 space-y-1.5"><Label>Preventive action</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={preventiveAction} onChange={e => setPreventiveAction(e.target.value)} /></div>
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>Cancel</Button>
@@ -154,7 +154,7 @@ export function HseIncidents() {
             <th className="px-3 py-2 text-left font-medium">Date</th>
             <th className="px-3 py-2 text-left font-medium">Severity</th>
             <th className="px-3 py-2 text-left font-medium">Status</th>
-            <th className="px-3 py-2 text-left font-medium">Reported By</th>
+            <th className="px-3 py-2 text-left font-medium">Reported by</th>
             <th className="px-3 py-2"></th>
           </tr></thead>
           <tbody>

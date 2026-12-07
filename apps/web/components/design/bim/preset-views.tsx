@@ -13,10 +13,10 @@ const VIEWS = [
   { label: "Back", dir: [0, 0, -1] as [number, number, number] },
   { label: "Left", dir: [-1, 0, 0] as [number, number, number] },
   { label: "Right", dir: [1, 0, 0] as [number, number, number] },
-  { label: "NE Isometric", dir: [1, 1, 1] as [number, number, number] },
-  { label: "NW Isometric", dir: [-1, 1, 1] as [number, number, number] },
-  { label: "SE Isometric", dir: [1, 1, -1] as [number, number, number] },
-  { label: "SW Isometric", dir: [-1, 1, -1] as [number, number, number] },
+  { label: "NE isometric", dir: [1, 1, 1] as [number, number, number] },
+  { label: "NW isometric", dir: [-1, 1, 1] as [number, number, number] },
+  { label: "SE isometric", dir: [1, 1, -1] as [number, number, number] },
+  { label: "SW isometric", dir: [-1, 1, -1] as [number, number, number] },
 ];
 
 export function PresetViews() {
@@ -47,18 +47,18 @@ export function PresetViews() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="sm" className="text-gray-300 hover:text-white hover:bg-gray-700 bg-gray-800/90" />
+          <Button variant="ghost" size="sm" className="text-text-faint hover:text-white hover:bg-surface-inverse-2 bg-surface-inverse-2/90" />
         }
       >
         <Compass className="h-4 w-4 mr-1" />
         Views
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-gray-800 border-gray-700">
+      <DropdownMenuContent className="bg-surface-inverse-2 border-graphite-70">
         {VIEWS.map((v) => (
           <DropdownMenuItem
             key={v.label}
             onClick={() => setView(v.dir)}
-            className="text-gray-300 hover:text-white hover:bg-gray-700"
+            className="text-text-faint hover:text-white hover:bg-surface-inverse-2"
           >
             {v.label}
           </DropdownMenuItem>

@@ -28,13 +28,13 @@ export function PlanFloatSettingsDialog({ thresholds, onClose, onSave }: Props) 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex w-full max-w-[420px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex w-full max-w-[420px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <Gauge className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold leading-tight">Float Settings</h2>
+            <h2 className="text-sm font-bold leading-tight">Float settings</h2>
             <p className="text-[11px] text-white/70">Tune how &quot;critical&quot; and &quot;near-critical&quot; are defined for this project</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-md p-1 text-white/70 hover:bg-white/10">
@@ -70,7 +70,7 @@ export function PlanFloatSettingsDialog({ thresholds, onClose, onSave }: Props) 
           </label>
 
           {invalid && (
-            <p className="text-[11px] text-red-600">Near-critical threshold must be greater than or equal to the critical threshold.</p>
+            <p className="text-[11px] text-status-blocked-fg">Near-critical threshold must be greater than or equal to the critical threshold.</p>
           )}
         </div>
 

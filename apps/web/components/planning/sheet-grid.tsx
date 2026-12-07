@@ -414,7 +414,7 @@ export function SheetGrid({
     const { field } = headerContextMenu;
     return [
       {
-        label: "Hide Column",
+        label: "Hide column",
         icon: <EyeOff />,
         disabled: !canHideColumn(field, columnVisibility),
         onClick: () => onColumnVisibilityChange({ ...columnVisibility, [field]: false }),

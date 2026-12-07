@@ -100,7 +100,7 @@ export function SheetCell({
 
   if (editing && editable && column.variant !== "icon") {
     const common =
-      "h-full w-full bg-white px-1.5 text-xs outline-none ring-2 ring-primary/60 rounded-[3px]";
+      "h-full w-full bg-surface-card px-1.5 text-xs outline-none ring-2 ring-primary/60 rounded-[3px]";
     if (column.variant === "select") {
       return (
         <select

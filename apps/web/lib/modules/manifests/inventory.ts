@@ -19,7 +19,7 @@ export const inventoryModule: ModuleManifest = {
     description: "Stores, stock, GRN, and tools",
     href: "/dashboard/inventory",
     icon: Box,
-    gradient: "from-teal-500 to-cyan-600",
+    gradient: "bg-surface-sunken",
     order: 10,
   },
 };

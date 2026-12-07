@@ -76,7 +76,7 @@ export function FileUpload({
 
       {currentUrl ? (
         <div className="flex items-center gap-2 rounded-md border p-2">
-          <FileText className="h-4 w-4 shrink-0 text-blue-500" />
+          <FileText className="h-4 w-4 shrink-0 text-text-link" />
           <a href={currentUrl} target="_blank" rel="noopener noreferrer" className="text-sm underline truncate">
             {currentUrl.split("/").pop() || "View file"}
           </a>

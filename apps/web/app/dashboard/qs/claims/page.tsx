@@ -29,8 +29,8 @@ export default function ClaimsPage() {
     <div className="flex h-full flex-col">
       <div className="shrink-0 border-b border-border px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
-            <FileText className="h-5 w-5 text-blue-600" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-info-soft">
+            <FileText className="h-5 w-5 text-text-link" />
           </div>
           <div>
             <h1 className="text-xl font-semibold">Progress Claims</h1>
@@ -41,7 +41,7 @@ export default function ClaimsPage() {
       <div className="flex-1 overflow-y-auto p-6">
         {projectId
           ? <Suspense fallback={<div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>}><MergedClaimsView projectId={projectId} projectName={projectName} /></Suspense>
-          : <div className="flex items-center justify-center py-20 text-sm text-slate-400">Select a project from the top bar.</div>}
+          : <div className="flex items-center justify-center py-20 text-sm text-text-faint">Select a project from the top bar.</div>}
       </div>
     </div>
   );

@@ -34,14 +34,14 @@ function StatPill({
   tone: "slate" | "blue" | "green";
 }) {
   const toneClasses = {
-    slate: "bg-slate-50 border-slate-200 text-slate-500 dark:bg-slate-900/40 dark:border-slate-700 dark:text-slate-400",
-    blue: "bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-950/40 dark:border-blue-800 dark:text-blue-400",
-    green: "bg-green-50 border-green-200 text-green-600 dark:bg-green-950/40 dark:border-green-800 dark:text-green-400",
+    slate: "bg-surface-page border-line-hairline text-text-muted",
+    blue: "bg-surface-info-soft border-status-complete-line text-text-link",
+    green: "bg-status-ontrack-bg border-status-ontrack-line text-status-ontrack-fg",
   }[tone];
   const valueTone = {
     slate: "text-foreground",
-    blue: "text-blue-700 dark:text-blue-400",
-    green: "text-green-700 dark:text-green-400",
+    blue: "text-tone-info-fg",
+    green: "text-status-ontrack-fg",
   }[tone];
 
   return (
@@ -83,8 +83,8 @@ function TogglePill({
         "rounded-full border px-2.5 py-0.5 text-[10px] font-semibold transition-colors",
         active
           ? activeColor === "red"
-            ? "border-red-500 bg-red-500 text-white"
-            : "border-green-500 bg-green-500 text-white"
+            ? "border-status-blocked-dot bg-status-blocked-dot text-white"
+            : "border-status-ontrack-dot bg-status-ontrack-dot text-white"
           : "border-border bg-muted text-muted-foreground",
       )}
     >
@@ -173,18 +173,18 @@ export function GanttCommandBar({
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <GanttChartSquare className="h-4.5 w-4.5 text-primary" />
-            <h2 className="text-sm font-bold leading-none whitespace-nowrap">WBS Integrated Roll-Up Gantt Chart</h2>
+            <h2 className="text-sm font-bold leading-none whitespace-nowrap">WBS integrated roll-up Gantt chart</h2>
             <Badge
               variant="outline"
-              className="h-4.5 border-amber-300 bg-amber-50 text-[9px] font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-400"
+              className="h-4.5 border-status-atrisk-line bg-status-atrisk-bg text-[9px] font-semibold text-status-atrisk-fg"
             >
               Interactive Drag & Resize
             </Badge>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <StatPill label="Visible Rows" value={String(visibleRows)} unit="Rows" tone="slate" />
-            <StatPill label="Roll-Up Execution" value={`${weightedProgress}%`} unit="Weighted" tone="blue" />
-            <StatPill label="Task Roll-Up Status" value={`${completedTasks}/${totalTasks}`} unit="Done" tone="green" />
+            <StatPill label="Visible rows" value={String(visibleRows)} unit="Rows" tone="slate" />
+            <StatPill label="Roll-up execution" value={`${weightedProgress}%`} unit="Weighted" tone="blue" />
+            <StatPill label="Task roll-up status" value={`${completedTasks}/${totalTasks}`} unit="Done" tone="green" />
           </div>
         </div>
 
@@ -207,7 +207,7 @@ export function GanttCommandBar({
             onChange={(e) => onLevelFilterChange(e.target.value === "all" ? "all" : Number(e.target.value))}
             className="h-7 rounded-md border border-input bg-transparent px-2 text-[11px] outline-none focus:border-ring"
           >
-            <option value="all">All WBS Levels</option>
+            <option value="all">All WBS levels</option>
             {Array.from({ length: maxLevel }).map((_, i) => (
               <option key={i} value={i + 1}>
                 Level {i + 1}
@@ -265,7 +265,7 @@ export function GanttCommandBar({
           </Button>
 
           {/* Today */}
-          <Button size="sm" className="h-7 gap-1 bg-red-500 text-[11px] text-white hover:bg-red-600" onClick={onToday}>
+          <Button variant="destructive" size="sm" className="h-7 gap-1 text-[11px]" onClick={onToday}>
             <CalendarClock className="h-3.5 w-3.5" /> Today
           </Button>
 
@@ -316,12 +316,12 @@ export function GanttCommandBar({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-border/50 pt-2">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
-            <Zap className="h-3 w-3 text-amber-500" /> Interactive Timeline
+            <Zap className="h-3 w-3 text-status-atrisk-fg" /> Interactive Timeline
           </div>
-          <LegendChip label="Parent Roll-Up Bracket (Auto-Roll-Up)" swatchClassName="bg-slate-600" />
-          <LegendChip label="Task Bar (Drag center or resize)" swatchClassName="bg-blue-500" />
-          <LegendChip label="Critical Path Bar" swatchClassName="bg-red-500" />
-          <LegendChip label={`Dependency Links (${dependencyLinksCount})`} swatchClassName="bg-purple-500" />
+          <LegendChip label="Parent roll-up bracket (auto-roll-up)" swatchClassName="bg-graphite-60" />
+          <LegendChip label="Task Bar (Drag center or resize)" swatchClassName="bg-blueprint-50" />
+          <LegendChip label="Critical path bar" swatchClassName="bg-status-blocked-dot" />
+          <LegendChip label={`Dependency Links (${dependencyLinksCount})`} swatchClassName="bg-trade-finishes" />
           <TogglePill
             label={`Critical Path: ${highlightCritical ? "ON" : "OFF"}`}
             active={highlightCritical}
@@ -337,7 +337,7 @@ export function GanttCommandBar({
         </div>
 
         <div className="text-[10.5px] text-muted-foreground whitespace-nowrap">
-          <span className="font-semibold text-foreground/70">Overall Period:</span> {formatPeriodDate(rangeMin)} ~{" "}
+          <span className="font-semibold text-foreground/70">Overall period:</span> {formatPeriodDate(rangeMin)} ~{" "}
           {formatPeriodDate(rangeMax)} <span className="text-muted-foreground/70">({totalDays} Days)</span>
         </div>
       </div>

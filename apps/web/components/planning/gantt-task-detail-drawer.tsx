@@ -51,10 +51,10 @@ const RESOURCE_TYPE_LABEL: Record<string, string> = {
 };
 
 const LINK_TYPE_OPTIONS: { value: string; label: string }[] = [
-  { value: "fs", label: "Finish-to-Start (FS)" },
-  { value: "ss", label: "Start-to-Start (SS)" },
-  { value: "ff", label: "Finish-to-Finish (FF)" },
-  { value: "sf", label: "Start-to-Finish (SF)" },
+  { value: "fs", label: "Finish-to-start (FS)" },
+  { value: "ss", label: "Start-to-start (SS)" },
+  { value: "ff", label: "Finish-to-finish (FF)" },
+  { value: "sf", label: "Start-to-finish (SF)" },
 ];
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -372,24 +372,24 @@ export function GanttTaskDetailDrawer({
     { key: "links", label: `Links (${linkCount})` },
     { key: "progress", label: "Progress" },
     { key: "resources", label: `Resources (${assignments.length})` },
-    { key: "site_diary", label: "Site Diary" },
+    { key: "site_diary", label: "Site diary" },
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/10" onClick={onClose} />
-      <div className="relative flex h-full w-[440px] max-w-[92vw] flex-col border-l border-border bg-background shadow-xl animate-in slide-in-from-right">
+      <div className="relative flex h-full w-[440px] max-w-[92vw] flex-col border-l border-border bg-background shadow-ds-3 animate-in slide-in-from-right">
         {/* Header */}
         <div className="shrink-0 border-b border-border px-4 pt-3 pb-0">
           <div className="flex items-start justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-[11px] font-semibold text-primary">{task.task_code}</span>
-                <span className="truncate text-[11px] uppercase tracking-wide text-muted-foreground">
+                <span className="truncate text-[11px] font-mono uppercase tracking-[0.09em] text-muted-foreground">
                   {task.discipline || task.wbs_name || "—"}
                 </span>
-                {task.is_milestone && <Flag className="h-3.5 w-3.5 text-amber-500" />}
-                {task.is_critical && <AlertTriangle className="h-3.5 w-3.5 text-red-500" />}
+                {task.is_milestone && <Flag className="h-3.5 w-3.5 text-status-atrisk-fg" />}
+                {task.is_critical && <AlertTriangle className="h-3.5 w-3.5 text-status-blocked-fg" />}
               </div>
               <h2 className="mt-1 truncate text-base font-semibold leading-snug">{task.task_name}</h2>
               <Link
@@ -416,7 +416,7 @@ export function GanttTaskDetailDrawer({
                 type="button"
                 onClick={() => setTab(t.key)}
                 className={cn(
-                  "border-b-2 pb-2 text-xs font-semibold uppercase tracking-wide transition-colors",
+                  "border-b-2 pb-2 text-xs font-medium font-mono uppercase tracking-[0.09em] transition-colors",
                   tab === t.key
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -434,8 +434,8 @@ export function GanttTaskDetailDrawer({
             <div className="space-y-4">
               {/* CPM float analysis */}
               <div className="rounded-lg border border-border bg-muted/20 p-3">
-                <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  CPM Float Analysis
+                <div className="mb-2 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+                  CPM float analysis
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                   <Metric
@@ -444,11 +444,11 @@ export function GanttTaskDetailDrawer({
                     tone={task.total_float != null && task.total_float <= 0 ? "danger" : "default"}
                   />
                   <Metric
-                    label="Free Float"
+                    label="Free float"
                     value={task.free_float != null ? `${task.free_float} Days` : "—"}
                   />
-                  <Metric label="Early Start / Finish" value={`${task.early_start ?? "—"}  /  ${task.early_finish ?? "—"}`} />
-                  <Metric label="Late Start / Finish" value={`${task.late_start ?? "—"}  /  ${task.late_finish ?? "—"}`} />
+                  <Metric label="Early start / finish" value={`${task.early_start ?? "—"}  /  ${task.early_finish ?? "—"}`} />
+                  <Metric label="Late start / finish" value={`${task.late_start ?? "—"}  /  ${task.late_finish ?? "—"}`} />
                 </div>
               </div>
 
@@ -461,7 +461,7 @@ export function GanttTaskDetailDrawer({
               </Field>
 
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Planned Start">
+                <Field label="Planned start">
                   <input
                     type="date"
                     className={inputCls}
@@ -469,7 +469,7 @@ export function GanttTaskDetailDrawer({
                     onChange={(e) => setPlannedStart(e.target.value)}
                   />
                 </Field>
-                <Field label="Planned Finish">
+                <Field label="Planned finish">
                   <input
                     type="date"
                     className={inputCls}
@@ -480,7 +480,7 @@ export function GanttTaskDetailDrawer({
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Responsible Party">
+                <Field label="Responsible party">
                   <input
                     className={inputCls}
                     value={responsible}
@@ -519,17 +519,17 @@ export function GanttTaskDetailDrawer({
             <div className="space-y-5">
               {/* Add predecessor */}
               <div className="rounded-lg border border-border bg-muted/20 p-3">
-                <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Add Predecessor Link
+                <div className="mb-2 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+                  Add predecessor link
                 </div>
                 <div className="space-y-3">
-                  <Field label="Predecessor Activity">
+                  <Field label="Predecessor activity">
                     <select
                       className={inputCls}
                       value={newPredId}
                       onChange={(e) => setNewPredId(e.target.value)}
                     >
-                      <option value="">-- Select Predecessor --</option>
+                      <option value="">-- select predecessor --</option>
                       {predecessorOptions.map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.task_code} — {t.task_name}
@@ -538,7 +538,7 @@ export function GanttTaskDetailDrawer({
                     </select>
                   </Field>
                   <div className="grid grid-cols-2 gap-3">
-                    <Field label="Link Type">
+                    <Field label="Link type">
                       <select
                         className={inputCls}
                         value={newLinkType}
@@ -551,7 +551,7 @@ export function GanttTaskDetailDrawer({
                         ))}
                       </select>
                     </Field>
-                    <Field label="Lag Days (+/-)">
+                    <Field label="Lag days (+/-)">
                       <input
                         type="number"
                         className={inputCls}
@@ -578,7 +578,7 @@ export function GanttTaskDetailDrawer({
 
               {/* Predecessors */}
               <div>
-                <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="mb-2 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                   Predecessors
                 </h4>
                 {predecessors.length === 0 ? (
@@ -625,7 +625,7 @@ export function GanttTaskDetailDrawer({
 
               {/* Successors */}
               <div>
-                <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="mb-2 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                   Successors
                 </h4>
                 {successors.length === 0 ? (
@@ -661,12 +661,12 @@ export function GanttTaskDetailDrawer({
             <div className="space-y-4">
               {/* Current progress */}
               <div className="rounded-lg border border-border bg-muted/20 p-3">
-                <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Current Progress
+                <div className="mb-2 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+                  Current progress
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-                  <Metric label="Confirmed Progress" value={`${task.progress}%`} />
-                  <Metric label="Activity Status" value={getStatusLabel(task.status)} />
+                  <Metric label="Confirmed progress" value={`${task.progress}%`} />
+                  <Metric label="Activity status" value={getStatusLabel(task.status)} />
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
                   <div
@@ -676,7 +676,7 @@ export function GanttTaskDetailDrawer({
                 </div>
               </div>
 
-              <Field label="New Physical Progress % (0-100)">
+              <Field label="New physical progress % (0-100)">
                 <input
                   type="number"
                   min={0}
@@ -712,7 +712,7 @@ export function GanttTaskDetailDrawer({
               />
 
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Actual Start Date">
+                <Field label="Actual start date">
                   <input
                     type="date"
                     className={inputCls}
@@ -730,7 +730,7 @@ export function GanttTaskDetailDrawer({
                 </Field>
               </div>
 
-              <Field label="Site Field Observation / Notes">
+              <Field label="Site field observation / notes">
                 <textarea
                   rows={4}
                   className={cn(inputCls, "resize-y")}
@@ -756,8 +756,8 @@ export function GanttTaskDetailDrawer({
             <div className="space-y-5">
               {/* Add assignment */}
               <div className="rounded-lg border border-border bg-muted/20 p-3">
-                <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Add Assignment
+                <div className="mb-2 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+                  Add assignment
                 </div>
                 <div className="space-y-3">
                   <Field label="Resource">
@@ -766,7 +766,7 @@ export function GanttTaskDetailDrawer({
                       value={newResourceId}
                       onChange={(e) => setNewResourceId(e.target.value)}
                     >
-                      <option value="">-- Select Resource --</option>
+                      <option value="">-- select resource --</option>
                       {activeResources
                         .filter((r) => !assignments.some((a) => a.resource_id === r.id))
                         .map((r) => (
@@ -812,8 +812,8 @@ export function GanttTaskDetailDrawer({
                   ) : (
                     <div className="rounded-lg border border-border bg-background p-2">
                       <div className="mb-2 flex items-center justify-between">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          Assign Team Member
+                        <span className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+                          Assign team member
                         </span>
                         <button
                           type="button"
@@ -840,7 +840,7 @@ export function GanttTaskDetailDrawer({
                               disabled={assigningProfileId !== null}
                               className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted disabled:opacity-50"
                             >
-                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[9px] font-medium text-slate-600">
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-line-hairline text-[9px] font-medium text-text-body">
                                 {p.full_name.charAt(0).toUpperCase()}
                               </span>
                               <span className="min-w-0 flex-1 truncate">
@@ -863,8 +863,8 @@ export function GanttTaskDetailDrawer({
 
               {/* Current assignments */}
               <div>
-                <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Assigned Resources
+                <h4 className="mb-2 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+                  Assigned resources
                 </h4>
                 {loadingResources ? (
                   <div className="flex justify-center py-3">
@@ -883,7 +883,7 @@ export function GanttTaskDetailDrawer({
                       >
                         <Users className="h-3 w-3 shrink-0 text-muted-foreground" />
                         <span className="truncate font-medium">{a.resource_name}</span>
-                        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                        <span className="text-[10px] font-mono uppercase tracking-[0.09em] text-muted-foreground">
                           {RESOURCE_TYPE_LABEL[a.resource_type] ?? a.resource_type}
                         </span>
                         <span className="ml-auto whitespace-nowrap text-[10px] text-muted-foreground">
@@ -927,7 +927,7 @@ const inputCls =
   "w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 
 const primaryBtnCls =
-  "mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-semibold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60";
+  "mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-medium font-mono uppercase tracking-[0.09em] text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -949,8 +949,8 @@ function Metric({
 }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className={cn("font-semibold", tone === "danger" ? "text-red-600" : "text-foreground")}>
+      <div className="text-[10px] font-mono uppercase tracking-[0.09em] text-muted-foreground">{label}</div>
+      <div className={cn("font-semibold", tone === "danger" ? "text-status-blocked-fg" : "text-foreground")}>
         {value}
       </div>
     </div>

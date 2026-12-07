@@ -57,21 +57,21 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-amber-500/10 text-amber-600 border-amber-200",
-  pending_approval: "bg-orange-500/10 text-orange-600 border-orange-200",
-  active: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  on_hold: "bg-amber-500/10 text-amber-700 border-amber-200",
-  completed: "bg-gray-500/10 text-gray-500 border-gray-200",
-  archived: "bg-slate-500/10 text-slate-600 border-slate-200",
+  draft: "bg-status-draft-dot/10 text-status-draft-fg border-status-draft-line",
+  pending_approval: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  active: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line",
+  on_hold: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  completed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+  archived: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
 };
 
 const STATUS_BORDERS: Record<string, string> = {
-  draft: "border-t-amber-500",
-  pending_approval: "border-t-orange-500",
-  active: "border-t-emerald-500",
-  on_hold: "border-t-amber-500",
-  completed: "border-t-gray-400",
-  archived: "border-t-slate-500",
+  draft: "border-t-status-draft-dot",
+  pending_approval: "border-t-status-complete-dot",
+  active: "border-t-status-ontrack-dot",
+  on_hold: "border-t-status-atrisk-dot",
+  completed: "border-t-line-strong",
+  archived: "border-t-graphite-50",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -100,40 +100,40 @@ const VIEW_BUCKETS: {
     title: "Tenders",
     description: "Registered, in progress, submitted and under evaluation",
     icon: ClipboardList,
-    iconClass: "text-blue-600",
-    activeBadgeClass: "bg-blue-600 text-white",
+    iconClass: "text-text-link",
+    activeBadgeClass: "bg-blueprint-50 text-white",
   },
   {
     view: "live",
     title: "Awarded",
     description: "Award review, contract preparation and active execution",
     icon: Briefcase,
-    iconClass: "text-emerald-600",
-    activeBadgeClass: "bg-emerald-600 text-white",
+    iconClass: "text-status-ontrack-fg",
+    activeBadgeClass: "bg-status-ontrack-dot text-white",
   },
   {
     view: "on_hold",
     title: "On hold",
     description: "Temporarily paused, awaiting a decision",
     icon: PauseCircle,
-    iconClass: "text-amber-600",
-    activeBadgeClass: "bg-amber-600 text-white",
+    iconClass: "text-status-atrisk-fg",
+    activeBadgeClass: "bg-status-atrisk-dot text-white",
   },
   {
     view: "completed",
     title: "Completed",
     description: "Finished projects",
     icon: CircleCheck,
-    iconClass: "text-teal-600",
-    activeBadgeClass: "bg-teal-600 text-white",
+    iconClass: "text-status-ontrack-fg",
+    activeBadgeClass: "bg-status-ontrack-dot text-white",
   },
   {
     view: "archived",
     title: "Archived",
     description: "Archived records, and lost, cancelled, withdrawn or no-bid tenders",
     icon: Archive,
-    iconClass: "text-slate-500",
-    activeBadgeClass: "bg-slate-700 text-white",
+    iconClass: "text-text-muted",
+    activeBadgeClass: "bg-surface-inverse-2 text-white",
   },
 ];
 
@@ -375,7 +375,7 @@ export function ProjectListPage() {
               className="rounded-xl font-medium"
             >
               <Plus className="mr-1.5 h-4 w-4" />
-              New Project
+              New project
             </Button>
           </div>
           <p className="-mt-2 text-xs text-muted-foreground">
@@ -400,7 +400,7 @@ export function ProjectListPage() {
                   onChange={(e) => setTypeFilter(e.target.value)}
                   className="rounded-lg border border-border bg-card py-2 pl-7 pr-8 text-sm appearance-none outline-hidden focus:border-primary"
                 >
-                  <option value="">All Types</option>
+                  <option value="">All types</option>
                   {Object.entries(TYPE_LABELS)
                     .filter(([k]) => activeView !== "live" || k !== "tender")
                     .map(([k, v]) => (
@@ -414,7 +414,7 @@ export function ProjectListPage() {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="rounded-lg border border-border bg-card py-2 px-3 text-sm appearance-none outline-hidden focus:border-primary"
             >
-              <option value="">All Status</option>
+              <option value="">All status</option>
               {Object.entries(STATUS_LABELS).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
               ))}
@@ -424,7 +424,7 @@ export function ProjectListPage() {
               onChange={(e) => setSectorFilter(e.target.value)}
               className="rounded-lg border border-border bg-card py-2 px-3 text-sm appearance-none outline-hidden focus:border-primary"
             >
-              <option value="">All Sectors</option>
+              <option value="">All sectors</option>
               {PROJECT_SECTORS.map((s) => (
                 <option key={s.value} value={s.value}>{s.label}</option>
               ))}
@@ -477,7 +477,7 @@ export function ProjectListPage() {
                     key={p.id}
                     href={projectHref(p.project_code)}
                     className={cn(
-                      "group flex flex-col rounded-xl border border-border bg-card p-4 text-left transition-all hover:shadow-md hover:-translate-y-0.5",
+                      "group flex flex-col rounded-xl border border-border bg-card p-4 text-left transition-all hover:shadow-ds-2",
                       "border-t-4",
                       STATUS_BORDERS[p.project_status] ?? "border-t-muted",
                     )}
@@ -503,7 +503,7 @@ export function ProjectListPage() {
                       <div
                         role="button"
                         onClick={(e) => goTo(e, projectHref(awardedByTenderId[p.id].project_code))}
-                        className="mb-3 inline-flex w-fit items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+                        className="mb-3 inline-flex w-fit items-center gap-1 rounded-sm border border-status-ontrack-line bg-status-ontrack-bg px-2 py-0.5 text-[10px] font-medium text-status-ontrack-fg hover:bg-status-ontrack-bg cursor-pointer"
                       >
                         Awarded → {awardedByTenderId[p.id].project_code}
                       </div>
@@ -582,7 +582,7 @@ export function ProjectListPage() {
                               e.stopPropagation();
                               void handleStatusChange(p, "active");
                             }}
-                            className="rounded-md p-1 text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
+                            className="rounded-md p-1 text-status-ontrack-fg hover:bg-status-ontrack-bg transition-colors cursor-pointer"
                           >
                             <PlayCircle className="h-3.5 w-3.5" />
                           </div>
@@ -595,7 +595,7 @@ export function ProjectListPage() {
                               e.stopPropagation();
                               void handleStatusChange(p, "on_hold");
                             }}
-                            className="rounded-md p-1 text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer"
+                            className="rounded-md p-1 text-status-atrisk-fg hover:bg-status-atrisk-bg transition-colors cursor-pointer"
                           >
                             <PauseCircle className="h-3.5 w-3.5" />
                           </div>

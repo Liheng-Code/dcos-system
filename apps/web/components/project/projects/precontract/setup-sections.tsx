@@ -95,7 +95,7 @@ export function RegistrationSection({ ctx }: { ctx: PrecontractCtx }) {
   const cur = details.bid_currency;
   return (
     <Card
-      title="Project / Tender Registration"
+      title="Project / tender registration"
       description={canEdit ? "The opportunity as registered." : "The opportunity as registered. It is frozen once the bid is submitted."}
       actions={canEdit && (
         <div className="flex gap-2">
@@ -111,18 +111,18 @@ export function RegistrationSection({ ctx }: { ctx: PrecontractCtx }) {
       )}
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Field label="Project Name" value={project.project_name} />
-        <Field label="Project Code" value={project.project_code} />
-        <Field label="Tender Reference" value={tender?.tender_no ?? "—"} />
-        <Field label="Client / Owner" value={(project.client_id && names[project.client_id]) || "—"} />
+        <Field label="Project name" value={project.project_name} />
+        <Field label="Project code" value={project.project_code} />
+        <Field label="Tender reference" value={tender?.tender_no ?? "—"} />
+        <Field label="Client / owner" value={(project.client_id && names[project.client_id]) || "—"} />
         <Field label="Consultant" value={(project.consultant_id && names[project.consultant_id]) || "—"} />
         <Field label="Location" value={project.location ?? "—"} />
         <Field label="Category" value={`${project.category ? sectorLabel(project.category) : "—"}${project.building_type ? ` · ${label(project.building_type)}` : ""}`} />
-        <Field label="Contract Type" className="capitalize" value={label(project.contract_type)} />
-        <Field label="Tender Type" className="capitalize" value={label(details.tender_type)} />
-        <Field label="Procurement Method" className="capitalize" value={label(details.procurement_method)} />
+        <Field label="Contract type" className="capitalize" value={label(project.contract_type)} />
+        <Field label="Tender type" className="capitalize" value={label(details.tender_type)} />
+        <Field label="Procurement method" className="capitalize" value={label(details.procurement_method)} />
         <Field
-          label="Estimated Value"
+          label="Estimated value"
           value={
             <>
               {formatMoney(value.amount, cur)}
@@ -131,10 +131,10 @@ export function RegistrationSection({ ctx }: { ctx: PrecontractCtx }) {
           }
         />
         <Field label="Client Budget" value={formatMoney(tender?.budget_range, cur)} />
-        <Field label="Estimated Duration" value={project.duration ? `${project.duration} months` : "—"} />
-        <Field label="Invitation Date" value={formatDate(tender?.issue_date)} />
-        <Field label="Submission Deadline" value={formatDateTime(details.submission_deadline)} />
-        <Field label="Person in Charge" value={staffName(ctx, project.project_manager_id)} />
+        <Field label="Estimated duration" value={project.duration ? `${project.duration} months` : "—"} />
+        <Field label="Invitation date" value={formatDate(tender?.issue_date)} />
+        <Field label="Submission deadline" value={formatDateTime(details.submission_deadline)} />
+        <Field label="Person in charge" value={staffName(ctx, project.project_manager_id)} />
       </div>
     </Card>
   );
@@ -190,7 +190,7 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
 
   return (
     <div className="space-y-4">
-      <Card title="Tender Status">
+      <Card title="Tender status">
         <ol className="flex flex-wrap items-center gap-1.5">
           {STAGE_PATH.map((s, i) => {
             const current = s.stage === stage;
@@ -200,7 +200,7 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
                 <span className={cn(
                   "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium",
                   current ? "border-primary bg-primary text-primary-foreground" :
-                  passed ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300" :
+                  passed ? "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg" :
                   "border-border text-muted-foreground",
                 )}>
                   {passed && <Check className="h-3 w-3" />}
@@ -217,7 +217,7 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
           )}
         </ol>
         {stage === "closed" && details.closed_reason && (
-          <p className="mt-3 text-sm text-red-700 dark:text-red-300"><strong>Closed:</strong> {details.closed_reason}</p>
+          <p className="mt-3 text-sm text-status-blocked-fg"><strong>Closed:</strong> {details.closed_reason}</p>
         )}
         {!isTerminalStage(stage) && !isSubmittedOrLater(stage) && ctx.can("tender_lifecycle", "approve") && (
           <div className="mt-4">
@@ -226,7 +226,7 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
                 <textarea className={fieldClass} rows={2} placeholder="Reason for withdrawing / closing the tender"
                   value={reason} onChange={(e) => setReason(e.target.value)} />
                 <div className="flex gap-2">
-                  <Button size="sm" variant="destructive" disabled={busy || !reason.trim()} onClick={close}>Close Tender</Button>
+                  <Button size="sm" variant="destructive" disabled={busy || !reason.trim()} onClick={close}>Close tender</Button>
                   <Button size="sm" variant="ghost" onClick={() => setClosing(false)}>Cancel</Button>
                 </div>
               </div>
@@ -239,22 +239,22 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
         )}
       </Card>
 
-      <Card title="Key Dates" description="Change dates through Registration → Edit.">
+      <Card title="Key dates" description="Change dates through Registration → Edit.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Field label="Invitation" value={formatDate(ctx.tender?.issue_date)} />
-          <Field label="Site Visit" value={formatDate(details.site_visit_date)} />
-          <Field label="Query Deadline" value={formatDateTime(details.query_deadline)} />
-          <Field label="Submission Deadline" value={formatDateTime(details.submission_deadline)} />
+          <Field label="Site visit" value={formatDate(details.site_visit_date)} />
+          <Field label="Query deadline" value={formatDateTime(details.query_deadline)} />
+          <Field label="Submission deadline" value={formatDateTime(details.submission_deadline)} />
           <Field
-            label="Time Remaining"
-            className={cn(daysLeft != null && daysLeft < 0 && "text-red-600", daysLeft != null && daysLeft >= 0 && daysLeft <= 7 && "text-orange-600")}
+            label="Time remaining"
+            className={cn(daysLeft != null && daysLeft < 0 && "text-status-blocked-fg", daysLeft != null && daysLeft >= 0 && daysLeft <= 7 && "text-status-atrisk-fg")}
             value={isSubmittedOrLater(stage) || isTerminalStage(stage) ? "—" : daysLeft == null ? "—" : daysLeft < 0 ? `${-daysLeft} days overdue` : `${daysLeft} days`}
           />
         </div>
       </Card>
 
       <Card
-        title="Tender Team & Responsibility Matrix"
+        title="Tender team & responsibility matrix"
         description={required.length ? `${done} of ${required.length} required workstreams completed` : undefined}
       >
         {!ctx.workstreams.length ? (
@@ -289,7 +289,7 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
                     <td className="py-2 pr-3">
                       <select className={cn(smallFieldClass, "w-44")} value={w.owner_id ?? ""} disabled={!canEditMatrix || !w.required}
                         onChange={(e) => updateWorkstream(w, { owner_id: e.target.value || null })}>
-                        <option value="">— Unassigned —</option>
+                        <option value="">— unassigned —</option>
                         {ctx.staff.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
                       </select>
                     </td>
@@ -381,7 +381,7 @@ export function GoNoGoSection({ ctx }: { ctx: PrecontractCtx }) {
   return (
     <div className="space-y-4">
       {stage === "opportunity" && (
-        <Card title="Initial Review" description="Review the opportunity against the criteria below before committing estimating effort.">
+        <Card title="Initial review" description="Review the opportunity against the criteria below before committing estimating effort.">
           {ctx.can("tender_lifecycle", "submit") ? (
             <Button size="sm" disabled={busy} onClick={() => move("review")}>
               <Play className="h-3.5 w-3.5 mr-1.5" /> Start Initial Review
@@ -391,7 +391,7 @@ export function GoNoGoSection({ ctx }: { ctx: PrecontractCtx }) {
       )}
 
       <Card
-        title="Go / No-Go Review"
+        title="Go / No-go review"
         description="Score each criterion 1 (poor) to 5 (strong)."
         actions={rec && <Pill tone={rec.tone === "go" ? "green" : rec.tone === "marginal" ? "amber" : "red"}>{rec.label} · {avg!.toFixed(1)}</Pill>}
       >
@@ -422,7 +422,7 @@ export function GoNoGoSection({ ctx }: { ctx: PrecontractCtx }) {
         </div>
         {canScore && (
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" disabled={busy} onClick={saveCriteria}>Save Review</Button>
+            <Button size="sm" variant="outline" disabled={busy} onClick={saveCriteria}>Save review</Button>
             {stage === "review" && (
               <Button size="sm" disabled={busy || avg == null} onClick={() => move("go_no_go")}>
                 <Send className="h-3.5 w-3.5 mr-1.5" /> Submit for Decision

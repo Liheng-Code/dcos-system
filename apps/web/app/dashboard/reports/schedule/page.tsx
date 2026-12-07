@@ -116,12 +116,12 @@ export default function SchedulePage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Report Scheduling</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Report scheduling</h1>
           <p className="text-sm text-muted-foreground">Configure recurring report generation</p>
         </div>
         <Button onClick={() => setShowForm(!showForm)} size="sm">
           <Plus className="mr-1.5 h-4 w-4" />
-          New Schedule
+          New schedule
         </Button>
       </div>
 
@@ -140,7 +140,7 @@ export default function SchedulePage() {
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Report Type</label>
+                <label className="text-xs font-medium">Report type</label>
                 <select value={form.report_type} onChange={(e) => setForm({ ...form, report_type: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary">
                   {REPORT_TYPES.map((t) => (
@@ -159,7 +159,7 @@ export default function SchedulePage() {
               </div>
               {form.frequency === "weekly" && (
                 <div className="space-y-1">
-                  <label className="text-xs font-medium">Day of Week</label>
+                  <label className="text-xs font-medium">Day of week</label>
                   <select value={form.day_of_week} onChange={(e) => setForm({ ...form, day_of_week: parseInt(e.target.value) })}
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary">
                     {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d, i) => (
@@ -170,7 +170,7 @@ export default function SchedulePage() {
               )}
               {(form.frequency === "monthly" || form.frequency === "quarterly") && (
                 <div className="space-y-1">
-                  <label className="text-xs font-medium">Day of Month</label>
+                  <label className="text-xs font-medium">Day of month</label>
                   <input type="number" min={1} max={31} value={form.day_of_month}
                     onChange={(e) => setForm({ ...form, day_of_month: parseInt(e.target.value) || 1 })}
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary" />
@@ -220,7 +220,7 @@ export default function SchedulePage() {
                     <p className="text-sm font-semibold">{s.name}</p>
                     <span className={cn(
                       "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium",
-                      s.enabled ? "bg-emerald-50 text-emerald-600" : "bg-gray-50 text-gray-500",
+                      s.enabled ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-surface-page text-text-muted",
                     )}>
                       {s.enabled ? "Active" : "Paused"}
                     </span>

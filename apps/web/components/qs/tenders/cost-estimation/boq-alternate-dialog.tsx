@@ -143,7 +143,7 @@ export function BoqAlternateDialog({
     }
   }
 
-  const deltaCls = delta > 0 ? "text-amber-700" : delta < 0 ? "text-green-700" : "text-muted-foreground";
+  const deltaCls = delta > 0 ? "text-status-atrisk-fg" : delta < 0 ? "text-status-ontrack-fg" : "text-muted-foreground";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -168,28 +168,28 @@ export function BoqAlternateDialog({
           <div className="space-y-1">
             <Label htmlFor="alt-description">Description *</Label>
             <Input id="alt-description" {...register("description")} placeholder="e.g. Imported tile instead of local" />
-            {errors.description && <p className="text-xs text-red-600">{errors.description.message}</p>}
+            {errors.description && <p className="text-xs text-status-blocked-fg">{errors.description.message}</p>}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <Label htmlFor="alt-lab-net">Labor net cost</Label>
               <Input id="alt-lab-net" inputMode="decimal" {...register("labor_net_cost")} />
-              {errors.labor_net_cost && <p className="text-xs text-red-600">{errors.labor_net_cost.message}</p>}
+              {errors.labor_net_cost && <p className="text-xs text-status-blocked-fg">{errors.labor_net_cost.message}</p>}
             </div>
             <div className="space-y-1">
               <Label htmlFor="alt-lab-pct">Labor margin %</Label>
               <Input id="alt-lab-pct" inputMode="decimal" {...register("labor_margin_pct")} />
-              {errors.labor_margin_pct && <p className="text-xs text-red-600">{errors.labor_margin_pct.message}</p>}
+              {errors.labor_margin_pct && <p className="text-xs text-status-blocked-fg">{errors.labor_margin_pct.message}</p>}
             </div>
             <div className="space-y-1">
               <Label htmlFor="alt-mat-net">Material net cost</Label>
               <Input id="alt-mat-net" inputMode="decimal" {...register("material_net_cost")} />
-              {errors.material_net_cost && <p className="text-xs text-red-600">{errors.material_net_cost.message}</p>}
+              {errors.material_net_cost && <p className="text-xs text-status-blocked-fg">{errors.material_net_cost.message}</p>}
             </div>
             <div className="space-y-1">
               <Label htmlFor="alt-mat-pct">Material margin %</Label>
               <Input id="alt-mat-pct" inputMode="decimal" {...register("material_margin_pct")} />
-              {errors.material_margin_pct && <p className="text-xs text-red-600">{errors.material_margin_pct.message}</p>}
+              {errors.material_margin_pct && <p className="text-xs text-status-blocked-fg">{errors.material_margin_pct.message}</p>}
             </div>
           </div>
           <div className="space-y-1">

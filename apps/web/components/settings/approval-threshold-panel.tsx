@@ -89,7 +89,7 @@ export function ApprovalThresholdPanel() {
             <>
               {Array.from(new Set(thresholds.map((t) => t.module))).map((mod) => (
                 <div key={mod}>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                  <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground mb-2">
                     {MODULE_LABELS[mod] ?? mod.replace(/_/g, " ")}
                   </p>
                   <div className="space-y-2">
@@ -138,7 +138,7 @@ export function ApprovalThresholdPanel() {
                 <Button onClick={handleSave} disabled={!dirty || saving} size="sm" variant="outline">
                   {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
                   <Save className="mr-1.5 h-3.5 w-3.5" />
-                  Save Thresholds
+                  Save thresholds
                 </Button>
               </div>
             </>

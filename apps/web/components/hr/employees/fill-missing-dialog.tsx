@@ -44,19 +44,19 @@ interface FieldDef {
 
 const FIELD_DEFS: FieldDef[] = [
   { key: "gender", label: "Gender", group: "Personal" },
-  { key: "date_of_birth", label: "Date of Birth", group: "Personal" },
+  { key: "date_of_birth", label: "Date of birth", group: "Personal" },
   { key: "nationality", label: "Nationality", group: "Personal" },
   { key: "phone", label: "Phone", group: "Personal" },
   { key: "address", label: "Address", group: "Personal" },
   { key: "grade", label: "Grade", group: "Employment" },
-  { key: "join_date", label: "Join Date", group: "Employment" },
-  { key: "probation_status", label: "Probation Status", group: "Employment" },
-  { key: "probation_end_date", label: "Probation End Date", group: "Employment" },
+  { key: "join_date", label: "Join date", group: "Employment" },
+  { key: "probation_status", label: "Probation status", group: "Employment" },
+  { key: "probation_end_date", label: "Probation end date", group: "Employment" },
   { key: "avatar_url", label: "Avatar URL", group: "Avatar" },
-  { key: "payroll_profile", label: "Payroll Profile", group: "Payroll", statusSetKey: "hasPayrollProfile" },
-  { key: "tax_profile", label: "Tax Profile (TOS)", group: "Tax", statusSetKey: "hasTaxProfile" },
-  { key: "nssf_profile", label: "NSSF Profile", group: "NSSF", statusSetKey: "hasNSSFProfile" },
-  { key: "bank_account", label: "Bank Account", group: "Bank", statusSetKey: "hasBankAccount" },
+  { key: "payroll_profile", label: "Payroll profile", group: "Payroll", statusSetKey: "hasPayrollProfile" },
+  { key: "tax_profile", label: "Tax profile (TOS)", group: "Tax", statusSetKey: "hasTaxProfile" },
+  { key: "nssf_profile", label: "NSSF profile", group: "NSSF", statusSetKey: "hasNSSFProfile" },
+  { key: "bank_account", label: "Bank account", group: "Bank", statusSetKey: "hasBankAccount" },
 ];
 
 const GROUPS = ["Personal", "Employment", "Avatar", "Payroll", "Tax", "NSSF", "Bank"] as const;
@@ -169,7 +169,7 @@ export function FillMissingDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Fill Missing Information</DialogTitle>
+          <DialogTitle>Fill missing information</DialogTitle>
           <DialogDescription>
             Auto-generate realistic data for empty fields across employee profiles.
           </DialogDescription>
@@ -178,25 +178,25 @@ export function FillMissingDialog({
         {result ? (
           <div className="space-y-4 py-4">
             {result.updated >= 0 ? (
-              <div className="flex flex-col items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-6 text-center">
-                <CheckCircle2 className="h-10 w-10 text-emerald-600" />
-                <p className="text-lg font-semibold text-emerald-800">Complete</p>
-                <p className="text-sm text-emerald-700">
+              <div className="flex flex-col items-center gap-2 rounded-lg border border-status-ontrack-line bg-status-ontrack-bg p-6 text-center">
+                <CheckCircle2 className="h-10 w-10 text-status-ontrack-fg" />
+                <p className="text-lg font-semibold text-status-ontrack-fg">Complete</p>
+                <p className="text-sm text-status-ontrack-fg">
                   Updated {result.updated} profile{result.updated !== 1 ? "s" : ""}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {Object.entries(result.fields_filled).filter(([, c]) => c > 0).map(([field, count]) => (
-                    <span key={field} className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+                    <span key={field} className="rounded-sm bg-status-ontrack-bg px-3 py-1 text-xs font-medium text-status-ontrack-fg">
                       {field.replace(/_/g, " ")}: {count}
                     </span>
                   ))}
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-6 text-center">
-                <AlertCircle className="h-10 w-10 text-red-600" />
-                <p className="text-lg font-semibold text-red-800">Error</p>
-                <p className="text-sm text-red-700">{result.error ?? "Failed to fill missing data. Try again."}</p>
+              <div className="flex flex-col items-center gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg p-6 text-center">
+                <AlertCircle className="h-10 w-10 text-status-blocked-fg" />
+                <p className="text-lg font-semibold text-status-blocked-fg">Error</p>
+                <p className="text-sm text-status-blocked-fg">{result.error ?? "Failed to fill missing data. Try again."}</p>
               </div>
             )}
           </div>
@@ -266,11 +266,11 @@ export function FillMissingDialog({
                           />
                           <span className="flex-1">{field.label}</span>
                           {count > 0 ? (
-                            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                            <span className="rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-xs font-medium text-status-atrisk-fg">
                               {count} missing
                             </span>
                           ) : (
-                            <span className="text-xs text-emerald-600">complete</span>
+                            <span className="text-xs text-status-ontrack-fg">complete</span>
                           )}
                         </label>
                       );

@@ -27,26 +27,26 @@ const SOURCE_CONFIG: Record<
   document: {
     label: "Document",
     icon: FileText,
-    badge: "bg-purple-50 text-purple-700",
-    chip: "bg-purple-100 text-purple-700",
+    badge: "bg-tone-neutral-bg text-tone-neutral-fg",
+    chip: "bg-tone-neutral-bg text-tone-neutral-fg",
   },
   pr: {
     label: "PR",
     icon: ShoppingCart,
-    badge: "bg-amber-50 text-amber-700",
-    chip: "bg-amber-100 text-amber-700",
+    badge: "bg-tone-neutral-bg text-tone-neutral-fg",
+    chip: "bg-tone-neutral-bg text-tone-neutral-fg",
   },
   po: {
     label: "PO",
     icon: Package,
-    badge: "bg-blue-50 text-blue-700",
-    chip: "bg-blue-100 text-blue-700",
+    badge: "bg-tone-neutral-bg text-tone-neutral-fg",
+    chip: "bg-tone-neutral-bg text-tone-neutral-fg",
   },
   claim: {
     label: "Claim",
     icon: Banknote,
-    badge: "bg-emerald-50 text-emerald-700",
-    chip: "bg-emerald-100 text-emerald-700",
+    badge: "bg-tone-neutral-bg text-tone-neutral-fg",
+    chip: "bg-tone-neutral-bg text-tone-neutral-fg",
   },
 };
 
@@ -61,8 +61,8 @@ const FILTERS: { key: InboxFilter; label: string }[] = [
 ];
 
 function agingTone(days: number): { label: string; className: string } {
-  if (days >= 10) return { label: `${days}d stale`, className: "bg-red-50 text-red-700" };
-  if (days >= 5) return { label: `${days}d aging`, className: "bg-amber-50 text-amber-700" };
+  if (days >= 10) return { label: `${days}d stale`, className: "bg-status-blocked-bg text-status-blocked-fg" };
+  if (days >= 5) return { label: `${days}d aging`, className: "bg-status-atrisk-bg text-status-atrisk-fg" };
   return { label: `${days}d`, className: "bg-muted text-muted-foreground" };
 }
 
@@ -81,9 +81,8 @@ export function ActionInbox({ items, loading }: { items: InboxItem[]; loading: b
 
   return (
     <ChartCard
-      title="Action Required"
+      title="Action required"
       description={`${items.length} items need your action · ${pendingCount} aging`}
-      gradient="from-rose-500 to-pink-600"
       loading={loading}
       empty={items.length === 0}
       emptyText="Nothing needs your attention right now"
@@ -117,7 +116,7 @@ export function ActionInbox({ items, loading }: { items: InboxItem[]; loading: b
 
       {visible.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-10 text-center">
-          <CheckCircle2 className="h-8 w-8 text-emerald-500" />
+          <CheckCircle2 className="h-8 w-8 text-status-ontrack-fg" />
           <p className="text-xs text-muted-foreground">Nothing in this view</p>
         </div>
       ) : (

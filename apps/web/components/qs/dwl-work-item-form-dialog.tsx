@@ -183,7 +183,7 @@ export function DwlWorkItemFormDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="boq_section">BOQ Section *</Label>
+              <Label htmlFor="boq_section">BOQ section *</Label>
               <Input id="boq_section" placeholder="e.g. 03" {...register("boq_section")} />
               {errors.boq_section && (
                 <p className="text-xs text-destructive">{errors.boq_section.message}</p>
@@ -225,7 +225,7 @@ export function DwlWorkItemFormDialog({
               {errors.unit && <p className="text-xs text-destructive">{errors.unit.message}</p>}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="method_note">Method Note</Label>
+              <Label htmlFor="method_note">Method note</Label>
               <Input id="method_note" placeholder="e.g. Pump placement" {...register("method_note")} />
             </div>
           </div>

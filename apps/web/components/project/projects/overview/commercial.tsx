@@ -26,12 +26,12 @@ const day = (d: string | null) => (d ? new Date(d).toLocaleDateString(undefined,
 const label = (s: string) => s.replace(/_/g, " ");
 
 const STATUS_TONE: Record<string, string> = {
-  approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  implemented: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  certified: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  paid: "bg-blue-50 text-blue-700 border-blue-200",
-  submitted: "bg-amber-50 text-amber-700 border-amber-200",
-  rejected: "bg-red-50 text-red-700 border-red-200",
+  approved: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+  implemented: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+  certified: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+  paid: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+  submitted: "bg-status-live-bg text-status-live-fg border-status-live-line",
+  rejected: "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line",
 };
 
 function StatusPill({ status }: { status: string }) {
@@ -61,7 +61,7 @@ export function CommercialStrip({ project }: { project: Project }) {
     <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
       {figures.map((f) => (
         <div key={f.label} className="bg-card px-4 py-3">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{f.label}</p>
+          <p className="text-[11px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">{f.label}</p>
           <p className="mt-1 truncate text-base font-semibold tabular-nums">{f.value}</p>
           {f.sub && <p className="truncate text-xs capitalize text-muted-foreground">{f.sub}</p>}
         </div>
@@ -91,7 +91,7 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="px-5 py-8 text-center text-sm text-muted-foreground">{children}</p>;
 }
 
-const th = "px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground";
+const th = "px-4 py-2 text-left text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground";
 const td = "px-4 py-2";
 
 export function VariationsTab({ project }: { project: Project }) {
@@ -154,12 +154,12 @@ export function PaymentsTab({ project }: { project: Project }) {
   const payable = rows?.claims.filter((r) => r.status === "certified" || r.status === "paid") ?? [];
   const s = rows ? summariseCommercial(project.contract_value, rows.vos, rows.claims) : null;
   return (
-    <TabFrame title="Payments" href="/dashboard/qs/claims?sub=payments" projectId={project.id} linkLabel="Open in QS">
+    <TabFrame title="Certified Claims" href="/dashboard/qs/claims?sub=claims" projectId={project.id} linkLabel="Open in QS">
       {s && (
         <div className="grid grid-cols-3 gap-px border-b bg-border text-sm">
           {[["Certified to date", s.certifiedToDate], ["Paid", s.paidToDate], ["Certified, unpaid", s.certifiedUnpaid]].map(([l, v]) => (
             <div key={l as string} className="bg-card px-4 py-3">
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{l}</p>
+              <p className="text-[11px] font-mono uppercase tracking-[0.09em]r text-muted-foreground">{l}</p>
               <p className="font-semibold tabular-nums">{money(c, v as number)}</p>
             </div>
           ))}

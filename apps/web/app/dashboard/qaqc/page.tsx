@@ -68,7 +68,7 @@ function QaqcPageContent() {
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6">
         {!projectId ? (
-          <div className="flex items-center justify-center py-20 text-sm text-slate-400">
+          <div className="flex items-center justify-center py-20 text-sm text-text-faint">
             Select a project to view QA/QC data.
           </div>
         ) : (

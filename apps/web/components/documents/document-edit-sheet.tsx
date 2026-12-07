@@ -56,7 +56,7 @@ const DISCIPLINES = [
   { value: "MEP", label: "MEP" },
   { value: "CVL", label: "Civil" },
   { value: "GEO", label: "Geotechnical" },
-  { value: "QS", label: "Quantity Surveying" },
+  { value: "QS", label: "Quantity surveying" },
   { value: "HSE", label: "HSE" },
   { value: "QA", label: "QA/QC" },
   { value: "PRC", label: "Procurement" },
@@ -238,7 +238,7 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="relative w-full max-w-lg bg-background border-l border-border shadow-lg overflow-y-auto">
+      <div className="relative w-full max-w-lg bg-background border-l border-border shadow-ds-3 overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="text-base font-semibold">
@@ -259,7 +259,7 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
 
         <div className="flex flex-col gap-5 p-5">
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Document Info</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Document info</legend>
             <div className="space-y-1.5">
               <Label htmlFor="project_id">Project *</Label>
               <select
@@ -268,7 +268,7 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
                 onChange={(e) => update("project_id", e.target.value)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
               >
-                <option value="">— Select Project —</option>
+                <option value="">— select project —</option>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>{p.project_code} — {p.project_name}</option>
                 ))}
@@ -276,7 +276,7 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="document_number">Document Number *</Label>
+                <Label htmlFor="document_number">Document number *</Label>
                 <input
                   id="document_number"
                   value={form.document_number}
@@ -286,14 +286,14 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="doc_type">Document Type *</Label>
+                <Label htmlFor="doc_type">Document type *</Label>
                 <select
                   id="doc_type"
                   value={form.document_type_id}
                   onChange={(e) => update("document_type_id", e.target.value)}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
                 >
-                  <option value="">— Select Type —</option>
+                  <option value="">— select type —</option>
                   {docTypes.map((t) => (
                     <option key={t.id} value={t.id}>{t.code} — {t.name}</option>
                   ))}
@@ -312,7 +312,7 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
           </fieldset>
 
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Classification</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Classification</legend>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="discipline">Discipline</Label>
@@ -345,7 +345,7 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="revision_code">Revision Code</Label>
+                <Label htmlFor="revision_code">Revision code</Label>
                 <input
                   id="revision_code"
                   value={form.current_revision_code}
@@ -355,7 +355,7 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="package_code">Package Code</Label>
+                <Label htmlFor="package_code">Package code</Label>
                 <input
                   id="package_code"
                   value={form.package_code}
@@ -368,24 +368,24 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="suitability">ISO 19650 Suitability</Label>
+                <Label htmlFor="suitability">ISO 19650 suitability</Label>
                 <select
                   id="suitability"
                   value={form.suitability_code}
                   onChange={(e) => update("suitability_code", e.target.value)}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
                 >
-                  <option value="S0">S0 — Work In Progress</option>
-                  <option value="S1">S1 — Suitable for Coordination</option>
-                  <option value="S2">S2 — Suitable for Information</option>
+                  <option value="S0">S0 — work in progress</option>
+                  <option value="S1">S1 — suitable for coordination</option>
+                  <option value="S2">S2 — suitable for information</option>
                   <option value="S3">S3 — Review &amp; Comment</option>
-                  <option value="S4">S4 — Stage Approval</option>
+                  <option value="S4">S4 — stage approval</option>
                   <option value="F">F — Issued for Construction (IFC)</option>
                   <option value="AB">AB — As-Built Record</option>
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="sheet_size">Sheet Size</Label>
+                <Label htmlFor="sheet_size">Sheet size</Label>
                 <select
                   id="sheet_size"
                   value={form.sheet_size}
@@ -402,7 +402,7 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="wbs_node">WBS Location</Label>
+              <Label htmlFor="wbs_node">WBS location</Label>
               <select
                 id="wbs_node"
                 value={form.wbs_node_id}
@@ -429,7 +429,7 @@ export function DocumentEditSheet({ document, onClose, onSave }: DocumentEditShe
           </fieldset>
 
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">File</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">File</legend>
             <div className="flex items-center gap-3">
               <label
                 className={cn(

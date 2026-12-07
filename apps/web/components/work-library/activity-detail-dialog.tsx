@@ -1,10 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Copy, ExternalLink, Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,11 +13,9 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { listMasterTemplateUsage,
-  deleteMaster, duplicateMaster, getMasterDetail, getMasterImageUrl, updateMasterDetails, uploadMasterImage,
-  type Division, type MasterDetail, type MasterDetailsPatch,
+import {
+  listMasterTemplateUsage, deleteMaster, duplicateMaster, type Division,
 } from "@/lib/work-library/work-library-service";
-import type { ActivityType } from "@/lib/work-library/activity-database-import";
 import type { CsiSection } from "@/lib/csi-divisions";
 import { canArchive } from "@/lib/work-library/catalogue-rules";
 import { loadLibraryTree, setMasterStatus, type LibraryTree } from "@/lib/planning/library-public";
@@ -27,9 +23,10 @@ import { ActStatusPill } from "@/components/planning/library-public";
 import { PlanActMasterForm } from "@/components/planning/library-public";
 import { ActivityBoqsTab } from "./activity-boqs-tab";
 import { ActivityChangesTab } from "./activity-changes-tab";
-import { ActivityDetailsTab, detailsSchema, type DetailsValues } from "./activity-details-tab";
+import { ActivityDetailsTab } from "./activity-details-tab";
 import { ActivityLogicTab } from "./activity-logic-tab";
 import { errorMessage, type ActivityListItem } from "./work-library-shared";
+import { useActivityDetail } from "./use-activity-detail";
 
 interface Props {
   db: SupabaseClient;
@@ -43,19 +40,6 @@ interface Props {
   onClose: () => void;
   /** Something changed (save, BOQ link, duplicate, delete): the lists behind the dialog should refresh. */
   onChanged: () => void;
-}
-
-const num = (s: string): number | null => (s.trim() === "" ? null : Number(s));
-const str = (v: number | null): string => (v === null ? "" : String(v));
-
-function toValues(d: MasterDetail): DetailsValues {
-  const m = d.master;
-  return {
-    name: m.name, description: m.description ?? "", default_unit: m.default_unit ?? "", activity_type: m.activity_type ?? "",
-    visible_code: m.visible_code ?? "", trade: m.trade ?? "", csi_division_code: m.csi_division_code ?? "", csi_section_code: m.csi_section_code ?? "",
-    min_pct: str(m.min_duration_pct), max_pct: str(m.max_duration_pct), crew_size: str(m.crew_size), hours_per_day: str(m.hours_per_day),
-    self_performed: m.self_performed ?? false,
-  };
 }
 
 export function ActivityDetailDialog(props: Props) {
@@ -106,7 +90,15 @@ function DetailBody({
   guardRun: (fn: () => void) => void;
 }) {
   const router = useRouter();
-  const [detail, setDetail] = useState<MasterDetail | null>(null);
+  const { detail, loadError, load, form, editing, setEditing, saving, save, editable, imageUrl, imageLoading, uploadImage, refreshCounts } =
+    useActivityDetail(db, activityId, onChanged);
+  const [busy, setBusy] = useState(false);
+  const [tree, setTree] = useState<LibraryTree | null>(null);
+  const [del, setDel] = useState<{ reason: string | null } | null>(null);
+  const isDirty = form.formState.isDirty;
+  useEffect(() => { setDirty(isDirty); }, [isDirty, setDirty]);
+  useEffect(() => () => setDirty(false), [setDirty]);
+
   // WBS templates that use this activity (by code, so every version)
   const [usage, setUsage] = useState<{ code: string; rows: { template_name: string; tasks: number }[] } | null>(null);
   const usageCode = detail?.master.code ?? null;
@@ -117,76 +109,6 @@ function DetailBody({
     return () => { live = false; };
   }, [db, usageCode]);
   const templateUse = usage && usage.code === usageCode ? usage.rows : null;
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [imageLoading, setImageLoading] = useState(true);
-  const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [tree, setTree] = useState<LibraryTree | null>(null);
-  const [del, setDel] = useState<{ reason: string | null } | null>(null);
-
-  const form = useForm<DetailsValues>({
-    resolver: zodResolver(detailsSchema),
-    defaultValues: { name: "", description: "", default_unit: "", activity_type: "", visible_code: "", trade: "", csi_division_code: "", csi_section_code: "", min_pct: "", max_pct: "", crew_size: "", hours_per_day: "8", self_performed: false },
-  });
-  const isDirty = form.formState.isDirty;
-  useEffect(() => { setDirty(isDirty); }, [isDirty, setDirty]);
-  useEffect(() => () => setDirty(false), [setDirty]);
-
-  const load = useCallback(async () => {
-    try {
-      const d = await getMasterDetail(db, activityId);
-      if (!d) { setLoadError("Activity not found. It may have been deleted."); return; }
-      setDetail(d);
-      setLoadError(null);
-      form.reset(toValues(d));
-      setImageLoading(!!d.master.image_path);
-      try { setImageUrl(await getMasterImageUrl(db, d.master.image_path)); } finally { setImageLoading(false); }
-    } catch (e) { setLoadError(errorMessage(e, "Failed to load the activity")); }
-  }, [db, activityId, form]);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- load() sets state after awaiting
-  useEffect(() => { void load(); }, [load]);
-
-  const editable = detail?.versionedFieldsEditable ?? false;
-
-  async function save(v: DetailsValues) {
-    if (!detail) return;
-    const patch: MasterDetailsPatch = {
-      csi_division_code: v.csi_division_code || null,
-      csi_section_code: v.csi_division_code ? v.csi_section_code || null : null,
-      visible_code: v.visible_code.trim().toUpperCase() || null,
-      trade: v.trade,
-      // crew and working hours are planning inputs, editable at any status
-      crew_size: num(v.crew_size),
-      hours_per_day: num(v.hours_per_day),
-      // procurement: self-performed work needs no package (not versioned)
-      self_performed: v.self_performed,
-    };
-    if (editable) {
-      patch.name = v.name;
-      patch.description = v.description;
-      patch.default_unit = v.default_unit;
-      patch.activity_type = (v.activity_type || null) as ActivityType | null;
-      patch.min_duration_pct = num(v.min_pct);
-      patch.max_duration_pct = num(v.max_pct);
-    }
-    setSaving(true);
-    try {
-      await updateMasterDetails(db, detail.master.id, patch);
-      toast.success("Changes saved");
-      setEditing(false);
-      await load();
-      onChanged();
-    } catch (e) {
-      const msg = errorMessage(e, "Could not save");
-      if (/visible code/i.test(msg)) form.setError("visible_code", { message: msg });
-      else if (/section/i.test(msg)) form.setError("csi_section_code", { message: msg });
-      else if (/duration/i.test(msg)) form.setError("max_pct", { message: msg });
-      else if (/name/i.test(msg)) form.setError("name", { message: msg });
-      toast.error(msg);
-    } finally { setSaving(false); }
-  }
 
   async function duplicate() {
     if (!detail) return;
@@ -302,22 +224,14 @@ function DetailBody({
                 <ActivityDetailsTab
                   db={db} masterId={detail.master.id} imageLoading={imageLoading} editing={editing} onToggleEdit={() => setEditing((e) => !e)}
                   form={form} divisions={divisions} sections={sections} status={detail.master.status} versionedEditable={editable} canEdit={canManage} imageUrl={imageUrl}
-                  onUploadImage={async (file) => {
-                    try {
-                      await uploadMasterImage(db, detail.master.id, file);
-                      toast.success("Image uploaded");
-                      setImageLoading(true);
-                      try { setImageUrl(await getMasterImageUrl(db, (await getMasterDetail(db, detail.master.id))?.master.image_path ?? null)); } finally { setImageLoading(false); }
-                      onChanged();
-                    } catch (e) { toast.error(errorMessage(e, "Could not upload the image")); }
-                  }}
+                  onUploadImage={uploadImage}
                 />
               </form>
             </TabsContent>
             <TabsContent value="boqs" className="pt-2">
               <ActivityBoqsTab
                 db={db} masterId={detail.master.id} editable={editable} canManage={canManage}
-                onLinksChanged={() => { void getMasterDetail(db, detail.master.id).then((d) => { if (d) setDetail(d); }); onChanged(); }}
+                onLinksChanged={() => { void refreshCounts(); onChanged(); }}
               />
             </TabsContent>
             <TabsContent value="logic" className="pt-2">

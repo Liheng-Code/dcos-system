@@ -19,7 +19,7 @@ export const accountModule: ModuleManifest = {
     description: "Chart of accounts, AP/AR, and ledger",
     href: "/dashboard/account",
     icon: Landmark,
-    gradient: "from-green-500 to-emerald-600",
+    gradient: "bg-surface-sunken",
     order: 11,
   },
 };

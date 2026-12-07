@@ -59,9 +59,9 @@ function CostCurve({
   const allPoints = [...actualPoints, ...plannedPoints];
   if (allPoints.length < 2) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-center">
-        <TrendingUp className="mb-2 h-8 w-8 text-slate-300" />
-        <p className="text-xs text-slate-400">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-16 text-center">
+        <TrendingUp className="mb-2 h-8 w-8 text-text-faint" />
+        <p className="text-xs text-text-faint">
           {actualPoints.length < 2 && plannedPoints.length < 2
             ? "Capture snapshots and/or configure a planned baseline to draw the S-curve."
             : actualPoints.length < 2
@@ -91,40 +91,40 @@ function CostCurve({
     : allTickDates.filter((_, i) => i % Math.ceil(allTickDates.length / 5) === 0 || i === allTickDates.length - 1);
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full rounded-xl border border-slate-200 bg-white">
+    <svg viewBox={`0 0 ${width} ${height}`} className="w-full rounded-xl border border-line-hairline bg-surface-card">
       {grid.map((v) => (
         <g key={v}>
-          <line x1={pad.l} y1={y(v, maxCost)} x2={pad.l + plotW} y2={y(v, maxCost)} stroke="#e2e8f0" />
-          <text x={pad.l - 8} y={y(v, maxCost)} textAnchor="end" dominantBaseline="middle" fontSize="9" fill="#94a3b8">
+          <line x1={pad.l} y1={y(v, maxCost)} x2={pad.l + plotW} y2={y(v, maxCost)} stroke="var(--line-hairline)" />
+          <text x={pad.l - 8} y={y(v, maxCost)} textAnchor="end" dominantBaseline="middle" fontSize="9" fill="var(--text-muted)">
             {currency(v)}
           </text>
         </g>
       ))}
       {ticks.map((ms) => (
-        <text key={ms} x={x(ms, minMs, rangeMs)} y={height - pad.b + 16} textAnchor="middle" fontSize="9" fill="#94a3b8">
+        <text key={ms} x={x(ms, minMs, rangeMs)} y={height - pad.b + 16} textAnchor="middle" fontSize="9" fill="var(--text-muted)">
           {fmtDate(new Date(ms).toISOString())}
         </text>
       ))}
 
       {plannedPts.length >= 2 && (
-        <polyline points={path(plannedPts)} fill="none" stroke="#6366f1" strokeWidth="1.8" strokeDasharray="6 3" />
+        <polyline points={path(plannedPts)} fill="none" stroke="var(--text-muted)" strokeWidth="1.8" strokeDasharray="6 3" />
       )}
       {actualPts.length >= 2 && (
-        <polyline points={path(actualPts)} fill="none" stroke="#0f766e" strokeWidth="2.2" />
+        <polyline points={path(actualPts)} fill="none" stroke="var(--chart-1)" strokeWidth="2.2" />
       )}
-      {plannedPts.map(([px, py], i) => <circle key={`p-${i}`} cx={px} cy={py} r="2.5" fill="#6366f1" />)}
-      {actualPts.map(([px, py], i) => <circle key={`a-${i}`} cx={px} cy={py} r="3" fill="#0f766e" />)}
+      {plannedPts.map(([px, py], i) => <circle key={`p-${i}`} cx={px} cy={py} r="2.5" fill="var(--text-muted)" />)}
+      {actualPts.map(([px, py], i) => <circle key={`a-${i}`} cx={px} cy={py} r="3" fill="var(--chart-1)" />)}
 
-      <line x1={pad.l} y1={pad.t} x2={pad.l} y2={pad.t + plotH} stroke="#cbd5e1" />
-      <line x1={pad.l} y1={pad.t + plotH} x2={pad.l + plotW} y2={pad.t + plotH} stroke="#cbd5e1" />
+      <line x1={pad.l} y1={pad.t} x2={pad.l} y2={pad.t + plotH} stroke="var(--line-strong)" />
+      <line x1={pad.l} y1={pad.t + plotH} x2={pad.l + plotW} y2={pad.t + plotH} stroke="var(--line-strong)" />
 
       <g transform={`translate(${pad.l + 8}, ${pad.t + 8})`}>
-        <line x1="0" y1="5" x2="18" y2="5" stroke="#0f766e" strokeWidth="2.2" />
-        <text x="24" y="9" fontSize="9" fill="#0f766e">Actual Cost</text>
+        <line x1="0" y1="5" x2="18" y2="5" stroke="var(--chart-1)" strokeWidth="2.2" />
+        <text x="24" y="9" fontSize="9" fill="var(--chart-1)">Actual cost</text>
         {plannedPts.length >= 2 && (
           <>
-            <line x1="100" y1="5" x2="118" y2="5" stroke="#6366f1" strokeWidth="1.8" strokeDasharray="6 3" />
-            <text x="124" y="9" fontSize="9" fill="#6366f1">Planned Baseline</text>
+            <line x1="100" y1="5" x2="118" y2="5" stroke="var(--text-muted)" strokeWidth="1.8" strokeDasharray="6 3" />
+            <text x="124" y="9" fontSize="9" fill="var(--text-muted)">Planned baseline</text>
           </>
         )}
       </g>
@@ -209,15 +209,15 @@ export function CostScurve({ projectId }: Props) {
   }, [latest]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Cost S-Curve</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-lg font-semibold text-text-strong">Cost S-Curve</h2>
+          <p className="text-sm text-text-muted">
             {snapshots.length} snapshot{snapshots.length !== 1 ? "s" : ""} · {baseline.length} planned period{baseline.length !== 1 ? "s" : ""}
           </p>
         </div>
@@ -237,23 +237,23 @@ export function CostScurve({ projectId }: Props) {
 
       {latest && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-xl font-semibold text-slate-900">{currency(latest.planned_cost)}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">Planned (Snapshot)</div>
+          <div className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+            <div className="text-xl font-semibold text-text-strong">{currency(latest.planned_cost)}</div>
+            <div className="font-mono mt-1 text-[10px] uppercase tracking-[0.09em] text-text-faint">Planned (Snapshot)</div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-xl font-semibold text-slate-900">{currency(latest.actual_cost)}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">Actual Cost</div>
+          <div className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+            <div className="text-xl font-semibold text-text-strong">{currency(latest.actual_cost)}</div>
+            <div className="font-mono mt-1 text-[10px] uppercase tracking-[0.09em] text-text-faint">Actual cost</div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className={cn("text-xl font-semibold", (variance ?? 0) >= 0 ? "text-emerald-700" : "text-red-700")}>
+          <div className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+            <div className={cn("text-xl font-semibold", (variance ?? 0) >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg")}>
               {currency(variance)}
             </div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">Cost Variance</div>
+            <div className="font-mono mt-1 text-[10px] uppercase tracking-[0.09em] text-text-faint">Cost variance</div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-xl font-semibold text-slate-900">{percent(latest.actual_progress)}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">Actual Progress</div>
+          <div className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+            <div className="text-xl font-semibold text-text-strong">{percent(latest.actual_progress)}</div>
+            <div className="font-mono mt-1 text-[10px] uppercase tracking-[0.09em] text-text-faint">Actual progress</div>
           </div>
         </div>
       )}
@@ -264,28 +264,28 @@ export function CostScurve({ projectId }: Props) {
       {showConfig && (
         <div className="fixed inset-0 z-50 flex">
           <div className="absolute inset-0 bg-black/40" onClick={() => setShowConfig(false)} />
-          <div className="relative ml-auto flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+          <div className="relative ml-auto flex h-full w-full max-w-md flex-col bg-surface-card shadow-ds-overlay">
             <div className="flex items-center justify-between border-b px-6 py-4">
-              <h2 className="text-lg font-semibold">Configure Planned Baseline</h2>
-              <button onClick={() => setShowConfig(false)} className="rounded-lg p-1.5 hover:bg-slate-100">
-                <X className="h-5 w-5 text-slate-500" />
+              <h2 className="text-lg font-semibold">Configure planned baseline</h2>
+              <button onClick={() => setShowConfig(false)} className="rounded-lg p-1.5 hover:bg-surface-active">
+                <X className="h-5 w-5 text-text-muted" />
               </button>
             </div>
 
             <div className="flex-1 space-y-4 overflow-y-auto p-6">
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-text-muted">
                 Enter monthly planned cumulative spend. These form the planned S-curve baseline.
               </p>
 
               {/* Existing entries */}
               {baseline.length > 0 && (
                 <div className="space-y-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Saved Entries</p>
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-text-faint">Saved entries</p>
                   {baseline.map((b) => (
-                    <div key={b.id} className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs">
-                      <span className="text-slate-600">{b.period_date}</span>
-                      <span className="font-semibold text-indigo-600">${Number(b.cumulative_planned).toLocaleString()}</span>
-                      <button onClick={() => void handleDeleteEntry(b.id)} className="rounded p-1 text-slate-300 hover:text-red-500">
+                    <div key={b.id} className="flex items-center justify-between rounded-lg border border-line-hairline bg-surface-page px-3 py-2 text-xs">
+                      <span className="text-text-muted">{b.period_date}</span>
+                      <span className="font-semibold text-text-link">${Number(b.cumulative_planned).toLocaleString()}</span>
+                      <button onClick={() => void handleDeleteEntry(b.id)} className="rounded p-1 text-text-faint hover:text-status-blocked-fg">
                         <Trash2 className="h-3 w-3" />
                       </button>
                     </div>
@@ -295,7 +295,7 @@ export function CostScurve({ projectId }: Props) {
 
               {/* New entries form */}
               <div className="space-y-2">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Add / Update Entries</p>
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-text-faint">Add / update entries</p>
                 {newEntries.map((entry, i) => (
                   <div key={i} className="flex gap-2">
                     <input
@@ -324,7 +324,7 @@ export function CostScurve({ projectId }: Props) {
                     {newEntries.length > 1 && (
                       <button
                         onClick={() => setNewEntries((prev) => prev.filter((_, j) => j !== i))}
-                        className="rounded p-1.5 text-slate-300 hover:text-red-500"
+                        className="rounded p-1.5 text-text-faint hover:text-status-blocked-fg"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>

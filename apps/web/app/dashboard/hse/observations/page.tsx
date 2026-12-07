@@ -6,7 +6,7 @@ import { Eye } from "lucide-react";
 
 export default function ObservationsPage() {
   return (
-    <HsePageShell title="Observations" description="Safety observations and inspections" icon={Eye} iconColor="text-purple-600" iconBg="bg-purple-50">
+    <HsePageShell title="Observations" description="Safety observations and inspections" icon={Eye} iconColor="text-trade-finishes" iconBg="bg-trade-finishes/10">
       <HseObservations />
     </HsePageShell>
   );

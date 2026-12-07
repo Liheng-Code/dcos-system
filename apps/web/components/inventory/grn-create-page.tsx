@@ -159,7 +159,7 @@ export function GrnCreatePage() {
 
   async function submit(confirmImmediately: boolean) {
     if (!storeId) { toast.error("Select a store"); return }
-    if (!poId) { toast.error("Select a Purchase Order"); return }
+    if (!poId) { toast.error("Select a purchase order"); return }
     if (lines.length === 0) { toast.error("No line items to receive"); return }
 
     const unmatchedLines = lines.filter(l => !l.item_id)
@@ -232,7 +232,7 @@ export function GrnCreatePage() {
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
             <Truck className="h-5 w-5 text-muted-foreground" />
-            Create Goods Received Note
+            Create goods received note
           </h1>
           <p className="text-sm text-muted-foreground">Record a supplier delivery against a Purchase Order</p>
         </div>
@@ -240,7 +240,7 @@ export function GrnCreatePage() {
 
       {/* Header form */}
       <Card>
-        <CardHeader><CardTitle className="text-base">Delivery Details</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Delivery details</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label>Store <span className="text-destructive">*</span></Label>
@@ -255,7 +255,7 @@ export function GrnCreatePage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Purchase Order <span className="text-destructive">*</span></Label>
+            <Label>Purchase order <span className="text-destructive">*</span></Label>
             {loadingPos ? (
               <Skeleton className="h-10 w-full" />
             ) : (
@@ -279,27 +279,27 @@ export function GrnCreatePage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Supplier Delivery Note</Label>
+            <Label>Supplier delivery note</Label>
             <Input placeholder="DN-2024-001" value={deliveryNote} onChange={e => setDeliveryNote(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <Label>Vehicle Plate</Label>
+            <Label>Vehicle plate</Label>
             <Input placeholder="ABC 1234" value={vehiclePlate} onChange={e => setVehiclePlate(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <Label>Driver Name</Label>
+            <Label>Driver name</Label>
             <Input placeholder="Driver name" value={driverName} onChange={e => setDriverName(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <Label>Received Date <span className="text-destructive">*</span></Label>
+            <Label>Received date <span className="text-destructive">*</span></Label>
             <Input type="date" value={receivedDate} onChange={e => setReceivedDate(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
-            <Label>Received Time</Label>
+            <Label>Received time</Label>
             <Input type="time" value={receivedTime} onChange={e => setReceivedTime(e.target.value)} />
           </div>
 
@@ -313,7 +313,7 @@ export function GrnCreatePage() {
       {/* Line items */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Line Items</CardTitle>
+          <CardTitle className="text-base">Line items</CardTitle>
           {!poId && <p className="text-sm text-muted-foreground">Select a Purchase Order above to populate lines.</p>}
         </CardHeader>
         <CardContent>
@@ -330,10 +330,10 @@ export function GrnCreatePage() {
                   <tr className="border-b border-border bg-muted/40">
                     <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground w-48">Item</th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">UoM</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">PO Qty</th>
+                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">PO qty</th>
                     <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Outstanding</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">Received Qty</th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">Unit Cost</th>
+                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">Received qty</th>
+                    <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">Unit cost</th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Batch No.</th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Condition</th>
                     <th className="px-3 py-2 text-center text-xs font-medium text-muted-foreground">Inspect?</th>
@@ -341,11 +341,11 @@ export function GrnCreatePage() {
                 </thead>
                 <tbody className="divide-y divide-border">
                   {lines.map((line, idx) => (
-                    <tr key={idx} className={line.unmatched ? "bg-amber-50 dark:bg-amber-950/20" : ""}>
+                    <tr key={idx} className={line.unmatched ? "bg-status-atrisk-bg" : ""}>
                       <td className="px-3 py-2">
                         {line.unmatched ? (
                           <div className="space-y-1">
-                            <div className="flex items-center gap-1 text-amber-700 text-xs">
+                            <div className="flex items-center gap-1 text-status-atrisk-fg text-xs">
                               <AlertTriangle className="h-3 w-3" />
                               {line.item_code || line.item_name} — not in item master
                             </div>

@@ -180,10 +180,10 @@ export function Pill({ tone = "muted", children }: { tone?: "muted" | "green" | 
   return (
     <span className={cn(
       "inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize",
-      tone === "green" && "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900",
-      tone === "blue" && "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900",
-      tone === "amber" && "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900",
-      tone === "red" && "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900",
+      tone === "green" && "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line",
+      tone === "blue" && "bg-surface-info-soft text-tone-info-fg border-status-complete-line",
+      tone === "amber" && "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line",
+      tone === "red" && "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line",
       tone === "muted" && "bg-muted text-muted-foreground border-border",
     )}>
       {children}
@@ -201,7 +201,7 @@ export function StageNotice({ ctx, what = "This workstream" }: { ctx: Precontrac
       ? `${what} is read-only while the bid is in ${STAGE_LABELS[stage]}. Return the bid to Tendering (Bid Approval) or record an addendum to change it.`
       : `${what} is frozen — the tender is ${STAGE_LABELS[stage]}.`;
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+    <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-xs text-status-atrisk-fg">
       {message}
     </div>
   );

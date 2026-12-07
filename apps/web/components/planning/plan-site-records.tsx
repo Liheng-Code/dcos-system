@@ -29,18 +29,18 @@ const PI_STATUS_LABEL: Record<PiStatus, string> = {
 
 const PI_STATUS_STYLE: Record<PiStatus, string> = {
   ok: "",
-  no_task: "border-zinc-500/30 bg-zinc-500/15 text-zinc-400",
-  no_norm: "border-amber-500/30 bg-amber-500/15 text-amber-400",
-  no_quantity: "border-amber-500/30 bg-amber-500/15 text-amber-400",
-  unit_mismatch: "border-red-500/30 bg-red-500/15 text-red-400",
-  no_hours: "border-zinc-500/30 bg-zinc-500/15 text-zinc-400",
+  no_task: "border-graphite-50/30 bg-graphite-50/15 text-text-faint",
+  no_norm: "border-status-atrisk-dot bg-status-atrisk-dot/15 text-status-atrisk-dot",
+  no_quantity: "border-status-atrisk-dot bg-status-atrisk-dot/15 text-status-atrisk-dot",
+  unit_mismatch: "border-status-blocked-dot bg-status-blocked-dot/15 text-status-blocked-dot",
+  no_hours: "border-graphite-50/30 bg-graphite-50/15 text-text-faint",
 };
 
 function piBadge(index: number | null, status: PiStatus) {
   if (status !== "ok" || index === null) {
     return <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-semibold", PI_STATUS_STYLE[status])}>{PI_STATUS_LABEL[status]}</span>;
   }
-  const cls = index >= 1 ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-400" : "border-amber-500/30 bg-amber-500/15 text-amber-400";
+  const cls = index >= 1 ? "border-status-ontrack-dot/30 bg-status-ontrack-dot/15 text-status-ontrack-dot" : "border-status-atrisk-dot/30 bg-status-atrisk-dot/15 text-status-atrisk-dot";
   return <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums", cls)}>{index.toFixed(2)}×</span>;
 }
 
@@ -208,7 +208,7 @@ export function PlanSiteRecords() {
                   onBlur={() => { blurTimer.current = setTimeout(() => setShowTaskList(false), 150); }}
                 />
                 {showTaskList && taskMatches.length > 0 && (
-                  <div className="absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-md border border-border bg-popover shadow-lg">
+                  <div className="absolute z-10 mt-1 max-h-56 w-full overflow-auto rounded-md border border-border bg-popover shadow-ds-3">
                     {taskMatches.map((t) => (
                       <button
                         key={t.id}
@@ -314,7 +314,7 @@ export function PlanSiteRecords() {
                 <td className="px-2 py-1.5 text-muted-foreground capitalize">{l.source.replace("_", " ")}</td>
                 <td className="px-2 py-1.5 text-right">
                   {canDelete && (
-                    <button type="button" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-red-400" title="Delete" onClick={() => void remove(l.id)}>
+                    <button type="button" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-status-blocked-dot" title="Delete" onClick={() => void remove(l.id)}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   )}

@@ -111,7 +111,7 @@ export function FxRatesSection({ canConfigure }: { canConfigure: boolean }) {
           PO amounts are converted to the base currency to pick the approval band. For each currency, the newest rate
           with an effective date of today or earlier applies. Rates are append-only: to correct one, add a new rate.
         </p>
-        <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300 dark:border-amber-500/30">
+        <div className="flex gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-dot/10 p-3 text-xs text-status-atrisk-fg">
           <ShieldAlert className="h-4 w-4 shrink-0" />
           <span>Changes to the base currency and exchange rates are recorded in the audit log as critical.</span>
         </div>
@@ -120,7 +120,7 @@ export function FxRatesSection({ canConfigure }: { canConfigure: boolean }) {
           <Skeleton className="h-32 w-full" />
         ) : error ? (
           <div className="flex flex-col items-center gap-3 py-6">
-            <p className="text-sm text-red-600">{error}</p>
+            <p className="text-sm text-status-blocked-fg">{error}</p>
             <Button size="sm" variant="outline" onClick={reload}><RefreshCw className="h-4 w-4 mr-1" /> Retry</Button>
           </div>
         ) : (
@@ -171,7 +171,7 @@ export function FxRatesSection({ canConfigure }: { canConfigure: boolean }) {
                     <tr key={r.id} className="border-b last:border-0">
                       <td className="px-3 py-2 font-medium">
                         {r.currency}
-                        {inForce.has(r.id) && <span className="ml-2 text-[10px] font-semibold uppercase text-emerald-600">In force</span>}
+                        {inForce.has(r.id) && <span className="ml-2 text-[10px] font-semibold uppercase text-status-ontrack-fg">In force</span>}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{r.rate_to_base.toLocaleString(undefined, { maximumFractionDigits: 6 })}</td>
                       <td className="px-3 py-2">{r.effective_date}</td>

@@ -101,7 +101,7 @@ export function DwlProjectFormDialog({ open, onOpenChange, tenantId, models, onC
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>New Quick Estimate Project</DialogTitle>
+          <DialogTitle>New quick estimate project</DialogTitle>
           <DialogDescription>
             A lightweight quick-estimate record (not the main DCOS project registry) driven by a
             parametric quantity model. Enter building parameters to generate an elemental estimate.
@@ -110,13 +110,13 @@ export function DwlProjectFormDialog({ open, onOpenChange, tenantId, models, onC
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <div className="space-y-1">
-            <Label htmlFor="name">Project Name *</Label>
+            <Label htmlFor="name">Project name *</Label>
             <Input id="name" placeholder="e.g. New District School, Phase 1" {...register("name")} />
             {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="model_id">Quantity Model *</Label>
+            <Label htmlFor="model_id">Quantity model *</Label>
             <select
               id="model_id"
               {...register("model_id")}

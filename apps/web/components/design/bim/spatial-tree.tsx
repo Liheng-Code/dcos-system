@@ -18,16 +18,16 @@ export function SpatialTree() {
     <div>
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-2 w-full text-sm font-semibold text-gray-200 hover:text-white"
+        className="flex items-center gap-2 w-full text-sm font-semibold text-graphite-20 hover:text-white"
       >
         {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
         <Box className="h-4 w-4" />
-        Model Tree
+        Model tree
       </button>
       {expanded && (
         <div className="mt-2 ml-2 space-y-0.5 text-xs">
           {spatialTree.length === 0 ? (
-            <p className="text-gray-500 py-2">Loading spatial tree...</p>
+            <p className="text-text-muted py-2">Loading spatial tree...</p>
           ) : (
             spatialTree.map((node) => (
               <TreeNode key={node.id} node={node} depth={0} />
@@ -203,15 +203,15 @@ function TreeNode({ node, depth }: { node: SpatialTreeNode; depth: number }) {
       <div
         className={cn(
           "flex items-center gap-1 py-0.5 px-1 rounded cursor-pointer group",
-          isSelected ? "bg-blue-600/30 text-white" : "hover:bg-gray-700 text-gray-300",
+          isSelected ? "bg-blueprint-50/30 text-white" : "hover:bg-surface-inverse-2 text-text-faint",
         )}
         style={{ paddingLeft: `${depth * 12 + 4}px` }}
         onClick={handleRowClick}
       >
         {node.children.length > 0 ? (
           expanded
-            ? <ChevronDown className="h-3 w-3 shrink-0 text-gray-500" />
-            : <ChevronRight className="h-3 w-3 shrink-0 text-gray-500" />
+            ? <ChevronDown className="h-3 w-3 shrink-0 text-text-muted" />
+            : <ChevronRight className="h-3 w-3 shrink-0 text-text-muted" />
         ) : (
           <span className="w-3" />
         )}
@@ -221,8 +221,8 @@ function TreeNode({ node, depth }: { node: SpatialTreeNode; depth: number }) {
             <button
               onClick={handlePick}
               className={cn(
-                "p-0.5 rounded hover:bg-gray-600",
-                isSelected ? "text-blue-400" : "text-gray-400",
+                "p-0.5 rounded hover:bg-graphite-60",
+                isSelected ? "text-text-link" : "text-text-faint",
               )}
               title={isSelected ? "Deselect" : "Pick element"}
             >
@@ -234,8 +234,8 @@ function TreeNode({ node, depth }: { node: SpatialTreeNode; depth: number }) {
             <button
               onClick={handleToggleVisibility}
               className={cn(
-                "p-0.5 rounded hover:bg-gray-600",
-                isHidden ? "text-gray-600" : "text-gray-400",
+                "p-0.5 rounded hover:bg-graphite-60",
+                isHidden ? "text-text-body" : "text-text-faint",
               )}
               title={isHidden ? "Show element" : "Hide element"}
             >

@@ -826,7 +826,7 @@ export function GanttView({
           style={{ width: labelW }}
         >
           <div
-            className="sticky top-0 z-10 bg-muted/50 border-b border-border px-3 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider"
+            className="sticky top-0 z-10 bg-muted/50 border-b border-border px-3 py-2 text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r"
             style={{ height: HEADER_H }}
           >
             WBS
@@ -961,7 +961,7 @@ export function GanttView({
 
                     {task.total_float !== null && task.is_milestone && (
                       <span
-                        className={cn("absolute top-0 text-[9px] font-semibold px-0.5 rounded", task.total_float <= 0 ? "text-red-600" : "text-slate-400")}
+                        className={cn("absolute top-0 text-[9px] font-semibold px-0.5 rounded", task.total_float <= 0 ? "text-status-blocked-fg" : "text-text-faint")}
                         style={{ left: x + dayW + 2 }}
                       >
                         F:{task.total_float}d
@@ -974,7 +974,7 @@ export function GanttView({
               {/* Full-height schedule data-date line */}
               {dataDateX >= 0 && dataDateX <= chartW && dataDateX !== todayX && (
                 <div
-                  className="pointer-events-none absolute inset-y-0 z-20 border-l border-dashed border-slate-400"
+                  className="pointer-events-none absolute inset-y-0 z-20 border-l border-dashed border-line-strong"
                   style={{ left: dataDateX }}
                 />
               )}
@@ -982,7 +982,7 @@ export function GanttView({
               {/* Full-height TODAY line */}
               {todayX >= 0 && todayX <= chartW && (
                 <div
-                  className="pointer-events-none absolute inset-y-0 z-20 border-l-2 border-dashed border-red-500"
+                  className="pointer-events-none absolute inset-y-0 z-20 border-l-2 border-dashed border-status-blocked-dot"
                   style={{ left: todayX }}
                 />
               )}
@@ -1013,11 +1013,11 @@ export function GanttView({
         <div className="shrink-0 px-2 pb-2">
           <GanttLegend
             items={[
-              { label: "On Track", color: "bg-green-500", active: true },
-              { label: "Risk", color: "bg-amber-500", active: true },
-              { label: "Delayed", color: "bg-red-500", active: true },
-              { label: "Blocked", color: "bg-slate-400", active: true },
-              { label: "Milestone", color: "bg-amber-400", active: true },
+              { label: "On Track", color: "bg-status-ontrack-dot", active: true },
+              { label: "Risk", color: "bg-status-atrisk-dot", active: true },
+              { label: "Delayed", color: "bg-status-blocked-dot", active: true },
+              { label: "Blocked", color: "bg-graphite-40", active: true },
+              { label: "Milestone", color: "bg-status-atrisk-dot", active: true },
             ]}
             showBaseline={showBaseline}
             criticalCount={criticalIds.size}

@@ -74,7 +74,7 @@ export function BoqItemCreateDialog({
               {errors.unit && <p className="mt-1 text-xs text-destructive">{errors.unit.message}</p>}
             </div>
             <div>
-              <Label className={lbl}>Division of Work</Label>
+              <Label className={lbl}>Division of work</Label>
               <select {...register("division")} className={SELECT_CLS}>
                 <option value="">No division</option>
                 {divisions.filter((d) => d.is_active).map((d) => <option key={d.code} value={d.code}>{divisionText(d.code, d.name)}</option>)}

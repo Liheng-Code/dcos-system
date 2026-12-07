@@ -269,7 +269,7 @@ export function ProjectStakeholdersTab({ projectId }: ProjectStakeholdersTabProp
         const staffList = teamStaffCache[entry.stakeholder_id] ?? [];
 
         return (
-          <div key={entry.id} className="rounded-2xl border bg-white">
+          <div key={entry.id} className="rounded-2xl border bg-surface-card">
             {/* Stakeholder header */}
             <div className="flex items-center justify-between px-4 py-3 border-b">
               <div>

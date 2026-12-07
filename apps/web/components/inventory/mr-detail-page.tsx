@@ -254,14 +254,14 @@ export function MrDetailPage({ id }: { id: string }) {
         {(mr.status === "approved" || mr.status === "partially_issued") && (
           <Button onClick={() => setShowIssueDialog(true)}>
             <Package className="mr-2 h-4 w-4" />
-            Issue Materials
+            Issue materials
           </Button>
         )}
       </div>
 
       {/* Overdue warning */}
       {isOverdue && (
-        <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="flex items-center gap-2 rounded-md border border-status-blocked-line bg-status-blocked-bg px-4 py-3 text-sm text-status-blocked-fg">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           Required date ({format(new Date(mr.required_date), "dd MMM yyyy")}) has passed — MR is overdue.
         </div>
@@ -271,7 +271,7 @@ export function MrDetailPage({ id }: { id: string }) {
         {/* Left: MR header details */}
         <div className="md:col-span-2 space-y-6">
           <Card>
-            <CardHeader><CardTitle className="text-base">Requisition Details</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">Requisition details</CardTitle></CardHeader>
             <CardContent>
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div>
@@ -279,7 +279,7 @@ export function MrDetailPage({ id }: { id: string }) {
                   <dd className="font-medium">{storeInfo?.name ?? "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">WBS Node</dt>
+                  <dt className="text-xs text-muted-foreground">WBS node</dt>
                   <dd className="font-medium">{wbsInfo?.wbs_code ? `${wbsInfo.wbs_code} — ${wbsInfo.wbs_name}` : "—"}</dd>
                 </div>
                 <div>
@@ -291,32 +291,32 @@ export function MrDetailPage({ id }: { id: string }) {
                   <dd className="font-mono text-xs">{mr.cost_code}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Required Date</dt>
-                  <dd className={isOverdue ? "text-red-700 font-semibold" : ""}>
+                  <dt className="text-xs text-muted-foreground">Required date</dt>
+                  <dd className={isOverdue ? "text-status-blocked-fg font-semibold" : ""}>
                     {format(new Date(mr.required_date), "dd MMM yyyy")}
-                    {isOverdue && <span className="ml-1 text-xs text-red-600">(overdue)</span>}
+                    {isOverdue && <span className="ml-1 text-xs text-status-blocked-fg">(overdue)</span>}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Requested By</dt>
+                  <dt className="text-xs text-muted-foreground">Requested by</dt>
                   <dd>{requester?.full_name ?? requester?.email ?? "—"}</dd>
                 </div>
                 {mr.approved_at && (
                   <div>
-                    <dt className="text-xs text-muted-foreground">Approved At</dt>
+                    <dt className="text-xs text-muted-foreground">Approved at</dt>
                     <dd>{format(new Date(mr.approved_at), "dd MMM yyyy HH:mm")}</dd>
                   </div>
                 )}
                 {mr.approved_by && (
                   <div>
-                    <dt className="text-xs text-muted-foreground">Approved By</dt>
+                    <dt className="text-xs text-muted-foreground">Approved by</dt>
                     <dd>{approverInfo?.full_name ?? approverInfo?.email ?? "—"}</dd>
                   </div>
                 )}
                 {mr.rejection_reason && (
                   <div className="sm:col-span-2">
                     <dt className="text-xs text-muted-foreground">Rejection Reason</dt>
-                    <dd className="text-red-700">{mr.rejection_reason}</dd>
+                    <dd className="text-status-blocked-fg">{mr.rejection_reason}</dd>
                   </div>
                 )}
                 {mr.remarks && (
@@ -380,7 +380,7 @@ export function MrDetailPage({ id }: { id: string }) {
                                 <span className="text-muted-foreground">—</span>
                               )}
                               {remaining > 0 && line.quantity_issued > 0 && (
-                                <div className="text-xs text-amber-700">({remaining} remaining)</div>
+                                <div className="text-xs text-status-atrisk-fg">({remaining} remaining)</div>
                               )}
                             </td>
                             <td className="px-4 py-3 text-xs text-muted-foreground">{line.remarks || "—"}</td>
@@ -484,7 +484,7 @@ export function MrDetailPage({ id }: { id: string }) {
       <AlertDialog open={showIssueDialog} onOpenChange={setShowIssueDialog}>
         <AlertDialogContent className="max-w-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Issue Materials</AlertDialogTitle>
+            <AlertDialogTitle>Issue materials</AlertDialogTitle>
             <AlertDialogDescription>
               Enter the quantity to issue for each line item.
             </AlertDialogDescription>
@@ -496,7 +496,7 @@ export function MrDetailPage({ id }: { id: string }) {
                   <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Item</th>
                   <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Approved</th>
                   <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Issued</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">To Issue</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">To issue</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

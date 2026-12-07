@@ -962,3 +962,23 @@ export function insertFxRate(row: FxRateInput) {
     .select("id")
     .single();
 }
+
+// ── Home page: recent activity ────────────────────────────────────────────────
+
+// @table procurement_prs
+export function listRecentlyUpdatedPrs(limit: number) {
+  return db()
+    .from("procurement_prs")
+    .select("id, pr_number, approval_status, updated_at")
+    .order("updated_at", { ascending: false })
+    .limit(limit);
+}
+
+// @table procurement_pos
+export function listRecentlyUpdatedPos(limit: number) {
+  return db()
+    .from("procurement_pos")
+    .select("id, po_number, status, updated_at")
+    .order("updated_at", { ascending: false })
+    .limit(limit);
+}

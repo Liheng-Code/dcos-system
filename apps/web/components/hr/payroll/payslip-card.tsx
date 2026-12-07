@@ -55,12 +55,12 @@ function fmtKHR(n: number) {
 }
 
 const STATUS_CONFIG: Record<string, { label: string; icon: typeof CheckCircle2; color: string }> = {
-  paid:     { label: "Paid",           icon: CheckCircle2, color: "text-emerald-700" },
-  approved: { label: "Approved",       icon: CheckCircle2, color: "text-emerald-700" },
-  locked:   { label: "Locked",         icon: Lock,         color: "text-orange-700" },
-  exported: { label: "Exported",       icon: Lock,         color: "text-orange-700" },
+  paid:     { label: "Paid",           icon: CheckCircle2, color: "text-status-complete-fg" },
+  approved: { label: "Approved",       icon: CheckCircle2, color: "text-status-complete-fg" },
+  locked:   { label: "Locked",         icon: Lock,         color: "text-status-live-fg" },
+  exported: { label: "Exported",       icon: Lock,         color: "text-status-complete-fg" },
   draft:    { label: "Draft",          icon: Clock,        color: "text-muted-foreground" },
-  reviewed: { label: "HR Reviewed",    icon: Clock,        color: "text-blue-700" },
+  reviewed: { label: "HR reviewed",    icon: Clock,        color: "text-status-complete-fg" },
 };
 
 export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) {
@@ -73,17 +73,17 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
   return (
     <div>
       {/* Payslip document */}
-      <div className="bg-white rounded-xl border border-border shadow-sm overflow-hidden print:shadow-none print:border-gray-300 print:rounded-none">
+      <div className="bg-surface-card rounded-xl border border-border shadow-ds-1 overflow-hidden print:shadow-none print:border-line-strong print:rounded-none">
 
         {/* Header */}
-        <div className="bg-slate-800 px-6 py-5 text-white print:break-inside-avoid">
+        <div className="bg-surface-inverse-2 px-6 py-5 text-white print:break-inside-avoid">
           <div className="flex items-start justify-between">
             <div>
               <h2 className="text-lg font-bold">{companyName}</h2>
-              <p className="text-slate-300 text-xs mt-0.5">Payslip — {data.period_label}</p>
+              <p className="text-text-faint text-xs mt-0.5">Payslip — {data.period_label}</p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-slate-400">Pay Period</p>
+              <p className="text-xs text-text-faint">Pay period</p>
               <p className="text-sm font-medium">
                 {format(new Date(data.period_start), "d MMM")} – {format(new Date(data.period_end), "d MMM yyyy")}
               </p>
@@ -98,7 +98,7 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
         </div>
 
         {/* Employee information */}
-        <div className="px-6 py-4 bg-slate-50 border-b border-border print:break-inside-avoid">
+        <div className="px-6 py-4 bg-surface-page border-b border-border print:break-inside-avoid">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div>
               <p className="text-xs text-muted-foreground">Employee</p>
@@ -114,15 +114,15 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
               <p className="text-sm">{data.job_title || "—"}</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Working Days</p>
+              <p className="text-xs text-muted-foreground">Working days</p>
               <p className="text-sm">{data.working_days}</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Days Present</p>
+              <p className="text-xs text-muted-foreground">Days present</p>
               <p className="text-sm">{data.present_days}</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Payment Method</p>
+              <p className="text-xs text-muted-foreground">Payment method</p>
               <p className="text-sm capitalize">{data.payment_method?.replace(/_/g, " ") ?? "Bank Transfer"}</p>
             </div>
           </div>
@@ -130,7 +130,7 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
 
         {/* Earnings */}
         <div className="px-6 py-4 border-b border-border print:break-inside-avoid">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Earnings</h4>
+          <h4 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground mb-3">Earnings</h4>
           <div className="space-y-2">
             {earnings.map((line, i) => (
               <div key={i} className="flex items-start justify-between text-sm">
@@ -144,19 +144,19 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
             {earnings.length === 0 && <p className="text-sm text-muted-foreground">—</p>}
           </div>
           <div className="mt-3 pt-3 border-t border-dashed border-border flex items-center justify-between text-sm font-semibold">
-            <span>Gross Earnings</span>
+            <span>Gross earnings</span>
             <span>${fmt(data.gross_salary)}</span>
           </div>
         </div>
 
         {/* Tax Relief (shown in KHR) */}
         {(data.tax_relief_khr ?? 0) > 0 && (
-          <div className="px-6 py-4 border-b border-border bg-emerald-50/30 print:break-inside-avoid">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-emerald-700 mb-3">Tax Relief (KHR)</h4>
+          <div className="px-6 py-4 border-b border-border bg-status-ontrack-bg/30 print:break-inside-avoid">
+            <h4 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-status-ontrack-fg mb-3">Tax Relief (KHR)</h4>
             <div className="space-y-1.5 text-sm">
               {(data.tax_relief_khr ?? 0) > 0 && (
-                <div className="flex justify-between text-emerald-700">
-                  <span>Total Dependent Relief</span>
+                <div className="flex justify-between text-status-ontrack-fg">
+                  <span>Total dependent relief</span>
                   <span className="tabular-nums">{fmtKHR(data.tax_relief_khr ?? 0)} KHR</span>
                 </div>
               )}
@@ -164,8 +164,8 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
                 <p className="text-xs text-muted-foreground">Exchange rate: {data.exchange_rate.toLocaleString()} KHR/USD</p>
               )}
               {data.taxable_income !== undefined && (
-                <div className="flex justify-between text-sm pt-1 border-t border-emerald-200">
-                  <span className="text-emerald-700 font-medium">Taxable Income (after relief)</span>
+                <div className="flex justify-between text-sm pt-1 border-t border-status-ontrack-line">
+                  <span className="text-status-ontrack-fg font-medium">Taxable Income (after relief)</span>
                   <span className="tabular-nums font-medium">${fmt(data.taxable_income)}</span>
                 </div>
               )}
@@ -175,7 +175,7 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
 
         {/* Deductions */}
         <div className="px-6 py-4 border-b border-border print:break-inside-avoid">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Deductions</h4>
+          <h4 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground mb-3">Deductions</h4>
           <div className="space-y-2">
             {deductions.map((line, i) => (
               <div key={i} className="flex items-start justify-between text-sm">
@@ -183,7 +183,7 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
                   <span>{line.name}</span>
                   {line.note && <p className="text-[10px] text-muted-foreground">{line.note}</p>}
                 </div>
-                <span className="font-medium tabular-nums text-red-600 ml-4">-${fmt(line.amount)}</span>
+                <span className="font-medium tabular-nums text-status-blocked-fg ml-4">-${fmt(line.amount)}</span>
               </div>
             ))}
             {/* Show TOS and NSSF from aggregate fields if entry lines are missing */}
@@ -192,13 +192,13 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
                 {(data.total_tos ?? 0) > 0 && (
                   <div className="flex justify-between text-sm">
                     <span>Tax on Salary (TOS)</span>
-                    <span className="text-red-600 tabular-nums">-${fmt(data.total_tos ?? 0)}</span>
+                    <span className="text-status-blocked-fg tabular-nums">-${fmt(data.total_tos ?? 0)}</span>
                   </div>
                 )}
                 {(data.total_nssf_ee ?? 0) > 0 && (
                   <div className="flex justify-between text-sm">
-                    <span>NSSF Employee</span>
-                    <span className="text-red-600 tabular-nums">-${fmt(data.total_nssf_ee ?? 0)}</span>
+                    <span>NSSF employee</span>
+                    <span className="text-status-blocked-fg tabular-nums">-${fmt(data.total_nssf_ee ?? 0)}</span>
                   </div>
                 )}
                 {deductions.length === 0 && !data.total_tos && !data.total_nssf_ee && (
@@ -208,26 +208,26 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
             )}
           </div>
           <div className="mt-3 pt-3 border-t border-dashed border-border flex items-center justify-between text-sm font-semibold">
-            <span>Total Deductions</span>
-            <span className="text-red-600">-${fmt(data.total_deductions)}</span>
+            <span>Total deductions</span>
+            <span className="text-status-blocked-fg">-${fmt(data.total_deductions)}</span>
           </div>
         </div>
 
         {/* Employer Contributions (info only, not deducted from employee) */}
         {(employerContributions.length > 0 || (data.total_nssf_er ?? 0) > 0) && (
-          <div className="px-6 py-4 border-b border-border bg-amber-50/30 print:break-inside-avoid">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-700 mb-3">Employer Contributions (for information)</h4>
+          <div className="px-6 py-4 border-b border-border bg-status-atrisk-bg/30 print:break-inside-avoid">
+            <h4 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-status-atrisk-fg mb-3">Employer Contributions (for information)</h4>
             <div className="space-y-1.5 text-sm">
               {employerContributions.map((line, i) => (
                 <div key={i} className="flex justify-between">
                   <span className="text-muted-foreground">{line.name}</span>
-                  <span className="tabular-nums text-amber-700">${fmt(line.amount)}</span>
+                  <span className="tabular-nums text-status-atrisk-fg">${fmt(line.amount)}</span>
                 </div>
               ))}
               {employerContributions.length === 0 && (data.total_nssf_er ?? 0) > 0 && (
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">NSSF Employer Share</span>
-                  <span className="tabular-nums text-amber-700">${fmt(data.total_nssf_er ?? 0)}</span>
+                  <span className="text-muted-foreground">NSSF employer share</span>
+                  <span className="tabular-nums text-status-atrisk-fg">${fmt(data.total_nssf_er ?? 0)}</span>
                 </div>
               )}
             </div>
@@ -235,10 +235,10 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
         )}
 
         {/* Net pay */}
-        <div className="px-6 py-5 bg-emerald-50 border-t border-border print:break-inside-avoid">
+        <div className="px-6 py-5 bg-status-ontrack-bg border-t border-border print:break-inside-avoid">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold text-slate-700">Net Pay</p>
+              <p className="text-sm font-semibold text-text-body">Net pay</p>
               {data.bank_name && (
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {data.bank_name}{data.bank_account ? ` · ****${data.bank_account}` : ""}
@@ -248,13 +248,13 @@ export function PayslipCard({ data, companyName = "DCOS Construction" }: Props) 
                 = Gross ${fmt(data.gross_salary)} − Deductions ${fmt(data.total_deductions)}
               </p>
             </div>
-            <p className="text-3xl font-bold text-emerald-700">${fmt(data.net_salary)}</p>
+            <p className="text-3xl font-bold text-status-ontrack-fg">${fmt(data.net_salary)}</p>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 bg-slate-50 border-t border-border text-[10px] text-muted-foreground flex justify-between print:break-inside-avoid">
-          <span>Generated by DCOS Payroll System</span>
+        <div className="px-6 py-3 bg-surface-page border-t border-border text-[10px] text-muted-foreground flex justify-between print:break-inside-avoid">
+          <span>Generated by DCOS payroll system</span>
           <span>{data.period_label}</span>
         </div>
       </div>

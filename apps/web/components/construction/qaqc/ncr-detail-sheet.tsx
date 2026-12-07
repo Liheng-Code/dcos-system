@@ -51,23 +51,23 @@ export function NcrCreateSheet({ projectId, irId, onClose, onCreate }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative ml-auto flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <h2 className="text-lg font-semibold">Raise Non-Conformance Report</h2>
-          <button onClick={onClose} className="rounded-lg p-1.5 hover:bg-slate-100">
-            <X className="h-5 w-5 text-slate-500" />
+      <div className="relative ml-auto flex h-full w-full max-w-md flex-col bg-surface-card shadow-ds-overlay">
+        <div className="flex items-center justify-between border-b border-line-hairline px-6 py-4">
+          <h2 className="text-lg font-semibold">Raise non-conformance report</h2>
+          <button onClick={onClose} className="rounded-lg p-1.5 hover:bg-surface-active">
+            <X className="h-5 w-5 text-text-muted" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {irId && (
-            <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+            <div className="rounded-lg bg-status-atrisk-bg px-3 py-2 text-xs text-status-atrisk-fg">
               Linked to inspection request. NCR will be auto-associated with the failed IR.
             </div>
           )}
 
           <div className="space-y-1.5">
-            <label className="text-[10px] uppercase tracking-wider text-slate-500">Non-Conformance Description *</label>
+            <label className="text-[10px] font-mono uppercase tracking-[0.09em]r text-text-muted">Non-conformance description *</label>
             <textarea
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
@@ -78,7 +78,7 @@ export function NcrCreateSheet({ projectId, irId, onClose, onCreate }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] uppercase tracking-wider text-slate-500">Severity</label>
+            <label className="text-[10px] font-mono uppercase tracking-[0.09em]r text-text-muted">Severity</label>
             <div className="flex gap-2">
               {(["minor", "major", "critical"] as Ncr["severity"][]).map((s) => (
                 <button
@@ -86,10 +86,10 @@ export function NcrCreateSheet({ projectId, irId, onClose, onCreate }: Props) {
                   onClick={() => setForm((p) => ({ ...p, severity: s }))}
                   className={`flex-1 rounded-lg border py-2 text-xs font-medium capitalize transition-colors ${
                     form.severity === s
-                      ? s === "critical" ? "border-red-500 bg-red-500 text-white"
-                        : s === "major"    ? "border-amber-500 bg-amber-500 text-white"
-                        : "border-slate-400 bg-slate-400 text-white"
-                      : "border-slate-200 text-slate-500 hover:border-slate-400"
+                      ? s === "critical" ? "border-status-blocked-dot bg-status-blocked-dot text-white"
+                        : s === "major"    ? "border-status-atrisk-dot bg-status-atrisk-dot text-white"
+                        : "border-line-strong bg-graphite-40 text-white"
+                      : "border-line-hairline text-text-muted hover:border-line-strong"
                   }`}
                 >
                   {s}
@@ -99,7 +99,7 @@ export function NcrCreateSheet({ projectId, irId, onClose, onCreate }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] uppercase tracking-wider text-slate-500">Responsible Party</label>
+            <label className="text-[10px] font-mono uppercase tracking-[0.09em]r text-text-muted">Responsible party</label>
             <input
               value={form.responsible_party}
               onChange={(e) => setForm((p) => ({ ...p, responsible_party: e.target.value }))}
@@ -109,7 +109,7 @@ export function NcrCreateSheet({ projectId, irId, onClose, onCreate }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] uppercase tracking-wider text-slate-500">Due Date for Resolution</label>
+            <label className="text-[10px] font-mono uppercase tracking-[0.09em]r text-text-muted">Due date for resolution</label>
             <input
               type="date"
               value={form.due_date}
@@ -119,7 +119,7 @@ export function NcrCreateSheet({ projectId, irId, onClose, onCreate }: Props) {
           </div>
         </div>
 
-        <div className="border-t border-slate-200 px-6 py-4 flex gap-2">
+        <div className="border-t border-line-hairline px-6 py-4 flex gap-2">
           <Button onClick={handleSave} disabled={saving || !form.description.trim()} className="gap-1.5">
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
             Create NCR

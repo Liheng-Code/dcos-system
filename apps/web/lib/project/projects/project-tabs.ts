@@ -10,7 +10,9 @@ export const POSTCONTRACT_TABS = [
   { id: "boq", label: "BOQ" },
   { id: "variations", label: "Variations" },
   { id: "claims", label: "Claims" },
-  { id: "payments", label: "Payments" },
+  // Lists certified/paid claims, not payment vouchers (QS › Payments), so it is not called
+  // "Payments" (ADR-QS-001 D4). The id stays "payments" so existing URLs keep working.
+  { id: "payments", label: "Certified Claims" },
   // Cost and time on one curve: cost-loaded baseline vs earned, actual and certified (doc 33).
   { id: "scurve", label: "S-Curve" },
   // The bid snapshot taken at award and, for projects awarded in place, the read-only pre-contract record.

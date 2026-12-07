@@ -21,7 +21,7 @@ const COLOR_CLASSES: Record<GlanceStage["color"], { bar: string; chip: string; i
 function GlanceCard({ stage }: { stage: GlanceStage }) {
   const c = COLOR_CLASSES[stage.color];
   return (
-    <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+    <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-ds-1">
       <div className={`h-1.5 w-full ${c.bar}`} />
       <div className="flex flex-1 flex-col gap-2 p-3">
         <div className="flex items-center gap-2">
@@ -68,12 +68,12 @@ function SideCard({ title, items }: { title: string; items: SideCardItem[] }) {
 
 // 7 QS nav groups (vs Planning's 3) — cycle the app's chart-* tokens.
 const GROUP_COLOR: Record<string, { bar: string; chip: string }> = {
-  tendering: { bar: "bg-chart-1", chip: "bg-chart-1/10" },
+  tendering: { bar: "bg-graphite-40", chip: "bg-graphite-40" },
   cost_rate_library: { bar: "bg-primary", chip: "bg-primary/10" },
-  libraries: { bar: "bg-chart-2", chip: "bg-chart-2/10" },
-  cost_control: { bar: "bg-chart-3", chip: "bg-chart-3/10" },
+  libraries: { bar: "bg-graphite-40", chip: "bg-graphite-40" },
+  cost_control: { bar: "bg-graphite-40", chip: "bg-graphite-40" },
   subcontractor: { bar: "bg-chart-5", chip: "bg-chart-5/10" },
-  qto: { bar: "bg-chart-1", chip: "bg-chart-1/10" },
+  qto: { bar: "bg-graphite-40", chip: "bg-graphite-40" },
   contract_admin: { bar: "bg-primary", chip: "bg-primary/10" },
 };
 
@@ -123,7 +123,7 @@ export function QsOverviewInfographic() {
 
         <div className="px-4 pb-4">
           {/* Related modules row, pointing down into the QS Module box */}
-          <p className="mb-1.5 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="font-mono mb-1.5 text-center text-[11px] font-medium uppercase tracking-[0.09em] text-muted-foreground">
             Related Modules
           </p>
           <div className="flex flex-wrap justify-center gap-2">
@@ -153,7 +153,7 @@ export function QsOverviewInfographic() {
                 <ArrowRight className="h-4 w-4 rotate-180 text-muted-foreground/50" />
               </div>
               <div className="flex-1 rounded-xl border-2 border-primary/30 bg-primary/[0.04] p-3">
-                <p className="mb-2 text-center text-sm font-semibold text-foreground">Quantity Surveying Module</p>
+                <p className="mb-2 text-center text-sm font-semibold text-foreground">Quantity surveying module</p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                   {QS_GROUPS.map((group, gi) => {
                     const c = GROUP_COLOR[group.key] ?? GROUP_COLOR.cost_control;
@@ -196,7 +196,7 @@ export function QsOverviewInfographic() {
           </div>
 
           {/* Data & Information Flow Across Modules */}
-          <p className="mb-1.5 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="font-mono mb-1.5 text-center text-[11px] font-medium uppercase tracking-[0.09em] text-muted-foreground">
             Data & Information Flow Across Modules
           </p>
           <div className="flex flex-wrap justify-center gap-2">

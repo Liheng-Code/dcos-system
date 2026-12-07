@@ -146,7 +146,11 @@ export interface QsCostTransaction {
 }
 
 export interface BudgetSummary {
+  /** Approved/locked BOQ lines only (isBaselineLine). */
   totalBudget: number;
+  /** BOQ lines not yet approved or locked: shown, not counted in the budget. */
+  excludedBudget: number;
+  excludedLineCount: number;
   totalCommitted: number;
   totalActual: number;
   totalForecast: number;
@@ -170,13 +174,51 @@ export interface BudgetSummary {
       unit: string;
       quantity: number;
       unit_rate: number;
+      /** Budget for this line: its BOQ amount when in the baseline, else 0. */
       total_amount: number;
+      /** The line's BOQ amount, whether or not it is in the baseline. */
+      boq_amount: number;
+      in_baseline: boolean;
       committed: number;
       actual: number;
       forecast: number;
       variance: number;
     }[];
   }[];
+}
+
+/**
+ * The one budget rule for QS cost figures: a BOQ line counts towards the
+ * budget once its baseline is approved or locked. Claims (initializeClaimItems)
+ * and the contract summary use the same rule.
+ */
+export function isBaselineLine(baselineStatus: string | null | undefined): boolean {
+  return baselineStatus === "approved" || baselineStatus === "locked";
+}
+
+export interface CommercialTotals {
+  approvedVoCount: number;
+  approvedVoValue: number;
+  certifiedClaimCount: number;
+  certifiedClaimValue: number;
+  /** Payment due across all claims, any status. */
+  claimedValue: number;
+}
+
+/** Variation and claim totals shared by the QS Dashboard and Cost Dashboard. */
+export function summariseCommercialTotals(
+  vos: Pick<QsVariationOrder, "status" | "total_amount">[],
+  claims: Pick<QsProgressClaim, "status" | "certified_amount" | "current_payment_due">[],
+): CommercialTotals {
+  const approved = vos.filter((v) => v.status === "approved" || v.status === "implemented");
+  const certified = claims.filter((c) => c.status === "certified" || c.status === "paid");
+  return {
+    approvedVoCount: approved.length,
+    approvedVoValue: approved.reduce((s, v) => s + Number(v.total_amount ?? 0), 0),
+    certifiedClaimCount: certified.length,
+    certifiedClaimValue: certified.reduce((s, c) => s + Number(c.certified_amount ?? c.current_payment_due ?? 0), 0),
+    claimedValue: claims.reduce((s, c) => s + Number(c.current_payment_due ?? 0), 0),
+  };
 }
 
 export interface CommercialSummary {
@@ -659,11 +701,38 @@ export async function getBudgetSummary(projectId: string): Promise<BudgetSummary
     }
   }
 
+  let excludedBudget = 0;
+  let excludedLineCount = 0;
   const sections = (secRes.data ?? []).map((s) => {
-    const its = (itemRes.data ?? []).filter((i) => i.boq_section_id === s.id);
-    const budget = its.reduce((sum, i) => sum + Number(i.total_amount ?? 0), 0);
-    const committed = its.reduce((sum, i) => sum + (committedByItem[i.id] ?? 0), 0);
-    const actual = its.reduce((sum, i) => sum + (actualByItem[i.id] ?? 0), 0);
+    const its = (itemRes.data ?? []).filter((i) => i.boq_section_id === s.id).map((i) => {
+      const iActual = actualByItem[i.id] ?? 0;
+      const iCommitted = committedByItem[i.id] ?? 0;
+      const boqAmount = Number(i.total_amount ?? 0);
+      const inBaseline = isBaselineLine(i.baseline_status);
+      if (!inBaseline) {
+        excludedBudget += boqAmount;
+        excludedLineCount += 1;
+      }
+      const iBudget = inBaseline ? boqAmount : 0;
+      const iForecast = Math.max(iBudget, iCommitted, iActual);
+      return {
+        id: i.id,
+        description: i.description,
+        unit: i.unit,
+        quantity: Number(i.quantity),
+        unit_rate: Number(i.unit_rate),
+        total_amount: iBudget,
+        boq_amount: boqAmount,
+        in_baseline: inBaseline,
+        committed: iCommitted,
+        actual: iActual,
+        forecast: iForecast,
+        variance: iBudget - iForecast,
+      };
+    });
+    const budget = its.reduce((sum, i) => sum + i.total_amount, 0);
+    const committed = its.reduce((sum, i) => sum + i.committed, 0);
+    const actual = its.reduce((sum, i) => sum + i.actual, 0);
     const forecast = Math.max(budget, committed, actual);
     const variance = budget - forecast;
     return {
@@ -676,24 +745,7 @@ export async function getBudgetSummary(projectId: string): Promise<BudgetSummary
       forecast,
       variance,
       variancePct: budget > 0 ? (variance / budget) * 100 : 0,
-      items: its.map((i) => {
-        const iActual = actualByItem[i.id] ?? 0;
-        const iCommitted = committedByItem[i.id] ?? 0;
-        const iBudget = Number(i.total_amount ?? 0);
-        const iForecast = Math.max(iBudget, iCommitted, iActual);
-        return {
-          id: i.id,
-          description: i.description,
-          unit: i.unit,
-          quantity: Number(i.quantity),
-          unit_rate: Number(i.unit_rate),
-          total_amount: iBudget,
-          committed: iCommitted,
-          actual: iActual,
-          forecast: iForecast,
-          variance: iBudget - iForecast,
-        };
-      }),
+      items: its,
     };
   });
 
@@ -704,6 +756,8 @@ export async function getBudgetSummary(projectId: string): Promise<BudgetSummary
   const variance = totalBudget - totalForecast;
   return {
     totalBudget,
+    excludedBudget,
+    excludedLineCount,
     totalCommitted,
     totalActual,
     totalForecast,

@@ -23,13 +23,13 @@ interface Notification {
 }
 
 const EVENT_LABELS: Record<string, { label: string; color: string }> = {
-  request_submitted:     { label: "Submitted",           color: "bg-blue-100 text-blue-700" },
-  request_approved:      { label: "Approved",            color: "bg-green-100 text-green-700" },
-  request_rejected:      { label: "Rejected",            color: "bg-red-100 text-red-700" },
-  request_withdrawn:     { label: "Withdrawn",           color: "bg-purple-100 text-purple-700" },
-  cancellation_requested:{ label: "Cancel Requested",    color: "bg-orange-100 text-orange-700" },
-  cancellation_approved: { label: "Cancel Approved",     color: "bg-green-100 text-green-700" },
-  cancellation_denied:   { label: "Cancel Denied",       color: "bg-red-100 text-red-700" },
+  request_submitted:     { label: "Submitted",           color: "bg-status-live-bg text-status-live-fg" },
+  request_approved:      { label: "Approved",            color: "bg-status-complete-bg text-status-complete-fg" },
+  request_rejected:      { label: "Rejected",            color: "bg-status-blocked-bg text-status-blocked-fg" },
+  request_withdrawn:     { label: "Withdrawn",           color: "bg-status-draft-bg text-status-draft-fg" },
+  cancellation_requested:{ label: "Cancel requested",    color: "bg-status-draft-bg text-status-draft-fg" },
+  cancellation_approved: { label: "Cancel approved",     color: "bg-status-draft-bg text-status-draft-fg" },
+  cancellation_denied:   { label: "Cancel denied",       color: "bg-status-draft-bg text-status-draft-fg" },
 };
 
 export default function NotificationsPage() {
@@ -58,7 +58,7 @@ export default function NotificationsPage() {
           <h2 className="text-2xl font-bold tracking-tight">Notifications</h2>
           <p className="text-muted-foreground">
             Leave activity and status updates
-            {pending > 0 && <span className="text-red-600 font-medium"> · {pending} pending</span>}
+            {pending > 0 && <span className="text-status-blocked-fg font-medium"> · {pending} pending</span>}
           </p>
         </div>
       </div>
@@ -75,11 +75,11 @@ export default function NotificationsPage() {
           ) : (
             <div className="divide-y divide-border">
               {notifications.map((n) => {
-                const evt = EVENT_LABELS[n.event_type] || { label: n.event_type, color: "bg-gray-100 text-gray-600" };
+                const evt = EVENT_LABELS[n.event_type] || { label: n.event_type, color: "bg-surface-sunken text-text-body" };
                 const req = n.leave_requests;
                 const isPending = !n.sent_at;
                 return (
-                  <div key={n.id} className={`flex gap-3 py-4 px-2 ${isPending ? "bg-blue-50/40" : ""}`}>
+                  <div key={n.id} className={`flex gap-3 py-4 px-2 ${isPending ? "bg-surface-info-soft/40" : ""}`}>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <Badge className={`text-xs ${evt.color}`}>{evt.label}</Badge>
@@ -90,7 +90,7 @@ export default function NotificationsPage() {
                           </span>
                         )}
                         {isPending && (
-                          <Badge variant="outline" className="text-xs text-blue-600 border-blue-300">Queued</Badge>
+                          <Badge variant="outline" className="text-xs text-text-link border-status-complete-line">Queued</Badge>
                         )}
                       </div>
                       {n.subject && <p className="text-sm font-medium">{n.subject}</p>}
@@ -99,7 +99,7 @@ export default function NotificationsPage() {
                         {formatDistanceToNow(new Date(n.queued_at), { addSuffix: true })}
                       </p>
                     </div>
-                    {isPending && <div className="mt-2 h-2 w-2 rounded-full bg-blue-500 flex-shrink-0" />}
+                    {isPending && <div className="mt-2 h-2 w-2 rounded-[1px] bg-blueprint-50 flex-shrink-0" />}
                   </div>
                 );
               })}

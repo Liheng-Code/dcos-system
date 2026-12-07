@@ -33,9 +33,9 @@ interface AdvanceResponse {
 const AWAITING_STATUSES = ["calculated", "hr_reviewed", "finance_verified"];
 
 const STAGE_CONFIG: Record<string, { stageName: string; toStatus: string; action: string; badgeClass: string }> = {
-  calculated:        { stageName: "Awaiting HR Review",       toStatus: "hr_reviewed",       action: "submitted_for_hr_review", badgeClass: "bg-blue-100 text-blue-700" },
-  hr_reviewed:       { stageName: "Awaiting Finance Verify",  toStatus: "finance_verified",  action: "submitted_to_finance",    badgeClass: "bg-indigo-100 text-indigo-700" },
-  finance_verified:  { stageName: "Awaiting Director Approval", toStatus: "director_approved", action: "submitted_to_director", badgeClass: "bg-violet-100 text-violet-700" },
+  calculated:        { stageName: "Awaiting HR Review",       toStatus: "hr_reviewed",       action: "submitted_for_hr_review", badgeClass: "bg-tone-info-bg text-tone-info-fg" },
+  hr_reviewed:       { stageName: "Awaiting Finance Verify",  toStatus: "finance_verified",  action: "submitted_to_finance",    badgeClass: "bg-tone-info-bg text-tone-info-fg" },
+  finance_verified:  { stageName: "Awaiting Director Approval", toStatus: "director_approved", action: "submitted_to_director", badgeClass: "bg-trade-finishes/10 text-trade-finishes" },
 };
 
 function fmt(n: number) {
@@ -134,7 +134,7 @@ export default function PayrollApprovalsPage() {
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h2 className="text-2xl font-bold tracking-tight">Payroll Approvals</h2>
+        <h2 className="text-2xl font-bold tracking-tight">Payroll approvals</h2>
         <p className="text-muted-foreground">Payroll periods awaiting HR review, finance verification, or director approval</p>
       </div>
 
@@ -153,7 +153,7 @@ export default function PayrollApprovalsPage() {
           ) : (
             <div className="space-y-2">
               {actionError && (
-                <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 mb-3">
+                <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-4 py-3 text-sm text-status-blocked-fg mb-3">
                   {actionError}
                 </div>
               )}
@@ -174,10 +174,10 @@ export default function PayrollApprovalsPage() {
                           {" · "}
                           {period.employee_count} employee{period.employee_count !== 1 ? "s" : ""}
                           {" · "}
-                          Net Total: <span className="font-semibold text-emerald-600">{fmt(period.total_net)}</span>
+                          Net Total: <span className="font-semibold text-status-ontrack-fg">{fmt(period.total_net)}</span>
                         </p>
                         {period.rejection_comment && period.status === "calculated" && (
-                          <p className="text-xs text-red-600 mt-1">Previously rejected: {period.rejection_comment}</p>
+                          <p className="text-xs text-status-blocked-fg mt-1">Previously rejected: {period.rejection_comment}</p>
                         )}
                       </div>
                       <Link href={`/dashboard/hr/payroll/run?period=${period.id}`} className="text-muted-foreground hover:text-primary transition-colors shrink-0">
@@ -186,10 +186,10 @@ export default function PayrollApprovalsPage() {
                     </div>
 
                     {rejectFormId === period.id ? (
-                      <div className="mt-3 space-y-2 p-3 rounded-lg border border-red-200 bg-red-50">
-                        <p className="text-sm font-medium text-red-700">Reason for rejection</p>
+                      <div className="mt-3 space-y-2 p-3 rounded-lg border border-status-blocked-line bg-status-blocked-bg">
+                        <p className="text-sm font-medium text-status-blocked-fg">Reason for rejection</p>
                         <textarea
-                          className="w-full rounded border border-red-200 bg-white px-3 py-2 text-sm resize-none"
+                          className="w-full rounded border border-status-blocked-line bg-surface-card px-3 py-2 text-sm resize-none"
                           rows={3}
                           value={rejectComment}
                           onChange={(e) => { setRejectComment(e.target.value); setActionError(null); }}
@@ -197,11 +197,11 @@ export default function PayrollApprovalsPage() {
                           autoFocus
                         />
                         <div className="flex gap-2">
-                          <Button
+                          <Button variant="destructive"
                             size="sm"
                             onClick={() => handleReject(period)}
                             disabled={actionLoading === period.id}
-                            className="bg-red-600 hover:bg-red-700 gap-1.5"
+                            className="gap-1.5"
                           >
                             {actionLoading === period.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}
                             Confirm Rejection
@@ -222,7 +222,7 @@ export default function PayrollApprovalsPage() {
                           size="sm"
                           onClick={() => handleApprove(period)}
                           disabled={actionLoading === period.id}
-                          className="bg-green-600 hover:bg-green-700 gap-1.5"
+                          className="gap-1.5"
                         >
                           {actionLoading === period.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckSquare className="h-3.5 w-3.5" />}
                           Approve
@@ -232,7 +232,7 @@ export default function PayrollApprovalsPage() {
                           variant="outline"
                           onClick={() => { setRejectFormId(period.id); setRejectComment(""); setActionError(null); }}
                           disabled={actionLoading === period.id}
-                          className="text-red-600 border-red-200 hover:bg-red-50"
+                          className="text-status-blocked-fg border-status-blocked-line hover:bg-status-blocked-bg"
                         >
                           Reject
                         </Button>

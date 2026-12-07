@@ -90,14 +90,14 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
   ].filter((d) => d.amount > 0);
 
   const barColors = [
-    "#2563eb",
-    "#16a34a",
-    "#f59e0b",
-    "#8b5cf6",
-    "#ef4444",
-    "#ec4899",
-    "#06b6d4",
-    "#f97316",
+    "var(--chart-1)",
+    "var(--chart-2)",
+    "var(--chart-3)",
+    "var(--chart-5)",
+    "var(--chart-4)",
+    "var(--trade-sitework)",
+    "var(--trade-concrete)",
+    "var(--status-draft-fg)",
   ];
 
   return (
@@ -106,7 +106,7 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="rounded-lg border border-border p-4 text-center">
           <p className="text-2xl font-bold">{fmt(netCost)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Net Cost</p>
+          <p className="text-xs text-muted-foreground mt-1">Net cost</p>
         </div>
         <div className="rounded-lg border border-border p-4 text-center">
           <p className="text-2xl font-bold">{fmt(sellingCost)}</p>
@@ -115,13 +115,13 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
           </p>
         </div>
         <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold text-emerald-600">
+          <p className="text-2xl font-bold text-status-ontrack-fg">
             {fmt(marginCost)}
           </p>
-          <p className="text-xs text-muted-foreground mt-1">Margin Cost</p>
+          <p className="text-xs text-muted-foreground mt-1">Margin cost</p>
         </div>
         <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold text-emerald-600">
+          <p className="text-2xl font-bold text-status-ontrack-fg">
             {fmtPct(marginPct)}
           </p>
           <p className="text-xs text-muted-foreground mt-1">Margin %</p>
@@ -131,7 +131,7 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
       {/* Bar chart */}
       {barData.length > 0 && (
         <div className="rounded-lg border border-border p-4">
-          <h3 className="text-sm font-semibold mb-4">Cost Breakdown</h3>
+          <h3 className="text-sm font-semibold mb-4">Cost breakdown</h3>
           <ResponsiveContainer width="100%" height={400}>
             <BarChart
               data={barData}
@@ -140,7 +140,7 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
-                stroke="#e2e8f0"
+                stroke="var(--line-hairline)"
               />
               <XAxis
                 dataKey="name"
@@ -180,7 +180,7 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
         <div className="flex items-center justify-between">
           <div className="text-sm">
             <span className="text-muted-foreground">Margin: </span>
-            <span className="font-semibold text-emerald-600">
+            <span className="font-semibold text-status-ontrack-fg">
               {fmt(marginCost)}
             </span>
             <span className="text-muted-foreground ml-2">
@@ -188,7 +188,7 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
             </span>
           </div>
           <div className="text-sm text-right">
-            <span className="text-muted-foreground">Tender Price: </span>
+            <span className="text-muted-foreground">Tender price: </span>
             <span className="font-bold text-lg">{fmt(sellingCost)}</span>
           </div>
         </div>
@@ -209,7 +209,7 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
             </p>
           </div>
           <div className="text-right">
-            <p className="text-muted-foreground">Bid Reference Total</p>
+            <p className="text-muted-foreground">Bid reference total</p>
             <p className="text-lg font-bold">
               {fmt(Number(bs.total_bid_price || 0))}
             </p>

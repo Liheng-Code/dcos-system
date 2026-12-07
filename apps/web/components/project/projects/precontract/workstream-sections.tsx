@@ -8,6 +8,14 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { COMMERCIAL_TOPICS, setWorkstreamRequired, type WorkstreamCode } from "@/lib/qs/tender-lifecycle";
 import {
+  createQtoDocument,
+  createTenderRiskItem,
+  createTenderSubQuote,
+  updateQtoDocument,
+  updateTenderRiskItem,
+  updateTenderSubQuote,
+} from "@/lib/qs/public-tender";
+import {
   canPrepare,
   Card,
   EmptyState,
@@ -72,6 +80,21 @@ async function saveRow<T>(
   }
 }
 
+/** saveRow for registers that QS owns: the update goes through the QS service. */
+async function saveVia<T>(
+  save: (id: string, fields: Record<string, unknown>) => Promise<{ error: string | null }>,
+  id: string,
+  fields: Record<string, unknown>,
+  hook: { patchRow: (id: string, f: Partial<T>) => void; reload: () => void },
+) {
+  hook.patchRow(id, fields as Partial<T>);
+  const { error } = await save(id, fields);
+  if (error) {
+    toast.error(error);
+    hook.reload();
+  }
+}
+
 function NoTender() {
   return <EmptyState>Link a tender register to this project (Registration → Edit) to use this workstream.</EmptyState>;
 }
@@ -93,17 +116,17 @@ function SectionShell({ ctx, codes, what, children }: { ctx: PrecontractCtx; cod
 // ─── 04 Tender Documents ─────────────────────────────────────────────────────
 
 const DOCUMENT_TYPES: { value: string; label: string }[] = [
-  { value: "invitation_to_tender", label: "Invitation to Tender" },
-  { value: "tender_instruction", label: "Instructions to Tenderers" },
-  { value: "employer_requirements", label: "Employer Requirements" },
-  { value: "conditions_of_contract", label: "Conditions of Contract" },
+  { value: "invitation_to_tender", label: "Invitation to tender" },
+  { value: "tender_instruction", label: "Instructions to tenderers" },
+  { value: "employer_requirements", label: "Employer requirements" },
+  { value: "conditions_of_contract", label: "Conditions of contract" },
   { value: "specification", label: "Specification" },
   { value: "dwg", label: "Drawing" },
   { value: "boq", label: "BOQ" },
-  { value: "schedule_of_rates", label: "Schedule of Rates" },
+  { value: "schedule_of_rates", label: "Schedule of rates" },
   { value: "forms", label: "Forms" },
-  { value: "site_information", label: "Site Information" },
-  { value: "geotechnical", label: "Geotechnical Information" },
+  { value: "site_information", label: "Site information" },
+  { value: "geotechnical", label: "Geotechnical information" },
   { value: "appendix", label: "Appendix" },
   { value: "addendum", label: "Addendum" },
   { value: "clarification", label: "Clarification" },
@@ -135,18 +158,12 @@ export function DocumentsSection({ ctx }: { ctx: PrecontractCtx }) {
   const editable = !!tenderId && ctx.can("tender_register", "edit") && !["awarded", "unsuccessful", "closed"].includes(ctx.details.tender_stage);
 
   async function add() {
-    // One register entry per document number and revision; a new revision is a new entry.
-    const no = form.document_no.trim().toUpperCase();
-    const rev = (form.revision.trim() || "").toUpperCase();
-    if (rows.some((d) => d.document_no.trim().toUpperCase() === no && (d.revision ?? "").trim().toUpperCase() === rev)) {
-      toast.error(`${form.document_no.trim()} rev ${form.revision.trim() || "—"} is already registered.`);
-      return;
-    }
+    // The QS service enforces one entry per document number and revision.
     const { data: { user } } = await supabase().auth.getUser();
-    const { error } = await supabase().from("qto_document_register").insert({
+    const { error } = await createQtoDocument({
       tender_id: tenderId!,
-      document_no: form.document_no.trim(),
-      title: form.title.trim(),
+      document_no: form.document_no,
+      title: form.title,
       document_type: form.document_type,
       discipline: form.discipline,
       revision: form.revision.trim() || null,
@@ -156,24 +173,24 @@ export function DocumentsSection({ ctx }: { ctx: PrecontractCtx }) {
       status: "received",
       created_by: user?.id ?? null,
     });
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(error); return; }
     setForm(empty);
     setShowForm(false);
     reload();
   }
 
   const setStatus = (d: TenderDocument, status: string) =>
-    saveRow<TenderDocument>("qto_document_register", d.id, { status, updated_at: nowIso() }, { patchRow, reload });
+    saveVia<TenderDocument>(updateQtoDocument, d.id, { status, updated_at: nowIso() }, { patchRow, reload });
 
   if (!tenderId) return <NoTender />;
   return (
     <SectionShell ctx={ctx} codes={["documents"]} what="The document register">
       <Card
-        title="Tender Document Register"
+        title="Tender document register"
         description="Every document received from the client, with its revision — take-off, technical review, pricing and clarifications trace back to these."
         actions={<>
-          {editable && <Button size="sm" variant="outline" onClick={() => setShowForm(!showForm)}><Plus className="h-3.5 w-3.5 mr-1" /> Register Document</Button>}
-          <Button size="sm" variant="ghost" onClick={() => ctx.openInModule("/dashboard/qto?tab=documents")}><ExternalLink className="h-3.5 w-3.5 mr-1" /> QTO Documents</Button>
+          {editable && <Button size="sm" variant="outline" onClick={() => setShowForm(!showForm)}><Plus className="h-3.5 w-3.5 mr-1" /> Register document</Button>}
+          <Button size="sm" variant="ghost" onClick={() => ctx.openInModule("/dashboard/qto?tab=documents")}><ExternalLink className="h-3.5 w-3.5 mr-1" /> QTO documents</Button>
         </>}
       >
         {showForm && (
@@ -243,13 +260,13 @@ export function DocumentsSection({ ctx }: { ctx: PrecontractCtx }) {
 // ─── 05 Technical Review ─────────────────────────────────────────────────────
 
 const TECH_TYPES: { value: string; label: string }[] = [
-  { value: "scope", label: "Scope Understanding" },
-  { value: "design_issue", label: "Design Issue" },
-  { value: "missing_info", label: "Missing Information" },
-  { value: "constructability", label: "Constructability Issue" },
-  { value: "assumption", label: "Design Assumption" },
-  { value: "technical_risk", label: "Technical Risk" },
-  { value: "alternative", label: "Proposed Alternative" },
+  { value: "scope", label: "Scope understanding" },
+  { value: "design_issue", label: "Design issue" },
+  { value: "missing_info", label: "Missing information" },
+  { value: "constructability", label: "Constructability issue" },
+  { value: "assumption", label: "Design assumption" },
+  { value: "technical_risk", label: "Technical risk" },
+  { value: "alternative", label: "Proposed alternative" },
 ];
 const techTypeLabel = (v: string) => TECH_TYPES.find((t) => t.value === v)?.label ?? v;
 
@@ -306,15 +323,14 @@ export function TechnicalSection({ ctx }: { ctx: PrecontractCtx }) {
   }
 
   async function addRisk(item: TechnicalItem) {
-    const riskNo = await nextNumber("tender_risk_items", "risk_no", tenderId!, "R");
-    const { data, error } = await supabase().from("tender_risk_items").insert({
-      tender_id: tenderId!, risk_no: riskNo, description: `[${item.discipline}] ${item.description}`,
+    const { data, error } = await createTenderRiskItem({
+      tender_id: tenderId!, description: `[${item.discipline}] ${item.description}`,
       category: item.discipline === "STR" || item.discipline === "ARC" ? "design" : "technical",
       likelihood: "medium", impact: "medium",
-    }).select("id").single();
-    if (error) { toast.error(error.message); return; }
+    });
+    if (error || !data) { toast.error(error ?? "Could not add the risk"); return; }
     await update(item, { risk_id: data.id });
-    toast.success(`Added to the risk register as ${riskNo}`);
+    toast.success(`Added to the risk register as ${data.risk_no}`);
   }
 
   async function remove(id: string) {
@@ -327,7 +343,7 @@ export function TechnicalSection({ ctx }: { ctx: PrecontractCtx }) {
   return (
     <SectionShell ctx={ctx} codes={["technical_arc", "technical_str", "technical_mep", "technical_bim"]} what="The technical review">
       <Card
-        title="Technical Review Register"
+        title="Technical review register"
         description="What must actually be built: scope, design issues, missing information, constructability, assumptions, risks and alternatives."
         actions={<div className="flex gap-1">
           {(["ALL", "ARC", "STR", "MEP", "BIM"] as const).map((d) => (
@@ -393,7 +409,7 @@ export function TechnicalSection({ ctx }: { ctx: PrecontractCtx }) {
                         </Button>
                       )}
                       {editable && ctx.can("tender_technical", "delete") && (
-                        <Button size="sm" variant="ghost" className="h-8 px-2 text-muted-foreground hover:text-red-600" onClick={() => remove(item.id)}>
+                        <Button size="sm" variant="ghost" className="h-8 px-2 text-muted-foreground hover:text-status-blocked-fg" onClick={() => remove(item.id)}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       )}
@@ -456,7 +472,7 @@ export function QsSection({ ctx }: { ctx: PrecontractCtx }) {
             ] as [string, number | null][]).map(([l, v]) => (
               <div key={l} className="flex justify-between py-2"><span className="text-muted-foreground">{l}</span><span>{money(v)}</span></div>
             ))}
-            <div className="flex justify-between py-2 font-semibold"><span>Total Bid Price</span><span>{money(latest.total_bid_price)}</span></div>
+            <div className="flex justify-between py-2 font-semibold"><span>Total bid price</span><span>{money(latest.total_bid_price)}</span></div>
             <div className="flex justify-between py-2 text-xs text-muted-foreground"><span>Revision status</span><Pill>{latest.status}</Pill></div>
           </div>
         )}
@@ -476,7 +492,7 @@ export function PlanningSection({ ctx }: { ctx: PrecontractCtx }) {
 
   return (
     <SectionShell ctx={ctx} codes={["planning"]} what="Tender planning">
-      <Card title="Tender Programme" description="If we win this project, how are we going to build it? The programme, methodology, resource and plant plan.">
+      <Card title="Tender programme" description="If we win this project, how are we going to build it? The programme, methodology, resource and plant plan.">
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Programme activities" value={taskCount ?? "…"} />
           <Field label="Estimated duration" value={ctx.project.duration ? `${ctx.project.duration} months` : "—"} />
@@ -488,7 +504,7 @@ export function PlanningSection({ ctx }: { ctx: PrecontractCtx }) {
         <div className="mt-3 flex flex-wrap gap-2">
           <Button size="sm" onClick={() => ctx.openInModule("/dashboard/planning/gantt")}><GanttChartSquare className="h-3.5 w-3.5 mr-1.5" /> Programme (Gantt)</Button>
           <Button size="sm" variant="outline" onClick={() => ctx.openInModule("/dashboard/planning/resource-loading")}>Resources</Button>
-          <Button size="sm" variant="outline" onClick={() => ctx.openInModule("/dashboard/planning/productivity")}>Productivity Norms</Button>
+          <Button size="sm" variant="outline" onClick={() => ctx.openInModule("/dashboard/planning/productivity")}>Productivity norms</Button>
           <Button size="sm" variant="ghost" onClick={() => ctx.openInModule("/dashboard/wbs")}>WBS</Button>
         </div>
       </Card>
@@ -535,25 +551,25 @@ export function ProcurementSection({ ctx }: { ctx: PrecontractCtx }) {
   }, [rows]);
 
   async function add() {
-    const { error } = await supabase().from("tender_sub_quotes").insert({
-      tender_id: tenderId!, company_name: form.company_name.trim(), trade: form.trade.trim() || null,
-      quote_type: form.quote_type, status: form.status,
+    const { error } = await createTenderSubQuote({
+      tender_id: tenderId!, company_name: form.company_name, trade: form.trade,
+      quote_type: form.quote_type, status: form.status as "enquiry_sent" | "received" | "declined",
       quote_amount: form.quote_amount ? parseFloat(form.quote_amount) : 0,
       currency: ctx.details.bid_currency,
       enquiry_date: new Date().toISOString().slice(0, 10),
       received_date: form.status === "received" ? new Date().toISOString().slice(0, 10) : null,
       lead_time_days: form.lead_time_days ? parseInt(form.lead_time_days, 10) : null,
       availability: form.availability.trim() || null,
-      scope_of_work: form.scope_of_work.trim() || null,
+      scope_of_work: form.scope_of_work,
     });
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(error); return; }
     setForm(empty);
     setShowForm(false);
     reload();
   }
 
   const update = (q: Quote, patch: Record<string, unknown>) =>
-    saveRow<Quote>("tender_sub_quotes", q.id, patch, { patchRow, reload });
+    saveVia<Quote>(updateTenderSubQuote, q.id, patch, { patchRow, reload });
 
   // One preferred (selected tender rate) per trade.
   async function prefer(q: Quote, trade: string) {
@@ -566,9 +582,9 @@ export function ProcurementSection({ ctx }: { ctx: PrecontractCtx }) {
   return (
     <SectionShell ctx={ctx} codes={["procurement"]} what="Procurement">
       <Card
-        title="Enquiries & Quotation Comparison"
+        title="Enquiries & quotation comparison"
         description="Market cost, availability and lead time to price the tender. Star the selected tender rate per trade."
-        actions={editable && <Button size="sm" variant="outline" onClick={() => setShowForm(!showForm)}><Plus className="h-3.5 w-3.5 mr-1" /> Add Enquiry / Quote</Button>}
+        actions={editable && <Button size="sm" variant="outline" onClick={() => setShowForm(!showForm)}><Plus className="h-3.5 w-3.5 mr-1" /> Add enquiry / quote</Button>}
       >
         {showForm && (
           <div className="mb-4 grid gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-4">
@@ -620,10 +636,10 @@ export function ProcurementSection({ ctx }: { ctx: PrecontractCtx }) {
                       </thead>
                       <tbody className="divide-y divide-border">
                         {quotes.map((q) => (
-                          <tr key={q.id} className={cn(q.is_preferred && "bg-emerald-50/60 dark:bg-emerald-950/30")}>
+                          <tr key={q.id} className={cn(q.is_preferred && "bg-status-ontrack-bg/60")}>
                             <td className="px-3 py-2">
                               <button type="button" disabled={!editable} title="Selected tender rate" onClick={() => prefer(q, trade)}>
-                                <Star className={cn("h-4 w-4", q.is_preferred ? "fill-amber-400 text-amber-500" : "text-muted-foreground")} />
+                                <Star className={cn("h-4 w-4", q.is_preferred ? "fill-status-atrisk-dot text-status-atrisk-fg" : "text-muted-foreground")} />
                               </button>
                             </td>
                             <td className="px-3 py-2 font-medium">{q.company_name}</td>
@@ -636,7 +652,7 @@ export function ProcurementSection({ ctx }: { ctx: PrecontractCtx }) {
                                 <option value="declined">Declined</option>
                               </select>
                             </td>
-                            <td className={cn("px-3 py-2 text-right", lowest != null && Number(q.quote_amount) === lowest && "font-semibold text-emerald-700 dark:text-emerald-300")}>
+                            <td className={cn("px-3 py-2 text-right", lowest != null && Number(q.quote_amount) === lowest && "font-semibold text-status-ontrack-fg")}>
                               {q.status === "received" ? formatMoney(q.quote_amount, q.currency ?? ctx.details.bid_currency) : "—"}
                             </td>
                             <td className="px-3 py-2 text-xs">{q.lead_time_days != null ? `${q.lead_time_days} d` : "—"}</td>
@@ -695,24 +711,23 @@ export function CommercialSection({ ctx }: { ctx: PrecontractCtx }) {
   }
 
   async function addRisk(item: CommercialItem) {
-    const riskNo = await nextNumber("tender_risk_items", "risk_no", tenderId!, "R");
-    const { data, error } = await supabase().from("tender_risk_items").insert({
-      tender_id: tenderId!, risk_no: riskNo, category: "contract", likelihood: "medium", impact: "medium",
+    const { data, error } = await createTenderRiskItem({
+      tender_id: tenderId!, category: "contract", likelihood: "medium", impact: "medium",
       description: `${topicLabel(item.topic)}: ${item.client_requirement ?? "contract condition"}`,
       priced_amount: item.cost_impact || 0,
-    }).select("id").single();
-    if (error) { toast.error(error.message); return; }
+    });
+    if (error || !data) { toast.error(error ?? "Could not add the risk"); return; }
     await update(item, { risk_id: data.id });
-    toast.success(`Added to the risk register as ${riskNo}`);
+    toast.success(`Added to the risk register as ${data.risk_no}`);
   }
 
   if (!tenderId) return <NoTender />;
   return (
     <SectionShell ctx={ctx} codes={["commercial"]} what="The commercial review">
       <Card
-        title="Contract Conditions Review"
+        title="Contract conditions review"
         description={`Assess each condition; qualifications go into the tender, cost impacts into pricing / risk allowance. Total cost impact ${formatMoney(totalImpact, ctx.details.bid_currency)}.`}
-        actions={editable && <Button size="sm" variant="outline" onClick={addSpecial}><Plus className="h-3.5 w-3.5 mr-1" /> Special Condition</Button>}
+        actions={editable && <Button size="sm" variant="outline" onClick={addSpecial}><Plus className="h-3.5 w-3.5 mr-1" /> Special condition</Button>}
       >
         {loading ? <Loading /> : rows.length === 0 ? (
           <p className="text-xs text-muted-foreground">The review topics are created with the Go decision.</p>
@@ -789,23 +804,22 @@ export function RiskSection({ ctx }: { ctx: PrecontractCtx }) {
   const money = (v: number | null | undefined) => formatMoney(v, ctx.details.bid_currency);
 
   async function add() {
-    const riskNo = await nextNumber("tender_risk_items", "risk_no", tenderId!, form.entry_type === "opportunity" ? "O" : "R");
-    const { error } = await supabase().from("tender_risk_items").insert({
-      tender_id: tenderId!, risk_no: riskNo, entry_type: form.entry_type, description: form.description.trim(),
+    const { error } = await createTenderRiskItem({
+      tender_id: tenderId!, entry_type: form.entry_type as "risk" | "opportunity", description: form.description,
       cause: form.cause.trim() || null, category: form.category, likelihood: form.likelihood, impact: form.impact,
       priced_amount: form.priced_amount ? Number(form.priced_amount) : 0,
       programme_impact_days: form.programme_impact_days ? parseInt(form.programme_impact_days, 10) : null,
       mitigation: form.mitigation.trim() || null, owner_id: form.owner_id || null,
       owner: form.owner_id ? staffName(ctx, form.owner_id) : null,
     });
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(error); return; }
     setForm(empty);
     setShowForm(false);
     reload();
   }
 
   const setStatus = (r: RiskItem, status: string) =>
-    saveRow<RiskItem>("tender_risk_items", r.id, { status, updated_at: nowIso() }, { patchRow, reload });
+    saveVia<RiskItem>(updateTenderRiskItem, r.id, { status, updated_at: nowIso() }, { patchRow, reload });
 
   async function applyAllowance() {
     if (!latest) return;
@@ -826,12 +840,12 @@ export function RiskSection({ ctx }: { ctx: PrecontractCtx }) {
           <Field label={latest ? `In bid summary (Rev ${latest.revision_no})` : "In bid summary"} value={latest ? money(latest.risk_allowance) : "—"} />
         </div>
         {editable && latest && Number(latest.risk_allowance ?? 0) !== allowance && (
-          <Button size="sm" className="mt-3" onClick={applyAllowance}>Apply to Bid Summary</Button>
+          <Button size="sm" className="mt-3" onClick={applyAllowance}>Apply to bid summary</Button>
         )}
       </Card>
 
       <Card
-        title="Risk & Opportunity Register"
+        title="Risk & opportunity register"
         actions={editable && <Button size="sm" variant="outline" onClick={() => setShowForm(!showForm)}><Plus className="h-3.5 w-3.5 mr-1" /> Add</Button>}
       >
         {showForm && (
@@ -854,7 +868,7 @@ export function RiskSection({ ctx }: { ctx: PrecontractCtx }) {
             <input type="number" className={fieldClass} placeholder="Cost impact" value={form.priced_amount} onChange={(e) => setForm({ ...form, priced_amount: e.target.value })} />
             <input type="number" className={fieldClass} placeholder="Programme impact (days)" value={form.programme_impact_days} onChange={(e) => setForm({ ...form, programme_impact_days: e.target.value })} />
             <select className={fieldClass} value={form.owner_id} onChange={(e) => setForm({ ...form, owner_id: e.target.value })}>
-              <option value="">— Owner —</option>
+              <option value="">— owner —</option>
               {ctx.staff.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
             </select>
             <input className={fieldClass} placeholder="Mitigation" value={form.mitigation} onChange={(e) => setForm({ ...form, mitigation: e.target.value })} />
@@ -927,7 +941,7 @@ export function HseQaqcSection({ ctx }: { ctx: PrecontractCtx }) {
   return (
     <SectionShell ctx={ctx} codes={["hse_qaqc"]} what="HSE / QAQC">
       <Card
-        title="HSE / QAQC Submission"
+        title="HSE / QAQC submission"
         description="Only what this tender asks for. When required, each deliverable becomes a mandatory returnable in Tender Compilation."
       >
         {!ws ? (

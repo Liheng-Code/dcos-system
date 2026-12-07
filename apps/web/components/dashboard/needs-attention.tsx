@@ -20,9 +20,9 @@ export interface AttentionItem {
 }
 
 const DELAY_BADGE: Record<string, { label: string; className: string }> = {
-  blocked: { label: "Blocked", className: "bg-red-50 text-red-700" },
-  delayed: { label: "Delayed", className: "bg-amber-50 text-amber-700" },
-  risk: { label: "At risk", className: "bg-orange-50 text-orange-700" },
+  blocked: { label: "Blocked", className: "bg-status-blocked-bg text-status-blocked-fg" },
+  delayed: { label: "Delayed", className: "bg-status-blocked-bg text-status-blocked-fg" },
+  risk: { label: "At risk", className: "bg-status-atrisk-bg text-status-atrisk-fg" },
 };
 
 export function NeedsAttention({ items }: { items: AttentionItem[] }) {
@@ -31,10 +31,10 @@ export function NeedsAttention({ items }: { items: AttentionItem[] }) {
   ).length;
 
   return (
-    <Card className="relative flex h-full flex-col" gradient="from-amber-500 to-orange-600">
+    <Card className="relative flex h-full flex-col">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-          <AlertTriangle className="h-4 w-4 text-amber-500" />
+          <AlertTriangle className="h-4 w-4 text-status-atrisk-fg" />
           Work fronts at risk
           <Badge variant="secondary" className="ml-auto text-[10px]">
             {items.length} · {overdue} overdue
@@ -64,7 +64,7 @@ export function NeedsAttention({ items }: { items: AttentionItem[] }) {
                       className={cn(
                         "shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium",
                         isOverdue
-                          ? "bg-red-50 text-red-700"
+                          ? "bg-status-blocked-bg text-status-blocked-fg"
                           : delay?.className ?? "bg-muted text-muted-foreground"
                       )}
                     >
@@ -75,7 +75,7 @@ export function NeedsAttention({ items }: { items: AttentionItem[] }) {
                 <div className="mt-2 flex items-center gap-2">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                     <div
-                      className="h-full rounded-full bg-blue-500"
+                      className="h-full rounded-full bg-blueprint-50"
                       style={{ width: `${Math.min(100, item.progress)}%` }}
                     />
                   </div>
@@ -93,7 +93,7 @@ export function NeedsAttention({ items }: { items: AttentionItem[] }) {
         )}
 
         <div className="border-t border-border pt-3">
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="mb-2 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
             On leave today
           </p>
           <WhoIsOnLeaveToday compact />

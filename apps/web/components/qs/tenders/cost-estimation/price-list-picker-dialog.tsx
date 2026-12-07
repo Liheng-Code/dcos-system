@@ -58,7 +58,7 @@ export function PriceListPickerDialog({ open, onClose, priceList, onConfirm }: P
     <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
       <DialogContent className="sm:max-w-3xl max-h-[85vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>Add from Price List</DialogTitle>
+          <DialogTitle>Add from price list</DialogTitle>
           <DialogDescription>Select rates from the tender Price List to add as BOQ items. Labor/Material net cost, margins, and rates are linked and stay in sync with the Price List.</DialogDescription>
         </DialogHeader>
 

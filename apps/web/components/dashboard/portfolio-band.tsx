@@ -13,20 +13,20 @@ interface PortfolioBandProps {
 export function PortfolioBand({ kpis, loading }: PortfolioBandProps) {
   const chips = kpis
     ? [
-        { label: "Tender projects", value: kpis.preContractProjects, icon: Handshake, href: "/dashboard/projects?view=pipeline", gradient: "from-amber-500 to-orange-600" },
-        { label: "Awarded projects", value: kpis.postContractProjects, icon: HardHat, href: "/dashboard/projects?view=live", gradient: "from-emerald-500 to-teal-600" },
-        { label: "Tasks", value: kpis.totalTasks, icon: ListChecks, href: "/dashboard/tasks", gradient: "from-indigo-500 to-violet-600" },
-        { label: "Documents", value: kpis.totalDocuments, icon: FileText, href: "/dashboard/documents", gradient: "from-sky-500 to-blue-600" },
-        { label: "HSE incidents", value: kpis.hseIncidents, icon: AlertTriangle, href: "/dashboard/hse", gradient: "from-orange-500 to-red-600" },
-        { label: "Pending procurement", value: kpis.pendingPRs + kpis.pendingPOs, icon: Package, href: "/dashboard/procurement", gradient: "from-cyan-500 to-sky-600" },
+        { label: "Tender projects", value: kpis.preContractProjects, icon: Handshake, href: "/dashboard/projects?view=pipeline" },
+        { label: "Awarded projects", value: kpis.postContractProjects, icon: HardHat, href: "/dashboard/projects?view=live" },
+        { label: "Tasks", value: kpis.totalTasks, icon: ListChecks, href: "/dashboard/tasks" },
+        { label: "Documents", value: kpis.totalDocuments, icon: FileText, href: "/dashboard/documents" },
+        { label: "HSE incidents", value: kpis.hseIncidents, icon: AlertTriangle, href: "/dashboard/hse" },
+        { label: "Pending procurement", value: kpis.pendingPRs + kpis.pendingPOs, icon: Package, href: "/dashboard/procurement" },
       ]
     : [];
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center">
-        <p className="text-sm text-slate-500">
-          Select a project from the switcher to open its <span className="font-medium text-slate-700">Control Room</span>.
+      <div className="rounded-xl border border-dashed border-line-strong bg-surface-card p-4 text-center">
+        <p className="text-sm text-text-muted">
+          Select a project from the switcher to open its <span className="font-medium text-text-body">Control room</span>.
         </p>
       </div>
 
@@ -45,7 +45,6 @@ export function PortfolioBand({ kpis, loading }: PortfolioBandProps) {
                 label={chip.label}
                 value={chip.value}
                 icon={chip.icon}
-                gradient={chip.gradient}
                 href={chip.href}
               />
             ))}

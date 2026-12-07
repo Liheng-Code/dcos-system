@@ -199,7 +199,7 @@ export function BoqBuilder({ projectId, boqId }: Props) {
   }
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
 
   return (
@@ -207,21 +207,21 @@ export function BoqBuilder({ projectId, boqId }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-text-muted">
             {sections.length} section{sections.length !== 1 ? "s" : ""} ·{" "}
             {Object.values(itemsMap).flat().length} items
           </p>
           <p className="text-lg font-semibold">
-            Total BOQ: <span className="text-emerald-600">${fmt(totalBudget)}</span>
+            Total BOQ: <span className="text-status-ontrack-fg">${fmt(totalBudget)}</span>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className={cn(
             "rounded-full px-2.5 py-1 text-[10px] font-medium capitalize",
-            baselineStatus === "locked" ? "bg-slate-900 text-white" :
-            baselineStatus === "approved" ? "bg-emerald-100 text-emerald-700" :
-            baselineStatus === "revised" ? "bg-amber-100 text-amber-700" :
-            "bg-slate-100 text-slate-600",
+            baselineStatus === "locked" ? "bg-surface-inverse text-white" :
+            baselineStatus === "approved" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+            baselineStatus === "revised" ? "bg-status-atrisk-bg text-status-atrisk-fg" :
+            "bg-surface-sunken text-text-muted",
           )}>
             {baselineStatus} baseline
           </span>
@@ -240,7 +240,7 @@ export function BoqBuilder({ projectId, boqId }: Props) {
             </Button>
           )}
           {baselineStatus === "locked" && can("boq", "approve") && (
-            <Button size="sm" variant="outline" onClick={() => void handleBaselineStatus("revised")}>Open Revision</Button>
+            <Button size="sm" variant="outline" onClick={() => void handleBaselineStatus("revised")}>Open revision</Button>
           )}
           {can("boq", "can_create") && (
             <Button size="sm" onClick={() => setShowAddSec(true)} disabled={baselineLocked} className="gap-1.5">
@@ -259,7 +259,7 @@ export function BoqBuilder({ projectId, boqId }: Props) {
             onChange={(e) => setSecTitle(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") void handleAddSection(); if (e.key === "Escape") setShowAddSec(false); }}
             placeholder="Section title, e.g. Concrete Works"
-            className="flex-1 rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+            className="flex-1 rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
           />
           <Button size="sm" onClick={handleAddSection} disabled={addingSec || !secTitle.trim()}>
             {addingSec ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Add"}
@@ -270,9 +270,9 @@ export function BoqBuilder({ projectId, boqId }: Props) {
 
       {/* Empty state */}
       {sections.length === 0 && (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-20 text-center">
-          <BookOpen className="mb-2 h-8 w-8 text-slate-300" />
-          <p className="text-sm text-slate-400">No BOQ sections yet. Add your first section to begin.</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-20 text-center">
+          <BookOpen className="mb-2 h-8 w-8 text-text-faint" />
+          <p className="text-sm text-text-faint">No BOQ sections yet. Add your first section to begin.</p>
         </div>
       )}
 
@@ -291,18 +291,18 @@ export function BoqBuilder({ projectId, boqId }: Props) {
           : [];
 
         return (
-          <div key={section.id} className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+          <div key={section.id} className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
             {/* Section header */}
             <div
-              className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50/60"
+              className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-surface-hover/60"
               onClick={() => toggle(section.id)}
             >
               {isExpanded
-                ? <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
-                : <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />}
-              <span className="flex-1 text-sm font-semibold text-slate-800">{section.title}</span>
-              <span className="text-xs text-slate-400">{items.length} item{items.length !== 1 ? "s" : ""}</span>
-              <span className="min-w-[7rem] text-right text-sm font-medium text-slate-700">${fmt(sectionTotal)}</span>
+                ? <ChevronDown className="h-4 w-4 shrink-0 text-text-faint" />
+                : <ChevronRight className="h-4 w-4 shrink-0 text-text-faint" />}
+              <span className="flex-1 text-sm font-semibold text-text-body">{section.title}</span>
+              <span className="text-xs text-text-faint">{items.length} item{items.length !== 1 ? "s" : ""}</span>
+              <span className="min-w-[7rem] text-right text-sm font-medium text-text-body">${fmt(sectionTotal)}</span>
               {(() => {
                 const allFulfilled = items.length > 0 && items.every(i => {
                   const p = procurementMap[i.id];
@@ -315,7 +315,7 @@ export function BoqBuilder({ projectId, boqId }: Props) {
                   boqItemIds={items.map((i) => i.id)}
                   triggerLabel="Raise PR"
                   triggerSize="sm"
-                  triggerClassName="ml-2 gap-1 text-xs text-emerald-600 border-emerald-200 hover:bg-emerald-50"
+                  triggerClassName="ml-2 gap-1 text-xs text-status-ontrack-fg border-status-ontrack-line hover:bg-status-ontrack-bg"
                 />
                 );
               })()}
@@ -323,7 +323,7 @@ export function BoqBuilder({ projectId, boqId }: Props) {
                 <button
                   onClick={(e) => { e.stopPropagation(); if (!baselineLocked) void handleDeleteSection(section.id); }}
                   disabled={baselineLocked}
-                  className="ml-2 rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-500"
+                  className="ml-2 rounded p-1 text-text-faint hover:bg-status-blocked-bg hover:text-status-blocked-fg"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -331,13 +331,13 @@ export function BoqBuilder({ projectId, boqId }: Props) {
             </div>
 
             {isExpanded && (
-              <div className="border-t border-slate-100">
+              <div className="border-t border-line-hairline">
                 {/* Items table */}
                 {items.length > 0 && (
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
+                        <tr className="font-mono bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-faint">
                           <th className="w-8 px-3 py-2 text-left">#</th>
                           <th className="px-3 py-2 text-left">Description</th>
                           <th className="w-14 px-3 py-2 text-center">Unit</th>
@@ -364,41 +364,41 @@ export function BoqBuilder({ projectId, boqId }: Props) {
                           const isFulfilled = remaining <= 0;
                           let Badge: React.ReactNode;
                           if (isFulfilled && delivered >= ordered && ordered > 0) {
-                            Badge = <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-700"><CheckCircle2 className="h-3 w-3" /> Delivered</span>;
+                            Badge = <span className="inline-flex items-center gap-1 rounded-sm bg-tone-info-bg px-2 py-0.5 text-[10px] font-medium text-tone-info-fg"><CheckCircle2 className="h-3 w-3" /> Delivered</span>;
                           } else if (isFulfilled && ordered > 0) {
-                            Badge = <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-medium text-violet-700"><Package className="h-3 w-3" /> Ordered</span>;
+                            Badge = <span className="inline-flex items-center gap-1 rounded-sm bg-trade-finishes/10 px-2 py-0.5 text-[10px] font-medium text-trade-finishes"><Package className="h-3 w-3" /> Ordered</span>;
                           } else if (isFulfilled) {
-                            Badge = <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500"><CheckCircle2 className="h-3 w-3" /> Fulfilled</span>;
+                            Badge = <span className="inline-flex items-center gap-1 rounded-sm bg-surface-sunken px-2 py-0.5 text-[10px] font-medium text-text-muted"><CheckCircle2 className="h-3 w-3" /> Fulfilled</span>;
                           } else if (reqd > 0) {
-                            Badge = <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700"><AlertTriangle className="h-3 w-3" /> Partial</span>;
+                            Badge = <span className="inline-flex items-center gap-1 rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-[10px] font-medium text-status-atrisk-fg"><AlertTriangle className="h-3 w-3" /> Partial</span>;
                           } else {
-                            Badge = <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700"><Circle className="h-3 w-3" /> Open</span>;
+                            Badge = <span className="inline-flex items-center gap-1 rounded-sm bg-status-ontrack-bg px-2 py-0.5 text-[10px] font-medium text-status-ontrack-fg"><Circle className="h-3 w-3" /> Open</span>;
                           }
                           return (
                           <tr key={item.id} className={cn(
-                            "border-t border-slate-100 transition-colors",
-                            isFulfilled ? "opacity-50" : "hover:bg-slate-50/40",
+                            "border-t border-line-hairline transition-colors",
+                            isFulfilled ? "opacity-50" : "hover:bg-surface-hover/40",
                           )}>
-                            <td className="px-3 py-2 text-slate-400">{idx + 1}</td>
-                            <td className="max-w-[200px] px-3 py-2 text-slate-700">
+                            <td className="px-3 py-2 text-text-faint">{idx + 1}</td>
+                            <td className="max-w-[200px] px-3 py-2 text-text-body">
                               {item.description}
-                              {item.is_provisional && <span className="ml-1 text-[9px] text-amber-500">(P)</span>}
+                              {item.is_provisional && <span className="ml-1 text-[9px] text-status-atrisk-fg">(P)</span>}
                             </td>
-                            <td className="px-3 py-2 text-center text-slate-500">{item.unit}</td>
-                            <td className="px-3 py-2 text-right text-slate-600">{boqQty.toLocaleString()}</td>
-                            <td className="px-3 py-2 text-right text-slate-600">{fmt(Number(item.unit_rate))}</td>
-                            <td className="px-3 py-2 text-right font-medium text-slate-700">${fmt(Number(item.total_amount ?? 0))}</td>
-                            <td className="px-3 py-2 text-right text-slate-500">{reqd > 0 ? reqd.toLocaleString() : "—"}</td>
-                            <td className="px-3 py-2 text-right text-slate-500">{ordered > 0 ? ordered.toLocaleString() : "—"}</td>
-                            <td className="px-3 py-2 text-right text-slate-500">{delivered > 0 ? delivered.toLocaleString() : "—"}</td>
+                            <td className="px-3 py-2 text-center text-text-muted">{item.unit}</td>
+                            <td className="px-3 py-2 text-right text-text-muted">{boqQty.toLocaleString()}</td>
+                            <td className="px-3 py-2 text-right text-text-muted">{fmt(Number(item.unit_rate))}</td>
+                            <td className="px-3 py-2 text-right font-medium text-text-body">${fmt(Number(item.total_amount ?? 0))}</td>
+                            <td className="px-3 py-2 text-right text-text-muted">{reqd > 0 ? reqd.toLocaleString() : "—"}</td>
+                            <td className="px-3 py-2 text-right text-text-muted">{ordered > 0 ? ordered.toLocaleString() : "—"}</td>
+                            <td className="px-3 py-2 text-right text-text-muted">{delivered > 0 ? delivered.toLocaleString() : "—"}</td>
                             <td className={cn(
                               "px-3 py-2 text-right font-medium",
-                              isFulfilled ? "text-slate-400" : remaining < boqQty ? "text-amber-600" : "text-emerald-600",
+                              isFulfilled ? "text-text-faint" : remaining < boqQty ? "text-status-atrisk-fg" : "text-status-ontrack-fg",
                             )}>
                               {remaining.toLocaleString()}
                             </td>
                             <td className="px-3 py-2 text-center">{Badge}</td>
-                            <td className="max-w-[120px] truncate px-3 py-2 text-[10px] text-slate-400">
+                            <td className="max-w-[120px] truncate px-3 py-2 text-[10px] text-text-faint">
                               {proc?.po_ids || "—"}
                             </td>
                             <td className="px-3 py-2">
@@ -409,21 +409,21 @@ export function BoqBuilder({ projectId, boqId }: Props) {
                                     boqItemIds={[item.id]}
                                     triggerLabel=""
                                     triggerSize="sm"
-                                    triggerClassName="h-7 w-7 p-0 justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50"
+                                    triggerClassName="h-7 w-7 p-0 justify-center text-text-faint hover:text-status-ontrack-fg hover:bg-status-ontrack-bg"
                                   />
                                 ) : ordered > 0 ? (
-                                  <span className="inline-flex h-7 w-7 items-center justify-center rounded text-[10px] text-slate-300 cursor-not-allowed" title={"Covered by PO"}>
+                                  <span className="inline-flex h-7 w-7 items-center justify-center rounded text-[10px] text-text-faint cursor-not-allowed" title={"Covered by PO"}>
                                     <Package className="h-3.5 w-3.5" />
                                   </span>
                                 ) : (
-                                  <span className="inline-flex h-7 w-7 items-center justify-center rounded text-[10px] text-slate-300 cursor-not-allowed" title={"Fully requisitioned"}>
+                                  <span className="inline-flex h-7 w-7 items-center justify-center rounded text-[10px] text-text-faint cursor-not-allowed" title={"Fully requisitioned"}>
                                     <ShoppingCart className="h-3.5 w-3.5" />
                                   </span>
                                 )}
                                 {reqd > 0 && ordered === 0 && (
                                   <a
                                     href={`/dashboard/procurement/po/new?boq_item_ids=${item.id}`}
-                                    className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 hover:text-blue-600 hover:bg-blue-50"
+                                    className="inline-flex h-7 w-7 items-center justify-center rounded text-text-faint hover:text-text-link hover:bg-surface-info-soft"
                                     title="Create PO from this BOQ item"
                                   >
                                     <FileText className="h-3.5 w-3.5" />
@@ -433,7 +433,7 @@ export function BoqBuilder({ projectId, boqId }: Props) {
                                   <button
                                     onClick={() => { if (!baselineLocked) void handleDeleteItem(section.id, item.id); }}
                                     disabled={baselineLocked}
-                                    className="rounded p-1 text-slate-300 hover:bg-red-50 hover:text-red-500"
+                                    className="rounded p-1 text-text-faint hover:bg-status-blocked-bg hover:text-status-blocked-fg"
                                   >
                                     <Trash2 className="h-3 w-3" />
                                   </button>
@@ -450,8 +450,8 @@ export function BoqBuilder({ projectId, boqId }: Props) {
 
                 {/* Add item form */}
                 {form ? (
-                  <div className="space-y-2 border-t border-slate-100 bg-slate-50/40 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">New Item</p>
+                  <div className="space-y-2 border-t border-line-hairline bg-surface-page/40 p-3">
+                    <p className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-text-faint">New item</p>
 
                     {/* Rate library search */}
                     <div className="relative">
@@ -461,20 +461,20 @@ export function BoqBuilder({ projectId, boqId }: Props) {
                         onFocus={() => upd(section.id, { showLib: true })}
                         onBlur={() => setTimeout(() => upd(section.id, { showLib: false }), 150)}
                         placeholder="Search rate library (optional)…"
-                        className="w-full rounded-lg border border-border bg-white px-3 py-2 text-xs outline-none focus:border-primary"
+                        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-xs outline-none focus:border-primary"
                       />
                       {form.showLib && filteredLib.length > 0 && (
-                        <div className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+                        <div className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-line-hairline bg-surface-card shadow-ds-3">
                           {filteredLib.map((li) => (
                             <button
                               key={li.id}
                               onMouseDown={(e) => { e.preventDefault(); pickLib(section.id, li); }}
                               className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-primary/5"
                             >
-                              <span className="w-20 shrink-0 font-mono text-[10px] text-slate-400">{li.code}</span>
-                              <span className="flex-1 text-slate-700">{li.description}</span>
-                              <span className="text-slate-400">{li.unit}</span>
-                              <span className="font-medium text-emerald-600">${fmt(li.base_rate)}</span>
+                              <span className="w-20 shrink-0 font-mono text-[10px] text-text-faint">{li.code}</span>
+                              <span className="flex-1 text-text-body">{li.description}</span>
+                              <span className="text-text-faint">{li.unit}</span>
+                              <span className="font-medium text-status-ontrack-fg">${fmt(li.base_rate)}</span>
                             </button>
                           ))}
                         </div>
@@ -486,34 +486,34 @@ export function BoqBuilder({ projectId, boqId }: Props) {
                         value={form.description}
                         onChange={(e) => upd(section.id, { description: e.target.value })}
                         placeholder="Description *"
-                        className="col-span-5 rounded-lg border border-border bg-white px-3 py-2 text-xs outline-none focus:border-primary"
+                        className="col-span-5 rounded-lg border border-border bg-surface-card px-3 py-2 text-xs outline-none focus:border-primary"
                       />
                       <input
                         value={form.unit}
                         onChange={(e) => upd(section.id, { unit: e.target.value })}
                         placeholder="Unit *"
-                        className="col-span-2 rounded-lg border border-border bg-white px-3 py-2 text-xs outline-none focus:border-primary"
+                        className="col-span-2 rounded-lg border border-border bg-surface-card px-3 py-2 text-xs outline-none focus:border-primary"
                       />
                       <input
                         value={form.quantity}
                         onChange={(e) => upd(section.id, { quantity: e.target.value })}
                         type="number" min="0" step="any"
                         placeholder="Qty"
-                        className="col-span-2 rounded-lg border border-border bg-white px-3 py-2 text-xs outline-none focus:border-primary"
+                        className="col-span-2 rounded-lg border border-border bg-surface-card px-3 py-2 text-xs outline-none focus:border-primary"
                       />
                       <input
                         value={form.unit_rate}
                         onChange={(e) => upd(section.id, { unit_rate: e.target.value })}
                         type="number" min="0" step="any"
                         placeholder="Rate"
-                        className="col-span-3 rounded-lg border border-border bg-white px-3 py-2 text-xs outline-none focus:border-primary"
+                        className="col-span-3 rounded-lg border border-border bg-surface-card px-3 py-2 text-xs outline-none focus:border-primary"
                       />
                     </div>
 
                     {(parseFloat(form.quantity) > 0 || parseFloat(form.unit_rate) > 0) && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-text-muted">
                         Total:{" "}
-                        <span className="font-semibold text-emerald-600">
+                        <span className="font-semibold text-status-ontrack-fg">
                           ${fmt((parseFloat(form.quantity) || 0) * (parseFloat(form.unit_rate) || 0))}
                         </span>
                       </p>
@@ -541,7 +541,7 @@ export function BoqBuilder({ projectId, boqId }: Props) {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex justify-center border-t border-slate-100 p-3">
+                  <div className="flex justify-center border-t border-line-hairline p-3">
                     <Button
                       size="sm"
                       variant="outline"

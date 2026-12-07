@@ -61,7 +61,7 @@ const tabs: { key: Tab; label: string; icon: typeof FileText }[] = [
   { key: "details", label: "Details", icon: ClipboardList },
   { key: "items", label: "Items (BOQ)", icon: Tag },
   { key: "ipcs", label: "IPCs", icon: DollarSign },
-  { key: "measurement", label: "Site Measurement", icon: Ruler },
+  { key: "measurement", label: "Site measurement", icon: Ruler },
   { key: "back-charges", label: "Back Charges", icon: AlertTriangle },
   { key: "notices", label: "Performance Notices", icon: FileWarning },
   { key: "variations", label: "Variations", icon: FileText },
@@ -206,11 +206,11 @@ export default function SubcontractDetailPage() {
           <h1 className="text-2xl font-semibold tracking-tight">{sub.subcontract_no}</h1>
           <span className={cn(
             "rounded-full px-2.5 py-0.5 text-xs font-medium",
-            sub.status === "active" ? "bg-emerald-50 text-emerald-700" :
-            sub.status === "awarded" ? "bg-blue-50 text-blue-700" :
-            sub.status === "completed" ? "bg-gray-50 text-gray-700" :
-            sub.status === "terminated" ? "bg-red-50 text-red-700" :
-            "bg-amber-50 text-amber-700"
+            sub.status === "active" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+            sub.status === "awarded" ? "bg-surface-info-soft text-tone-info-fg" :
+            sub.status === "completed" ? "bg-surface-page text-text-body" :
+            sub.status === "terminated" ? "bg-status-blocked-bg text-status-blocked-fg" :
+            "bg-status-atrisk-bg text-status-atrisk-fg"
           )}>{sub.status}</span>
         </div>
         <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing(!editing)}>
@@ -220,20 +220,20 @@ export default function SubcontractDetailPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <Card><CardContent className="flex items-center gap-3 p-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600"><DollarSign className="h-5 w-5" /></div>
-          <div><p className="text-2xl font-bold">{sub.currency} {Number(sub.contract_value).toLocaleString()}</p><p className="text-xs text-muted-foreground">Contract Value</p></div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-info-soft text-text-link"><DollarSign className="h-5 w-5" /></div>
+          <div><p className="text-2xl font-bold">{sub.currency} {Number(sub.contract_value).toLocaleString()}</p><p className="text-xs text-muted-foreground">Contract value</p></div>
         </CardContent></Card>
         <Card><CardContent className="flex items-center gap-3 p-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"><Percent className="h-5 w-5" /></div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-ontrack-bg text-status-ontrack-fg"><Percent className="h-5 w-5" /></div>
           <div><p className="text-2xl font-bold">{sub.retention_pct}%{sub.retention_reduced_pct ? ` → ${sub.retention_reduced_pct}%` : ""}</p><p className="text-xs text-muted-foreground">Retention{sub.retention_reduced_pct ? " (reduced)" : ""}</p></div>
         </CardContent></Card>
         <Card><CardContent className="flex items-center gap-3 p-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 text-purple-600"><DollarSign className="h-5 w-5" /></div>
-          <div><p className="text-2xl font-bold">{Number(ipcs.reduce((s, i) => s + Number(i.retention_deducted), 0)).toLocaleString()}</p><p className="text-xs text-muted-foreground">Retention Deducted</p></div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-trade-finishes/10 text-trade-finishes"><DollarSign className="h-5 w-5" /></div>
+          <div><p className="text-2xl font-bold">{Number(ipcs.reduce((s, i) => s + Number(i.retention_deducted), 0)).toLocaleString()}</p><p className="text-xs text-muted-foreground">Retention deducted</p></div>
         </CardContent></Card>
         <Card><CardContent className="flex items-center gap-3 p-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><FileText className="h-5 w-5" /></div>
-          <div><p className="text-2xl font-bold">{variations.filter(v => v.status === "approved" || v.status === "implemented").length}</p><p className="text-xs text-muted-foreground">Approved Variations</p></div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-atrisk-bg text-status-atrisk-fg"><FileText className="h-5 w-5" /></div>
+          <div><p className="text-2xl font-bold">{variations.filter(v => v.status === "approved" || v.status === "implemented").length}</p><p className="text-xs text-muted-foreground">Approved variations</p></div>
         </CardContent></Card>
       </div>
 
@@ -261,18 +261,18 @@ export default function SubcontractDetailPage() {
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-medium">Contract Type</label>
+                    <label className="text-xs font-medium">Contract type</label>
                     <select value={editForm.contract_type} onChange={e => setEditForm({...editForm, contract_type: e.target.value})}
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                      <option value="lump_sum">Lump Sum</option>
+                      <option value="lump_sum">Lump sum</option>
                       <option value="remeasurement">Re-measurement</option>
-                      <option value="cost_plus">Cost Plus</option>
-                      <option value="target_price">Target Price</option>
-                      <option value="schedule_of_rates">Schedule of Rates</option>
+                      <option value="cost_plus">Cost plus</option>
+                      <option value="target_price">Target price</option>
+                      <option value="schedule_of_rates">Schedule of rates</option>
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-medium">Contract Value</label>
+                    <label className="text-xs font-medium">Contract value</label>
                     <input type="number" value={editForm.contract_value} onChange={e => setEditForm({...editForm, contract_value: e.target.value})}
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                   </div>
@@ -292,23 +292,23 @@ export default function SubcontractDetailPage() {
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                   </div>
                   <div className="col-span-2 space-y-1">
-                    <label className="text-xs font-medium">Retention Reduction Trigger</label>
+                    <label className="text-xs font-medium">Retention reduction trigger</label>
                     <input value={editForm.retention_reduction_trigger} onChange={e => setEditForm({...editForm, retention_reduction_trigger: e.target.value})}
                       placeholder="e.g. Practical completion achieved"
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-medium">Start Date</label>
+                    <label className="text-xs font-medium">Start date</label>
                     <input type="date" value={editForm.start_date} onChange={e => setEditForm({...editForm, start_date: e.target.value})}
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-medium">End Date</label>
+                    <label className="text-xs font-medium">End date</label>
                     <input type="date" value={editForm.end_date} onChange={e => setEditForm({...editForm, end_date: e.target.value})}
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                   </div>
                   <div className="col-span-2 space-y-1">
-                    <label className="text-xs font-medium">Scope of Work</label>
+                    <label className="text-xs font-medium">Scope of work</label>
                     <textarea value={editForm.scope_of_work} onChange={e => setEditForm({...editForm, scope_of_work: e.target.value})}
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                   </div>
@@ -332,14 +332,14 @@ export default function SubcontractDetailPage() {
               <CardContent className="p-4">
                 <dl className="grid grid-cols-2 gap-4 text-sm">
                   <div><dt className="text-muted-foreground">Subcontract No</dt><dd className="font-medium">{sub.subcontract_no}</dd></div>
-                  <div><dt className="text-muted-foreground">Contract Type</dt><dd className="font-medium capitalize">{sub.contract_type.replace(/_/g, " ")}</dd></div>
-                  <div><dt className="text-muted-foreground">Contract Value</dt><dd className="font-medium">{sub.currency} {Number(sub.contract_value).toLocaleString()}</dd></div>
+                  <div><dt className="text-muted-foreground">Contract type</dt><dd className="font-medium capitalize">{sub.contract_type.replace(/_/g, " ")}</dd></div>
+                  <div><dt className="text-muted-foreground">Contract value</dt><dd className="font-medium">{sub.currency} {Number(sub.contract_value).toLocaleString()}</dd></div>
                   <div><dt className="text-muted-foreground">Retention</dt><dd className="font-medium">{sub.retention_pct}%{sub.retention_reduced_pct ? ` → ${sub.retention_reduced_pct}% after release` : ""}</dd></div>
-                  <div><dt className="text-muted-foreground">Retention Deducted</dt><dd className="font-medium">{Number(ipcs.reduce((s, i) => s + Number(i.retention_deducted), 0)).toLocaleString()}</dd></div>
-                  {sub.retention_reduction_trigger && <div className="col-span-2"><dt className="text-muted-foreground">Reduction Trigger</dt><dd className="font-medium">{sub.retention_reduction_trigger}</dd></div>}
+                  <div><dt className="text-muted-foreground">Retention deducted</dt><dd className="font-medium">{Number(ipcs.reduce((s, i) => s + Number(i.retention_deducted), 0)).toLocaleString()}</dd></div>
+                  {sub.retention_reduction_trigger && <div className="col-span-2"><dt className="text-muted-foreground">Reduction trigger</dt><dd className="font-medium">{sub.retention_reduction_trigger}</dd></div>}
                   <div><dt className="text-muted-foreground">Period</dt><dd className="font-medium">{sub.start_date || "—"} → {sub.end_date || "—"}</dd></div>
                   <div><dt className="text-muted-foreground">Currency</dt><dd className="font-medium">{sub.currency}</dd></div>
-                  {sub.scope_of_work && <div className="col-span-2"><dt className="text-muted-foreground">Scope of Work</dt><dd className="font-medium">{sub.scope_of_work}</dd></div>}
+                  {sub.scope_of_work && <div className="col-span-2"><dt className="text-muted-foreground">Scope of work</dt><dd className="font-medium">{sub.scope_of_work}</dd></div>}
                   {sub.notes && <div className="col-span-2"><dt className="text-muted-foreground">Notes</dt><dd className="font-medium">{sub.notes}</dd></div>}
                 </dl>
               </CardContent>
@@ -362,7 +362,7 @@ export default function SubcontractDetailPage() {
               <CardContent className="p-4 space-y-3">
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="text-xs font-medium">Item Code *</label>
+                    <label className="text-xs font-medium">Item code *</label>
                     <input value={itemForm.item_code} onChange={e => setItemForm({...itemForm, item_code: e.target.value})}
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                   </div>
@@ -372,18 +372,18 @@ export default function SubcontractDetailPage() {
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
                       <option value="ea">Each</option>
                       <option value="m">Metre</option>
-                      <option value="m2">Square Metre</option>
-                      <option value="m3">Cubic Metre</option>
+                      <option value="m2">Square metre</option>
+                      <option value="m3">Cubic metre</option>
                       <option value="kg">Kg</option>
                       <option value="ton">Ton</option>
                       <option value="hr">Hour</option>
                       <option value="day">Day</option>
                       <option value="lot">Lot</option>
-                      <option value="ls">Lump Sum</option>
+                      <option value="ls">Lump sum</option>
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-medium">Sort Order</label>
+                    <label className="text-xs font-medium">Sort order</label>
                     <input type="number" value={itemForm.sort_order} onChange={e => setItemForm({...itemForm, sort_order: e.target.value})}
                       className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                   </div>
@@ -425,7 +425,7 @@ export default function SubcontractDetailPage() {
             items.map((it) => (
               <Card key={it.id}>
                 <CardContent className="flex items-center gap-4 p-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 text-xs font-medium">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-info-soft text-text-link text-xs font-medium">
                     <Tag className="h-4 w-4" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -436,7 +436,7 @@ export default function SubcontractDetailPage() {
                     <p className="text-sm font-semibold">{Number(it.total_value).toLocaleString()}</p>
                     <p className="text-xs text-muted-foreground">{it.quantity} × {Number(it.unit_rate).toLocaleString()}</p>
                   </div>
-                  <button onClick={() => handleDeleteItem(it.id)} className="text-muted-foreground hover:text-red-600">
+                  <button onClick={() => handleDeleteItem(it.id)} className="text-muted-foreground hover:text-status-blocked-fg">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </CardContent>
@@ -458,8 +458,8 @@ export default function SubcontractDetailPage() {
                 <CardContent className="flex items-center gap-4 p-3">
                   <div className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                    ipc.status === "certified" ? "bg-emerald-50 text-emerald-600" :
-                    ipc.status === "paid" ? "bg-blue-50 text-blue-600" : "bg-amber-50 text-amber-600"
+                    ipc.status === "certified" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                    ipc.status === "paid" ? "bg-surface-info-soft text-text-link" : "bg-status-atrisk-bg text-status-atrisk-fg"
                   )}>{ipc.status.charAt(0).toUpperCase()}</div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold">{ipc.ipc_no}</p>
@@ -499,15 +499,15 @@ export default function SubcontractDetailPage() {
                 <CardContent className="flex items-center gap-4 p-3">
                   <div className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                    bc.status === "deducted" ? "bg-red-50 text-red-600" :
-                    bc.status === "accepted" ? "bg-emerald-50 text-emerald-600" :
-                    bc.status === "disputed" ? "bg-amber-50 text-amber-600" : "bg-gray-50 text-gray-600"
+                    bc.status === "deducted" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                    bc.status === "accepted" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                    bc.status === "disputed" ? "bg-status-atrisk-bg text-status-atrisk-fg" : "bg-surface-page text-text-body"
                   )}>{bc.status.charAt(0).toUpperCase()}</div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold">{bc.charge_no}</p>
                     <p className="text-xs text-muted-foreground truncate">{bc.description} · {bc.category.replace(/_/g, " ")}</p>
                   </div>
-                  <p className="text-sm font-semibold text-red-600">-{Number(bc.amount).toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-status-blocked-fg">-{Number(bc.amount).toLocaleString()}</p>
                 </CardContent>
               </Card>
             ))
@@ -528,9 +528,9 @@ export default function SubcontractDetailPage() {
                   <div className="flex items-center gap-3">
                     <div className={cn(
                       "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                      pn.notice_type === "default" || pn.notice_type === "termination" ? "bg-red-50 text-red-600" :
-                      pn.notice_type === "warning" ? "bg-amber-50 text-amber-600" :
-                      "bg-blue-50 text-blue-600"
+                      pn.notice_type === "default" || pn.notice_type === "termination" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                      pn.notice_type === "warning" ? "bg-status-atrisk-bg text-status-atrisk-fg" :
+                      "bg-surface-info-soft text-text-link"
                     )}>{pn.notice_type.charAt(0).toUpperCase()}</div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold">{pn.notice_no}</p>
@@ -538,10 +538,10 @@ export default function SubcontractDetailPage() {
                     </div>
                     <span className={cn(
                       "rounded-full px-2 py-0.5 text-xs font-medium",
-                      pn.status === "closed" ? "bg-emerald-50 text-emerald-700" :
-                      pn.status === "escalated" ? "bg-red-50 text-red-700" :
-                      pn.status === "acknowledged" ? "bg-blue-50 text-blue-700" :
-                      "bg-amber-50 text-amber-700"
+                      pn.status === "closed" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                      pn.status === "escalated" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                      pn.status === "acknowledged" ? "bg-surface-info-soft text-tone-info-fg" :
+                      "bg-status-atrisk-bg text-status-atrisk-fg"
                     )}>{pn.status}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">{pn.description}</p>
@@ -564,17 +564,17 @@ export default function SubcontractDetailPage() {
                 <CardContent className="flex items-center gap-4 p-3">
                   <div className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                    v.type === "addition" ? "bg-emerald-50 text-emerald-600" :
-                    v.type === "deduction" ? "bg-red-50 text-red-600" :
-                    v.type === "omission" ? "bg-amber-50 text-amber-600" :
-                    "bg-blue-50 text-blue-600"
+                    v.type === "addition" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                    v.type === "deduction" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                    v.type === "omission" ? "bg-status-atrisk-bg text-status-atrisk-fg" :
+                    "bg-surface-info-soft text-text-link"
                   )}>{v.type === "addition" ? "+" : v.type === "deduction" ? "−" : "△"}</div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold">{v.variation_no}</p>
                     <p className="text-xs text-muted-foreground truncate">{v.description}</p>
                   </div>
                   <div className="text-right">
-                    <p className={cn("text-sm font-semibold", v.type === "addition" ? "text-emerald-600" : "text-red-600")}>
+                    <p className={cn("text-sm font-semibold", v.type === "addition" ? "text-status-ontrack-fg" : "text-status-blocked-fg")}>
                       {v.type === "addition" ? "+" : "−"}{Number(v.amount).toLocaleString()}
                     </p>
                     <p className="text-xs text-muted-foreground">{v.schedule_impact_days ? `${v.schedule_impact_days} days` : "—"}</p>

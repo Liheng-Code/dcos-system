@@ -28,15 +28,15 @@ import {
 } from "@/lib/procurement/supplier-prequalification-service";
 
 const STATUS_STYLES: Record<SupplierPqStatus, string> = {
-  not_started: "bg-slate-500/10 text-slate-600 border-slate-200",
-  draft: "bg-blue-500/10 text-blue-600 border-blue-200",
-  submitted: "bg-amber-500/10 text-amber-600 border-amber-200",
-  under_review: "bg-violet-500/10 text-violet-600 border-violet-200",
-  approved: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  rejected: "bg-red-500/10 text-red-600 border-red-200",
-  expired: "bg-orange-500/10 text-orange-600 border-orange-200",
-  suspended: "bg-yellow-500/10 text-yellow-700 border-yellow-200",
-  blacklisted: "bg-red-600/10 text-red-700 border-red-200",
+  not_started: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  draft: "bg-status-draft-dot/10 text-status-draft-fg border-status-draft-line",
+  submitted: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  under_review: "bg-status-live-bg text-status-live-fg border-status-live-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  rejected: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  expired: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  suspended: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  blacklisted: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
 };
 
 const DOCUMENT_CATEGORIES = [
@@ -314,18 +314,18 @@ export function SupplierPrequalification() {
   }
 
   const stats = dashboard ? [
-    { label: "Suppliers", value: dashboard.total, icon: Building2, color: "text-blue-600" },
-    { label: "Approved", value: dashboard.approved, icon: BadgeCheck, color: "text-emerald-600" },
-    { label: "Expiring PQ", value: dashboard.expiringSoon, icon: Timer, color: "text-amber-600" },
-    { label: "Documents Due", value: dashboard.documentsExpiringSoon, icon: FileText, color: "text-orange-600" },
-    { label: "Blacklisted", value: dashboard.blacklisted, icon: Ban, color: "text-red-600" },
+    { label: "Suppliers", value: dashboard.total, icon: Building2, color: "text-text-link" },
+    { label: "Approved", value: dashboard.approved, icon: BadgeCheck, color: "text-status-ontrack-fg" },
+    { label: "Expiring PQ", value: dashboard.expiringSoon, icon: Timer, color: "text-status-atrisk-fg" },
+    { label: "Documents due", value: dashboard.documentsExpiringSoon, icon: FileText, color: "text-status-atrisk-fg" },
+    { label: "Blacklisted", value: dashboard.blacklisted, icon: Ban, color: "text-status-blocked-fg" },
   ] : [];
 
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Supplier Prequalification</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Supplier prequalification</h1>
           <p className="text-sm text-muted-foreground">Approve supplier capability, documents, trades, expiry, performance, and blacklist status.</p>
         </div>
         <Button variant="outline" onClick={() => loadDashboard(profile?.supplier.id)} disabled={saving} className="gap-2">
@@ -385,7 +385,7 @@ export function SupplierPrequalification() {
                   </div>
                   <div className="flex items-center gap-2">
                     {profile.supplier.pq_expires_at && isExpiring(profile.supplier.pq_expires_at) && (
-                      <Badge variant="outline" className="bg-amber-500/10 text-amber-700 border-amber-200">
+                      <Badge variant="outline" className="bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line">
                         <AlertTriangle className="mr-1 h-3 w-3" /> Expiring
                       </Badge>
                     )}
@@ -399,18 +399,18 @@ export function SupplierPrequalification() {
               <Card>
                 <CardContent className="pt-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-sm flex items-center gap-2"><ClipboardCheck className="h-4 w-4" /> Registration / Financial</h3>
+                    <h3 className="font-semibold text-sm flex items-center gap-2"><ClipboardCheck className="h-4 w-4" /> Registration / financial</h3>
                     <Button size="sm" onClick={saveRecord} disabled={saving} className="gap-2"><Save className="h-4 w-4" /> Save</Button>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <Field label="Legal Status" value={recordForm.legal_status ?? ""} onChange={v => updateRecord("legal_status", v)} />
+                    <Field label="Legal status" value={recordForm.legal_status ?? ""} onChange={v => updateRecord("legal_status", v)} />
                     <Field label="Registration No." value={recordForm.registration_number ?? ""} onChange={v => updateRecord("registration_number", v)} />
-                    <Field label="Years in Business" type="number" value={recordForm.years_in_business ?? ""} onChange={v => updateRecord("years_in_business", v ? Number(v) : null)} />
-                    <Field label="Paid-Up Capital" type="number" value={recordForm.paid_up_capital ?? ""} onChange={v => updateRecord("paid_up_capital", v ? Number(v) : null)} />
-                    <Field label="Annual Turnover" type="number" value={recordForm.annual_turnover ?? ""} onChange={v => updateRecord("annual_turnover", v ? Number(v) : null)} />
-                    <Field label="Credit Rating" value={recordForm.credit_rating ?? ""} onChange={v => updateRecord("credit_rating", v)} />
+                    <Field label="Years in business" type="number" value={recordForm.years_in_business ?? ""} onChange={v => updateRecord("years_in_business", v ? Number(v) : null)} />
+                    <Field label="Paid-up capital" type="number" value={recordForm.paid_up_capital ?? ""} onChange={v => updateRecord("paid_up_capital", v ? Number(v) : null)} />
+                    <Field label="Annual turnover" type="number" value={recordForm.annual_turnover ?? ""} onChange={v => updateRecord("annual_turnover", v ? Number(v) : null)} />
+                    <Field label="Credit rating" value={recordForm.credit_rating ?? ""} onChange={v => updateRecord("credit_rating", v)} />
                   </div>
-                  <Field label="Bank Reference" value={recordForm.bank_reference ?? ""} onChange={v => updateRecord("bank_reference", v)} />
+                  <Field label="Bank reference" value={recordForm.bank_reference ?? ""} onChange={v => updateRecord("bank_reference", v)} />
                   <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" checked={!!recordForm.audited_accounts_available} onChange={e => updateRecord("audited_accounts_available", e.target.checked)} />
                     Audited accounts available
@@ -420,17 +420,17 @@ export function SupplierPrequalification() {
 
               <Card>
                 <CardContent className="pt-5 space-y-4">
-                  <h3 className="font-semibold text-sm flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Technical / Quality / HSE</h3>
-                  <Field label="Scope of Work" value={recordForm.scope_of_work ?? ""} onChange={v => updateRecord("scope_of_work", v)} />
-                  <Field label="Equipment Summary" value={recordForm.equipment_summary ?? ""} onChange={v => updateRecord("equipment_summary", v)} />
-                  <Field label="Key Personnel" value={recordForm.key_personnel_summary ?? ""} onChange={v => updateRecord("key_personnel_summary", v)} />
-                  <Field label="Project References" value={recordForm.project_references ?? ""} onChange={v => updateRecord("project_references", v)} />
-                  <Field label="Quality Certifications" value={recordForm.quality_certifications ?? ""} onChange={v => updateRecord("quality_certifications", v)} />
+                  <h3 className="font-semibold text-sm flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Technical / quality / HSE</h3>
+                  <Field label="Scope of work" value={recordForm.scope_of_work ?? ""} onChange={v => updateRecord("scope_of_work", v)} />
+                  <Field label="Equipment summary" value={recordForm.equipment_summary ?? ""} onChange={v => updateRecord("equipment_summary", v)} />
+                  <Field label="Key personnel" value={recordForm.key_personnel_summary ?? ""} onChange={v => updateRecord("key_personnel_summary", v)} />
+                  <Field label="Project references" value={recordForm.project_references ?? ""} onChange={v => updateRecord("project_references", v)} />
+                  <Field label="Quality certifications" value={recordForm.quality_certifications ?? ""} onChange={v => updateRecord("quality_certifications", v)} />
                   <div className="grid grid-cols-2 gap-3">
                     <Field label="HSE IFR" type="number" value={recordForm.hse_incident_frequency ?? ""} onChange={v => updateRecord("hse_incident_frequency", v ? Number(v) : null)} />
-                    <Field label="Near Miss Rate" type="number" value={recordForm.hse_near_miss_rate ?? ""} onChange={v => updateRecord("hse_near_miss_rate", v ? Number(v) : null)} />
+                    <Field label="Near miss rate" type="number" value={recordForm.hse_near_miss_rate ?? ""} onChange={v => updateRecord("hse_near_miss_rate", v ? Number(v) : null)} />
                   </div>
-                  <Field label="Insurance Summary" value={recordForm.insurance_summary ?? ""} onChange={v => updateRecord("insurance_summary", v)} />
+                  <Field label="Insurance summary" value={recordForm.insurance_summary ?? ""} onChange={v => updateRecord("insurance_summary", v)} />
                 </CardContent>
               </Card>
             </div>
@@ -445,32 +445,32 @@ export function SupplierPrequalification() {
                 <CardContent className="pt-5 space-y-4">
                   <h3 className="font-semibold text-sm flex items-center gap-2"><BadgeCheck className="h-4 w-4" /> Approval</h3>
                   <div className="grid grid-cols-2 gap-3">
-                    <Field label="Final Score" type="number" value={reviewForm.final_score} onChange={v => setReviewForm(prev => ({ ...prev, final_score: v }))} />
-                    <Field label="Approval Expiry" type="date" value={reviewForm.expires_at} onChange={v => setReviewForm(prev => ({ ...prev, expires_at: v }))} />
+                    <Field label="Final score" type="number" value={reviewForm.final_score} onChange={v => setReviewForm(prev => ({ ...prev, final_score: v }))} />
+                    <Field label="Approval expiry" type="date" value={reviewForm.expires_at} onChange={v => setReviewForm(prev => ({ ...prev, expires_at: v }))} />
                   </div>
-                  <Field label="Reviewer Notes" value={reviewForm.notes} onChange={v => setReviewForm(prev => ({ ...prev, notes: v }))} />
+                  <Field label="Reviewer notes" value={reviewForm.notes} onChange={v => setReviewForm(prev => ({ ...prev, notes: v }))} />
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" onClick={submitRecord} disabled={saving}>Submit</Button>
                     <Button variant="outline" onClick={() => review("under_review")} disabled={saving}>Under Review</Button>
-                    <Button onClick={() => review("approved")} disabled={saving} className="bg-emerald-600 hover:bg-emerald-700">Approve</Button>
+                    <Button onClick={() => review("approved")} disabled={saving} >Approve</Button>
                     <Button variant="destructive" onClick={() => review("rejected")} disabled={saving}>Reject</Button>
                   </div>
                   <div className="border-t pt-4 space-y-3">
-                    <Field label="Blacklist Reason" value={blacklistReason} onChange={setBlacklistReason} />
-                    <Button variant="destructive" onClick={blacklist} disabled={saving} className="gap-2"><Ban className="h-4 w-4" /> Blacklist Supplier</Button>
+                    <Field label="Blacklist reason" value={blacklistReason} onChange={setBlacklistReason} />
+                    <Button variant="destructive" onClick={blacklist} disabled={saving} className="gap-2"><Ban className="h-4 w-4" /> Blacklist supplier</Button>
                   </div>
                 </CardContent>
               </Card>
 
               <Card>
                 <CardContent className="pt-5 space-y-4">
-                  <h3 className="font-semibold text-sm flex items-center gap-2"><Star className="h-4 w-4" /> Performance Scoring</h3>
+                  <h3 className="font-semibold text-sm flex items-center gap-2"><Star className="h-4 w-4" /> Performance scoring</h3>
                   <div className="grid grid-cols-5 gap-2">
                     {(["delivery_score", "quality_score", "responsiveness_score", "commercial_score", "hse_score"] as const).map(field => (
                       <Field key={field} label={field.replace("_score", "").replace("_", " ")} type="number" value={scoreForm[field]} onChange={v => setScoreForm(prev => ({ ...prev, [field]: v }))} />
                     ))}
                   </div>
-                  <Field label="Score Notes" value={scoreForm.notes} onChange={v => setScoreForm(prev => ({ ...prev, notes: v }))} />
+                  <Field label="Score notes" value={scoreForm.notes} onChange={v => setScoreForm(prev => ({ ...prev, notes: v }))} />
                   <Button onClick={addScore} disabled={saving}>Record Score</Button>
                   <div className="space-y-2">
                     {profile.scores.map(score => (
@@ -514,7 +514,7 @@ function DocumentsPanel({ documents, form, setForm, addDocument, saving }: {
   return (
     <Card>
       <CardContent className="pt-5 space-y-4">
-        <h3 className="font-semibold text-sm flex items-center gap-2"><FileText className="h-4 w-4" /> Documents / Certificates</h3>
+        <h3 className="font-semibold text-sm flex items-center gap-2"><FileText className="h-4 w-4" /> Documents / certificates</h3>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label>Category</Label>
@@ -522,18 +522,18 @@ function DocumentsPanel({ documents, form, setForm, addDocument, saving }: {
               {DOCUMENT_CATEGORIES.map(category => <option key={category} value={category}>{category.replaceAll("_", " ")}</option>)}
             </select>
           </div>
-          <Field label="Document Name" value={form.document_name} onChange={v => setForm(prev => ({ ...prev, document_name: v }))} />
+          <Field label="Document name" value={form.document_name} onChange={v => setForm(prev => ({ ...prev, document_name: v }))} />
           <Field label="Reference No." value={form.reference_number} onChange={v => setForm(prev => ({ ...prev, reference_number: v }))} />
-          <Field label="Expiry Date" type="date" value={form.expiry_date} onChange={v => setForm(prev => ({ ...prev, expiry_date: v }))} />
+          <Field label="Expiry date" type="date" value={form.expiry_date} onChange={v => setForm(prev => ({ ...prev, expiry_date: v }))} />
         </div>
         <Field label="File URL" value={form.file_url} onChange={v => setForm(prev => ({ ...prev, file_url: v }))} />
-        <Button onClick={addDocument} disabled={saving}>Add Document</Button>
+        <Button onClick={addDocument} disabled={saving}>Add document</Button>
         <div className="space-y-2">
           {documents.map(doc => (
             <div key={doc.id} className="rounded-lg border p-3 text-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium">{doc.document_name}</span>
-                <Badge variant="outline" className={isExpiring(doc.expiry_date) ? "bg-amber-500/10 text-amber-700 border-amber-200" : ""}>{doc.verification_status}</Badge>
+                <Badge variant="outline" className={isExpiring(doc.expiry_date) ? "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line" : ""}>{doc.verification_status}</Badge>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">{doc.document_category.replaceAll("_", " ")} · expires {fmtDate(doc.expiry_date)}</p>
             </div>
@@ -554,13 +554,13 @@ function TradesPanel({ trades, form, setForm, addTrade, saving }: {
   return (
     <Card>
       <CardContent className="pt-5 space-y-4">
-        <h3 className="font-semibold text-sm flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Approved Trades</h3>
+        <h3 className="font-semibold text-sm flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Approved trades</h3>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Trade Category" value={form.trade_category} onChange={v => setForm(prev => ({ ...prev, trade_category: v }))} />
-          <Field label="Approved Until" type="date" value={form.approved_until} onChange={v => setForm(prev => ({ ...prev, approved_until: v }))} />
+          <Field label="Trade category" value={form.trade_category} onChange={v => setForm(prev => ({ ...prev, trade_category: v }))} />
+          <Field label="Approved until" type="date" value={form.approved_until} onChange={v => setForm(prev => ({ ...prev, approved_until: v }))} />
         </div>
-        <Field label="Approval Scope" value={form.approval_scope} onChange={v => setForm(prev => ({ ...prev, approval_scope: v }))} />
-        <Button onClick={addTrade} disabled={saving}>Add Trade</Button>
+        <Field label="Approval scope" value={form.approval_scope} onChange={v => setForm(prev => ({ ...prev, approval_scope: v }))} />
+        <Button onClick={addTrade} disabled={saving}>Add trade</Button>
         <div className="space-y-2">
           {trades.map(trade => (
             <div key={trade.id} className="rounded-lg border p-3 text-sm">

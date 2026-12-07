@@ -50,10 +50,10 @@ export function GuidedSetup({ project, onDone }: GuidedSetupProps) {
               aria-current={i === step ? "step" : undefined}
               className={cn(
                 "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-sm",
-                i === step ? "border-primary bg-primary/5 font-medium" : i < step ? "border-emerald-200 text-emerald-700" : "border-border text-muted-foreground",
+                i === step ? "border-primary bg-primary/5 font-medium" : i < step ? "border-status-ontrack-line text-status-ontrack-fg" : "border-border text-muted-foreground",
               )}
             >
-              <span className={cn("flex h-5 w-5 items-center justify-center rounded-full text-[11px]", i < step ? "bg-emerald-600 text-white" : "bg-muted")}>
+              <span className={cn("flex h-5 w-5 items-center justify-center rounded-full text-[11px]", i < step ? "bg-status-ontrack-dot text-white" : "bg-muted")}>
                 {i < step ? <Check className="h-3 w-3" /> : i + 1}
               </span>
               {s.title}

@@ -25,12 +25,12 @@ function UsageRow({ label, status }: { label: string; status: LimitStatus }) {
       <div className="h-2 overflow-hidden rounded-full bg-muted">
         {status.limit !== null && (
           <div
-            className={cn("h-full rounded-full", status.over ? "bg-red-500" : status.atLimit ? "bg-amber-500" : "bg-primary")}
+            className={cn("h-full rounded-full", status.over ? "bg-status-blocked-dot" : status.atLimit ? "bg-status-atrisk-dot" : "bg-primary")}
             style={{ width: `${pct}%` }}
           />
         )}
       </div>
-      <span className={cn("text-right tabular-nums", status.over && "font-semibold text-red-600")}>
+      <span className={cn("text-right tabular-nums", status.over && "font-semibold text-status-blocked-fg")}>
         {status.used} / {status.limit ?? "∞"}
       </span>
     </div>
@@ -42,7 +42,7 @@ function Included({ label, on }: { label: string; on: boolean }) {
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs",
-        on ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "bg-muted text-muted-foreground",
+        on ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-muted text-muted-foreground",
       )}
     >
       {on ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
@@ -142,9 +142,9 @@ export function LicensePage() {
                 : "Report mode: limits and expiry are checked and logged, but nothing is blocked."}
             </p>
           )}
-          {summary.notice && <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">{summary.notice}</p>}
+          {summary.notice && <p className="rounded-md bg-status-atrisk-bg px-3 py-2 text-status-atrisk-fg">{summary.notice}</p>}
           {admin?.tokenError && (
-            <p className="rounded-md bg-red-50 px-3 py-2 text-red-900 dark:bg-red-950 dark:text-red-100">
+            <p className="rounded-md bg-status-blocked-bg px-3 py-2 text-status-blocked-fg">
               Installed token rejected: {admin.tokenError}
             </p>
           )}

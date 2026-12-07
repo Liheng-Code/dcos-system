@@ -81,7 +81,7 @@ export function CoverSummaryTab({ tenderId }: { tenderId: string }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-muted-foreground">Bid Revision:</label>
+          <label className="text-xs font-medium text-muted-foreground">Bid revision:</label>
           <select
             value={selectedRevisionId}
             onChange={(e) => load(e.target.value)}
@@ -106,7 +106,7 @@ export function CoverSummaryTab({ tenderId }: { tenderId: string }) {
         <h3 className="text-sm font-semibold mb-1">TENDER COST SUMMARY — {tender.tender_no}</h3>
         <p className="text-xs text-muted-foreground mb-3">{tender.title} {tender.project_location ? `· ${tender.project_location}` : ""}</p>
 
-        <p className="text-xs font-semibold text-muted-foreground mb-2">1. Elemental Cost Summary</p>
+        <p className="text-xs font-semibold text-muted-foreground mb-2">1. elemental cost summary</p>
         <div className="rounded-lg border border-border overflow-hidden mb-4">
           <table className="w-full text-sm">
             <thead className="bg-muted/50">
@@ -135,13 +135,13 @@ export function CoverSummaryTab({ tenderId }: { tenderId: string }) {
           </table>
         </div>
 
-        <p className="text-xs font-semibold text-muted-foreground mb-2">2. Commercial Build-up to Tender Price</p>
+        <p className="text-xs font-semibold text-muted-foreground mb-2">2. commercial build-up to tender price</p>
         {bs ? (
           <table className="text-sm max-w-md">
             <tbody>
               <tr><td className="py-1 pr-6">Direct Works Cost (A)</td><td className="py-1 text-right">$ {fmt(summary.directWorksTotal)}</td></tr>
               <tr><td className="py-1 pr-6">Add: Preliminaries & General (Z)</td><td className="py-1 text-right">$ {fmt(summary.preliminariesTotal)}</td></tr>
-              <tr><td className="py-1 pr-6">Add: Subcontract Cost</td><td className="py-1 text-right">$ {fmt(bs.subcontract_cost)}</td></tr>
+              <tr><td className="py-1 pr-6">Add: subcontract cost</td><td className="py-1 text-right">$ {fmt(bs.subcontract_cost)}</td></tr>
               <tr><td className="py-1 pr-6">Add: Head Office Overhead ({bs.overhead_pct}%)</td><td className="py-1 text-right">$ {fmt(bs.overhead_amount)}</td></tr>
               <tr><td className="py-1 pr-6">Add: Risk & Contingency</td><td className="py-1 text-right">$ {fmt(Number(bs.contingency) + Number(bs.risk_allowance))}</td></tr>
               <tr><td className="py-1 pr-6">Add: Profit ({bs.profit_pct}%)</td><td className="py-1 text-right">$ {fmt(bs.profit_amount)}</td></tr>

@@ -90,7 +90,7 @@ export default function LeaveReportsPage() {
     <div className="space-y-6">
       <div className="leave-page-header flex items-center gap-3">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Leave Reports</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Leave reports</h2>
           <p className="text-muted-foreground">Organisation-wide leave utilisation - {currentYear}</p>
         </div>
       </div>
@@ -140,9 +140,9 @@ export default function LeaveReportsPage() {
                   <tr>
                     <th className="px-4 py-3 text-left font-medium">Employee</th>
                     <th className="px-4 py-3 text-left font-medium">Department</th>
-                    <th className="px-4 py-3 text-left font-medium">Leave Type</th>
+                    <th className="px-4 py-3 text-left font-medium">Leave type</th>
                     <th className="px-4 py-3 text-center font-medium">Allocated</th>
-                    <th className="px-4 py-3 text-center font-medium">Carried Over</th>
+                    <th className="px-4 py-3 text-center font-medium">Carried over</th>
                     <th className="px-4 py-3 text-center font-medium">Used</th>
                     <th className="px-4 py-3 text-center font-medium">Remaining</th>
                   </tr>
@@ -157,9 +157,9 @@ export default function LeaveReportsPage() {
                       <td className="px-4 py-3 text-muted-foreground">{r.department}</td>
                       <td className="px-4 py-3">{r.leave_type}</td>
                       <td className="px-4 py-3 text-center">{r.allocated}</td>
-                      <td className="px-4 py-3 text-center text-blue-600">{r.carried_over || 0}</td>
+                      <td className="px-4 py-3 text-center text-text-link">{r.carried_over || 0}</td>
                       <td className="px-4 py-3 text-center">{r.used}</td>
-                      <td className={`px-4 py-3 text-center font-medium ${r.remaining <= 0 ? "text-red-600" : "text-green-600"}`}>
+                      <td className={`px-4 py-3 text-center font-medium ${r.remaining <= 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg"}`}>
                         {r.remaining}
                       </td>
                     </tr>

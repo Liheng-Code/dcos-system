@@ -196,7 +196,7 @@ export default function MdmGovernancePage() {
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-muted-foreground">Administration / Data Governance</p>
+          <p className="text-sm font-medium text-muted-foreground">Administration / data governance</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Master data governance</h1>
           <p className="mt-1 text-sm text-muted-foreground">Request changes, review decisions, and inspect the append-only history.</p>
         </div>

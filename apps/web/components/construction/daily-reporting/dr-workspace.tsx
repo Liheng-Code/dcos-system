@@ -279,7 +279,7 @@ function Workspace() {
             </div>
 
             {actionNeeded.length > 0 ? (
-              <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+              <div className="rounded-md border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
                 <p className="font-medium">{actionNeeded.length} report(s) need your action</p>
                 <ul className="mt-1 space-y-1">
                   {actionNeeded.map((r) => (

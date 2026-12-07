@@ -177,12 +177,12 @@ export default function EmployeesListPage() {
         <div className="flex gap-2">
           <Button variant="outline" className="gap-2" onClick={() => setFillDialogOpen(true)}>
             <WandSparkles className="h-4 w-4" />
-            Fill Missing
+            Fill missing
           </Button>
           <Button className="gap-2" asChild>
             <Link href="/dashboard/hr/employees/new">
               <Plus className="h-4 w-4" />
-              New Employee
+              New employee
             </Link>
           </Button>
         </div>
@@ -195,12 +195,12 @@ export default function EmployeesListPage() {
 
       <Card>
         <CardHeader className="gap-1">
-          <CardTitle>Employee Directory</CardTitle>
+          <CardTitle>Employee directory</CardTitle>
           <CardDescription>Search, filter, and update existing staff records</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {!profileExtensionsReady && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3 text-sm text-status-atrisk-fg">
               Employee Master is running with the current profile schema. Apply migration
               {" "}
               <span className="font-mono">20260530000003_extend_profiles_employee_master.sql</span>
@@ -290,7 +290,7 @@ export default function EmployeesListPage() {
               <div className="overflow-x-auto rounded-lg border border-border">
                 <table className="w-full min-w-[1280px] text-sm">
                   <thead>
-                    <tr className="border-b bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+                    <tr className="border-b bg-muted/50 text-xs font-mono uppercase tracking-[0.09em] text-muted-foreground">
                       <th className="w-10 px-2 py-3 text-center">
                         <Checkbox
                           checked={filtered.length > 0 && selectedIds.size === filtered.length}
@@ -301,7 +301,7 @@ export default function EmployeesListPage() {
                         />
                       </th>
                       <th className="px-4 py-3 text-left font-medium">Employee</th>
-                      <th className="px-4 py-3 text-left font-medium">Department / Team</th>
+                      <th className="px-4 py-3 text-left font-medium">Department / team</th>
                       <th className="px-4 py-3 text-left font-medium">Position</th>
                       <th className="px-4 py-3 text-left font-medium">Manager</th>
                       <th className="px-4 py-3 text-left font-medium">Employment</th>
@@ -384,13 +384,13 @@ export default function EmployeesListPage() {
                               )}
                             </td>
                             <td className="px-4 py-3 text-center">
-                              {taxOk ? <CheckCircle2 className="h-4 w-4 text-emerald-500 mx-auto" /> : <AlertCircle className="h-4 w-4 text-amber-500 mx-auto" />}
+                              {taxOk ? <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg mx-auto" /> : <AlertCircle className="h-4 w-4 text-status-atrisk-fg mx-auto" />}
                             </td>
                             <td className="px-4 py-3 text-center">
-                              {nssfOk ? <CheckCircle2 className="h-4 w-4 text-emerald-500 mx-auto" /> : <AlertCircle className="h-4 w-4 text-amber-500 mx-auto" />}
+                              {nssfOk ? <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg mx-auto" /> : <AlertCircle className="h-4 w-4 text-status-atrisk-fg mx-auto" />}
                             </td>
                             <td className="px-4 py-3 text-center">
-                              {bankOk ? <CheckCircle2 className="h-4 w-4 text-emerald-500 mx-auto" /> : <AlertCircle className="h-4 w-4 text-amber-500 mx-auto" />}
+                              {bankOk ? <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg mx-auto" /> : <AlertCircle className="h-4 w-4 text-status-atrisk-fg mx-auto" />}
                             </td>
                             <td className="px-4 py-3">
                               <Badge variant="outline" className={cn("capitalize", STATUS_CLASSES[profile.status])}>
@@ -401,7 +401,7 @@ export default function EmployeesListPage() {
                               <Button variant="default" size="sm" className="gap-1.5 text-xs" asChild>
                                 <Link href={`/dashboard/hr/employees/${profile.id}`}>
                                   <ExternalLink className="h-3.5 w-3.5" />
-                                  Full Profile
+                                  Full profile
                                 </Link>
                               </Button>
                             </td>
@@ -448,9 +448,9 @@ export default function EmployeesListPage() {
 
       {showBulkConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShowBulkConfirm(false)}>
-          <div className="bg-background rounded-xl shadow-xl w-96 max-w-full p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-background rounded-xl shadow-ds-3 w-96 max-w-full p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold">Bulk Update Employment Type</h3>
+              <h3 className="text-sm font-semibold">Bulk update employment type</h3>
               <button type="button" onClick={() => setShowBulkConfirm(false)} className="text-muted-foreground hover:text-foreground">
                 <XCircle className="h-4 w-4" />
               </button>

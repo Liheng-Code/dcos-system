@@ -38,7 +38,7 @@ export function TemplateSectorFields({ sector, buildingTypes, onChange }: {
           }}
           className={field}
         >
-          <option value="">— None —</option>
+          <option value="">— none —</option>
           {sectors.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           {sector && !sectors.some((s) => s.value === sector) && <option value={sector}>{sectorLabel(sector)}</option>}
         </select>

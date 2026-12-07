@@ -64,18 +64,18 @@ function runNo(year: number, month: number) {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  open: "bg-gray-100 text-gray-600",
-  draft: "bg-gray-100 text-gray-600",
-  calculated: "bg-blue-100 text-blue-700",
-  hr_reviewed: "bg-indigo-100 text-indigo-700",
-  finance_verified: "bg-violet-100 text-violet-700",
-  director_approved: "bg-amber-100 text-amber-700",
-  locked: "bg-orange-100 text-orange-700",
-  exported: "bg-cyan-100 text-cyan-700",
-  paid: "bg-emerald-100 text-emerald-800",
-  processing: "bg-blue-100 text-blue-700",
-  approved: "bg-emerald-100 text-emerald-700",
-  closed: "bg-slate-100 text-slate-600",
+  open: "bg-status-ontrack-bg text-status-ontrack-fg",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  calculated: "bg-status-complete-bg text-status-complete-fg",
+  hr_reviewed: "bg-status-complete-bg text-status-complete-fg",
+  finance_verified: "bg-status-complete-bg text-status-complete-fg",
+  director_approved: "bg-status-complete-bg text-status-complete-fg",
+  locked: "bg-status-live-bg text-status-live-fg",
+  exported: "bg-status-complete-bg text-status-complete-fg",
+  paid: "bg-status-complete-bg text-status-complete-fg",
+  processing: "bg-status-live-bg text-status-live-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg",
+  closed: "bg-status-complete-bg text-status-complete-fg",
 };
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -197,7 +197,7 @@ export default function PayrollDashboardPage() {
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Payroll Dashboard</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Payroll dashboard</h2>
           <p className="text-muted-foreground text-sm">Monthly payroll status and overview</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap justify-end">
@@ -224,10 +224,10 @@ export default function PayrollDashboardPage() {
 
           <div className="flex gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link href="/dashboard/hr/payroll/runs">View All Runs</Link>
+              <Link href="/dashboard/hr/payroll/runs">View all runs</Link>
             </Button>
             <Button asChild size="sm" className="gap-1">
-              <Link href="/dashboard/hr/payroll/run"><Plus className="h-4 w-4" />Run Payroll</Link>
+              <Link href="/dashboard/hr/payroll/run"><Plus className="h-4 w-4" />Run payroll</Link>
             </Button>
           </div>
         </div>
@@ -235,9 +235,9 @@ export default function PayrollDashboardPage() {
 
       {/* Alerts panel */}
       {!loadingAlerts && alerts.length > 0 && (
-        <Card gradient={criticalAlerts.length > 0 ? "from-red-500 to-rose-600" : "from-amber-500 to-orange-600"} className={cn("relative overflow-hidden border", criticalAlerts.length > 0 ? "border-red-200 bg-red-50/30" : "border-amber-200 bg-amber-50/30")}>
+        <Card gradient={criticalAlerts.length > 0 ? "bg-status-blocked-dot" : "bg-status-atrisk-dot"} className={cn("relative overflow-hidden border", criticalAlerts.length > 0 ? "border-status-blocked-line bg-status-blocked-bg/30" : "border-status-atrisk-line bg-status-atrisk-bg/30")}>
           <CardHeader className="pb-2">
-            <CardTitle className={cn("text-sm font-semibold flex items-center justify-between", criticalAlerts.length > 0 ? "text-red-700" : "text-amber-700")}>
+            <CardTitle className={cn("text-sm font-semibold flex items-center justify-between", criticalAlerts.length > 0 ? "text-status-blocked-fg" : "text-status-atrisk-fg")}>
               <div className="flex items-center gap-2">
                 <Bell className="h-4 w-4" />
                 Payroll Alerts — {criticalAlerts.length} critical, {warningAlerts.length} warning
@@ -252,7 +252,7 @@ export default function PayrollDashboardPage() {
               {alerts.map((alert, i) => (
                 <Link key={i} href={alert.link} className={cn(
                   "flex items-center justify-between rounded-md border px-3 py-2 text-xs transition-colors hover:bg-white/50",
-                  alert.severity === "critical" ? "border-red-200 text-red-700" : "border-amber-200 text-amber-700"
+                  alert.severity === "critical" ? "border-status-blocked-line text-status-blocked-fg" : "border-status-atrisk-line text-status-atrisk-fg"
                 )}>
                   <div className="flex items-center gap-2">
                     {alert.severity === "critical"
@@ -268,23 +268,23 @@ export default function PayrollDashboardPage() {
         </Card>
       )}
       {!loadingAlerts && alerts.length === 0 && entries.length > 0 && (
-        <div className="flex items-center gap-2 text-xs text-emerald-600 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-status-ontrack-fg rounded-md border border-status-ontrack-line bg-status-ontrack-bg px-3 py-2">
           <CheckCircle2 className="h-3.5 w-3.5" /> No payroll alerts — all employee profiles complete
         </div>
       )}
 
       {/* KPI cards — 4 columns on wide screens */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <KPICard icon={Users} title="Headcount" value={kpis.headcount.toString()} sub="on payroll" gradient="from-rose-500 to-pink-600" />
-        <KPICard icon={DollarSign} title="Gross Payroll" value={fmt(kpis.gross)} sub="before deductions" gradient="from-blue-500 to-indigo-600" />
-        <KPICard icon={Receipt} title="Total TOS" value={fmt(kpis.tos)} sub="tax on salary" color="text-red-600" gradient="from-red-500 to-rose-600" />
-        <KPICard icon={Shield} title="NSSF Employee" value={fmt(kpis.nssfEE)} sub="employee contribution" color="text-red-600" gradient="from-sky-500 to-blue-600" />
-        <KPICard icon={Shield} title="NSSF Employer" value={fmt(kpis.nssfER)} sub="employer contribution" color="text-amber-600" gradient="from-amber-500 to-orange-600" />
-        <KPICard icon={TrendingDown} title="Total Deductions" value={fmt(kpis.nssfEE + kpis.tos)} sub="TOS + NSSF EE" color="text-red-600" gradient="from-rose-500 to-red-600" />
-        <KPICard icon={Wallet} title="Net Payroll" value={fmt(kpis.net)} sub="disbursed to staff" color="text-emerald-600" gradient="from-emerald-500 to-teal-600" />
+        <KPICard icon={Users} title="Headcount" value={kpis.headcount.toString()} sub="on payroll" />
+        <KPICard icon={DollarSign} title="Gross payroll" value={fmt(kpis.gross)} sub="before deductions" />
+        <KPICard icon={Receipt} title="Total TOS" value={fmt(kpis.tos)} sub="tax on salary" color="text-status-blocked-fg" />
+        <KPICard icon={Shield} title="NSSF employee" value={fmt(kpis.nssfEE)} sub="employee contribution" color="text-status-blocked-fg" />
+        <KPICard icon={Shield} title="NSSF employer" value={fmt(kpis.nssfER)} sub="employer contribution" color="text-status-atrisk-fg" />
+        <KPICard icon={TrendingDown} title="Total deductions" value={fmt(kpis.nssfEE + kpis.tos)} sub="TOS + NSSF EE" color="text-status-blocked-fg" />
+        <KPICard icon={Wallet} title="Net payroll" value={fmt(kpis.net)} sub="disbursed to staff" color="text-status-ontrack-fg" />
         <div className="grid grid-cols-2 gap-3 contents md:block">
-          <KPICard icon={AlertCircle} title="Pending Approval" value={kpis.pending.toString()} sub="entries" color="text-amber-600" gradient="from-amber-500 to-orange-600" />
-          <KPICard icon={CheckCircle2} title="Paid" value={kpis.paid.toString()} sub="entries" color="text-emerald-600" gradient="from-emerald-500 to-teal-600" />
+          <KPICard icon={AlertCircle} title="Pending approval" value={kpis.pending.toString()} sub="entries" color="text-status-atrisk-fg" />
+          <KPICard icon={CheckCircle2} title="Paid" value={kpis.paid.toString()} sub="entries" color="text-status-ontrack-fg" />
         </div>
       </div>
 
@@ -292,7 +292,7 @@ export default function PayrollDashboardPage() {
       {selectedPeriod && (
         <div className="flex items-center gap-3">
           <span className="text-sm font-medium">{selectedPeriod.label ?? runNo(selectedPeriod.period_year, selectedPeriod.period_month)}</span>
-          <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize", STATUS_COLORS[selectedPeriod.status] ?? "bg-gray-100 text-gray-600")}>
+          <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize", STATUS_COLORS[selectedPeriod.status] ?? "bg-surface-sunken text-text-body")}>
             {selectedPeriod.status.replace(/_/g, " ")}
           </span>
           <Button asChild variant="outline" size="sm" className="gap-1 h-7 text-xs ml-auto">
@@ -312,7 +312,7 @@ export default function PayrollDashboardPage() {
               : "Payroll Entries"}
           </CardTitle>
           {selectedPeriod && (
-            <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize", STATUS_COLORS[selectedPeriod.status] ?? "bg-gray-100 text-gray-600")}>
+            <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize", STATUS_COLORS[selectedPeriod.status] ?? "bg-surface-sunken text-text-body")}>
               {selectedPeriod.status.replace(/_/g, " ")}
             </span>
           )}
@@ -327,11 +327,11 @@ export default function PayrollDashboardPage() {
                 : "No payroll period found. Create a period first."}
               <div className="mt-3 flex justify-center gap-2">
                 <Button asChild size="sm" variant="outline">
-                  <Link href="/dashboard/hr/payroll/periods">Create Period</Link>
+                  <Link href="/dashboard/hr/payroll/periods">Create period</Link>
                 </Button>
                 {selectedPeriod && (
                   <Button asChild size="sm">
-                    <Link href="/dashboard/hr/payroll/run">Run Payroll</Link>
+                    <Link href="/dashboard/hr/payroll/run">Run payroll</Link>
                   </Button>
                 )}
               </div>
@@ -346,7 +346,7 @@ export default function PayrollDashboardPage() {
                     <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">Gross</th>
                     <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">TOS</th>
                     <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">NSSF EE</th>
-                    <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">Net Pay</th>
+                    <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">Net pay</th>
                     <th className="px-4 py-2.5 text-center font-medium text-muted-foreground">Status</th>
                     <th className="px-4 py-2.5" />
                   </tr>
@@ -357,11 +357,11 @@ export default function PayrollDashboardPage() {
                       <td className="px-4 py-3 font-medium">{e.profiles?.full_name ?? "—"}</td>
                       <td className="px-4 py-3 text-muted-foreground capitalize">{e.profiles?.department ?? "—"}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{fmt(Number(e.gross_salary))}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-red-600">{e.total_tos > 0 ? `-${fmt(e.total_tos)}` : "—"}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-red-600">{e.total_nssf_ee > 0 ? `-${fmt(e.total_nssf_ee)}` : "—"}</td>
-                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-emerald-600">{fmt(Number(e.net_salary))}</td>
+                      <td className="px-4 py-3 text-right tabular-nums text-status-blocked-fg">{e.total_tos > 0 ? `-${fmt(e.total_tos)}` : "—"}</td>
+                      <td className="px-4 py-3 text-right tabular-nums text-status-blocked-fg">{e.total_nssf_ee > 0 ? `-${fmt(e.total_nssf_ee)}` : "—"}</td>
+                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-status-ontrack-fg">{fmt(Number(e.net_salary))}</td>
                       <td className="px-4 py-3 text-center">
-                        <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium capitalize", STATUS_COLORS[e.status] ?? "bg-gray-100 text-gray-600")}>
+                        <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium capitalize", STATUS_COLORS[e.status] ?? "bg-surface-sunken text-text-body")}>
                           {e.status}
                         </span>
                       </td>
@@ -377,9 +377,9 @@ export default function PayrollDashboardPage() {
                   <tr className="border-t-2 border-border bg-muted/30 font-semibold text-sm">
                     <td className="px-4 py-2.5" colSpan={2}>Total ({entries.length})</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{fmt(kpis.gross)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-red-600">-{fmt(kpis.tos)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-red-600">-{fmt(kpis.nssfEE)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-emerald-600">{fmt(kpis.net)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">-{fmt(kpis.tos)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">-{fmt(kpis.nssfEE)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-status-ontrack-fg">{fmt(kpis.net)}</td>
                     <td colSpan={2} />
                   </tr>
                 </tfoot>
@@ -392,19 +392,19 @@ export default function PayrollDashboardPage() {
       {/* Quick links */}
       <div className="flex flex-wrap gap-2 text-xs">
         <Button asChild variant="outline" size="sm">
-          <Link href="/dashboard/hr/payroll/cost-allocation">Cost Allocation</Link>
+          <Link href="/dashboard/hr/payroll/cost-allocation">Cost allocation</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link href="/dashboard/hr/payroll/reports">Payroll Reports</Link>
+          <Link href="/dashboard/hr/payroll/reports">Payroll reports</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
           <Link href="/dashboard/hr/payroll/audit">Audit Log</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link href="/dashboard/hr/payroll/tax-config">Tax Config</Link>
+          <Link href="/dashboard/hr/payroll/tax-config">Tax config</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link href="/dashboard/hr/payroll/nssf-config">NSSF Config</Link>
+          <Link href="/dashboard/hr/payroll/nssf-config">NSSF config</Link>
         </Button>
       </div>
     </div>
@@ -417,7 +417,7 @@ function KPICard({
   value,
   sub,
   color = "text-foreground",
-  gradient = "from-slate-500 to-slate-700",
+  gradient = "bg-graphite-50",
 }: {
   icon: typeof Users;
   title: string;

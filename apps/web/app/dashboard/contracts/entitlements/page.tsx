@@ -72,7 +72,7 @@ export default function EntitlementsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Entitlement Register</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Entitlement register</h1>
           <p className="text-sm text-muted-foreground">Track time and cost entitlements</p>
         </div>
         <Button onClick={() => setShowForm(!showForm)} size="sm">
@@ -101,13 +101,13 @@ export default function EntitlementsPage() {
                 <label className="text-xs font-medium">Category</label>
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                  <option value="time">Time Only</option>
-                  <option value="cost">Cost Only</option>
+                  <option value="time">Time only</option>
+                  <option value="cost">Cost only</option>
                   <option value="both">Time & Cost</option>
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Contract Clause</label>
+                <label className="text-xs font-medium">Contract clause</label>
                 <input value={form.contract_clause} onChange={(e) => setForm({ ...form, contract_clause: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
@@ -122,7 +122,7 @@ export default function EntitlementsPage() {
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Trigger Event</label>
+                <label className="text-xs font-medium">Trigger event</label>
                 <input value={form.trigger_event} onChange={(e) => setForm({ ...form, trigger_event: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
@@ -157,8 +157,8 @@ export default function EntitlementsPage() {
                 <Link href={`/dashboard/contracts/entitlements/${ent.id}`} className="flex items-center gap-4 flex-1 min-w-0">
                   <div className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-lg",
-                    ent.status === "approved" ? "bg-emerald-50 text-emerald-600" :
-                    ent.status === "rejected" ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-600"
+                    ent.status === "approved" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                    ent.status === "rejected" ? "bg-status-blocked-bg text-status-blocked-fg" : "bg-status-atrisk-bg text-status-atrisk-fg"
                   )}><Shield className="h-4 w-4" /></div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold">{ent.entitlement_no} — {ent.title}</p>
@@ -178,7 +178,7 @@ export default function EntitlementsPage() {
                   toast.success("Entitlement deleted");
                   setItems(items.filter((i: any) => i.id !== ent.id));
                   setDeletingId(null);
-                }} className="text-muted-foreground hover:text-red-600" disabled={deletingId === ent.id}>
+                }} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === ent.id}>
                   {deletingId === ent.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                 </button>
               </CardContent>

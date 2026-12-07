@@ -348,7 +348,7 @@ export default function AssignmentRulesPage() {
                     <td className="p-2">{row.actions.length ? row.actions.map((a) => <Badge key={a.kind} variant="secondary" className="mr-1">{ACTION_LABEL[a.kind]}</Badge>) : <span className="text-muted-foreground">Nothing to add</span>}</td>
                     <td className="p-2">
                       {row.issues.map((i) => (
-                        <div key={i} className="flex items-start gap-1 text-amber-600"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />{i}</div>
+                        <div key={i} className="flex items-start gap-1 text-status-atrisk-fg"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />{i}</div>
                       ))}
                     </td>
                   </tr>
@@ -361,7 +361,7 @@ export default function AssignmentRulesPage() {
 
       {showForm && lookups && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4">
-          <div className="my-8 w-full max-w-3xl rounded-lg bg-background p-6 shadow-lg">
+          <div className="my-8 w-full max-w-3xl rounded-lg bg-background p-6 shadow-ds-3">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold">{editing ? "Edit rule" : "New rule"}</h2>
               <Button variant="ghost" size="icon" onClick={() => setShowForm(false)} aria-label="Close"><X className="h-4 w-4" /></Button>

@@ -20,8 +20,8 @@ const rate = (value: number | null) => value == null ? "—" : `$${value.toFixed
 function FloorRow({ line, isTotal }: { line: FloorCostLine; isTotal?: boolean }) {
   return (
     <tr className={cn(
-      "border-b border-slate-100 last:border-0",
-      isTotal && "border-t-2 border-slate-300 font-semibold bg-slate-50",
+      "border-b border-line-hairline last:border-0",
+      isTotal && "border-t-2 border-line-strong font-semibold bg-surface-page",
       !isTotal && !line.gfa && line.directCost === 0 && "text-muted-foreground",
     )}>
       <td className="py-2 px-4 text-sm font-medium">{line.levelCode}</td>
@@ -93,11 +93,11 @@ export function CostPerM2Tab({ tenderId }: { tenderId: string }) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-lg border border-border p-4 text-center">
           <p className="text-2xl font-bold">{money(summary.directWorksTotal)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Direct Works Total</p>
+          <p className="text-xs text-muted-foreground mt-1">Direct works total</p>
         </div>
         <div className="rounded-lg border border-border p-4 text-center">
           <p className="text-2xl font-bold">{money(summary.preliminariesTotal)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Preliminaries Total</p>
+          <p className="text-xs text-muted-foreground mt-1">Preliminaries total</p>
         </div>
         <div className="rounded-lg border border-border p-4 text-center">
           <p className="text-2xl font-bold">{rate(summary.blendedRate)}</p>
@@ -108,7 +108,7 @@ export function CostPerM2Tab({ tenderId }: { tenderId: string }) {
       </div>
 
       {hasFloors && (
-        <section className="rounded-lg border border-border bg-white shadow-sm">
+        <section className="rounded-lg border border-border bg-surface-card shadow-ds-1">
           <button
             onClick={() => setFloorExpanded(!floorExpanded)}
             className="flex w-full items-center gap-2 px-4 py-3 text-left"
@@ -116,7 +116,7 @@ export function CostPerM2Tab({ tenderId }: { tenderId: string }) {
             {floorExpanded
               ? <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
               : <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
-            <h3 className="text-sm font-semibold">Cost Breakdown by Floor</h3>
+            <h3 className="text-sm font-semibold">Cost breakdown by floor</h3>
             <span className="ml-auto text-xs text-muted-foreground">
               {floorData.floors.length} level{floorData.floors.length !== 1 ? "s" : ""}
             </span>
@@ -126,13 +126,13 @@ export function CostPerM2Tab({ tenderId }: { tenderId: string }) {
             <div className="overflow-x-auto border-t border-border">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-left text-xs text-muted-foreground">
+                  <tr className="border-b border-line-hairline text-left text-xs text-muted-foreground">
                     <th className="px-4 py-2 font-medium">Level</th>
                     <th className="px-4 py-2 font-medium">Description</th>
                     <th className="px-4 py-2 font-medium text-right">GFA (m²)</th>
                     <th className="px-4 py-2 font-medium text-right">Direct Cost</th>
                     <th className="px-4 py-2 font-medium text-right">Prelims</th>
-                    <th className="px-4 py-2 font-medium text-right">Total Cost</th>
+                    <th className="px-4 py-2 font-medium text-right">Total cost</th>
                     <th className="px-4 py-2 font-medium text-right">$/m²</th>
                   </tr>
                 </thead>

@@ -16,6 +16,7 @@ import {
   type QsDescriptionLibraryItem,
 } from "@/lib/qs/tender-cost-service";
 import { cn } from "@/lib/utils";
+import { nativeSelectClass } from "@/components/ui/native-select";
 import { useQsLibrarySearch } from "@/hooks/use-qs-library-search";
 
 export interface BoqElementLibrarySelection {
@@ -41,23 +42,23 @@ interface DisciplineStyle {
 const DISCIPLINE_STYLES: Record<string, DisciplineStyle> = {
   "Civil and Structure": {
     icon: Building2,
-    chip: "bg-slate-500/10 text-slate-700 dark:text-slate-300",
-    border: "border-slate-500",
+    chip: "bg-graphite-50/10 text-text-body",
+    border: "border-graphite-50",
   },
   "Architecture": {
     icon: Paintbrush,
-    chip: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
-    border: "border-violet-500",
+    chip: "bg-trade-finishes/10 text-trade-finishes dark:text-trade-finishes",
+    border: "border-trade-finishes/30",
   },
   "MEP": {
     icon: Zap,
-    chip: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-    border: "border-amber-500",
+    chip: "bg-trade-mep text-trade-mep",
+    border: "border-trade-mep",
   },
   "External Works": {
     icon: Trees,
-    chip: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-    border: "border-emerald-500",
+    chip: "bg-trade-sitework text-trade-sitework",
+    border: "border-trade-sitework",
   },
 };
 const DEFAULT_DISCIPLINE_STYLE: DisciplineStyle = {
@@ -289,8 +290,7 @@ export function BoqElementLibraryPickerDialog({ open, onClose, elements, descrip
 
   const totalSelected = selectedDescIds.size;
   const filtersActive = Boolean(search || disciplineFilter || sectionFilter || subSectionFilter || subElementFilter);
-  const selectClass =
-    "h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  const selectClass = cn(nativeSelectClass, "w-auto");
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
@@ -300,7 +300,7 @@ export function BoqElementLibraryPickerDialog({ open, onClose, elements, descrip
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Layers className="h-4 w-4" />
             </div>
-            <DialogTitle>Add from Element Library</DialogTitle>
+            <DialogTitle>Add from element library</DialogTitle>
           </div>
           <DialogDescription>Select descriptions grouped by element to add as BOQ items.</DialogDescription>
         </DialogHeader>
@@ -317,19 +317,19 @@ export function BoqElementLibraryPickerDialog({ open, onClose, elements, descrip
           </div>
           <div className="flex items-center gap-1.5">
             <select value={disciplineFilter} onChange={(e) => setDisciplineFilter(e.target.value)} className={selectClass}>
-              <option value="">All Disciplines</option>
+              <option value="">All disciplines</option>
               {disciplines.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
             <select value={sectionFilter} onChange={(e) => setSectionFilter(e.target.value)} className={selectClass}>
-              <option value="">All Sections</option>
+              <option value="">All sections</option>
               {sectionOptions.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
             <select value={subSectionFilter} onChange={(e) => setSubSectionFilter(e.target.value)} className={selectClass}>
-              <option value="">All Sub Sections</option>
+              <option value="">All sub sections</option>
               {subSectionOptions.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
             <select value={subElementFilter} onChange={(e) => setSubElementFilter(e.target.value)} className={selectClass}>
-              <option value="">All Sub Elements</option>
+              <option value="">All sub elements</option>
               {subElementOptions.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
 
@@ -373,7 +373,7 @@ export function BoqElementLibraryPickerDialog({ open, onClose, elements, descrip
               const DiscIcon = style.icon;
 
               return (
-                <div key={disc} className="overflow-hidden rounded-xl border border-border shadow-sm">
+                <div key={disc} className="overflow-hidden rounded-xl border border-border shadow-ds-1">
                   <div
                     className="flex items-center gap-3 px-3 py-2.5 cursor-pointer select-none bg-muted/40 hover:bg-muted/60 transition-colors"
                     onClick={() => toggleDiscipline(disc)}
@@ -416,7 +416,7 @@ export function BoqElementLibraryPickerDialog({ open, onClose, elements, descrip
                     <div className="divide-y divide-border/70 border-t border-border">
                       {Array.from(sections.entries()).map(([section, subSections]) => (
                         <div key={section} className={cn("relative border-l-4 pl-3", style.border)}>
-                          <div className="px-2 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          <div className="font-mono px-2 py-2 text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
                             {section}
                           </div>
                           <div className="divide-y divide-border/50">
@@ -520,12 +520,12 @@ export function BoqElementLibraryPickerDialog({ open, onClose, elements, descrip
                                                       <span className="flex-1 truncate text-sm" title={d.description}>{d.description}</span>
                                                       <div className="flex shrink-0 items-center gap-1">
                                                         {d.material_rate != null && d.material_rate > 0 && (
-                                                          <Badge className="border-transparent bg-amber-500/15 font-normal text-amber-700 dark:text-amber-400">
+                                                          <Badge className="border-transparent bg-status-atrisk-dot/15 font-normal text-status-atrisk-fg">
                                                             M ${d.material_rate}
                                                           </Badge>
                                                         )}
                                                         {d.labor_rate != null && d.labor_rate > 0 && (
-                                                          <Badge className="border-transparent bg-blue-500/15 font-normal text-blue-700 dark:text-blue-400">
+                                                          <Badge className="border-transparent bg-blueprint-50/15 font-normal text-tone-info-fg">
                                                             L ${d.labor_rate}
                                                           </Badge>
                                                         )}

@@ -20,10 +20,10 @@ const LABELS: Record<ConstraintType, string> = {
 type ConstraintStatus = "ok" | "missing" | "pending" | "unknown";
 const STATUS_CYCLE: ConstraintStatus[] = ["unknown", "ok", "pending", "missing"];
 const STATUS_COLOR: Record<ConstraintStatus, string> = {
-  ok: "bg-emerald-500",
-  pending: "bg-amber-400",
-  missing: "bg-red-500",
-  unknown: "bg-slate-300",
+  ok: "bg-status-ontrack-dot",
+  pending: "bg-status-live-dot",
+  missing: "bg-status-blocked-dot",
+  unknown: "bg-status-draft-bg",
 };
 const STATUS_LABEL: Record<ConstraintStatus, string> = {
   ok: "Ready",
@@ -141,9 +141,9 @@ export function WbsConstraintReadiness({ tasks }: Props) {
       <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
         <div className="flex items-center gap-2">
           <ListChecks className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm font-semibold">Constraint Readiness</span>
+          <span className="text-sm font-semibold">Constraint readiness</span>
           {blockerCount > 0 && (
-            <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700">
+            <span className="rounded-sm bg-status-blocked-bg px-2 py-0.5 text-[10px] font-semibold text-status-blocked-fg">
               {blockerCount} not ready
             </span>
           )}
@@ -178,7 +178,7 @@ export function WbsConstraintReadiness({ tasks }: Props) {
                         type="button"
                         onClick={() => void cycleStatus(t.id, ct)}
                         title={tooltipOf(t.id, ct, status)}
-                        className={cn("mx-auto h-3 w-3 rounded-full transition-transform hover:scale-125", STATUS_COLOR[status])}
+                        className={cn("mx-auto h-3 w-3 rounded-full transition-transform", STATUS_COLOR[status])}
                       />
                     </td>
                   );

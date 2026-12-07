@@ -293,9 +293,9 @@ export function TransferDialog({ publication, tenderLabel, tenderId, history, on
           </label>
 
           {result && (
-            <div className={cn("rounded-md border p-3", result.status === "succeeded" ? "border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30" : "border-destructive/40 bg-destructive/10")}>
+            <div className={cn("rounded-md border p-3", result.status === "succeeded" ? "border-status-ontrack-line bg-status-ontrack-bg dark:border-status-ontrack-fg dark:bg-status-ontrack-fg/30" : "border-destructive/40 bg-destructive/10")}>
               <p className="flex items-center gap-1 font-medium">
-                {result.status === "succeeded" ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <AlertTriangle className="h-4 w-4 text-destructive" />}
+                {result.status === "succeeded" ? <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg" /> : <AlertTriangle className="h-4 w-4 text-destructive" />}
                 {result.status === "succeeded" ? (result.replayed ? "Already applied (same key)" : "Transfer succeeded") : "Transfer failed"}
               </p>
               {result.error && <p className="mt-1 text-xs">{result.error.replace(/^QTO_[A-Z_]+:\s*/, "")}</p>}

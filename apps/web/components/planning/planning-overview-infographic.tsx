@@ -21,7 +21,7 @@ const COLOR_CLASSES: Record<GlanceStage["color"], { bar: string; chip: string; i
 function GlanceCard({ stage }: { stage: GlanceStage }) {
   const c = COLOR_CLASSES[stage.color];
   return (
-    <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+    <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-ds-1">
       <div className={`h-1.5 w-full ${c.bar}`} />
       <div className="flex flex-1 flex-col gap-2 p-3">
         <div className="flex items-center gap-2">
@@ -67,9 +67,9 @@ function SideCard({ title, items }: { title: string; items: SideCardItem[] }) {
 }
 
 const GROUP_COLOR: Record<string, { bar: string; chip: string }> = {
-  schedule: { bar: "bg-chart-1", chip: "bg-chart-1/10" },
-  resources_reports: { bar: "bg-chart-2", chip: "bg-chart-2/10" },
-  productivity: { bar: "bg-chart-5", chip: "bg-chart-5/10" },
+  schedule: { bar: "bg-graphite-40", chip: "bg-graphite-40" },
+  resources_reports: { bar: "bg-graphite-40", chip: "bg-graphite-40" },
+  productivity: { bar: "bg-graphite-40", chip: "bg-graphite-40" },
 };
 
 /**
@@ -118,7 +118,7 @@ export function PlanningOverviewInfographic() {
 
         <div className="px-4 pb-4">
           {/* Related modules row, pointing down into the Planning Module box */}
-          <p className="mb-1.5 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="mb-1.5 text-center text-[11px] font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">
             Related Modules
           </p>
           <div className="flex flex-wrap justify-center gap-2">
@@ -148,7 +148,7 @@ export function PlanningOverviewInfographic() {
                 <ArrowRight className="h-4 w-4 rotate-180 text-muted-foreground/50" />
               </div>
               <div className="flex-1 rounded-xl border-2 border-primary/30 bg-primary/[0.04] p-3">
-                <p className="mb-2 text-center text-sm font-semibold text-foreground">Planning Module</p>
+                <p className="mb-2 text-center text-sm font-semibold text-foreground">Planning module</p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {PLANNING_GROUPS.map((group, gi) => {
                     const c = GROUP_COLOR[group.key] ?? GROUP_COLOR.schedule;
@@ -190,7 +190,7 @@ export function PlanningOverviewInfographic() {
           </div>
 
           {/* Data & Information Flow Across Modules */}
-          <p className="mb-1.5 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="mb-1.5 text-center text-[11px] font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">
             Data & Information Flow Across Modules
           </p>
           <div className="flex flex-wrap justify-center gap-2">

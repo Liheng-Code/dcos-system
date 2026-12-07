@@ -35,12 +35,12 @@ interface LeaveHistoryRow {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  approved:             "bg-green-100 text-green-700",
-  submitted:            "bg-amber-100 text-amber-700",
-  rejected:             "bg-red-100 text-red-700",
-  withdrawn:            "bg-purple-100 text-purple-700",
-  pending_cancellation: "bg-orange-100 text-orange-700",
-  draft:                "bg-gray-100 text-gray-600",
+  approved:             "bg-status-complete-bg text-status-complete-fg",
+  submitted:            "bg-status-live-bg text-status-live-fg",
+  rejected:             "bg-status-blocked-bg text-status-blocked-fg",
+  withdrawn:            "bg-status-draft-bg text-status-draft-fg",
+  pending_cancellation: "bg-status-atrisk-bg text-status-atrisk-fg",
+  draft:                "bg-status-draft-bg text-status-draft-fg",
 };
 
 export default function LeaveBalancePage() {
@@ -78,7 +78,7 @@ export default function LeaveBalancePage() {
   return (
     <div className="space-y-6">
       <div className="leave-page-header">
-        <h2 className="text-2xl font-bold tracking-tight">My Leave Balance</h2>
+        <h2 className="text-2xl font-bold tracking-tight">My leave balance</h2>
         <p className="text-muted-foreground">Year {currentYear} — your entitlement and usage</p>
       </div>
 
@@ -108,7 +108,7 @@ export default function LeaveBalancePage() {
                 {/* Progress bar */}
                 <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all ${getPctUsed(row) > 80 ? "bg-red-500" : getPctUsed(row) > 50 ? "bg-amber-500" : "bg-green-500"}`}
+                    className={`h-full rounded-full transition-all ${getPctUsed(row) > 80 ? "bg-status-blocked-dot" : getPctUsed(row) > 50 ? "bg-status-atrisk-dot" : "bg-status-ontrack-dot"}`}
                     style={{ width: `${getPctUsed(row)}%` }}
                   />
                 </div>
@@ -125,18 +125,18 @@ export default function LeaveBalancePage() {
                   </div>
                   <div className="bg-muted/50 rounded p-2">
                     <p className="text-muted-foreground">Remaining</p>
-                    <p className="font-bold text-sm mt-0.5 text-green-700">{row.remaining_days}</p>
+                    <p className="font-bold text-sm mt-0.5 text-status-ontrack-fg">{row.remaining_days}</p>
                   </div>
                 </div>
 
                 {/* Carryover info */}
                 {row.carried_over_days > 0 && (
-                  <div className="flex items-center justify-between text-xs bg-blue-50 border border-blue-200 rounded px-3 py-1.5">
-                    <span className="text-blue-700">
+                  <div className="flex items-center justify-between text-xs bg-surface-info-soft border border-status-complete-line rounded px-3 py-1.5">
+                    <span className="text-tone-info-fg">
                       {row.carried_over_days} day{row.carried_over_days !== 1 ? "s" : ""} carried over (used first)
                     </span>
                     {row.leave_types.carryover_expiry_month && (
-                      <span className="text-blue-500">
+                      <span className="text-text-link">
                         Expires: {new Date(currentYear, row.leave_types.carryover_expiry_month - 1, 1).toLocaleString("default", { month: "short" })} {currentYear}
                       </span>
                     )}
@@ -154,13 +154,13 @@ export default function LeaveBalancePage() {
         {history.length === 0 ? (
           <p className="text-muted-foreground text-sm">No leave requests this year.</p>
         ) : (
-          <div className="relative overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+          <div className="relative overflow-hidden rounded-lg border border-border bg-card shadow-ds-1">
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
             <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted/50 border-b border-border">
                 <tr>
-                  <th className="text-left font-medium py-3 px-4">Leave Type</th>
+                  <th className="text-left font-medium py-3 px-4">Leave type</th>
                   <th className="text-left font-medium py-3 px-4">Dates</th>
                   <th className="text-center font-medium py-3 px-4">Days</th>
                   <th className="text-left font-medium py-3 px-4">Status</th>
@@ -175,7 +175,7 @@ export default function LeaveBalancePage() {
                     </td>
                     <td className="py-3 px-4 text-center">{req.days_requested}</td>
                     <td className="py-3 px-4">
-                      <Badge className={`text-xs ${STATUS_COLORS[req.status] || "bg-gray-100 text-gray-600"}`}>
+                      <Badge className={`text-xs ${STATUS_COLORS[req.status] || "bg-surface-sunken text-text-body"}`}>
                         {req.status.replace(/_/g, " ").toUpperCase()}
                       </Badge>
                     </td>

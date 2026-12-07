@@ -269,7 +269,7 @@ export function PRForm({ prId }: { prId?: string }) {
       <div className="grid grid-cols-2 gap-4">
         <Card>
           <CardContent className="pt-5 space-y-4">
-            <h3 className="font-semibold text-sm">Project Information</h3>
+            <h3 className="font-semibold text-sm">Project information</h3>
 
             <div className="space-y-1.5">
               <Label>Project</Label>
@@ -281,7 +281,7 @@ export function PRForm({ prId }: { prId?: string }) {
             </div>
 
             <div className="space-y-1.5">
-              <Label>PR Code</Label>
+              <Label>PR code</Label>
               <div className="flex items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-sm font-mono">
                 <Hash className="h-4 w-4 text-muted-foreground" />
                 <span className="font-medium">{prNumber || "Assigned on save"}</span>
@@ -289,12 +289,12 @@ export function PRForm({ prId }: { prId?: string }) {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Date Prepared</Label>
+              <Label>Date prepared</Label>
               <Input type="date" value={form.preparation_date} onChange={e => updateForm("preparation_date", e.target.value)} />
             </div>
 
             <div className="space-y-1.5">
-              <Label>Ship To</Label>
+              <Label>Ship to</Label>
               <Input value={form.ship_to} onChange={e => updateForm("ship_to", e.target.value)} placeholder={selectedProject?.location || "Project location"} />
             </div>
           </CardContent>
@@ -315,12 +315,12 @@ export function PRForm({ prId }: { prId?: string }) {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Required Date</Label>
+              <Label>Required date</Label>
               <Input type="date" value={form.required_date} onChange={e => updateForm("required_date", e.target.value)} />
             </div>
 
             <div className="space-y-1.5">
-              <Label>Budget Group</Label>
+              <Label>Budget group</Label>
               <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={form.budget_code} onChange={e => updateForm("budget_code", e.target.value)}>
                 <option value="">—</option>
                 {budgetGroups.map(g => (
@@ -359,7 +359,7 @@ export function PRForm({ prId }: { prId?: string }) {
               {selectedProjectId && (
                 <BoqItemPickerDialog projectId={selectedProjectId} onPick={handlePickBoq} />
               )}
-              <Button type="button" variant="outline" size="sm" onClick={addItem} className="gap-1"><Plus className="h-3 w-3" /> Add Item</Button>
+              <Button type="button" variant="outline" size="sm" onClick={addItem} className="gap-1"><Plus className="h-3 w-3" /> Add item</Button>
             </div>
           </div>
 
@@ -369,13 +369,13 @@ export function PRForm({ prId }: { prId?: string }) {
                 <span className="text-xs font-semibold text-muted-foreground">
                   Item {idx + 1}
                   {item.boq_item_id && (
-                    <span className="ml-2 inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-mono text-emerald-700">
+                    <span className="ml-2 inline-flex items-center gap-1 rounded bg-status-ontrack-bg px-1.5 py-0.5 text-[10px] font-mono text-status-ontrack-fg">
                       BOQ linked
                     </span>
                   )}
                 </span>
                 {items.length > 1 && (
-                  <Button type="button" variant="ghost" size="sm" onClick={() => removeItem(item.key)}><Trash2 className="h-3 w-3 text-red-500" /></Button>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => removeItem(item.key)}><Trash2 className="h-3 w-3 text-status-blocked-fg" /></Button>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -408,7 +408,7 @@ export function PRForm({ prId }: { prId?: string }) {
                   <Input className="h-8 text-xs" type="number" min="0.01" step="0.01" value={item.quantity} onChange={e => updateItem(item.key, "quantity", parseFloat(e.target.value) || 0)} />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">Unit Price</Label>
+                  <Label className="text-xs">Unit price</Label>
                   <Input className="h-8 text-xs" type="number" min="0" step="0.01" value={item.estimated_unit_price} onChange={e => updateItem(item.key, "estimated_unit_price", parseFloat(e.target.value) || 0)} />
                 </div>
                 <div className="space-y-1">
@@ -420,7 +420,7 @@ export function PRForm({ prId }: { prId?: string }) {
           ))}
 
           <div className="flex items-center justify-between border-t pt-3">
-            <span className="text-sm font-semibold">Estimated Total</span>
+            <span className="text-sm font-semibold">Estimated total</span>
             <span className="text-lg font-bold">${totalEstimated().toLocaleString()}</span>
           </div>
         </CardContent>

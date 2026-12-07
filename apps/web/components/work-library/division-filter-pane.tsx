@@ -77,7 +77,7 @@ function FilterPane({
             {row("all", `All ${noun}s`, total, selected === null, () => onSelect(null))}
             {groups.map((g) => (
               <div key={g.name}>
-                {g.name && <div className="sticky top-0 z-10 border-b border-border/60 bg-muted px-4 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{g.name}</div>}
+                {g.name && <div className="sticky top-0 z-10 border-b border-border/60 bg-muted px-4 py-1 text-[11px] font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">{g.name}</div>}
                 {g.items.map((e) => row(e.key, e.label, e.count, selected === e.key, () => onSelect(e.key), e.dim))}
               </div>
             ))}

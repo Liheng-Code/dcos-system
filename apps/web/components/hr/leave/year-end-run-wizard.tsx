@@ -154,12 +154,12 @@ export function YearEndRunWizard({ open, onOpenChange, preview, onConfirm }: Yea
                 <p className="text-lg font-semibold">{preview.totals.expiredDays}</p>
               </div>
               <div className="rounded-md border border-border px-3 py-2">
-                <p className="text-xs text-muted-foreground">Bring Forward</p>
+                <p className="text-xs text-muted-foreground">Bring forward</p>
                 <p className="text-lg font-semibold">{preview.totals.openingBalance}</p>
               </div>
             </div>
             {!preview.canRun && (
-              <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+              <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-4 py-3 text-sm text-status-blocked-fg">
                 {preview.rows.length === 0
                   ? "No eligible employees or leave types were found for the year-end preview."
                   : preview.runnableRows === 0
@@ -173,14 +173,14 @@ export function YearEndRunWizard({ open, onOpenChange, preview, onConfirm }: Yea
         {step === 2 && (
           <div className="space-y-4">
             {!hasIssues ? (
-              <div className="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
+              <div className="rounded-md bg-status-ontrack-bg border border-status-ontrack-line px-4 py-3 text-sm text-status-ontrack-fg">
                 No issues found — all {preview.runnableRows} rows are ready to process.
               </div>
             ) : (
               <>
                 {blockedRows.length > 0 && (
                   <div className="space-y-2">
-                    <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                    <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-4 py-3 text-sm text-status-blocked-fg">
                       {blockedRows.length} row{blockedRows.length === 1 ? "" : "s"} blocked — these must be resolved outside this wizard before you can continue.
                     </div>
                     <div className="rounded-md border border-border overflow-hidden max-h-40 overflow-y-auto">
@@ -190,7 +190,7 @@ export function YearEndRunWizard({ open, onOpenChange, preview, onConfirm }: Yea
                             <tr key={`${row.employee_id}-${row.leave_type_name}`} className="border-b border-border last:border-0">
                               <td className="py-2 px-3">{row.employee_name}</td>
                               <td className="py-2 px-3 text-muted-foreground">{row.leave_type_name}</td>
-                              <td className="py-2 px-3 text-red-600">{row.blocking_reason}</td>
+                              <td className="py-2 px-3 text-status-blocked-fg">{row.blocking_reason}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -200,7 +200,7 @@ export function YearEndRunWizard({ open, onOpenChange, preview, onConfirm }: Yea
                 )}
                 {(warningRows.length > 0 || skippedRows.length > 0) && (
                   <div className="space-y-2">
-                    <div className="rounded-md bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-700">
+                    <div className="rounded-md bg-status-atrisk-bg border border-status-atrisk-line px-4 py-3 text-sm text-status-atrisk-fg">
                       {warningRows.length > 0 && `${warningRows.length} row${warningRows.length === 1 ? "" : "s"} with warnings`}
                       {warningRows.length > 0 && skippedRows.length > 0 && "; "}
                       {skippedRows.length > 0 && `${skippedRows.length} row${skippedRows.length === 1 ? "" : "s"} skipped (balance already exists for ${preview.nextYear})`}
@@ -212,7 +212,7 @@ export function YearEndRunWizard({ open, onOpenChange, preview, onConfirm }: Yea
                             <tr key={`${row.employee_id}-${row.leave_type_name}`} className="border-b border-border last:border-0">
                               <td className="py-2 px-3">{row.employee_name}</td>
                               <td className="py-2 px-3 text-muted-foreground">{row.leave_type_name}</td>
-                              <td className="py-2 px-3 text-amber-700">
+                              <td className="py-2 px-3 text-status-atrisk-fg">
                                 {row.existing_next_year_balance ? `Skipped; next-year balance already exists` : row.warning_reason}
                               </td>
                             </tr>
@@ -251,7 +251,7 @@ export function YearEndRunWizard({ open, onOpenChange, preview, onConfirm }: Yea
               <div
                 className={cn(
                   "rounded-md px-4 py-3 text-sm flex items-start gap-2",
-                  result.success ? "bg-green-50 border border-green-200 text-green-700" : "bg-red-50 border border-red-200 text-red-700",
+                  result.success ? "bg-status-ontrack-bg border border-status-ontrack-line text-status-ontrack-fg" : "bg-status-blocked-bg border border-status-blocked-line text-status-blocked-fg",
                 )}
               >
                 {result.success ? <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" /> : <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />}
@@ -290,7 +290,7 @@ export function YearEndRunWizard({ open, onOpenChange, preview, onConfirm }: Yea
               <Button onClick={() => onOpenChange(false)}>Close</Button>
             ) : (
               <>
-                <Button variant="outline" onClick={() => setResult(null)}>Try Again</Button>
+                <Button variant="outline" onClick={() => setResult(null)}>Try again</Button>
                 <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
               </>
             )

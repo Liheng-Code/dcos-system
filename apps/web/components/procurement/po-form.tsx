@@ -318,7 +318,7 @@ export function POForm() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Button type="button" variant="ghost" size="sm" onClick={() => router.back()}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button>
-          <h1 className="text-2xl font-semibold tracking-tight">New Purchase Order</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">New purchase order</h1>
         </div>
         <Button type="submit" disabled={saving} className="gap-2">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
@@ -369,13 +369,13 @@ export function POForm() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Vendor Address</Label>
+              <Label>Vendor address</Label>
               <textarea className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none resize-y min-h-[60px]" value={form.vendor_address} onChange={e => updateForm("vendor_address", e.target.value)} />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Contact Person</Label>
+                <Label>Contact person</Label>
                 <Input value={form.vendor_contact_person} onChange={e => updateForm("vendor_contact_person", e.target.value)} />
               </div>
               <div className="space-y-1.5">
@@ -393,12 +393,12 @@ export function POForm() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Ship To</Label>
+              <Label>Ship to</Label>
               <Input value={form.delivery_address} onChange={e => updateForm("delivery_address", e.target.value)} placeholder="Delivery location" />
             </div>
 
             <div className="space-y-1.5">
-              <Label>Expected Delivery</Label>
+              <Label>Expected delivery</Label>
               <Input type="date" value={form.delivery_date_expected} onChange={e => updateForm("delivery_date_expected", e.target.value)} />
             </div>
           </CardContent>
@@ -406,7 +406,7 @@ export function POForm() {
 
         <Card>
           <CardContent className="pt-5 space-y-4">
-            <h3 className="font-semibold text-sm">Credit Terms</h3>
+            <h3 className="font-semibold text-sm">Credit terms</h3>
 
             <div className="space-y-1.5">
               <Label>Advance Payment</Label>
@@ -414,7 +414,7 @@ export function POForm() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Other Payment</Label>
+              <Label>Other payment</Label>
               <Input value={form.other_payment_terms} onChange={e => updateForm("other_payment_terms", e.target.value)} placeholder="15 days" />
             </div>
 
@@ -435,7 +435,7 @@ export function POForm() {
 
             <div className="space-y-2 border-t pt-3">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Total Amount</span>
+                <span className="text-muted-foreground">Total amount</span>
                 <span className="font-medium">${subtotal().toLocaleString()}</span>
               </div>
               <div className="flex items-center justify-between text-sm">
@@ -443,7 +443,7 @@ export function POForm() {
                 <span className="font-medium">${taxAmount().toLocaleString()}</span>
               </div>
               <div className="flex items-center justify-between border-t pt-2">
-                <span className="text-sm font-semibold">Grand Total</span>
+                <span className="text-sm font-semibold">Grand total</span>
                 <span className="text-lg font-bold">${grandTotal().toLocaleString()}</span>
               </div>
             </div>
@@ -456,8 +456,8 @@ export function POForm() {
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-sm">Items</h3>
             <div className="flex items-center gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={addSectionHeader} className="gap-1"><Plus className="h-3 w-3" /> Add Section Header</Button>
-              <Button type="button" variant="outline" size="sm" onClick={addLineItem} className="gap-1"><Plus className="h-3 w-3" /> Add Item</Button>
+              <Button type="button" variant="outline" size="sm" onClick={addSectionHeader} className="gap-1"><Plus className="h-3 w-3" /> Add section header</Button>
+              <Button type="button" variant="outline" size="sm" onClick={addLineItem} className="gap-1"><Plus className="h-3 w-3" /> Add item</Button>
             </div>
           </div>
 
@@ -475,7 +475,7 @@ export function POForm() {
                     {item.item_type === "section" ? `Section ${idx + 1}` : `Item ${idx + 1}`}
                   </span>
                   <Button type="button" variant="ghost" size="sm" onClick={() => removeItem(item.key)}>
-                    <Trash2 className="h-3 w-3 text-red-500" />
+                    <Trash2 className="h-3 w-3 text-status-blocked-fg" />
                   </Button>
                 </div>
 
@@ -497,7 +497,7 @@ export function POForm() {
                     />
                     <div className="grid grid-cols-3 gap-2">
                       <div className="space-y-1">
-                        <Label className="text-xs">Materials Code</Label>
+                        <Label className="text-xs">Materials code</Label>
                         <Input className="h-8 text-xs" value={item.materials_code} onChange={e => updateItem(item.key, "materials_code", e.target.value)} />
                       </div>
                       <div className="space-y-1">
@@ -557,10 +557,10 @@ function supplierPqText(supplier: Supplier) {
 function SupplierPqHint({ supplier }: { supplier?: Supplier }) {
   if (!supplier) return null;
   if (supplier.pq_status === "approved") {
-    return <p className="text-xs text-emerald-600">Supplier PQ approved{supplier.pq_expires_at ? ` until ${new Date(supplier.pq_expires_at).toLocaleDateString()}` : ""}.</p>;
+    return <p className="text-xs text-status-ontrack-fg">Supplier PQ approved{supplier.pq_expires_at ? ` until ${new Date(supplier.pq_expires_at).toLocaleDateString()}` : ""}.</p>;
   }
   if (!supplier.pq_status || supplier.pq_status === "not_started") {
-    return <p className="flex items-center gap-1 text-xs text-amber-600"><AlertTriangle className="h-3 w-3" /> Supplier has no PQ approval yet.</p>;
+    return <p className="flex items-center gap-1 text-xs text-status-atrisk-fg"><AlertTriangle className="h-3 w-3" /> Supplier has no PQ approval yet.</p>;
   }
-  return <p className="flex items-center gap-1 text-xs text-red-600"><AlertTriangle className="h-3 w-3" /> Supplier PQ status: {supplier.pq_status.replaceAll("_", " ")}.</p>;
+  return <p className="flex items-center gap-1 text-xs text-status-blocked-fg"><AlertTriangle className="h-3 w-3" /> Supplier PQ status: {supplier.pq_status.replaceAll("_", " ")}.</p>;
 }

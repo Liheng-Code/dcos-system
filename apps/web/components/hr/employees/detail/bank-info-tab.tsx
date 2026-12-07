@@ -17,24 +17,24 @@ export function BankInfoTab({ c }: { c: LoadedEmployeeDetail }) {
         <CardHeader>
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             Bank Account & Payment
-            {!hasBankAccount && <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700 text-xs">Not Set</Badge>}
+            {!hasBankAccount && <Badge variant="outline" className="border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg text-xs">Not set</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
-          <Field label="Payment Method">
+          <Field label="Payment method">
             <NativeSelect value={bankAccount.payment_method} onChange={(v) => setBankAccount((p) => ({ ...p, payment_method: v }))}>
-              <option value="bank_transfer">Bank Transfer</option>
+              <option value="bank_transfer">Bank transfer</option>
               <option value="cash">Cash</option>
               <option value="cheque">Cheque</option>
             </NativeSelect>
           </Field>
-          <Field label="Bank Name">
+          <Field label="Bank name">
             <Input value={bankAccount.bank_name} onChange={(e) => setBankAccount((p) => ({ ...p, bank_name: e.target.value }))} placeholder="e.g. ABA Bank" disabled={bankAccount.payment_method !== "bank_transfer"} />
           </Field>
-          <Field label="Account Name">
+          <Field label="Account name">
             <Input value={bankAccount.account_name} onChange={(e) => setBankAccount((p) => ({ ...p, account_name: e.target.value }))} disabled={bankAccount.payment_method !== "bank_transfer"} />
           </Field>
-          <Field label="Account Number">
+          <Field label="Account number">
             <Input value={bankAccount.account_number} onChange={(e) => setBankAccount((p) => ({ ...p, account_number: e.target.value }))} disabled={bankAccount.payment_method !== "bank_transfer"} />
           </Field>
           <Field label="Branch">

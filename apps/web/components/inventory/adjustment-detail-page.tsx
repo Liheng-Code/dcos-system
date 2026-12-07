@@ -117,7 +117,7 @@ export function AdjustmentDetailPage({ id }: Props) {
     return (
       <div className="flex flex-col items-center gap-3 py-16">
         <p className="text-destructive font-medium">{error ?? "Adjustment not found"}</p>
-        <Button variant="outline" onClick={() => router.back()}>Go Back</Button>
+        <Button variant="outline" onClick={() => router.back()}>Go back</Button>
       </div>
     )
   }
@@ -160,7 +160,7 @@ export function AdjustmentDetailPage({ id }: Props) {
             <p className="font-medium">{adj.reason_description}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Requested By</p>
+            <p className="text-xs text-muted-foreground">Requested by</p>
             <p className="font-medium">{profile?.full_name ?? profile?.email ?? "—"}</p>
           </div>
           <div>
@@ -169,7 +169,7 @@ export function AdjustmentDetailPage({ id }: Props) {
           </div>
           {adj.approved_at && (
             <div>
-              <p className="text-xs text-muted-foreground">Approved At</p>
+              <p className="text-xs text-muted-foreground">Approved at</p>
               <p className="font-medium">{format(new Date(adj.approved_at), "dd MMM yyyy HH:mm")}</p>
             </div>
           )}
@@ -194,8 +194,8 @@ export function AdjustmentDetailPage({ id }: Props) {
                   <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Before</th>
                   <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Adjustment</th>
                   <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">After</th>
-                  <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Unit Cost</th>
-                  <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Cost Impact</th>
+                  <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Unit cost</th>
+                  <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Cost impact</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -211,7 +211,7 @@ export function AdjustmentDetailPage({ id }: Props) {
                       <td className="px-4 py-2.5 text-right font-mono tabular-nums">{l.quantity_before.toFixed(2)}</td>
                       <td className={[
                         "px-4 py-2.5 text-right font-mono tabular-nums font-medium",
-                        isIncrease ? "text-emerald-700" : "text-red-700",
+                        isIncrease ? "text-status-ontrack-fg" : "text-status-blocked-fg",
                       ].join(" ")}>
                         {isIncrease ? "+" : ""}{l.quantity_adjusted.toFixed(2)}
                       </td>
@@ -272,7 +272,7 @@ export function AdjustmentDetailPage({ id }: Props) {
       <AlertDialog open={showReject} onOpenChange={setShowReject}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Reject Adjustment</AlertDialogTitle>
+            <AlertDialogTitle>Reject adjustment</AlertDialogTitle>
             <AlertDialogDescription>
               Provide a reason for rejecting this adjustment. This cannot be undone.
             </AlertDialogDescription>

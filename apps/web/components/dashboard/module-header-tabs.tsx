@@ -59,7 +59,7 @@ function ModuleHeaderTab({ item, isActive, pathname, searchParams }: {
         className={cn(
           "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
           isActive
-            ? "bg-primary/10 text-primary font-semibold shadow-sm ring-1 ring-primary/15"
+            ? "bg-primary/10 text-primary font-semibold shadow-ds-1 ring-1 ring-primary/15"
             : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
         )}
       >
@@ -78,7 +78,7 @@ function ModuleHeaderTab({ item, isActive, pathname, searchParams }: {
         className={cn(
           "inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
           isActive
-            ? "bg-primary/10 text-primary font-semibold shadow-sm ring-1 ring-primary/15"
+            ? "bg-primary/10 text-primary font-semibold shadow-ds-1 ring-1 ring-primary/15"
             : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
         )}
       >
@@ -87,7 +87,7 @@ function ModuleHeaderTab({ item, isActive, pathname, searchParams }: {
       </Link>
       {open && (
         <div className="absolute left-0 top-full z-50 pt-1">
-          <div className="w-56 overflow-hidden rounded-lg border border-border bg-card p-1 shadow-lg">
+          <div className="w-56 overflow-hidden rounded-lg border border-border bg-card p-1 shadow-ds-3">
             {item.children.map(child => {
               const childActive = isItemActive(pathname, searchParams, child.href);
               return (
@@ -121,7 +121,7 @@ function ModuleHeaderTabsInner({ activeGroup }: { activeGroup: ModuleNavGroup })
   const bestHref = bestActiveHref(pathname, searchParams, activeGroup.items);
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 shadow-sm shrink-0">
+    <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 shadow-ds-1 shrink-0">
       {activeGroup.items.map(item => {
         if (item.hidden || !isNavItemActive(item.href)) return null;
         const isActive = item.href === bestHref || (item.children?.some(c => c.href === bestHref) ?? false);

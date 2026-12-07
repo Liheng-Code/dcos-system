@@ -156,7 +156,7 @@ export function ActivityDetailsTab({
         </div>
         <div className="min-w-0">
           <div className="mb-2 flex items-center gap-1.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-primary">Description</h3>
+            <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em] text-primary">Description</h3>
             {canEdit && <PencilButton editing={editing} onClick={onToggleEdit} label={editing ? "Stop editing" : "Edit details"} />}
           </div>
           {lockV ? (
@@ -179,7 +179,7 @@ export function ActivityDetailsTab({
 
       <section className="space-y-3">
         <div className="flex items-center gap-1.5">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-primary">Identify and duration</h3>
+          <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em] text-primary">Identify and duration</h3>
           {canEdit && <PencilButton editing={editing} onClick={onToggleEdit} label={editing ? "Stop editing" : "Edit identify and duration"} />}
         </div>
         {edit ? (
@@ -202,7 +202,7 @@ export function ActivityDetailsTab({
                 <span className="text-sm text-muted-foreground">%</span>
               </div>
             </Field>
-            <Field label="Division Name" error={errors.csi_division_code?.message}>
+            <Field label="Division name" error={errors.csi_division_code?.message}>
               <select
                 {...register("csi_division_code", { onChange: () => form.setValue("csi_section_code", "", { shouldDirty: true }) })}
                 className={SELECT_CLS}
@@ -245,7 +245,7 @@ export function ActivityDetailsTab({
             <ValueCell label="Trade" value={v.trade ?? ""} />
             <ValueCell label="Min Duration (percentage)" value={percentLabel(v.min_pct)} />
             <ValueCell label="Max Duration (percentage)" value={percentLabel(v.max_pct)} />
-            <ValueCell label="Division Name" value={divisionLabel(divisionValue, divisionName)} />
+            <ValueCell label="Division name" value={divisionLabel(divisionValue, divisionName)} />
             <ValueCell label="CSI Section" value={sectionLabel(sectionValue, sectionName)} />
             <ValueCell label="Type" value={typeValue} />
             <ValueCell label="Unit" value={v.default_unit ?? ""} />

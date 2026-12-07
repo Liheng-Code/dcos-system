@@ -64,10 +64,10 @@ export function labelTone(label: DerivedLabel): LabelTone {
 
 export const TONE_CLASS: Record<LabelTone, string> = {
   neutral: "border-border bg-muted text-muted-foreground",
-  info: "border-blue-200 bg-blue-50 text-blue-700",
-  warn: "border-amber-200 bg-amber-50 text-amber-700",
-  good: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  bad: "border-red-200 bg-red-50 text-red-700",
+  info: "border-status-complete-line bg-surface-info-soft text-tone-info-fg",
+  warn: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",
+  good: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  bad: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
 };
 
 export const SECTION_LABELS: Record<SectionKey, string> = {

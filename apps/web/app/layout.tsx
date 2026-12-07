@@ -1,33 +1,44 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PwaRegister } from "@/components/pwa-register";
+import { ThemeProvider } from "@/components/theme-provider";
 
-const inter = Inter({
+// DCOS Design System type roles: Plex Sans for UI and body, Plex Mono for
+// every number/ID/date/unit, Archivo for headings (--font-display).
+const plexSans = IBM_Plex_Sans({
   variable: "--font-sans",
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const plexMono = IBM_Plex_Mono({
   variable: "--font-geist-mono",
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+});
+
+const archivo = Archivo({
+  variable: "--font-archivo",
+  weight: ["600", "700"],
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "DCOS System — Construction Project Intelligence",
+  title: "DCOS system — construction project intelligence",
   description:
-    "Next-Generation Construction Project Management Platform",
+    "Next-generation construction project management platform",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "DCOS Attendance",
+    title: "DCOS attendance",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#223d81",
+  themeColor: "#171a1d",
 };
 
 export default function RootLayout({
@@ -38,11 +49,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${plexSans.variable} ${plexMono.variable} ${archivo.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <TooltipProvider>{children}</TooltipProvider>
-        <Toaster />
+        <ThemeProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+          <Toaster />
+        </ThemeProvider>
         <PwaRegister />
       </body>
     </html>

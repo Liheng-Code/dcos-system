@@ -32,14 +32,14 @@ const fmt = (n: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const STATUS_CLS: Record<ClaimStatus, string> = {
-  draft:            "bg-slate-100 text-slate-500",
-  internal_review:  "bg-amber-100 text-amber-700",
-  pm_endorsed:      "bg-cyan-100 text-cyan-700",
-  submitted:        "bg-blue-100 text-blue-700",
-  client_reviewed:  "bg-amber-100 text-amber-700",
-  certified:        "bg-emerald-100 text-emerald-700",
-  paid:             "bg-purple-100 text-purple-700",
-  rejected:         "bg-red-100 text-red-700",
+  draft:            "bg-status-draft-bg text-status-draft-fg",
+  internal_review:  "bg-status-live-bg text-status-live-fg",
+  pm_endorsed:      "bg-status-complete-bg text-status-complete-fg",
+  submitted:        "bg-status-live-bg text-status-live-fg",
+  client_reviewed:  "bg-status-complete-bg text-status-complete-fg",
+  certified:        "bg-status-complete-bg text-status-complete-fg",
+  paid:             "bg-status-complete-bg text-status-complete-fg",
+  rejected:         "bg-status-blocked-bg text-status-blocked-fg",
 };
 
 /** Determine which approval step is pending for a claim in internal_review — mirrors
@@ -263,16 +263,16 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
   }
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
 
   return (
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="text-sm text-slate-500">
+        <div className="text-sm text-text-muted">
           {claims.length} claim{claims.length !== 1 ? "s" : ""} ·{" "}
-          <span className="font-semibold text-emerald-600">
+          <span className="font-semibold text-status-ontrack-fg">
             Certified to date: ${fmt(
               claims.filter((c) => ["certified","paid"].includes(c.status))
                     .reduce((s, c) => s + Number(c.total_completed_stored), 0)
@@ -308,37 +308,37 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
       {showCreate && (
         <div className="fixed inset-0 z-50 flex">
           <div className="absolute inset-0 bg-black/40" onClick={closeCreate} />
-          <div className="relative ml-auto flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <div className="relative ml-auto flex h-full w-full max-w-md flex-col bg-surface-card shadow-ds-overlay">
+            <div className="flex items-center justify-between border-b border-line-hairline px-6 py-4">
               <h2 className="text-lg font-semibold">New Progress Claim (IPC)</h2>
-              <button onClick={closeCreate} className="rounded-lg p-1.5 hover:bg-slate-100">
-                <X className="h-5 w-5 text-slate-500" />
+              <button onClick={closeCreate} className="rounded-lg p-1.5 hover:bg-surface-active">
+                <X className="h-5 w-5 text-text-muted" />
               </button>
             </div>
             <div className="flex-1 space-y-4 overflow-y-auto p-6">
               {loadingDefaults && (
-                <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                <div className="flex items-center gap-2 rounded-lg bg-surface-page px-3 py-2 text-xs text-text-muted">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading contract defaults…
                 </div>
               )}
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase tracking-wider text-slate-500">Original Contract Sum *</label>
+                <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-muted">Original contract sum *</label>
                 <input type="number" min="0" step="any"
                   value={form.original_contract_sum}
                   onChange={(e) => setForm((p) => ({ ...p, original_contract_sum: e.target.value }))}
                   placeholder="0.00"
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
-                <p className="text-[10px] text-slate-400">Pre-filled from the project's head contract or most recent claim, where available. Net VO amount is auto-calculated from implemented VOs.</p>
+                <p className="text-[10px] text-text-faint">Pre-filled from the project's head contract or most recent claim, where available. Net VO amount is auto-calculated from implemented VOs.</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] uppercase tracking-wider text-slate-500">Period Start</label>
+                  <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-muted">Period start</label>
                   <input type="date" value={form.period_start}
                     onChange={(e) => setForm((p) => ({ ...p, period_start: e.target.value }))}
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10px] uppercase tracking-wider text-slate-500">Period End</label>
+                  <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-muted">Period end</label>
                   <input type="date" value={form.period_end}
                     onChange={(e) => setForm((p) => ({ ...p, period_end: e.target.value }))}
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
@@ -346,34 +346,34 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] uppercase tracking-wider text-slate-500">Retention %</label>
+                  <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-muted">Retention %</label>
                   <input type="number" min="0" max="100" step="0.5"
                     value={form.retention_pct}
                     onChange={(e) => setForm((p) => ({ ...p, retention_pct: e.target.value }))}
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10px] uppercase tracking-wider text-slate-500">Advance Recovery</label>
+                  <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-muted">Advance Recovery</label>
                   <input type="number" min="0" step="any"
                     value={form.advance_recovery_this_period}
                     onChange={(e) => setForm((p) => ({ ...p, advance_recovery_this_period: e.target.value }))}
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
                   {advanceAvailable != null && (
-                    <p className="text-[10px] text-slate-400">Advance given: ${fmt(advanceAvailable)}</p>
+                    <p className="text-[10px] text-text-faint">Advance given: ${fmt(advanceAvailable)}</p>
                   )}
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase tracking-wider text-slate-500">Notes</label>
+                <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-muted">Notes</label>
                 <textarea rows={3} value={form.notes}
                   onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
                   className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
               </div>
-              <div className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700">
+              <div className="rounded-lg bg-surface-info-soft px-3 py-2 text-xs text-tone-info-fg">
                 Claim items will be pre-populated from your project BOQ.
               </div>
             </div>
-            <div className="flex gap-2 border-t border-slate-200 px-6 py-4">
+            <div className="flex gap-2 border-t border-line-hairline px-6 py-4">
               <Button onClick={handleCreate} disabled={creating || !form.original_contract_sum} className="gap-1.5">
                 {creating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
                 Create IPC
@@ -388,7 +388,7 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
       {rejectId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black/40" onClick={() => { setRejectId(null); setRejectStep(null); setRejectReason(""); }} />
-          <div className="relative w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="relative w-full max-w-sm rounded-xl bg-surface-card p-6 shadow-ds-overlay space-y-4">
             <h3 className="font-semibold">Reject IPC</h3>
             <textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)}
               rows={3} placeholder="Reason for rejection…"
@@ -407,9 +407,9 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
 
       {/* Claims */}
       {claims.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-20 text-center">
-          <FileText className="mb-2 h-8 w-8 text-slate-300" />
-          <p className="text-sm text-slate-400">No progress claims yet. Create your first monthly IPC.</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-20 text-center">
+          <FileText className="mb-2 h-8 w-8 text-text-faint" />
+          <p className="text-sm text-text-faint">No progress claims yet. Create your first monthly IPC.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -425,25 +425,25 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
             const userCanApproveCurrentStep = pendingStep !== null && canActOnStep(pendingStep, roleCodes);
 
             return (
-              <div key={claim.id} className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+              <div key={claim.id} className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
                 {/* Claim row */}
                 <div
-                  className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50/60"
+                  className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-surface-hover/60"
                   onClick={() => toggle(claim.id)}
                 >
-                  {isExp ? <ChevronDown className="h-4 w-4 text-slate-400" /> : <ChevronRight className="h-4 w-4 text-slate-400" />}
+                  {isExp ? <ChevronDown className="h-4 w-4 text-text-faint" /> : <ChevronRight className="h-4 w-4 text-text-faint" />}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-800">IPC #{claim.claim_number}</p>
-                    <p className="text-xs text-slate-400">{claim.period_start} → {claim.period_end}</p>
+                    <p className="text-sm font-semibold text-text-body">IPC #{claim.claim_number}</p>
+                    <p className="text-xs text-text-faint">{claim.period_start} → {claim.period_end}</p>
                   </div>
                   <div className="hidden sm:flex gap-4 text-right text-xs">
                     <div>
-                      <p className="text-slate-400">Completed</p>
-                      <p className="font-medium text-slate-700">${fmt(Number(claim.total_completed_stored))}</p>
+                      <p className="text-text-faint">Completed</p>
+                      <p className="font-medium text-text-body">${fmt(Number(claim.total_completed_stored))}</p>
                     </div>
                     <div>
-                      <p className="text-slate-400">Net Due</p>
-                      <p className="font-medium text-emerald-600">${fmt(Number(claim.current_payment_due))}</p>
+                      <p className="text-text-faint">Net due</p>
+                      <p className="font-medium text-status-ontrack-fg">${fmt(Number(claim.current_payment_due))}</p>
                     </div>
                   </div>
                   <span className={cn("rounded-full px-2.5 py-0.5 text-[10px] font-medium capitalize", STATUS_CLS[claim.status])}>
@@ -453,34 +453,34 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
 
                 {/* Detail */}
                 {isExp && (
-                  <div className="border-t border-slate-100">
+                  <div className="border-t border-line-hairline">
                     {/* G702 Summary */}
-                    <div className="grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-px bg-surface-sunken sm:grid-cols-2 lg:grid-cols-4">
                       {[
-                        { label: "Original Contract",   val: fmt(Number(claim.original_contract_sum)) },
-                        { label: "Net VO Amount",       val: fmt(Number(claim.net_vo_amount))         },
-                        { label: "Contract Sum to Date",val: fmt(contractSumToDate)                   },
-                        { label: "Total Completed",     val: fmt(Number(claim.total_completed_stored))},
-                        { label: "Client Adjustment",   val: fmt(Number(claim.client_adjustment_total ?? 0)), cls: Number(claim.client_adjustment_total ?? 0) < 0 ? "text-red-600" : "text-emerald-600" },
-                        { label: `Retention (${claim.retention_pct}%)`, val: `(${fmt(Number(claim.retention_amount))})`, cls: "text-red-600" },
-                        { label: "Less Previous Certs", val: `(${fmt(Number(claim.prev_certificates_total))})`, cls: "text-red-600" },
+                        { label: "Original contract",   val: fmt(Number(claim.original_contract_sum)) },
+                        { label: "Net VO amount",       val: fmt(Number(claim.net_vo_amount))         },
+                        { label: "Contract sum to date",val: fmt(contractSumToDate)                   },
+                        { label: "Total completed",     val: fmt(Number(claim.total_completed_stored))},
+                        { label: "Client adjustment",   val: fmt(Number(claim.client_adjustment_total ?? 0)), cls: Number(claim.client_adjustment_total ?? 0) < 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg" },
+                        { label: `Retention (${claim.retention_pct}%)`, val: `(${fmt(Number(claim.retention_amount))})`, cls: "text-status-blocked-fg" },
+                        { label: "Less previous certs", val: `(${fmt(Number(claim.prev_certificates_total))})`, cls: "text-status-blocked-fg" },
                         ...(Number(claim.advance_recovery_this_period ?? 0) !== 0
-                          ? [{ label: "Advance Recovery", val: `(${fmt(Number(claim.advance_recovery_this_period))})`, cls: "text-red-600" }]
+                          ? [{ label: "Advance Recovery", val: `(${fmt(Number(claim.advance_recovery_this_period))})`, cls: "text-status-blocked-fg" }]
                           : []),
-                        { label: "CURRENT PAYMENT DUE", val: fmt(Number(claim.current_payment_due)),  cls: "font-bold text-emerald-600" },
+                        { label: "CURRENT PAYMENT DUE", val: fmt(Number(claim.current_payment_due)),  cls: "font-bold text-status-ontrack-fg" },
                         { label: "Status",              val: claim.status.toUpperCase(),               cls: "capitalize" },
                       ].map((row) => (
-                        <div key={row.label} className="bg-white px-4 py-3">
-                          <p className="text-[10px] uppercase tracking-wider text-slate-400">{row.label}</p>
-                          <p className={cn("mt-0.5 text-sm font-medium text-slate-700", row.cls)}>${row.val}</p>
+                        <div key={row.label} className="bg-surface-card px-4 py-3">
+                          <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">{row.label}</p>
+                          <p className={cn("mt-0.5 text-sm font-medium text-text-body", row.cls)}>${row.val}</p>
                         </div>
                       ))}
                     </div>
 
                     {/* Approval chain */}
                     {(claim.status === "internal_review" || approvals.length > 0) && (
-                      <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-3">
-                        <p className="mb-2 text-[10px] uppercase tracking-wider text-slate-400">Internal Approval Chain</p>
+                      <div className="border-t border-line-hairline bg-surface-page/60 px-4 py-3">
+                        <p className="font-mono mb-2 text-[10px] uppercase tracking-[0.09em] text-text-faint">Internal approval chain</p>
                         <div className="flex items-start gap-3 flex-wrap">
                           {approvalSteps.map((s) => {
                             const a = approvals.find((ap) => ap.step === s.step);
@@ -490,10 +490,10 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                             return (
                               <div key={s.step} className={cn(
                                 "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs",
-                                isApproved ? "border-emerald-200 bg-emerald-50 text-emerald-700" :
-                                isRejected ? "border-red-200 bg-red-50 text-red-700" :
-                                isCurrentStep ? "border-blue-200 bg-blue-50 text-blue-700" :
-                                "border-slate-200 bg-white text-slate-500"
+                                isApproved ? "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg" :
+                                isRejected ? "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg" :
+                                isCurrentStep ? "border-status-complete-line bg-surface-info-soft text-tone-info-fg" :
+                                "border-line-hairline bg-surface-card text-text-muted"
                               )}>
                                 {isApproved ? <CheckCircle2 className="h-3.5 w-3.5" /> :
                                  isRejected ? <XCircle className="h-3.5 w-3.5" /> :
@@ -515,7 +515,7 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                           })}
                         </div>
                         {claim.status === "rejected" && claim.rejection_reason && (
-                          <p className="mt-2 text-xs text-red-600">Rejection reason: {claim.rejection_reason}</p>
+                          <p className="mt-2 text-xs text-status-blocked-fg">Rejection reason: {claim.rejection_reason}</p>
                         )}
                       </div>
                     )}
@@ -525,13 +525,13 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                       const arInv = Array.isArray(claim.account_ar_invoices) ? claim.account_ar_invoices[0] : claim.account_ar_invoices;
                       if (!arInv) return null;
                       return (
-                        <div className="flex items-center gap-2 border-t border-slate-100 bg-white px-4 py-2 text-xs">
-                          <span className="text-slate-400">AR Invoice:</span>
-                          <span className="font-medium text-slate-700">{arInv.invoice_no}</span>
-                          <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium capitalize", STATUS_CLS[arInv.status as ClaimStatus] ?? "bg-slate-100 text-slate-500")}>
+                        <div className="flex items-center gap-2 border-t border-line-hairline bg-surface-card px-4 py-2 text-xs">
+                          <span className="text-text-faint">AR invoice:</span>
+                          <span className="font-medium text-text-body">{arInv.invoice_no}</span>
+                          <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium capitalize", STATUS_CLS[arInv.status as ClaimStatus] ?? "bg-surface-sunken text-text-muted")}>
                             {arInv.status}
                           </span>
-                          <span className="ml-auto text-slate-400">${fmt(Number(arInv.net_amount))}</span>
+                          <span className="ml-auto text-text-faint">${fmt(Number(arInv.net_amount))}</span>
                         </div>
                       );
                     })()}
@@ -541,23 +541,23 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                       <div className="overflow-x-auto">
                         <table className="w-full text-xs">
                           <thead>
-                            <tr className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
+                            <tr className="font-mono bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-faint">
                               <th className="px-3 py-2 text-left">Description</th>
                               <th className="px-3 py-2 text-right w-28">Scheduled</th>
                               <th className="px-3 py-2 text-right w-24">Prev</th>
                               <th className="px-3 py-2 text-center w-16">Plan %</th>
-                              <th className="px-3 py-2 text-right w-28">This Period</th>
+                              <th className="px-3 py-2 text-right w-28">This period</th>
                               <th className="px-3 py-2 text-right w-24">Stored</th>
                               <th className="px-3 py-2 text-right w-28">Adjustment</th>
-                              <th className="px-3 py-2 text-right w-28">Total to Date</th>
+                              <th className="px-3 py-2 text-right w-28">Total to date</th>
                               <th className="px-3 py-2 text-center w-16">%</th>
                             </tr>
                           </thead>
                           <tbody>
                             {groups.map((group) => (
                               <Fragment key={group.sectionTitle}>
-                                <tr key={group.sectionTitle} className="bg-slate-50">
-                                  <td colSpan={9} className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                                <tr key={group.sectionTitle} className="bg-surface-page">
+                                  <td colSpan={9} className="font-mono px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.09em] text-text-muted">
                                     {group.sectionTitle}
                                   </td>
                                 </tr>
@@ -569,11 +569,11 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                                     : null;
                                   const deviates = planningImplied !== null && Math.abs((parseFloat(inp.this_period) || 0) - planningImplied) > 0.01;
                                   return (
-                                    <tr key={item.id} className="border-t border-slate-100 hover:bg-slate-50/40">
-                                      <td className="px-3 py-2 text-slate-700 max-w-[200px] truncate">{item.description}</td>
-                                      <td className="px-3 py-2 text-right text-slate-600">${fmt(Number(item.scheduled_value))}</td>
-                                      <td className="px-3 py-2 text-right text-slate-500">${fmt(Number(item.prev_completed))}</td>
-                                      <td className="px-3 py-2 text-center text-slate-500" title={hasPlanningPct ? `Planning-confirmed as of ${item.planning_snapshot_date ?? "—"}` : "No linked WBS node / planning progress"}>
+                                    <tr key={item.id} className="border-t border-line-hairline hover:bg-surface-hover/40">
+                                      <td className="px-3 py-2 text-text-body max-w-[200px] truncate">{item.description}</td>
+                                      <td className="px-3 py-2 text-right text-text-muted">${fmt(Number(item.scheduled_value))}</td>
+                                      <td className="px-3 py-2 text-right text-text-muted">${fmt(Number(item.prev_completed))}</td>
+                                      <td className="px-3 py-2 text-center text-text-muted" title={hasPlanningPct ? `Planning-confirmed as of ${item.planning_snapshot_date ?? "—"}` : "No linked WBS node / planning progress"}>
                                         {hasPlanningPct ? `${Number(item.planning_pct).toFixed(1)}%` : "—"}
                                       </td>
                                       <td className="px-3 py-2 text-right">
@@ -584,8 +584,8 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                                               value={inp.this_period}
                                               onChange={(e) => setInputs((p) => ({ ...p, [item.id]: { ...inp, this_period: e.target.value } }))}
                                               className={cn(
-                                                "w-full rounded border bg-white px-2 py-1 text-right text-xs outline-none focus:border-primary",
-                                                deviates ? "border-amber-400 bg-amber-50" : "border-slate-200",
+                                                "w-full rounded border bg-surface-card px-2 py-1 text-right text-xs outline-none focus:border-primary",
+                                                deviates ? "border-status-atrisk-line bg-status-atrisk-bg" : "border-line-hairline",
                                               )}
                                             />
                                             {deviates && (
@@ -593,12 +593,12 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                                                 value={inp.override_reason}
                                                 onChange={(e) => setInputs((p) => ({ ...p, [item.id]: { ...inp, override_reason: e.target.value } }))}
                                                 placeholder="Override reason (required)"
-                                                className="w-full rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs outline-none focus:border-primary"
+                                                className="w-full rounded border border-status-atrisk-line bg-status-atrisk-bg px-2 py-1 text-xs outline-none focus:border-primary"
                                               />
                                             )}
                                           </div>
                                         ) : (
-                                          <span className={cn("text-slate-600", deviates && "text-amber-600 font-medium")}>${fmt(Number(item.this_period))}</span>
+                                          <span className={cn("text-text-muted", deviates && "text-status-atrisk-fg font-medium")}>${fmt(Number(item.this_period))}</span>
                                         )}
                                       </td>
                                       <td className="px-3 py-2 text-right">
@@ -607,10 +607,10 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                                             type="number" min="0" step="any"
                                             value={inp.materials_stored}
                                             onChange={(e) => setInputs((p) => ({ ...p, [item.id]: { ...inp, materials_stored: e.target.value } }))}
-                                            className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-right text-xs outline-none focus:border-primary"
+                                            className="w-full rounded border border-line-hairline bg-surface-card px-2 py-1 text-right text-xs outline-none focus:border-primary"
                                           />
                                         ) : (
-                                          <span className="text-slate-500">${fmt(Number(item.materials_stored))}</span>
+                                          <span className="text-text-muted">${fmt(Number(item.materials_stored))}</span>
                                         )}
                                       </td>
                                       <td className="px-3 py-2 text-right">
@@ -620,22 +620,22 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                                               type="number" step="any"
                                               value={inp.client_adjustment}
                                               onChange={(e) => setInputs((p) => ({ ...p, [item.id]: { ...inp, client_adjustment: e.target.value } }))}
-                                              className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-right text-xs outline-none focus:border-primary"
+                                              className="w-full rounded border border-line-hairline bg-surface-card px-2 py-1 text-right text-xs outline-none focus:border-primary"
                                             />
                                             <input
                                               value={inp.adjustment_reason}
                                               onChange={(e) => setInputs((p) => ({ ...p, [item.id]: { ...inp, adjustment_reason: e.target.value } }))}
                                               placeholder="Reason"
-                                              className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs outline-none focus:border-primary"
+                                              className="w-full rounded border border-line-hairline bg-surface-card px-2 py-1 text-xs outline-none focus:border-primary"
                                             />
                                           </div>
                                         ) : (
-                                          <span className={cn("text-slate-500", Number(item.client_adjustment ?? 0) < 0 && "text-red-500")}>${fmt(Number(item.client_adjustment ?? 0))}</span>
+                                          <span className={cn("text-text-muted", Number(item.client_adjustment ?? 0) < 0 && "text-status-blocked-fg")}>${fmt(Number(item.client_adjustment ?? 0))}</span>
                                         )}
                                       </td>
-                                      <td className="px-3 py-2 text-right font-medium text-slate-700">${fmt(Number(item.total_to_date))}</td>
+                                      <td className="px-3 py-2 text-right font-medium text-text-body">${fmt(Number(item.total_to_date))}</td>
                                       <td className={cn("px-3 py-2 text-center font-medium",
-                                        Number(item.pct_complete) >= 100 ? "text-emerald-600" : "text-slate-600")}>
+                                        Number(item.pct_complete) >= 100 ? "text-status-ontrack-fg" : "text-text-muted")}>
                                         {Number(item.pct_complete).toFixed(1)}%
                                       </td>
                                     </tr>
@@ -647,13 +647,13 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                         </table>
                       </div>
                     ) : (
-                      <p className="px-4 py-6 text-center text-xs text-slate-400">
+                      <p className="px-4 py-6 text-center text-xs text-text-faint">
                         No BOQ items found. Add items to the BOQ first, then create a new IPC.
                       </p>
                     )}
 
                     {/* Action bar */}
-                    <div className="flex flex-wrap gap-2 border-t border-slate-100 px-4 py-3">
+                    <div className="flex flex-wrap gap-2 border-t border-line-hairline px-4 py-3">
                       {isDraft && items.length > 0 && (
                         <Button size="sm" variant="outline" onClick={() => void handleSaveItems(claim.id)} disabled={saving} className="gap-1.5">
                           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
@@ -667,7 +667,7 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                       )}
                       {claim.status === "draft" && can("claims", "submit") && (
                         <Button size="sm" onClick={() => void handleStatus(claim.id, "internal_review")}>
-                          Submit for Internal Review
+                          Submit for internal review
                         </Button>
                       )}
 
@@ -677,7 +677,7 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                           <Button
                             size="sm"
                             onClick={() => void handleApprovalDecision(claim.id, pendingStep, "approved")}
-                            className="gap-1.5 bg-emerald-600 hover:bg-emerald-700"
+                            className="gap-1.5"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Approve (Step {pendingStep})
@@ -692,7 +692,7 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                         </>
                       )}
                       {claim.status === "internal_review" && pendingStep !== null && !userCanApproveCurrentStep && (
-                        <span className="flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs text-blue-600">
+                        <span className="flex items-center gap-1.5 rounded-lg bg-surface-info-soft px-3 py-1.5 text-xs text-text-link">
                           <Clock className="h-3.5 w-3.5" />
                           Awaiting Step {pendingStep} approval ({approvalSteps.find((s) => s.step === pendingStep)?.label})
                         </span>
@@ -700,7 +700,7 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
 
                       {claim.status === "pm_endorsed" && can("claims", "submit") && (
                         <Button size="sm" onClick={() => void handleStatus(claim.id, "submitted")}>
-                          Submit to Client
+                          Submit to client
                         </Button>
                       )}
 
@@ -723,20 +723,20 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
                         </Button>
                       )}
                       {claim.status === "submitted" && can("claims", "approve") && (
-                        <Button size="sm" onClick={() => void handleStatus(claim.id, "client_reviewed")} className="bg-amber-600 hover:bg-amber-700">
-                          Mark Client Reviewed
+                        <Button size="sm" onClick={() => void handleStatus(claim.id, "client_reviewed")} >
+                          Mark client reviewed
                         </Button>
                       )}
                       {claim.status === "client_reviewed" && can("claims", "approve") && (
                         <Link href={`/dashboard/qs/claims/${claim.id}/certify`}>
-                          <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700">
+                          <Button size="sm" >
                             Certify IPC
                           </Button>
                         </Link>
                       )}
                       {claim.status === "certified" && can("claims", "approve") && (
-                        <Button size="sm" onClick={() => void handleStatus(claim.id, "paid")} className="bg-purple-600 hover:bg-purple-700">
-                          Mark as Paid
+                        <Button size="sm" onClick={() => void handleStatus(claim.id, "paid")} >
+                          Mark as paid
                         </Button>
                       )}
                     </div>

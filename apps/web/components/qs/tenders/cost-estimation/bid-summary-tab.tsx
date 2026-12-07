@@ -110,7 +110,7 @@ export function BidSummaryTab({ tenderId }: { tenderId: string }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-muted-foreground">Bid Summaries</p>
+        <p className="text-sm font-semibold text-muted-foreground">Bid summaries</p>
         {can("tender_bid_summary", "can_create") && (
         <Button size="sm" variant="outline" onClick={handleCreate} disabled={saving}>
           <Plus className="mr-1 h-4 w-4" /> New Revision
@@ -164,13 +164,13 @@ export function BidSummaryTab({ tenderId }: { tenderId: string }) {
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-semibold">Revision {bs.revision_no} — {bs.status}</p>
-                        <button onClick={() => handleRecalculate(bs.id)} className="text-muted-foreground hover:text-foreground" title="Recalculate Direct Works & Preliminaries from BOQ" disabled={recalculatingId === bs.id}>
+                        <button onClick={() => handleRecalculate(bs.id)} className="text-muted-foreground hover:text-foreground" title="Recalculate direct works & preliminaries from BOQ" disabled={recalculatingId === bs.id}>
                           {recalculatingId === bs.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
                         </button>
                         {can("tender_bid_summary", "submit") && (
                         <button onClick={() => { setEditingId(bs.id); setEditForm({ ...editForm, [bs.id]: {} }); }} className="text-muted-foreground hover:text-foreground"><Save className="h-3.5 w-3.5" /></button>
                         )}
-                        <button onClick={() => handleDelete(bs.id)} className="text-muted-foreground hover:text-red-600" disabled={deletingId === bs.id}>
+                        <button onClick={() => handleDelete(bs.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === bs.id}>
                           {deletingId === bs.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                         </button>
                       </div>

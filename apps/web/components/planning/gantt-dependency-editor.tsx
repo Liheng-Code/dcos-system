@@ -17,10 +17,10 @@ interface GanttDependencyEditorProps {
 }
 
 const REL_TYPES: { value: string; label: string; desc: string }[] = [
-  { value: "fs", label: "Finish-to-Start (FS)", desc: "Target starts after predecessor finishes (Default)" },
-  { value: "ss", label: "Start-to-Start (SS)", desc: "Target starts when predecessor starts" },
-  { value: "ff", label: "Finish-to-Finish (FF)", desc: "Target finishes when predecessor finishes" },
-  { value: "sf", label: "Start-to-Finish (SF)", desc: "Target finishes when predecessor starts" },
+  { value: "fs", label: "Finish-to-start (FS)", desc: "Target starts after predecessor finishes (Default)" },
+  { value: "ss", label: "Start-to-start (SS)", desc: "Target starts when predecessor starts" },
+  { value: "ff", label: "Finish-to-finish (FF)", desc: "Target finishes when predecessor finishes" },
+  { value: "sf", label: "Start-to-finish (SF)", desc: "Target finishes when predecessor starts" },
 ];
 
 const PRESETS = [-5, -2, -1, 0, 1, 2, 3, 5];
@@ -45,14 +45,14 @@ export function GanttDependencyEditor({
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onCancel} />
 
-      <div className="relative flex w-full max-w-[430px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
+      <div className="relative flex w-full max-w-[430px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
         {/* Header */}
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <Link2 className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold leading-tight">Edit Task Dependency</h2>
+            <h2 className="text-sm font-bold leading-tight">Edit task dependency</h2>
             <p className="text-[11px] text-white/70">Configure relation type (FS, SS, FF, SF) and lag/lead time</p>
           </div>
           <button
@@ -69,15 +69,15 @@ export function GanttDependencyEditor({
           <div className="space-y-2 rounded-lg border border-border bg-muted/20 p-3 text-xs">
             <div className="flex items-center gap-2">
               <span className="w-20 shrink-0 font-medium text-muted-foreground">Predecessor:</span>
-              <span className="rounded bg-indigo-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700">
+              <span className="rounded bg-tone-info-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold text-tone-info-fg">
                 {predecessor.task_code}
               </span>
               <span className="truncate text-muted-foreground">{predecessor.task_name}</span>
             </div>
-            <div className="pl-[4.5rem] text-indigo-500">→</div>
+            <div className="pl-[4.5rem] text-text-link">→</div>
             <div className="flex items-center gap-2">
-              <span className="w-20 shrink-0 font-medium text-muted-foreground">Target Task:</span>
-              <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700">
+              <span className="w-20 shrink-0 font-medium text-muted-foreground">Target task:</span>
+              <span className="rounded bg-status-ontrack-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold text-status-ontrack-fg">
                 {successor.task_code}
               </span>
               <span className="truncate text-muted-foreground">{successor.task_name}</span>
@@ -86,7 +86,7 @@ export function GanttDependencyEditor({
 
           {/* Relationship type */}
           <div>
-            <div className="mb-2 text-xs font-semibold">Relationship Type</div>
+            <div className="mb-2 text-xs font-semibold">Relationship type</div>
             <div className="grid grid-cols-2 gap-2">
               {REL_TYPES.map((r) => (
                 <button
@@ -146,7 +146,7 @@ export function GanttDependencyEditor({
                   className={cn(
                     "rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums transition-colors",
                     lagNum === p
-                      ? "border-slate-900 bg-slate-900 text-white"
+                      ? "border-graphite-90 bg-surface-inverse text-white"
                       : "border-border hover:bg-muted/40",
                   )}
                 >
@@ -167,7 +167,7 @@ export function GanttDependencyEditor({
             type="button"
             onClick={onRemove}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-status-blocked-line px-3 py-1.5 text-xs font-semibold text-status-blocked-fg transition-colors hover:bg-status-blocked-bg disabled:opacity-50"
           >
             <Trash2 className="h-3.5 w-3.5" /> Remove Link
           </button>

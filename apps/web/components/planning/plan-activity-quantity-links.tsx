@@ -34,7 +34,7 @@ export function PlanActivityQuantityLinks() {
         <p className="text-sm text-muted-foreground">
           BOQ lines that supply quantities to generated activities. A generation reads the <b>current</b> BOQ quantity times the share, so a revised BOQ line changes the next run.
         </p>
-        {drifted > 0 && <span className="rounded bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-500">{drifted} link{drifted === 1 ? "" : "s"} changed since confirmed</span>}
+        {drifted > 0 && <span className="rounded bg-status-atrisk-dot/15 px-2 py-0.5 text-xs font-semibold text-status-atrisk-fg">{drifted} link{drifted === 1 ? "" : "s"} changed since confirmed</span>}
       </div>
       {rows.length === 0 ? <EmptyNote>No BOQ links yet. Open a generation run and use “Find in BOQ” on an activity with a missing quantity.</EmptyNote> : (
         <table className="w-full border-collapse overflow-hidden rounded-lg border border-border bg-card text-sm">
@@ -46,21 +46,21 @@ export function PlanActivityQuantityLinks() {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className={cn("border-t border-border", (r.drifted || r.missing) && "bg-amber-500/10")}>
+              <tr key={r.id} className={cn("border-t border-border", (r.drifted || r.missing) && "bg-status-atrisk-dot/10")}>
                 <td className="px-3 py-1.5">{r.node_name}</td>
                 <td className="px-3 py-1.5 font-mono text-xs">{r.metric_code}</td>
                 <td className="px-3 py-1.5">
                   <span className="font-mono text-xs text-primary">{r.boq_item_ref ?? "—"}</span> {r.boq_description}
                   <div className="text-[10px] uppercase text-muted-foreground">
                     {r.boq_source === "qs_boq" ? "Project BOQ" : "Tender BOQ"}
-                    {r.source === "bridge_rule" && <span className="ml-1.5 rounded bg-sky-100 px-1 font-semibold text-sky-700">Bridge</span>}
+                    {r.source === "bridge_rule" && <span className="ml-1.5 rounded bg-tone-info-bg px-1 font-semibold text-tone-info-fg">Bridge</span>}
                   </div>
                 </td>
                 <td className="px-3 py-1.5">
                   {r.source === "bridge_rule" ? <>×{Math.round(r.factor * 1e6) / 1e6}</> : <>{Math.round(r.factor * 10000) / 100}%</>}
                 </td>
                 <td className="px-3 py-1.5">{r.quantity_at_link ?? "—"} {r.boq_unit}</td>
-                <td className="px-3 py-1.5">{r.missing ? <span className="text-red-500">line not found</span> : <>{r.quantity_now} {r.boq_unit}{r.drifted && <span className="ml-1 text-xs font-semibold text-amber-500">changed</span>}</>}</td>
+                <td className="px-3 py-1.5">{r.missing ? <span className="text-status-blocked-fg">line not found</span> : <>{r.quantity_now} {r.boq_unit}{r.drifted && <span className="ml-1 text-xs font-semibold text-status-atrisk-fg">changed</span>}</>}</td>
                 <td className="px-3 py-1.5 font-semibold">{r.contribution ?? "—"} {r.contribution_unit}</td>
                 <td className="px-3 py-1.5 text-right">
                   <Button size="icon" variant="ghost" aria-label="Remove link" onClick={async () => {

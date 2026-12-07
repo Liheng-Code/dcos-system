@@ -69,13 +69,13 @@ export function PlanWbsCodeDialog({ projectId, mask, sampleRows, onClose, onRenu
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex w-full max-w-[560px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex w-full max-w-[560px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <Hash className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold leading-tight">WBS Code Definition</h2>
+            <h2 className="text-sm font-bold leading-tight">WBS code definition</h2>
             <p className="text-[11px] text-white/70">
               Project prefix + a code mask per outline level (MS-Project style)
             </p>
@@ -91,7 +91,7 @@ export function PlanWbsCodeDialog({ projectId, mask, sampleRows, onClose, onRenu
 
         <div className="max-h-[70vh] space-y-4 overflow-y-auto p-4">
           <label className="block text-xs">
-            <span className="font-semibold">Project Code Prefix</span>
+            <span className="font-semibold">Project code prefix</span>
             <input
               value={prefix}
               onChange={(e) => setPrefix(e.target.value)}

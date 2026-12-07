@@ -185,7 +185,7 @@ export function DwlMaterialSpecDialog({
                 <Input value={form.spec_code} onChange={(e) => set("spec_code", e.target.value)} />
               </div>
               <div className="space-y-1">
-                <Label>Specification Name *</Label>
+                <Label>Specification name *</Label>
                 <Input value={form.spec_name} onChange={(e) => set("spec_name", e.target.value)}
                   placeholder="e.g. Standard Gypsum Suspended System" />
               </div>
@@ -202,11 +202,11 @@ export function DwlMaterialSpecDialog({
               <Input value={form.revision_no} onChange={(e) => set("revision_no", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Effective Date *</Label>
+              <Label>Effective date *</Label>
               <Input type="date" value={form.effective_date} onChange={(e) => set("effective_date", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Expiry Date</Label>
+              <Label>Expiry date</Label>
               <Input type="date" value={form.expiry_date} onChange={(e) => set("expiry_date", e.target.value)} />
             </div>
           </div>
@@ -234,7 +234,7 @@ export function DwlMaterialSpecDialog({
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1">
-              <Label>Strength / Performance</Label>
+              <Label>Strength / performance</Label>
               <Input value={form.strength_performance} onChange={(e) => set("strength_performance", e.target.value)} />
             </div>
             <div className="space-y-1">
@@ -267,25 +267,25 @@ export function DwlMaterialSpecDialog({
           </div>
 
           <div className="space-y-1">
-            <Label>Technical Requirements</Label>
+            <Label>Technical requirements</Label>
             <Input value={form.technical_req} onChange={(e) => set("technical_req", e.target.value)} />
           </div>
           <div className="space-y-1">
-            <Label>Installation Requirements</Label>
+            <Label>Installation requirements</Label>
             <Input value={form.installation_req} onChange={(e) => set("installation_req", e.target.value)} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label>Testing Requirements</Label>
+              <Label>Testing requirements</Label>
               <Input value={form.testing_req} onChange={(e) => set("testing_req", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Approval Requirements</Label>
+              <Label>Approval requirements</Label>
               <Input value={form.approval_req} onChange={(e) => set("approval_req", e.target.value)} />
             </div>
           </div>
           <div className="space-y-1">
-            <Label>Source Document</Label>
+            <Label>Source document</Label>
             <Input value={form.source_document} onChange={(e) => set("source_document", e.target.value)}
               placeholder="Datasheet reference / file name" />
           </div>
