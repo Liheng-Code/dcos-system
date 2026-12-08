@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 30
     env:
       R2_BUCKET: dcos-backups
-      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: auto
@@ -49,13 +49,24 @@ jobs:
 
       # A secret pasted with a trailing newline or space breaks psql (database "postgres\n" does not
       # exist) and URLs, so strip whitespace from every secret once and use the cleaned values.
+      # R2_ACCOUNT_ID may hold the 32-character account ID or the whole S3 API URL from Cloudflare
+      # (https://<id>.r2.cloudflarestorage.com[/bucket]); both give the same endpoint.
       - name: Clean the secrets
         run: |
-          for v in PROD_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ENDPOINT; do
+          for v in PROD_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ACCOUNT_ID; do
             clean=$(printf '%s' "${!v}" | tr -d '[:space:]')
             [ -z "$clean" ] || echo "::add-mask::$clean"
             echo "$v=$clean" >> "$GITHUB_ENV"
           done
+          acct=$(printf '%s' "$R2_ACCOUNT_ID" | tr -d '[:space:]')
+          acct=${acct#https://}; acct=${acct#http://}; acct=${acct%%/*}
+          acct=${acct%.r2.cloudflarestorage.com}
+          [ -z "$acct" ] || echo "::add-mask::$acct"
+          if [ -n "$acct" ] && ! printf '%s' "$acct" | grep -Eq '^[0-9a-f]{32}$'; then
+            echo "::error::R2_ACCOUNT_ID does not look like a Cloudflare account ID (expected 32 characters, letters a-f and digits; got ${#acct} characters). Copy the Account ID from the Cloudflare R2 overview page."
+            exit 1
+          fi
+          echo "R2_ENDPOINT=https://$acct.r2.cloudflarestorage.com" >> "$GITHUB_ENV"
 
       - name: Check the secrets are set
         run: |
