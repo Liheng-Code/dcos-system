@@ -97,6 +97,20 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/restore" && cd "$RUNNER_TEMP/restore"
           supabase init --yes
+          # Production runs newer auth/storage services than this CLI's defaults, and their tables gain
+          # columns (the first run failed on auth.custom_oauth_providers.client_auth_method). Use the newest
+          # published images: never older than production, and newer ones only add columns.
+          mkdir -p supabase/.temp
+          for pair in gotrue:gotrue-version storage-api:storage-version; do
+            img=${pair%%:*}; file=${pair#*:}
+            tag=$(curl -fsS "https://hub.docker.com/v2/repositories/supabase/$img/tags?page_size=100" \
+                  | grep -oE '"name":"v[0-9]+\.[0-9]+\.[0-9]+"' | cut -d'"' -f4 | sort -V | tail -1 || true)
+            if [ -n "$tag" ]; then
+              printf '%s' "$tag" > "supabase/.temp/$file"; echo "$img: $tag"
+            else
+              echo "::warning::Could not look up the newest $img version; using the CLI default"
+            fi
+          done
           # Only the database plus the auth and storage services (they create the auth/storage tables the
           # dump's data goes into, like a fresh Supabase project).
           supabase start -x realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
