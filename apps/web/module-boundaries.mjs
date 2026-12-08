@@ -117,6 +117,10 @@ export const PUBLIC_API = {
     "hooks/use-tender-permissions.ts",
     // Dashboard widget.
     "components/qs/cost-control.tsx",
+    // Legacy URL alias: app/api/libraries/[sector]/route.ts (core) re-exports these handlers so the old
+    // /api/libraries/[sector] address keeps working. cost_libraries is deprecated (20261207121000);
+    // drop the alias and this entry together.
+    "app/api/qs/libraries/[sector]/route.ts",
   ],
   planning: [
     "lib/planning/planning-nav.ts",
