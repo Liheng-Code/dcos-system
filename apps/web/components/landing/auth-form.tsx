@@ -83,7 +83,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {!isSignIn && (
         <div className="space-y-2">
-          <Label htmlFor="fullName">Full Name</Label>
+          <Label htmlFor="fullName">Full name</Label>
           <Input
             id="fullName"
             placeholder="John Doe"
@@ -131,7 +131,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       {!isSignIn && (
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+          <Label htmlFor="confirmPassword">Confirm password</Label>
           <PasswordInput
             id="confirmPassword"
             placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"

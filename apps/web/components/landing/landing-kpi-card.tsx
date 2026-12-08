@@ -30,7 +30,7 @@ export function LandingKpiCard({
       <div className={cn("h-1 shrink-0 rounded-t-2xl", accentClass)} />
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-white/60">{label}</p>
+          <p className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-white/60">{label}</p>
           <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ring-white/10", iconBg)}>
             <Icon className={cn("h-[18px] w-[18px]", iconColor)} />
           </div>
@@ -51,7 +51,7 @@ export function LandingKpiCard({
     return (
       <Link
         href={href}
-        className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/10"
+        className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm transition-all hover:border-white/25 hover:bg-white/10"
       >
         {body}
       </Link>

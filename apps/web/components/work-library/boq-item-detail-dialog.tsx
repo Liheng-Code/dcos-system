@@ -219,8 +219,8 @@ function DetailBody({
           <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
             <TabsList className="w-fit">
               <TabsTrigger value="details">Details</TabsTrigger>
-              <TabsTrigger value="cost">Cost Build-up</TabsTrigger>
-              <TabsTrigger value="activities">Master Activities</TabsTrigger>
+              <TabsTrigger value="cost">Cost build-up</TabsTrigger>
+              <TabsTrigger value="activities">Master activities</TabsTrigger>
               <TabsTrigger value="used">Used in BOQs</TabsTrigger>
             </TabsList>
             <TabsContent value="details" className="pt-2">

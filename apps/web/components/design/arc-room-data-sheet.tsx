@@ -41,11 +41,11 @@ export function ArcRoomDataSheet() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="relative w-64"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Search rooms..." value={search} onChange={e => setSearch(e.target.value)} /></div>
-        <Button size="sm" onClick={() => { setEditing(null); setShowForm(true); }} className="gap-2"><Plus className="h-4 w-4" /> New Room</Button>
+        <Button size="sm" onClick={() => { setEditing(null); setShowForm(true); }} className="gap-2"><Plus className="h-4 w-4" /> New room</Button>
       </div>
       <div className="rounded-lg border">
         <table className="w-full text-sm">
-          <thead><tr className="border-b bg-muted/20 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <thead><tr className="border-b bg-muted/20 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">
             <th className="text-left px-4 py-2">Room No</th><th className="text-left px-4 py-2">Name</th><th className="text-left px-4 py-2">Level</th><th className="text-right px-4 py-2">Area</th><th className="text-left px-4 py-2">Floor</th><th className="text-left px-4 py-2">Wall</th><th className="text-left px-4 py-2">Ceiling</th><th className="text-right px-4 py-2">Actions</th>
           </tr></thead>
           <tbody>
@@ -97,12 +97,12 @@ function ArcRoomDataForm({ projectId, item, onSaved, onCancel }: { projectId: st
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5"><Label>Room No</Label><Input value={roomNo} onChange={e => setRoomNo(e.target.value)} required /></div>
-            <div className="space-y-1.5"><Label>Room Name</Label><Input value={roomName} onChange={e => setRoomName(e.target.value)} required /></div>
+            <div className="space-y-1.5"><Label>Room name</Label><Input value={roomName} onChange={e => setRoomName(e.target.value)} required /></div>
             <div className="space-y-1.5"><Label>Level</Label><Input value={level} onChange={e => setLevel(e.target.value)} /></div>
             <div className="space-y-1.5"><Label>Area (m²)</Label><Input type="number" step="0.01" value={areaSqm || ""} onChange={e => setAreaSqm(parseFloat(e.target.value) || 0)} /></div>
-            <div className="space-y-1.5"><Label>Floor Finish</Label><Input value={floorFinish} onChange={e => setFloorFinish(e.target.value)} /></div>
-            <div className="space-y-1.5"><Label>Wall Finish</Label><Input value={wallFinish} onChange={e => setWallFinish(e.target.value)} /></div>
-            <div className="space-y-1.5"><Label>Ceiling Finish</Label><Input value={ceilingFinish} onChange={e => setCeilingFinish(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label>Floor finish</Label><Input value={floorFinish} onChange={e => setFloorFinish(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label>Wall finish</Label><Input value={wallFinish} onChange={e => setWallFinish(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label>Ceiling finish</Label><Input value={ceilingFinish} onChange={e => setCeilingFinish(e.target.value)} /></div>
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>

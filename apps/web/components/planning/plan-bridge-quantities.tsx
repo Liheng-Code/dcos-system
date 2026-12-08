@@ -101,13 +101,13 @@ export function PlanBridgeQuantities({ projectId, lines, rules }: { projectId: s
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded bg-muted px-2 py-0.5">{calc.links.length} links from BOQ to {columns.length} levels</span>
         {calc.unallocatedLines > 0 && (
-          <span className="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-700" title={[...calc.unallocatedByLocation.entries()].map(([k, v]) => `${k}: ${v}`).join("\n")}>
+          <span className="rounded bg-status-atrisk-bg px-2 py-0.5 font-semibold text-status-atrisk-fg" title={[...calc.unallocatedByLocation.entries()].map(([k, v]) => `${k}: ${v}`).join("\n")}>
             {calc.unallocatedLines} driver lines at unconfirmed locations
           </span>
         )}
-        {calc.skippedManual > 0 && <span className="rounded bg-sky-100 px-2 py-0.5 text-sky-700">{calc.skippedManual} level/metric pairs kept as linked by hand</span>}
-        {draft > 0 && <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-600">{draft} activities use a draft productivity standard</span>}
-        {noRate > 0 && <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-700">{noRate} without a productivity standard</span>}
+        {calc.skippedManual > 0 && <span className="rounded bg-tone-info-bg px-2 py-0.5 text-tone-info-fg">{calc.skippedManual} level/metric pairs kept as linked by hand</span>}
+        {draft > 0 && <span className="rounded bg-surface-sunken px-2 py-0.5 text-text-body">{draft} activities use a draft productivity standard</span>}
+        {noRate > 0 && <span className="rounded bg-status-atrisk-bg px-2 py-0.5 text-status-atrisk-fg">{noRate} without a productivity standard</span>}
         <span className="text-muted-foreground">
           {ctx.applied.count > 0 ? `Last applied ${new Date(ctx.applied.at ?? "").toLocaleString()} (${ctx.applied.count} links)` : "Not applied yet"}
         </span>
@@ -160,7 +160,7 @@ function GroupRows({ label, rows, columns }: { label: string; rows: ReturnType<t
   return (
     <>
       <tr className="border-t border-border bg-muted/30">
-        <td colSpan={columns.length + 1} className="sticky left-0 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</td>
+        <td colSpan={columns.length + 1} className="sticky left-0 px-3 py-1 text-[10px] font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">{label}</td>
       </tr>
       {rows.map(({ rate, cells }) => (
         <tr key={`${rate.master_id}|${rate.metric}`} className="border-t border-border">
@@ -172,7 +172,7 @@ function GroupRows({ label, rows, columns }: { label: string; rows: ReturnType<t
               {rate.duration_basis !== "quantity"
                 ? <span>{rate.duration_basis} duration</span>
                 : rate.output_per_day == null
-                  ? <span className="inline-flex items-center gap-0.5 text-amber-600"><AlertTriangle className="h-2.5 w-2.5" /> no productivity standard</span>
+                  ? <span className="inline-flex items-center gap-0.5 text-status-atrisk-fg"><AlertTriangle className="h-2.5 w-2.5" /> no productivity standard</span>
                   : <span>{Math.round(rate.output_per_day * 100) / 100} {rate.unit}/day · {rate.norm_code}{rate.norm_status === "draft" ? " (draft)" : ""}</span>}
             </div>
           </td>

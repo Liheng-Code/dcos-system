@@ -80,7 +80,7 @@ export function PlanActivityRun({ runId, projectId }: { runId: string; projectId
             </div>
           </div>
           <div className="flex gap-6 text-center">
-            {[["High", run.high_count, "text-emerald-600"], ["Review", run.review_count, "text-amber-600"], ["Low", run.low_count, "text-red-600"], ["Pending", pending, ""]].map(([l, v, c]) => (
+            {[["High", run.high_count, "text-status-ontrack-fg"], ["Review", run.review_count, "text-status-atrisk-fg"], ["Low", run.low_count, "text-status-blocked-fg"], ["Pending", pending, ""]].map(([l, v, c]) => (
               <div key={l as string}><div className={cn("font-mono text-xl font-bold", c as string)}>{v}</div><div className="text-[11px] text-muted-foreground">{l}</div></div>
             ))}
           </div>
@@ -105,11 +105,11 @@ export function PlanActivityRun({ runId, projectId }: { runId: string; projectId
             </tr></thead>
             <tbody>
               {shown.map((i) => (
-                <tr key={i.id} className={cn("border-t border-border", i.confidence === "low" && "bg-red-500/10", i.confidence === "review" && "bg-amber-500/10")}>
+                <tr key={i.id} className={cn("border-t border-border", i.confidence === "low" && "bg-status-blocked-dot/10", i.confidence === "review" && "bg-status-atrisk-dot/10")}>
                   <td className="px-3 py-1.5">{i.node_name}</td>
                   <td className="px-3 py-1.5"><CodeChip code={i.master_code} /><div className="text-xs text-muted-foreground">{i.master_name}{run.kit_id && i.template_code ? <span className="ml-1 text-[10px] opacity-70">· {i.template_code}</span> : null}</div></td>
                   <td className="px-3 py-1.5">{i.quantity != null ? `${i.quantity} ${i.unit ?? ""}` : "—"}{i.quantity_source && <span className="ml-1 text-[10px] uppercase text-muted-foreground">{i.quantity_source}</span>}{i.quantity_source === "boq" && i.node_id && driftNodes.has(i.node_id) && (
-                      <button className="mt-0.5 rounded bg-amber-500/15 px-1.5 text-[10px] font-semibold text-amber-500" title="The BOQ line changed after it was linked. Click to update this quantity."
+                      <button className="mt-0.5 rounded bg-status-atrisk-dot/15 px-1.5 text-[10px] font-semibold text-status-atrisk-fg" title="The BOQ line changed after it was linked. Click to update this quantity."
                         onClick={async () => {
                           try {
                             const rules = i.master_id ? await listQuantityRules(supabase, i.master_id) : [];

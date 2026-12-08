@@ -15,7 +15,7 @@ export function LevelsPanel() {
     <div>
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-2 w-full text-sm font-semibold text-gray-200 hover:text-white"
+        className="flex items-center gap-2 w-full text-sm font-semibold text-graphite-20 hover:text-white"
       >
         {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
         <Layers className="h-4 w-4" />
@@ -28,19 +28,19 @@ export function LevelsPanel() {
             return (
               <div
                 key={level.expressId}
-                className="flex items-center gap-2 py-1 px-2 rounded hover:bg-gray-700 cursor-pointer"
+                className="flex items-center gap-2 py-1 px-2 rounded hover:bg-surface-inverse-2 cursor-pointer"
                 onClick={() => toggleLevel(level.name)}
               >
                 <input
                   type="checkbox"
                   checked={!isHidden}
                   onChange={() => toggleLevel(level.name)}
-                  className="h-3 w-3 rounded border-gray-600"
+                  className="h-3 w-3 rounded border-graphite-60"
                 />
-                <span className={cn("truncate", isHidden ? "text-gray-500" : "text-gray-300")}>
+                <span className={cn("truncate", isHidden ? "text-text-muted" : "text-text-faint")}>
                   {level.name}
                 </span>
-                <span className="ml-auto text-gray-600">
+                <span className="ml-auto text-text-body">
                   {level.elevation.toFixed(1)}m
                 </span>
               </div>

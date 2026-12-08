@@ -117,7 +117,7 @@ export function DrSummary({
             </span>
           </div>
           {pendingRevision && shown.revision_no === 0 ? (
-            <p className="text-sm text-amber-700">Approved data has changed since revision {official?.revision_no}. Publish to issue a new revision.</p>
+            <p className="text-sm text-status-atrisk-fg">Approved data has changed since revision {official?.revision_no}. Publish to issue a new revision.</p>
           ) : null}
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -243,7 +243,7 @@ export function DrSummary({
                       <td className="py-1 text-right tabular-nums">
                         {q.reported_qty ?? "—"} {q.uom ?? ""}
                       </td>
-                      <td className={cn("py-1 text-right tabular-nums", q.adjusted && "font-semibold text-amber-700")}>
+                      <td className={cn("py-1 text-right tabular-nums", q.adjusted && "font-semibold text-status-atrisk-fg")}>
                         {q.verified_qty ?? "—"} {q.uom ?? ""}
                       </td>
                       <td className="py-1 text-right tabular-nums">{q.progress ?? "—"}%</td>

@@ -36,19 +36,19 @@ interface DepartmentOption {
 const STATUS_OPTIONS = ["active", "inactive", "resigned"] as const;
 
 const STATUS_COLORS: Record<string, string> = {
-  active: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  inactive: "bg-amber-500/10 text-amber-600 border-amber-200",
-  resigned: "bg-gray-500/10 text-gray-500 border-gray-200",
+  active: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line",
+  inactive: "bg-status-draft-dot/10 text-status-draft-fg border-status-draft-line",
+  resigned: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
 };
 
 // USR-01 — account_status badge colour convention (06-UI-UX-Design.md).
 const ACCOUNT_STATUS_OPTIONS: AccountStatus[] = ["INVITED", "ACTIVE", "LOCKED", "SUSPENDED", "DISABLED"];
 const ACCOUNT_STATUS_COLORS: Record<AccountStatus, string> = {
-  INVITED: "bg-amber-500/10 text-amber-600 border-amber-200",
-  ACTIVE: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  LOCKED: "bg-red-500/10 text-red-600 border-red-200",
-  SUSPENDED: "bg-orange-500/10 text-orange-600 border-orange-200",
-  DISABLED: "bg-gray-500/10 text-gray-500 border-gray-200",
+  INVITED: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  ACTIVE: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line",
+  LOCKED: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  SUSPENDED: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  DISABLED: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
 };
 
 function formatRelative(iso: string | null): string {
@@ -164,7 +164,7 @@ function StaffListPageInner() {
               onChange={(e) => setDeptFilter(e.target.value)}
               className="rounded-lg border border-border bg-background py-2 pl-7 pr-8 text-sm appearance-none outline-hidden focus:border-primary"
             >
-              <option value="">All Departments</option>
+              <option value="">All departments</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>{d.department_name}</option>
               ))}
@@ -175,7 +175,7 @@ function StaffListPageInner() {
             onChange={(e) => setAccountStatusFilter(e.target.value)}
             className="rounded-lg border border-border bg-background py-2 px-3 text-sm appearance-none outline-hidden focus:border-primary"
           >
-            <option value="">All Account Status</option>
+            <option value="">All account status</option>
             {ACCOUNT_STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>
             ))}
@@ -185,7 +185,7 @@ function StaffListPageInner() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="rounded-lg border border-border bg-background py-2 px-3 text-sm appearance-none outline-hidden focus:border-primary"
           >
-            <option value="">All HR Status</option>
+            <option value="">All HR status</option>
             {STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>
                 {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -204,7 +204,7 @@ function StaffListPageInner() {
           )}
           <Button size="sm" className="ml-auto" onClick={() => setInviteOpen(true)}>
             <Plus className="mr-1.5 h-4 w-4" />
-            New User
+            New user
           </Button>
         </div>
 
@@ -216,7 +216,7 @@ function StaffListPageInner() {
             <p className="text-xs text-muted-foreground">Start by inviting your first team member.</p>
             <Button size="sm" onClick={() => setInviteOpen(true)}>
               <Plus className="mr-1.5 h-3.5 w-3.5" />
-              New User
+              New user
             </Button>
           </div>
         ) : (
@@ -224,14 +224,14 @@ function StaffListPageInner() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">ID</th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Name</th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Department</th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Job Title</th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Role</th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Account Status</th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">HR Status</th>
-                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Last Login</th>
+                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">ID</th>
+                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Name</th>
+                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Department</th>
+                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Job title</th>
+                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Role</th>
+                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Account status</th>
+                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">HR status</th>
+                  <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Last login</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -284,7 +284,7 @@ function StaffListPageInner() {
                       <td className="px-3 py-2.5">
                         <span className={cn(
                           "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium",
-                          ACCOUNT_STATUS_COLORS[p.account_status] ?? "bg-gray-500/10 text-gray-500 border-gray-200",
+                          ACCOUNT_STATUS_COLORS[p.account_status] ?? "bg-graphite-50/10 text-text-muted border-line-hairline",
                         )}>
                           {p.account_status ? p.account_status.charAt(0) + p.account_status.slice(1).toLowerCase() : "—"}
                         </span>
@@ -292,7 +292,7 @@ function StaffListPageInner() {
                       <td className="px-3 py-2.5">
                         <span className={cn(
                           "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium capitalize",
-                          STATUS_COLORS[p.status] ?? "bg-gray-500/10 text-gray-500 border-gray-200",
+                          STATUS_COLORS[p.status] ?? "bg-graphite-50/10 text-text-muted border-line-hairline",
                         )}>
                           {p.status}
                         </span>

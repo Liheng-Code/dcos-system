@@ -75,7 +75,7 @@ export default function OTLevelConfigPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h1 className="text-2xl font-bold tracking-tight">OT Level Eligibility</h1>
+          <h1 className="text-2xl font-bold tracking-tight">OT level eligibility</h1>
           <p className="text-muted-foreground">Configure which staff levels can request overtime</p>
         </div>
         <Button onClick={handleSave} disabled={saving} className="gap-2">
@@ -84,20 +84,20 @@ export default function OTLevelConfigPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
           <AlertCircle className="h-4 w-4" />{error}
         </div>
       )}
 
       {success && (
-        <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">{success}</div>
+        <div className="rounded-lg border border-status-ontrack-line bg-status-ontrack-bg p-3 text-sm text-status-ontrack-fg">{success}</div>
       )}
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Shield className="h-5 w-5" />
-            Staff Level OT Configuration
+            Staff level OT configuration
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -107,9 +107,9 @@ export default function OTLevelConfigPage() {
                 <tr className="border-b border-border">
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">Level</th>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">Role</th>
-                  <th className="px-4 py-3 text-center font-medium text-muted-foreground">OT Eligible</th>
+                  <th className="px-4 py-3 text-center font-medium text-muted-foreground">OT eligible</th>
                   <th className="px-4 py-3 text-center font-medium text-muted-foreground">Max Hours/Month</th>
-                  <th className="px-4 py-3 text-center font-medium text-muted-foreground">Require Approval</th>
+                  <th className="px-4 py-3 text-center font-medium text-muted-foreground">Require approval</th>
                   <th className="px-4 py-3 text-center font-medium text-muted-foreground">Active</th>
                 </tr>
               </thead>
@@ -123,7 +123,7 @@ export default function OTLevelConfigPage() {
                         onClick={() => updateField(cfg.id, "ot_eligible", !cfg.ot_eligible)}
                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${cfg.ot_eligible ? "bg-primary" : "bg-muted"}`}
                       >
-                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${cfg.ot_eligible ? "translate-x-6" : "translate-x-1"}`} />
+                        <span className={`inline-block h-4 w-4 transform rounded-full bg-surface-card transition-transform ${cfg.ot_eligible ? "translate-x-6" : "translate-x-1"}`} />
                       </button>
                     </td>
                     <td className="px-4 py-3 text-center">
@@ -140,7 +140,7 @@ export default function OTLevelConfigPage() {
                         onClick={() => updateField(cfg.id, "require_supervisor_approval", !cfg.require_supervisor_approval)}
                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${cfg.require_supervisor_approval ? "bg-primary" : "bg-muted"}`}
                       >
-                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${cfg.require_supervisor_approval ? "translate-x-6" : "translate-x-1"}`} />
+                        <span className={`inline-block h-4 w-4 transform rounded-full bg-surface-card transition-transform ${cfg.require_supervisor_approval ? "translate-x-6" : "translate-x-1"}`} />
                       </button>
                     </td>
                     <td className="px-4 py-3 text-center">
@@ -148,7 +148,7 @@ export default function OTLevelConfigPage() {
                         onClick={() => updateField(cfg.id, "is_active", !cfg.is_active)}
                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${cfg.is_active ? "bg-primary" : "bg-muted"}`}
                       >
-                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${cfg.is_active ? "translate-x-6" : "translate-x-1"}`} />
+                        <span className={`inline-block h-4 w-4 transform rounded-full bg-surface-card transition-transform ${cfg.is_active ? "translate-x-6" : "translate-x-1"}`} />
                       </button>
                     </td>
                   </tr>

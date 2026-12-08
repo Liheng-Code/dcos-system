@@ -246,7 +246,7 @@ const SheetRowBody = memo(function SheetRowBody({
         "group relative flex h-full items-stretch border-b border-border/60 text-xs",
         isNode ? "bg-muted/40 font-medium" : "bg-background",
         isProjectRow && "bg-muted/70 font-semibold",
-        locked && !isProjectRow && "bg-amber-50/50",
+        locked && !isProjectRow && "bg-status-atrisk-bg/50",
         selected && "bg-primary/5",
         node.isDragging && "opacity-40",
         node.willReceiveDrop && "ring-1 ring-inset ring-primary/60",
@@ -258,7 +258,7 @@ const SheetRowBody = memo(function SheetRowBody({
         className="flex shrink-0 items-center justify-center border-r border-border/60 text-[10px] text-muted-foreground tabular-nums"
         style={{ width: ID_COL_WIDTH }}
       >
-        {isProjectRow ? <Building2 className="h-3.5 w-3.5 text-slate-500" /> : rowNumber}
+        {isProjectRow ? <Building2 className="h-3.5 w-3.5 text-text-muted" /> : rowNumber}
       </div>
 
       {columns.map((col) => {
@@ -301,7 +301,7 @@ const SheetRowBody = memo(function SheetRowBody({
                   className={cn(
                     "flex h-4 w-4 items-center justify-center rounded transition-colors hover:bg-muted",
                     task.manually_scheduled
-                      ? "text-amber-600"
+                      ? "text-status-atrisk-fg"
                       : "text-muted-foreground/30 hover:text-muted-foreground",
                   )}
                 >
@@ -360,12 +360,12 @@ const SheetRowBody = memo(function SheetRowBody({
                   <span className="h-4 w-4" />
                 )}
                 {isProjectRow ? (
-                  <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-600" />
+                  <Building2 className="h-3.5 w-3.5 shrink-0 text-text-body" />
                 ) : (
-                  isNode && <Folder className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                  isNode && <Folder className="h-3.5 w-3.5 shrink-0 text-status-atrisk-fg" />
                 )}
                 {task?.is_milestone && (
-                  <Diamond className="h-3 w-3 shrink-0 fill-amber-400 text-amber-500" />
+                  <Diamond className="h-3 w-3 shrink-0 fill-status-atrisk-dot text-status-atrisk-fg" />
                 )}
                 {deadlineFlag && (
                   <span
@@ -377,20 +377,20 @@ const SheetRowBody = memo(function SheetRowBody({
                     }
                   >
                     <Clock
-                      className={cn("h-3 w-3", deadlineFlag === "overdue" ? "text-red-600" : "text-amber-500")}
+                      className={cn("h-3 w-3", deadlineFlag === "overdue" ? "text-status-blocked-fg" : "text-status-atrisk-fg")}
                       aria-label={deadlineFlag === "overdue" ? "Overdue" : "Due soon"}
                     />
                   </span>
                 )}
                 {locked && (
                   <Lock
-                    className="h-3 w-3 shrink-0 text-amber-600"
+                    className="h-3 w-3 shrink-0 text-status-atrisk-fg"
                     aria-label="Locked — WBS backbone"
                   />
                 )}
                 {violation && (
                   <TriangleAlert
-                    className="h-3 w-3 shrink-0 text-amber-500"
+                    className="h-3 w-3 shrink-0 text-status-atrisk-fg"
                     aria-label={violation}
                   />
                 )}
@@ -439,8 +439,8 @@ const SheetRowBody = memo(function SheetRowBody({
               seed={active ? seed : undefined}
               editKey={editKey}
               className={cn(
-                critical && showCritical && (col.field === "duration" || col.field === "finish") && "text-red-600",
-                nearCritical && showCritical && (col.field === "duration" || col.field === "finish") && "text-amber-600",
+                critical && showCritical && (col.field === "duration" || col.field === "finish") && "text-status-blocked-fg",
+                nearCritical && showCritical && (col.field === "duration" || col.field === "finish") && "text-status-atrisk-fg",
               )}
               onPickValue={
                 col.variant === "date"

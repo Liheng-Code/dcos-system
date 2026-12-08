@@ -42,7 +42,7 @@ export function PublicHolidaysSection({ c }: { c: LeaveAdminController }) {
                 <tr>
                   <th className="text-left font-medium py-3 px-4">Date</th>
                   <th className="text-left font-medium py-3 px-4">Day</th>
-                  <th className="text-left font-medium py-3 px-4">Holiday Name</th>
+                  <th className="text-left font-medium py-3 px-4">Holiday name</th>
                   <th className="text-center font-medium py-3 px-4">Status</th>
                   <th className="text-center font-medium py-3 px-4">Actions</th>
                 </tr>
@@ -62,7 +62,7 @@ export function PublicHolidaysSection({ c }: { c: LeaveAdminController }) {
                       <td className="py-3 px-4 text-muted-foreground">{DAYS_OF_WEEK[d.getDay()]}</td>
                       <td className="py-3 px-4">{h.holiday_name}</td>
                       <td className="py-3 px-4 text-center">
-                        <Badge className={`text-xs ${h.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
+                        <Badge className={`text-xs ${h.is_active ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-surface-sunken text-text-muted"}`}>
                           {h.is_active ? "Active" : "Inactive"}
                         </Badge>
                       </td>
@@ -77,7 +77,7 @@ export function PublicHolidaysSection({ c }: { c: LeaveAdminController }) {
                           </button>
                           <button
                             onClick={() => { setDeletingHoliday(h); setHolidayDeleteError(null); }}
-                            className="text-muted-foreground hover:text-red-600 transition-colors p-1 rounded hover:bg-red-50"
+                            className="text-muted-foreground hover:text-status-blocked-fg transition-colors p-1 rounded hover:bg-status-blocked-bg"
                             title="Delete"
                           >
                             <Trash2 className="h-3.5 w-3.5" />

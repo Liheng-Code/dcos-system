@@ -165,7 +165,7 @@ export function DepartmentsPage({ data }: { data: OrgData }) {
         </label>
         <Button onClick={openCreate}>
           <Plus className="mr-1.5 h-4 w-4" />
-          New Department
+          New department
         </Button>
       </div>
 
@@ -175,14 +175,14 @@ export function DepartmentsPage({ data }: { data: OrgData }) {
           <p className="text-sm font-medium">No departments yet</p>
           <Button size="sm" onClick={openCreate}>
             <Plus className="mr-1.5 h-3.5 w-3.5" />
-            New Department
+            New department
           </Button>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border bg-muted/50 text-left text-xs font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                 <th className="px-3 py-2.5 font-medium">Code</th>
                 <th className="px-3 py-2.5 font-medium">Department</th>
                 <th className="px-3 py-2.5 font-medium">Modules</th>
@@ -220,7 +220,7 @@ export function DepartmentsPage({ data }: { data: OrgData }) {
                       className={cn(
                         "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium",
                         (staffByDepartment.get(d.id) ?? 0) > 0
-                          ? "border-blue-200 bg-blue-500/10 text-blue-600"
+                          ? "border-status-complete-line bg-blueprint-50/10 text-text-link"
                           : "border-border bg-muted text-muted-foreground",
                       )}
                     >
@@ -337,7 +337,7 @@ export function DepartmentsPage({ data }: { data: OrgData }) {
                   onChange={(e) => setForm({ ...form, department_head: e.target.value })}
                   className={selectClass}
                 >
-                  <option value="">— Unassigned —</option>
+                  <option value="">— unassigned —</option>
                   {people.map((p) => (
                     <option key={p.id} value={p.id}>{p.full_name ?? p.id}</option>
                   ))}

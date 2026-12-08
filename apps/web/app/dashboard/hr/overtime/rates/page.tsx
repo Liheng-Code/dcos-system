@@ -76,7 +76,7 @@ export default function OTRatesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h1 className="text-2xl font-bold tracking-tight">OT Rates Configuration</h1>
+          <h1 className="text-2xl font-bold tracking-tight">OT rates configuration</h1>
           <p className="text-muted-foreground">Configure overtime rate multipliers by type</p>
         </div>
         <Button onClick={handleSave} disabled={saving} className="gap-2">
@@ -85,17 +85,17 @@ export default function OTRatesPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
           <AlertCircle className="h-4 w-4" />{error}
         </div>
       )}
 
       {success && (
-        <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">{success}</div>
+        <div className="rounded-lg border border-status-ontrack-line bg-status-ontrack-bg p-3 text-sm text-status-ontrack-fg">{success}</div>
       )}
 
       <Card>
-        <CardHeader><CardTitle className="text-lg">Rate Multipliers</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg">Rate multipliers</CardTitle></CardHeader>
         <CardContent>
           <div className="space-y-3">
             {rates.map((rate) => (
@@ -123,7 +123,7 @@ export default function OTRatesPage() {
                     onClick={() => toggleActive(rate.id)}
                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${rate.is_active ? "bg-primary" : "bg-muted"}`}
                   >
-                    <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${rate.is_active ? "translate-x-4.5 ml-0.5" : "translate-x-0.5 ml-0.5"}`} />
+                    <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface-card transition-transform ${rate.is_active ? "translate-x-4.5 ml-0.5" : "translate-x-0.5 ml-0.5"}`} />
                   </button>
                 </div>
               </div>

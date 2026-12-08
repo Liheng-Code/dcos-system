@@ -23,15 +23,15 @@ interface PO {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-500/10 text-gray-500 border-gray-200",
-  submitted: "bg-blue-500/10 text-blue-600 border-blue-200",
-  approved: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  issued: "bg-indigo-500/10 text-indigo-600 border-indigo-200",
-  partially_delivered: "bg-amber-500/10 text-amber-600 border-amber-200",
-  delivered: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  closed: "bg-slate-500/10 text-slate-600 border-slate-200",
-  on_hold: "bg-orange-500/10 text-orange-600 border-orange-200",
-  cancelled: "bg-red-500/10 text-red-600 border-red-200",
+  draft: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  submitted: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  issued: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  partially_delivered: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  delivered: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  closed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+  on_hold: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  cancelled: "bg-status-draft-dot/10 text-status-draft-fg border-status-draft-line",
 };
 
 export function POList() {
@@ -102,21 +102,21 @@ export function POList() {
             <Input className="pl-9" placeholder="Search POs..." value={search} onChange={e => setSearch(e.target.value)} />
           </div>
           <select className="flex h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-            <option value="">All Statuses</option>
+            <option value="">All statuses</option>
             <option value="draft">Draft</option>
             <option value="submitted">Submitted</option>
             <option value="approved">Approved</option>
             <option value="issued">Issued</option>
-            <option value="partially_delivered">Partially Delivered</option>
+            <option value="partially_delivered">Partially delivered</option>
             <option value="delivered">Delivered</option>
             <option value="closed">Closed</option>
-            <option value="on_hold">On Hold</option>
+            <option value="on_hold">On hold</option>
             <option value="cancelled">Cancelled</option>
           </select>
         </div>
         <div className="flex items-center gap-2">
           {selected.size > 0 && (
-            <Button size="sm" variant="outline" className="text-slate-600" onClick={bulkClose} disabled={bulkLoading === "close"}>
+            <Button size="sm" variant="outline" className="text-text-body" onClick={bulkClose} disabled={bulkLoading === "close"}>
               {bulkLoading === "close" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <CheckCircle className="h-4 w-4 mr-1" />}
               Close ({selected.size})
             </Button>
@@ -132,11 +132,11 @@ export function POList() {
               <th className="text-left px-4 py-3 w-10">
                 <input type="checkbox" className="h-4 w-4" checked={selected.size > 0 && selected.size === filtered.length} onChange={toggleAll} />
               </th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">PO#</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Expected Delivery</th>
-              <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total</th>
-              <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Actions</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">PO#</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Status</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Expected delivery</th>
+              <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Total</th>
+              <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Actions</th>
             </tr>
           </thead>
           <tbody>

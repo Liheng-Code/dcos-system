@@ -349,7 +349,7 @@ export function DrReportForm({
   if (loadError) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-red-600">{loadError}</p>
+        <p className="text-sm text-status-blocked-fg">{loadError}</p>
         <Button variant="outline" onClick={onCancel}>
           Back
         </Button>
@@ -397,10 +397,10 @@ export function DrReportForm({
           <div className="text-xs text-muted-foreground" aria-live="polite">
             {draftState === "saved" ? (
               <span className="flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Draft saved
+                <CheckCircle2 className="h-3.5 w-3.5 text-status-ontrack-fg" /> Draft saved
               </span>
             ) : draftState === "local" ? (
-              <span className="flex items-center gap-1 text-amber-700">
+              <span className="flex items-center gap-1 text-status-atrisk-fg">
                 <CloudOff className="h-3.5 w-3.5" /> Saved on device — not yet sent
               </span>
             ) : null}
@@ -409,14 +409,14 @@ export function DrReportForm({
       </div>
 
       {blockedByExisting ? (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+        <div className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
           {ctx.existing?.report_no} already exists for this unit and date. Open it from the report list instead of submitting again.
         </div>
       ) : null}
 
       {mode === "correct" && ctx.correction ? (
-        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          <p className="font-medium">Returned by the Project Manager</p>
+        <div className="rounded-md border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
+          <p className="font-medium">Returned by the project manager</p>
           <p className="mt-1 whitespace-pre-wrap">{ctx.correction.message}</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             {ctx.correction.items.map((i) => (

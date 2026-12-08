@@ -67,8 +67,8 @@ export function WhoIsOnLeaveToday({ compact = false }: Props) {
       <CardContent className="pt-5 pb-5 px-5">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <UserRound className="h-4 w-4 text-slate-500" />
-            <h3 className="text-sm font-semibold text-slate-900">Who&apos;s on Leave Today</h3>
+            <UserRound className="h-4 w-4 text-text-muted" />
+            <h3 className="text-sm font-semibold text-text-strong">Who&apos;s on Leave Today</h3>
           </div>
           {!loading && (
             <span className="text-xs text-muted-foreground">
@@ -97,7 +97,7 @@ export function WhoIsOnLeaveToday({ compact = false }: Props) {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 truncate">{r.full_name}</p>
+                    <p className="text-sm font-semibold text-text-strong truncate">{r.full_name}</p>
                     <p className="text-xs text-muted-foreground capitalize truncate">{r.department}</p>
                   </div>
 

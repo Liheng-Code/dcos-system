@@ -49,9 +49,9 @@ interface ReviewRow {
 }
 
 const CONFIDENCE_CLASS: Record<string, string> = {
-  high: "bg-emerald-50 text-emerald-700",
-  medium: "bg-amber-50 text-amber-700",
-  low: "bg-red-50 text-red-700",
+  high: "bg-status-ontrack-bg text-status-ontrack-fg",
+  medium: "bg-status-atrisk-bg text-status-atrisk-fg",
+  low: "bg-status-blocked-bg text-status-blocked-fg",
 };
 
 function toRow(line: AiBoqDraftResponseLine): ReviewRow {
@@ -170,7 +170,7 @@ export function AiBoqDraftDialog({ tenderId, budgetCodes, onClose, onAccepted }:
     <Dialog open onOpenChange={(o) => { if (!o && !running && !accepting) onClose(); }}>
       <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-6xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> AI Draft from Drawing</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /> AI draft from drawing</DialogTitle>
           <DialogDescription>
             Claude reads the drawing and proposes BOQ lines. Nothing is added until you review and accept the lines you want.
           </DialogDescription>
@@ -205,7 +205,7 @@ export function AiBoqDraftDialog({ tenderId, budgetCodes, onClose, onAccepted }:
                 <div className="space-y-1">
                   <p className="text-xs font-medium">Pages (max 20)</p>
                   <Input value={pagesText} onChange={(e) => setPagesText(e.target.value)} placeholder="e.g. 1, 3-4" />
-                  {!parsedPages && <p className="text-[11px] text-red-600">Use numbers and ranges, e.g. 1, 3-4</p>}
+                  {!parsedPages && <p className="text-[11px] text-status-blocked-fg">Use numbers and ranges, e.g. 1, 3-4</p>}
                 </div>
               </div>
             ) : (
@@ -230,7 +230,7 @@ export function AiBoqDraftDialog({ tenderId, budgetCodes, onClose, onAccepted }:
             <div className="space-y-1 text-sm">
               <p>{draft.drawingSummary}</p>
               {draft.warnings.length > 0 && (
-                <ul className="space-y-0.5 text-xs text-amber-700">
+                <ul className="space-y-0.5 text-xs text-status-atrisk-fg">
                   {draft.warnings.map((w, i) => <li key={i} className="flex gap-1"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />{w}</li>)}
                 </ul>
               )}
@@ -289,7 +289,7 @@ export function AiBoqDraftDialog({ tenderId, budgetCodes, onClose, onAccepted }:
                           </select>
                         </TableCell>
                         <TableCell className="align-top">
-                          <select value={r.budgetCodeId} onChange={(e) => updateRow(i, { budgetCodeId: e.target.value })} className={cn("h-8 w-full rounded border bg-background px-1 text-xs", r.include && !r.budgetCodeId ? "border-red-400" : "border-border")}>
+                          <select value={r.budgetCodeId} onChange={(e) => updateRow(i, { budgetCodeId: e.target.value })} className={cn("h-8 w-full rounded border bg-background px-1 text-xs", r.include && !r.budgetCodeId ? "border-status-blocked-line" : "border-border")}>
                             <option value="">Select…</option>
                             {budgetCodes.map((c) => <option key={c.id} value={c.id}>{c.code} — {c.description}</option>)}
                           </select>

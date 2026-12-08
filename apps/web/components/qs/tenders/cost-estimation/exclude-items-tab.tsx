@@ -138,7 +138,7 @@ export function ExcludeItemsTab({ tenderId }: { tenderId: string }) {
                         </button>
                       )}
                       {can("tender_exclude_items", "delete") && (
-                        <button onClick={() => handleDelete(item.id)} className="text-muted-foreground hover:text-red-600" disabled={deletingId === item.id}>
+                        <button onClick={() => handleDelete(item.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === item.id}>
                           {deletingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                         </button>
                       )}
@@ -163,7 +163,7 @@ export function ExcludeItemsTab({ tenderId }: { tenderId: string }) {
 
           <div className="flex flex-col gap-3 flex-1">
             <div className="space-y-1">
-              <label className="text-xs font-medium">Item Code *</label>
+              <label className="text-xs font-medium">Item code *</label>
               <input value={form.item_code} onChange={(e) => setForm({ ...form, item_code: e.target.value })}
                 disabled={editingId !== "new"}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm disabled:opacity-50" placeholder="EX.01" />
@@ -174,7 +174,7 @@ export function ExcludeItemsTab({ tenderId }: { tenderId: string }) {
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium">Reason for Exclusion</label>
+              <label className="text-xs font-medium">Reason for exclusion</label>
               <input value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
             </div>

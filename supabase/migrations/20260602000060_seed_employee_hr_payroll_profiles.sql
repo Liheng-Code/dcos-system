@@ -166,7 +166,7 @@ BEGIN
        'resident',    'single', false,0,'K100000034',
        'NSSF-10034',false,
        'Prince Bank',    'ACC-00010034','nisa'),
-      -- Note: C0035 has no dash (intentional in staff_list-seed.sql)
+      -- Note: C0035 has no dash (intentional in seed_staff_list.sql)
       ('C0035', 'staff',    'USD', true,
        'resident',    'married',false,1,'K100000035',
        'NSSF-10035',false,

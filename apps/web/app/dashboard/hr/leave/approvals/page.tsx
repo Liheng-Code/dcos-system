@@ -29,8 +29,8 @@ interface LeaveRequest {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  submitted:            "bg-amber-100 text-amber-700",
-  pending_cancellation: "bg-orange-100 text-orange-700",
+  submitted:            "bg-status-live-bg text-status-live-fg",
+  pending_cancellation: "bg-status-atrisk-bg text-status-atrisk-fg",
 };
 
 export default function ApprovalsPage() {
@@ -244,7 +244,7 @@ export default function ApprovalsPage() {
           ) : (
             <div className="space-y-2">
               {actionError && (
-                <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 mb-3">
+                <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-4 py-3 text-sm text-status-blocked-fg mb-3">
                   {actionError}
                 </div>
               )}
@@ -259,7 +259,7 @@ export default function ApprovalsPage() {
                         <p className="font-medium">{req.profiles.full_name}</p>
                         <span className="text-xs text-muted-foreground">{req.profiles.employee_id}</span>
                         <Badge variant="outline" className="text-xs">{req.leave_types.leave_name}</Badge>
-                        <Badge className={`text-xs ${STATUS_COLORS[req.status] || "bg-gray-100 text-gray-600"}`}>
+                        <Badge className={`text-xs ${STATUS_COLORS[req.status] || "bg-surface-sunken text-text-body"}`}>
                           {req.status.replace(/_/g, " ").toUpperCase()}
                         </Badge>
                       </div>
@@ -269,16 +269,16 @@ export default function ApprovalsPage() {
                       </p>
                     </div>
                     <Button size="sm" variant="outline" className="ml-4 flex-shrink-0" onClick={() => setDetailId(req.id)}>
-                      View Details
+                      View details
                     </Button>
                   </div>
 
                   {/* Inline reject form */}
                   {rejectFormReqId === req.id ? (
-                    <div className="mt-3 space-y-2 p-3 rounded-lg border border-red-200 bg-red-50">
-                      <p className="text-sm font-medium text-red-700">Reason for rejection</p>
+                    <div className="mt-3 space-y-2 p-3 rounded-lg border border-status-blocked-line bg-status-blocked-bg">
+                      <p className="text-sm font-medium text-status-blocked-fg">Reason for rejection</p>
                       <textarea
-                        className="w-full rounded border border-red-200 bg-white px-3 py-2 text-sm resize-none"
+                        className="w-full rounded border border-status-blocked-line bg-surface-card px-3 py-2 text-sm resize-none"
                         rows={3}
                         value={rejectNotes}
                         onChange={(e) => { setRejectNotes(e.target.value); setActionError(null); }}
@@ -286,11 +286,11 @@ export default function ApprovalsPage() {
                         autoFocus
                       />
                       <div className="flex gap-2">
-                        <Button
+                        <Button variant="destructive"
                           size="sm"
                           onClick={() => handleInlineReject(req)}
                           disabled={actionLoading === req.id}
-                          className="bg-red-600 hover:bg-red-700"
+                          
                         >
                           {actionLoading === req.id ? "Rejecting..." : "Confirm Rejection"}
                         </Button>
@@ -310,7 +310,7 @@ export default function ApprovalsPage() {
                         size="sm"
                         onClick={(e) => { e.stopPropagation(); handleInlineApprove(req); }}
                         disabled={actionLoading === req.id}
-                        className="bg-green-600 hover:bg-green-700"
+                        
                       >
                         {actionLoading === req.id ? "Processing..." : "Approve"}
                       </Button>
@@ -319,7 +319,7 @@ export default function ApprovalsPage() {
                         variant="outline"
                         onClick={(e) => { e.stopPropagation(); setRejectFormReqId(req.id); setRejectNotes(""); setActionError(null); }}
                         disabled={actionLoading === req.id}
-                        className="text-red-600 border-red-200 hover:bg-red-50"
+                        className="text-status-blocked-fg border-status-blocked-line hover:bg-status-blocked-bg"
                       >
                         Reject
                       </Button>

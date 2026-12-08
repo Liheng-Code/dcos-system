@@ -57,14 +57,14 @@ const NODE_ICONS: Record<string, typeof Building2> = {
 };
 
 const NODE_COLORS: Record<string, string> = {
-  phase: "text-violet-600",
-  building: "text-blue-500",
-  level: "text-emerald-500",
-  zone: "text-amber-500",
-  room: "text-purple-500",
-  element: "text-cyan-500",
-  discipline: "text-rose-500",
-  task_group: "text-gray-500",
+  phase: "text-tone-neutral-fg",
+  building: "text-tone-neutral-fg",
+  level: "text-tone-neutral-fg",
+  zone: "text-tone-neutral-fg",
+  room: "text-tone-neutral-fg",
+  element: "text-tone-neutral-fg",
+  discipline: "text-tone-neutral-fg",
+  task_group: "text-text-muted",
 };
 
 function buildTree(
@@ -276,7 +276,7 @@ export function WbsTreePage() {
   function NodeRow({ node }: { node: NodeApi<WbsNodeData> }) {
     const data = node.data;
     const Icon = NODE_ICONS[data.node_type] ?? FolderTree;
-    const iconColor = NODE_COLORS[data.node_type] ?? "text-gray-500";
+    const iconColor = NODE_COLORS[data.node_type] ?? "text-text-muted";
 
     const childLevelCount = data.node_type === "building"
       ? data.children.filter((c) => c.node_type === "level").length
@@ -317,16 +317,16 @@ export function WbsTreePage() {
         </span>
 
         {data.is_below_ground && (
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-500/10 text-slate-600">Basement</span>
+          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-graphite-50/10 text-text-body">Basement</span>
         )}
         {data.is_external_works && (
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-teal-500/10 text-teal-700">External Works</span>
+          <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-status-ontrack-dot/10 text-status-ontrack-fg">External Works</span>
         )}
 
         {data.status !== "active" && (
           <span className={cn(
             "inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full",
-            data.status === "on_hold" ? "bg-amber-500/10 text-amber-600" : "bg-gray-500/10 text-gray-500",
+            data.status === "on_hold" ? "bg-status-atrisk-dot/10 text-status-atrisk-fg" : "bg-graphite-50/10 text-text-muted",
           )}>
             <AlertCircle className="h-3 w-3" />
             {data.status.replace(/_/g, " ")}
@@ -412,7 +412,7 @@ export function WbsTreePage() {
         <div className="flex items-center justify-end">
           <Button variant="outline" size="sm" onClick={() => setShowSiteArea(true)}>
             <Ruler className="mr-1.5 h-3.5 w-3.5" />
-            Site Area
+            Site area
           </Button>
         </div>
       )}
@@ -431,7 +431,7 @@ export function WbsTreePage() {
             onClick={() => { setEditingNode(null); setShowEdit(true); }}
           >
             <Plus className="mr-1.5 h-4 w-4" />
-            Create First Node
+            Create first node
           </Button>
         </div>
       ) : (
@@ -472,7 +472,7 @@ export function WbsTreePage() {
               {selectedNode.node_type === "building" && (
                 <Button variant="outline" size="sm" onClick={() => setApplyLevelsFor(selectedNode)}>
                   <Layers className="mr-1 h-3.5 w-3.5" />
-                  Add Levels from Template
+                  Add levels from template
                 </Button>
               )}
               <Button
@@ -481,7 +481,7 @@ export function WbsTreePage() {
                 onClick={() => { setAddingChild(true); }}
               >
                 <Plus className="mr-1 h-3.5 w-3.5" />
-                Add Child
+                Add child
               </Button>
             </div>
           </div>

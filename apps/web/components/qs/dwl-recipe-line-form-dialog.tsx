@@ -220,7 +220,7 @@ export function DwlRecipeLineFormDialog({
                   <span className="font-mono text-xs font-medium">{selectedResource.code}</span>
                   <button
                     type="button"
-                    className="shrink-0 text-xs text-blue-600 hover:underline"
+                    className="shrink-0 text-xs text-text-link hover:underline"
                     onClick={() => setValue("resource_id", "", { shouldValidate: true })}
                   >
                     Change
@@ -290,7 +290,7 @@ export function DwlRecipeLineFormDialog({
               )}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="sort_order">Sort Order</Label>
+              <Label htmlFor="sort_order">Sort order</Label>
               <Input id="sort_order" inputMode="numeric" {...register("sort_order")} />
               {errors.sort_order && (
                 <p className="text-xs text-destructive">{errors.sort_order.message}</p>
@@ -299,7 +299,7 @@ export function DwlRecipeLineFormDialog({
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="basis_note">Basis Note *</Label>
+            <Label htmlFor="basis_note">Basis note *</Label>
             <Input
               id="basis_note"
               placeholder="e.g. Gang of 6 places 30 m3/day, site records"

@@ -184,7 +184,7 @@ export function StaffManagerDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="relative w-full max-w-lg bg-background rounded-lg border border-border shadow-lg max-h-[80vh] flex flex-col">
+      <div className="relative w-full max-w-lg bg-background rounded-lg border border-border shadow-ds-3 max-h-[80vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-5 py-4 shrink-0">
           <div>
@@ -227,7 +227,7 @@ export function StaffManagerDialog({
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-sm font-medium">{staff.full_name}</span>
                             {staff.is_primary_contact && (
-                              <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-medium text-blue-600">
+                              <span className="inline-flex items-center rounded-full border border-status-complete-line bg-blueprint-50/10 px-1.5 py-0.5 text-[10px] font-medium text-text-link">
                                 Primary
                               </span>
                             )}
@@ -252,7 +252,7 @@ export function StaffManagerDialog({
                           <button
                             type="button"
                             onClick={() => handleRemove(staff.id)}
-                            className="rounded p-1 text-muted-foreground hover:text-red-600 hover:bg-red-500/10 transition-colors"
+                            className="rounded p-1 text-muted-foreground hover:text-status-blocked-fg hover:bg-status-blocked-dot/10 transition-colors"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -266,7 +266,7 @@ export function StaffManagerDialog({
                     className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    Add Staff Member
+                    Add staff member
                   </button>
                 </div>
               )}
@@ -274,7 +274,7 @@ export function StaffManagerDialog({
               {showStaffForm && (
                 <div className="space-y-2.5 rounded-md border border-border bg-muted/20 p-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="staff_name">Full Name *</Label>
+                    <Label htmlFor="staff_name">Full name *</Label>
                     <input
                       id="staff_name"
                       value={staffForm.full_name}
@@ -285,7 +285,7 @@ export function StaffManagerDialog({
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <div className="space-y-1.5">
-                      <Label htmlFor="staff_title">Job Title</Label>
+                      <Label htmlFor="staff_title">Job title</Label>
                       <input
                         id="staff_title"
                         value={staffForm.job_title}

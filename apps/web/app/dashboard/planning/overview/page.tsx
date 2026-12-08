@@ -9,7 +9,7 @@ import { PlanAiAssistPanel } from "@/components/planning/plan-ai-assist-panel";
 export default function PlanningOverviewPage() {
   return (
     <PlanPageShell
-      title="Planning Overview"
+      title="Planning overview"
       description="The selected project's programme readiness, and how the module fits together"
       icon={Network}
     >

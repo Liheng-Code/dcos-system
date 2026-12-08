@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export function SitePageShell({ title, description, icon: Icon, children, iconBg = "bg-amber-50", iconColor = "text-amber-600" }: {
+export function SitePageShell({ title, description, icon: Icon, children, iconBg = "bg-status-atrisk-bg", iconColor = "text-status-atrisk-fg" }: {
   title: string; description: string; icon: React.ComponentType<{ className?: string }>; children: React.ReactNode;
   iconBg?: string; iconColor?: string;
 }) {

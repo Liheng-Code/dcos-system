@@ -2,11 +2,11 @@ import { CheckCircle, RotateCcw, Send, XCircle, type LucideIcon } from "lucide-r
 import type { ProcTransition } from "@/lib/procurement/procurement-transitions";
 
 const VARIANT_CLASS: Record<ProcTransition["variant"], string> = {
-  primary: "bg-blue-600 hover:bg-blue-700 text-white",
-  approve: "bg-emerald-600 hover:bg-emerald-700 text-white",
-  reject: "bg-red-600 hover:bg-red-700 text-white",
-  warning: "bg-amber-600 hover:bg-amber-700 text-white",
-  neutral: "bg-slate-600 hover:bg-slate-700 text-white",
+  primary: "bg-graphite-40 hover:bg-graphite-40 text-white",
+  approve: "bg-status-complete-dot hover:bg-status-complete-dot text-white",
+  reject: "bg-status-blocked-dot hover:bg-status-blocked-dot text-white",
+  warning: "bg-status-atrisk-dot hover:bg-status-atrisk-dot text-white",
+  neutral: "bg-graphite-60 hover:bg-surface-inverse-2 text-white",
 };
 
 const VARIANT_ICON: Record<ProcTransition["variant"], LucideIcon> = {

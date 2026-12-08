@@ -1,18 +1,13 @@
 # 01-Master-Data-Standards
 
-Single source of truth for all enterprise classifications, master data governance, coding conventions, and cost rate standards.
+Standards and governance references for construction classification, master data, and naming.
 
----
+## Standards
 
-## 📂 Subdirectories
+- [CSI MasterFormat Standard](./01-01-CSI-MasterFormat-Standard.md) — DCOS classification and CSI division references.
+- [MDM Master Data Management](./01-02-MDM-Master-Data-Management/README.md) — catalogue, governance, coding, decisions, and implementation planning.
+- [Naming Conventions](./01-03-Naming-Conventions/README.md) — current naming-convention document and its related publication files.
 
-### 1. [`mdm/`](./mdm/) — Master Data Management Governance
-* **Standards**: `DCOS-MDM-STD-001` Enterprise Master Data Standard.
-* **Catalogues**: `DCOS-MDM-CAT-001` Master Data Catalogue.
-* **Coding**: `DCOS-MDM-COD-001` Master Data Coding & Naming Standard.
-* **Decisions**: Architectural Decision Records (ADRs) for canonical identity and business codes.
+## Scope note
 
-### 2. [`naming-conventions/`](./naming-conventions/) — System-wide Naming Conventions
-* Standard Operating Procedures (SOP) for naming projects, tasks, drawings, and documents.
-* Running number allocations and code generators.
-
+The MDM coding documents are drafts/proposals and are not yet reconciled with the existing naming-convention standard. See the MDM and Naming Conventions indexes for their current status.

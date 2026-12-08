@@ -201,7 +201,7 @@ export function DwlPriceFormDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="unit_price">Unit Price *</Label>
+              <Label htmlFor="unit_price">Unit price *</Label>
               <Input id="unit_price" inputMode="decimal" placeholder="0.0000" {...register("unit_price")} />
               {errors.unit_price && (
                 <p className="text-xs text-destructive">{errors.unit_price.message}</p>
@@ -218,14 +218,14 @@ export function DwlPriceFormDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="valid_from">Valid From *</Label>
+              <Label htmlFor="valid_from">Valid from *</Label>
               <Input id="valid_from" type="date" {...register("valid_from")} />
               {errors.valid_from && (
                 <p className="text-xs text-destructive">{errors.valid_from.message}</p>
               )}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="quote_valid_until">Quote Valid Until</Label>
+              <Label htmlFor="quote_valid_until">Quote valid until</Label>
               <Input id="quote_valid_until" type="date" {...register("quote_valid_until")} />
               {errors.quote_valid_until && (
                 <p className="text-xs text-destructive">{errors.quote_valid_until.message}</p>
@@ -234,7 +234,7 @@ export function DwlPriceFormDialog({
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="source_type">Source Type *</Label>
+            <Label htmlFor="source_type">Source type *</Label>
             <select
               id="source_type"
               {...register("source_type")}
@@ -259,7 +259,7 @@ export function DwlPriceFormDialog({
               disabled={loadingSuppliers}
               className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
             >
-              <option value="">— None —</option>
+              <option value="">— none —</option>
               {suppliers.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -271,7 +271,7 @@ export function DwlPriceFormDialog({
 
           {supplierId === NEW_SUPPLIER_VALUE && (
             <div className="space-y-1">
-              <Label htmlFor="new_supplier_name">New Supplier Name *</Label>
+              <Label htmlFor="new_supplier_name">New supplier name *</Label>
               <Input id="new_supplier_name" placeholder="Supplier company name" {...register("new_supplier_name")} />
               {errors.new_supplier_name && (
                 <p className="text-xs text-destructive">{errors.new_supplier_name.message}</p>

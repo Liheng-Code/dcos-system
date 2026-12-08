@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { ClarificationsRegister, ReturnablesChecklist, type Returnable } from "@/components/project/projects/precontract-bid-prep";
 import { AwardConversionDialog } from "@/components/project/projects/award-conversion-dialog";
 import { setTenderStage, STAGE_LABELS } from "@/lib/qs/tender-lifecycle";
+import { createTenderAddendum, updateTenderAddendum } from "@/lib/qs/public-tender";
 import {
   APPROVAL_STEPS,
   canDecideStep,
@@ -108,9 +109,9 @@ function Checklist({ checks }: { checks: { label: string; ok: boolean; required:
     <ul className="space-y-1.5">
       {checks.map((c) => (
         <li key={c.label} className="flex items-center gap-2 text-sm">
-          {c.ok ? <CheckCircle className="h-4 w-4 text-emerald-600" /> : <Circle className="h-4 w-4 text-muted-foreground" />}
+          {c.ok ? <CheckCircle className="h-4 w-4 text-status-ontrack-fg" /> : <Circle className="h-4 w-4 text-muted-foreground" />}
           <span className={cn(!c.ok && "text-muted-foreground")}>{c.label}</span>
-          {c.required && !c.ok && <span className="text-[10px] text-orange-600">required</span>}
+          {c.required && !c.ok && <span className="text-[10px] text-status-atrisk-fg">required</span>}
         </li>
       ))}
     </ul>
@@ -158,16 +159,12 @@ export function ClarificationsSection({ ctx }: { ctx: PrecontractCtx }) {
   }, [tenderId, key]);
 
   async function add() {
-    if (addenda.some((a) => a.addendum_no.trim().toUpperCase() === form.addendum_no.trim().toUpperCase())) {
-      toast.error(`Addendum ${form.addendum_no.trim()} is already recorded.`);
-      return;
-    }
     const reopens = ["tendering", "internal_review", "approval"].includes(stage);
-    const { error } = await db().from("tender_addenda").insert({
-      tender_id: tenderId!, addendum_no: form.addendum_no.trim(), title: form.title.trim(),
-      description: form.description.trim(), issue_date: form.issue_date,
+    const { error } = await createTenderAddendum({
+      tender_id: tenderId!, addendum_no: form.addendum_no, title: form.title,
+      description: form.description, issue_date: form.issue_date,
     });
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(error); return; }
     toast.success(reopens && stage !== "tendering"
       ? "Addendum recorded — the bid returned to Tendering; re-price the affected items"
       : "Addendum recorded — assess its impact");
@@ -180,9 +177,9 @@ export function ClarificationsSection({ ctx }: { ctx: PrecontractCtx }) {
   // Shown at once; a failed save reloads the saved values.
   async function patch(a: Addendum, fields: Partial<Addendum>) {
     setAddenda((prev) => prev.map((x) => (x.id === a.id ? { ...x, ...fields } : x)));
-    const { error } = await db().from("tender_addenda").update(fields).eq("id", a.id);
+    const { error } = await updateTenderAddendum(a.id, fields);
     if (error) {
-      toast.error(error.message);
+      toast.error(error);
       setKey((k) => k + 1);
     }
   }
@@ -193,7 +190,7 @@ export function ClarificationsSection({ ctx }: { ctx: PrecontractCtx }) {
       <WorkstreamStrip ctx={ctx} codes={["clarifications"]} />
       <ClarificationsRegister tenderId={tenderId} readOnly={!live} />
       <Card
-        title="Addenda from Client"
+        title="Addenda from client"
         description="During preparation an addendum returns a finalised or approved bid to Tendering for re-pricing. After submission it is logged only."
         actions={canLog && <Button size="sm" variant="outline" onClick={() => setShowForm(!showForm)}><Plus className="h-3.5 w-3.5 mr-1" /> Record Addendum</Button>}
       >
@@ -252,7 +249,7 @@ export function CompilationSection({ ctx }: { ctx: PrecontractCtx }) {
   return (
     <div className="space-y-4">
       <WorkstreamStrip ctx={ctx} codes={["compilation"]} />
-      <Card title="Compliance Check" description="Complete → Bid Approval. Not complete → return the item to its responsible team.">
+      <Card title="Compliance check" description="Complete → Bid Approval. Not complete → return the item to its responsible team.">
         {compliance.loading ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /> : <Checklist checks={compliance.checks} />}
       </Card>
       <ReturnablesChecklist tenderId={tenderId} readOnly={!canPrepare(ctx)} onChange={compliance.reload} />
@@ -280,7 +277,7 @@ function TenderProgrammeCta({ projectId, tenderId }: { projectId: string; tender
   }, [tenderId]);
   if (!counts || counts.total === 0) return null;
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-status-complete-line bg-surface-info-soft p-3 text-xs text-tone-info-fg">
       <span>
         <strong className="font-medium">Tender programme from the BOQ.</strong>{" "}
         {counts.mapped} of {counts.total} tender BOQ lines are mapped to BOQ items. Generate activities, durations, cost loading
@@ -349,7 +346,7 @@ export function BidApprovalSection({ ctx }: { ctx: PrecontractCtx }) {
   return (
     <div className="space-y-4">
       {stage === "tendering" && (
-        <Card title="Submit for Internal Review" description="Technical, commercial and price reviews, then management approval. Pricing locks while the bid is under review.">
+        <Card title="Submit for internal review" description="Technical, commercial and price reviews, then management approval. Pricing locks while the bid is under review.">
           {compliance.loading ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /> : (
             <>
               <Checklist checks={compliance.checks} />
@@ -381,7 +378,7 @@ export function BidApprovalSection({ ctx }: { ctx: PrecontractCtx }) {
               const mayDecide = active && ctx.can("tender_bid_approval", "approve") && canDecideStep(step, ctx.roleCodes);
               const waiting = step === "management" && stage === "internal_review";
               return (
-                <div key={step} className={cn("rounded-lg border p-3", rec?.decision === "approved" ? "border-emerald-200 dark:border-emerald-900" : "border-border", step === "management" && "md:col-span-2")}>
+                <div key={step} className={cn("rounded-lg border p-3", rec?.decision === "approved" ? "border-status-ontrack-line" : "border-border", step === "management" && "md:col-span-2")}>
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-medium">{label}</p>
                     {rec ? (
@@ -399,7 +396,7 @@ export function BidApprovalSection({ ctx }: { ctx: PrecontractCtx }) {
                         value={comments[step] ?? ""} onChange={(e) => setComments((c) => ({ ...c, [step]: e.target.value }))} />
                       <div className="flex flex-wrap gap-2">
                         <Button size="sm" disabled={busy} onClick={() => decide(step, "approved")}>Approve</Button>
-                        <Button size="sm" variant="outline" disabled={busy} onClick={() => decide(step, "returned")}>Return for Revision</Button>
+                        <Button size="sm" variant="outline" disabled={busy} onClick={() => decide(step, "returned")}>Return for revision</Button>
                         {step === "management" && (
                           <Button size="sm" variant="destructive" disabled={busy} onClick={() => decide(step, "rejected")}>Reject</Button>
                         )}
@@ -428,7 +425,7 @@ export function BidApprovalSection({ ctx }: { ctx: PrecontractCtx }) {
       )}
 
       {history.length > 0 && (
-        <Card title="Previous Rounds">
+        <Card title="Previous rounds">
           <div className="space-y-1">
             {history.map((a) => (
               <p key={a.id} className="text-xs text-muted-foreground">
@@ -491,21 +488,21 @@ export function SubmissionSection({ ctx }: { ctx: PrecontractCtx }) {
 
   if (details.submitted_at) {
     return (
-      <Card title="Submission Record" actions={<Pill tone="blue">{STAGE_LABELS[stage]}</Pill>}>
+      <Card title="Submission record" actions={<Pill tone="blue">{STAGE_LABELS[stage]}</Pill>}>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Submitted" value={formatDateTime(details.submitted_at)} />
-          <Field label="Submitted By" value={staffName(ctx, details.submitted_by)} />
+          <Field label="Submitted by" value={staffName(ctx, details.submitted_by)} />
           <Field label="Method" value={SUBMISSION_METHODS.find((m) => m.value === details.submission_method)?.label ?? details.submission_method ?? "—"} />
-          <Field label="Reference / Receipt" value={details.submission_reference ?? "—"} />
-          <Field label="Final Price" value={money(submittedRev?.total_bid_price ?? details.bid_price)} />
-          <Field label="Final Revision" value={submittedRev ? `Rev ${submittedRev.revision_no}` : "—"} />
+          <Field label="Reference / receipt" value={details.submission_reference ?? "—"} />
+          <Field label="Final price" value={money(submittedRev?.total_bid_price ?? details.bid_price)} />
+          <Field label="Final revision" value={submittedRev ? `Rev ${submittedRev.revision_no}` : "—"} />
         </div>
       </Card>
     );
   }
 
   return (
-    <Card title="Tender Submission" description="Approved bid → final compliance check → submit → record.">
+    <Card title="Tender submission" description="Approved bid → final compliance check → submit → record.">
       {compliance.loading ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /> : <Checklist checks={finalChecks} />}
       {ready ? (
         <div className="mt-4 grid gap-2 sm:grid-cols-3">
@@ -586,7 +583,7 @@ export function OutcomeSection({ ctx }: { ctx: PrecontractCtx }) {
 
   return (
     <div className="space-y-4">
-      <Card title="Tender Result" actions={<Pill tone={stage === "awarded" ? "green" : stage === "unsuccessful" ? "amber" : stage === "closed" ? "red" : "muted"}>{STAGE_LABELS[stage]}</Pill>}>
+      <Card title="Tender result" actions={<Pill tone={stage === "awarded" ? "green" : stage === "unsuccessful" ? "amber" : stage === "closed" ? "red" : "muted"}>{STAGE_LABELS[stage]}</Pill>}>
         {stage === "awarded" && (
           <div className="space-y-2">
             <p className="text-sm">Awarded {formatDate(details.award_date)} at <strong>{money(details.bid_price)}</strong>.</p>
@@ -602,7 +599,7 @@ export function OutcomeSection({ ctx }: { ctx: PrecontractCtx }) {
             <p className="text-sm"><strong>Unsuccessful.</strong> {details.loss_reason}</p>
           </div>
         )}
-        {stage === "closed" && <p className="text-sm text-red-700 dark:text-red-300">{details.closed_reason ?? "Closed."}</p>}
+        {stage === "closed" && <p className="text-sm text-status-blocked-fg">{details.closed_reason ?? "Closed."}</p>}
         {!awaiting && !["awarded", "unsuccessful", "closed"].includes(stage) && (
           <p className="text-xs text-muted-foreground">The result is recorded after submission.</p>
         )}
@@ -610,7 +607,7 @@ export function OutcomeSection({ ctx }: { ctx: PrecontractCtx }) {
         {awaiting && canDecide && mode === "none" && (
           <div className="flex flex-wrap gap-2">
             {stage === "submitted" && (
-              <Button size="sm" variant="outline" disabled={busy} onClick={markAwaiting}>Tender Closed — Awaiting Result</Button>
+              <Button size="sm" variant="outline" disabled={busy} onClick={markAwaiting}>Tender closed — awaiting result</Button>
             )}
             <Button size="sm" onClick={() => setMode("award")}><Trophy className="h-3.5 w-3.5 mr-1.5" /> Awarded</Button>
             <Button size="sm" variant="outline" onClick={() => setMode("lost")}><XCircle className="h-3.5 w-3.5 mr-1.5" /> Unsuccessful</Button>
@@ -633,11 +630,11 @@ export function OutcomeSection({ ctx }: { ctx: PrecontractCtx }) {
       </Card>
 
       {winLoss && (
-        <Card title="Lessons Learned">
+        <Card title="Lessons learned">
           <div className="grid gap-4 sm:grid-cols-4">
-            <Field label="Our Bid" value={money(winLoss.our_bid_amount)} />
-            <Field label="Winning Bid" value={money(winLoss.winning_bid_amount)} />
-            <Field label="Awarded To" value={winLoss.awardee_name ?? "—"} />
+            <Field label="Our bid" value={money(winLoss.our_bid_amount)} />
+            <Field label="Winning bid" value={money(winLoss.winning_bid_amount)} />
+            <Field label="Awarded to" value={winLoss.awardee_name ?? "—"} />
             <Field label="Spread" value={winLoss.bid_spread != null ? `${winLoss.bid_spread}%` : "—"} />
           </div>
           {winLoss.lesson_learned && <p className="mt-3 whitespace-pre-wrap text-sm">{winLoss.lesson_learned}</p>}

@@ -77,7 +77,7 @@ export function TemplateListPage() {
           </p>
           <Button onClick={() => setShowCreate(true)} size="sm">
             <Plus className="mr-1.5 h-4 w-4" />
-            Create Template
+            Create template
           </Button>
         </div>
 
@@ -95,9 +95,9 @@ export function TemplateListPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Name</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Description</th>
-                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">Placeholders</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Name</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Description</th>
+                <th className="px-3 py-2.5 text-left font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Placeholders</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

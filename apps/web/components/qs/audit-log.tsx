@@ -16,9 +16,9 @@ const TABLE_LABELS: Record<string, string> = {
 };
 
 const ACTION_CLS: Record<QsAuditEntry["action"], string> = {
-  INSERT: "bg-emerald-100 text-emerald-700",
-  UPDATE: "bg-blue-100 text-blue-700",
-  DELETE: "bg-red-100 text-red-700",
+  INSERT: "bg-tone-neutral-bg text-tone-neutral-fg",
+  UPDATE: "bg-tone-neutral-bg text-tone-neutral-fg",
+  DELETE: "bg-tone-neutral-bg text-tone-neutral-fg",
 };
 
 function getChangedFields(entry: QsAuditEntry): { field: string; from: string; to: string }[] {
@@ -59,22 +59,22 @@ export function QsAuditLog({ projectId }: Props) {
   const filtered = tableFilter === "all" ? entries : entries.filter((e) => e.table_name === tableFilter);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
 
   return (
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-500">{filtered.length} audit entr{filtered.length !== 1 ? "ies" : "y"}</p>
+        <p className="text-sm text-text-muted">{filtered.length} audit entr{filtered.length !== 1 ? "ies" : "y"}</p>
       </div>
 
       {/* Entries */}
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-20 text-center">
-          <History className="mb-3 h-9 w-9 text-slate-300" />
-          <p className="text-sm font-medium text-slate-500">No audit entries yet</p>
-          <p className="mt-1 text-xs text-slate-400">Changes to QS financial records will appear here.</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-20 text-center">
+          <History className="mb-3 h-9 w-9 text-text-faint" />
+          <p className="text-sm font-medium text-text-muted">No audit entries yet</p>
+          <p className="mt-1 text-xs text-text-faint">Changes to QS financial records will appear here.</p>
         </div>
       ) : (
         <div className="space-y-1">
@@ -84,10 +84,10 @@ export function QsAuditLog({ projectId }: Props) {
             return (
               <div
                 key={entry.id}
-                className="overflow-hidden rounded-lg border border-slate-100 bg-white shadow-sm"
+                className="overflow-hidden rounded-lg border border-line-hairline bg-surface-card shadow-ds-1"
               >
                 <div
-                  className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50/60"
+                  className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-surface-hover/60"
                   onClick={() => setExpanded((p) => {
                     const n = new Set(p);
                     if (n.has(entry.id)) n.delete(entry.id); else n.add(entry.id);
@@ -97,22 +97,22 @@ export function QsAuditLog({ projectId }: Props) {
                   <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase", ACTION_CLS[entry.action])}>
                     {entry.action}
                   </span>
-                  <span className="text-xs font-medium text-slate-700">{TABLE_LABELS[entry.table_name] ?? entry.table_name}</span>
-                  <span className="font-mono text-[10px] text-slate-400">{entry.record_id.slice(0, 8)}…</span>
-                  <span className="ml-auto shrink-0 text-[10px] text-slate-400">
+                  <span className="text-xs font-medium text-text-body">{TABLE_LABELS[entry.table_name] ?? entry.table_name}</span>
+                  <span className="font-mono text-[10px] text-text-faint">{entry.record_id.slice(0, 8)}…</span>
+                  <span className="ml-auto shrink-0 text-[10px] text-text-faint">
                     {new Date(entry.changed_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                   </span>
                   {changes.length > 0 && (
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">{changes.length} change{changes.length !== 1 ? "s" : ""}</span>
+                    <span className="rounded bg-surface-sunken px-1.5 py-0.5 text-[10px] text-text-muted">{changes.length} change{changes.length !== 1 ? "s" : ""}</span>
                   )}
                 </div>
 
                 {isExp && (
-                  <div className="border-t border-slate-100 bg-slate-50 px-4 py-3">
+                  <div className="border-t border-line-hairline bg-surface-page px-4 py-3">
                     {entry.action === "UPDATE" && changes.length > 0 ? (
                       <table className="w-full text-xs">
                         <thead>
-                          <tr className="text-[10px] uppercase tracking-wider text-slate-400">
+                          <tr className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">
                             <th className="py-1 text-left w-40">Field</th>
                             <th className="py-1 text-left">From</th>
                             <th className="py-1 text-left">To</th>
@@ -120,16 +120,16 @@ export function QsAuditLog({ projectId }: Props) {
                         </thead>
                         <tbody>
                           {changes.map((c) => (
-                            <tr key={c.field} className="border-t border-slate-100">
-                              <td className="py-1 font-medium text-slate-600">{c.field}</td>
-                              <td className="py-1 text-slate-400 line-through">{c.from.slice(0, 60)}</td>
-                              <td className="py-1 font-medium text-slate-700">{c.to.slice(0, 60)}</td>
+                            <tr key={c.field} className="border-t border-line-hairline">
+                              <td className="py-1 font-medium text-text-muted">{c.field}</td>
+                              <td className="py-1 text-text-faint line-through">{c.from.slice(0, 60)}</td>
+                              <td className="py-1 font-medium text-text-body">{c.to.slice(0, 60)}</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     ) : (
-                      <pre className="whitespace-pre-wrap text-[10px] text-slate-500">
+                      <pre className="whitespace-pre-wrap text-[10px] text-text-muted">
                         {JSON.stringify(entry.new_data ?? entry.old_data, null, 2).slice(0, 500)}
                       </pre>
                     )}

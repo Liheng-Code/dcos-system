@@ -37,10 +37,10 @@ type ActiveFilter = "active" | "inactive" | "all";
 type CategoryFilter = DwlCategory | "all";
 
 const CATEGORY_BADGE_CLASS: Record<DwlCategory, string> = {
-  material: "bg-blue-50 text-blue-700 border-blue-200",
-  labor: "bg-violet-50 text-violet-700 border-violet-200",
-  equipment: "bg-orange-50 text-orange-700 border-orange-200",
-  subcon: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  material: "bg-surface-info-soft text-tone-info-fg border-status-complete-line",
+  labor: "bg-trade-finishes/10 text-trade-finishes border-trade-finishes/40",
+  equipment: "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line",
+  subcon: "bg-tone-neutral-bg text-tone-neutral-fg border-line-hairline",
 };
 
 function formatMoney(value: number, currency: string) {
@@ -259,7 +259,7 @@ export default function DwlResourcesListPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">All Resources — Price Register</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">All resources — price register</h1>
           <p className="text-sm text-muted-foreground">
             Every material, labour, equipment and subcontract resource with its current price. Search across types and add
             new prices here; create and maintain each type in its own tab. Full price history is in Price Analytics.
@@ -311,7 +311,7 @@ export default function DwlResourcesListPage() {
           onChange={(e) => { setCategoryFilter(e.target.value as CategoryFilter); setPage(0); }}
           className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
         >
-          <option value="all">All Categories</option>
+          <option value="all">All categories</option>
           {DWL_CATEGORIES.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}
@@ -325,7 +325,7 @@ export default function DwlResourcesListPage() {
         >
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
-          <option value="all">All Status</option>
+          <option value="all">All status</option>
         </select>
         <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
           <span>
@@ -499,8 +499,8 @@ export default function DwlResourcesListPage() {
       {/* Delete Confirmation Dialog */}
       {confirmDeleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="rounded-lg bg-background border border-border p-6 shadow-lg w-full max-w-sm">
-            <h3 className="text-lg font-semibold">Delete Resource</h3>
+          <div className="rounded-lg bg-background border border-border p-6 shadow-ds-3 w-full max-w-sm">
+            <h3 className="text-lg font-semibold">Delete resource</h3>
             <p className="text-sm text-muted-foreground mt-2">
               Are you sure you want to delete this resource? This action cannot be undone.
             </p>

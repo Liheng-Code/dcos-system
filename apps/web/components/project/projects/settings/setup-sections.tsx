@@ -19,6 +19,8 @@ import type { Project } from "@/lib/project/projects/project-types";
 import { DEFAULT_BUDGET, DEFAULT_CALENDAR, DEFAULT_NUMBERING, DEFAULT_WBS_METHOD } from "@/lib/project/projects/setup-defaults";
 import { Field, inputClass } from "@/components/project/projects/fields/project-fields";
 import { SectionFrame, useSection, type SectionMode } from "@/components/project/projects/settings/section-frame";
+import { listActiveDisciplines, type ActiveDisciplineOption } from "@/lib/master-libraries";
+import { createClient } from "@/lib/supabase/client";
 
 // The sections stored in the project_* setup tables. Each starts from the company defaults when
 // nothing has been saved yet, and saves its own table.
@@ -135,6 +137,11 @@ export function WbsSection({ project, mode }: SetupSectionProps) {
 }
 
 export function NumberingSection({ project, mode }: SetupSectionProps) {
+  const [masterDisciplines, setMasterDisciplines] = useState<ActiveDisciplineOption[]>([]);
+  useEffect(() => {
+    listActiveDisciplines(createClient()).then(setMasterDisciplines).catch(() => {});
+  }, []);
+
   const s = useSection(
     async () => {
       const n = await getProjectNumberingRules(project.id);
@@ -155,6 +162,17 @@ export function NumberingSection({ project, mode }: SetupSectionProps) {
     mode,
   );
   const v = s.value;
+  const selectedCodes = new Set(v ? list(v.discipline_codes) : []);
+  const masterCodeSet = new Set(masterDisciplines.map((d) => d.code));
+  const extraCodes = [...selectedCodes].filter((c) => !masterCodeSet.has(c));
+
+  const toggleDiscipline = (code: string) => {
+    const next = new Set(selectedCodes);
+    if (next.has(code)) next.delete(code);
+    else next.add(code);
+    s.patch({ discipline_codes: [...next].join(", ") });
+  };
+
   return (
     <SectionFrame id="numbering" title="Document numbering" description="How drawings and documents on this project are numbered." mode={mode} dirty={s.dirty} saving={s.saving} loading={!v} onSave={s.submit} onReset={s.reset}>
       {v && (
@@ -170,7 +188,43 @@ export function NumberingSection({ project, mode }: SetupSectionProps) {
                 {["R00, R01, R02", "Rev 0, Rev 1", "A, B, C"].map((o) => <option key={o}>{o}</option>)}
               </select>
             </Field>
-            <Field label="Discipline codes (comma-separated)" htmlFor="num_disc"><input id="num_disc" value={v.discipline_codes} onChange={(e) => s.patch({ discipline_codes: e.target.value })} className={inputClass} /></Field>
+            <Field label="Discipline codes" htmlFor="num_disc">
+              {masterDisciplines.length > 0 ? (
+                <div id="num_disc" className="flex flex-wrap gap-1.5 pt-1">
+                  {masterDisciplines.map((d) => {
+                    const active = selectedCodes.has(d.code);
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => toggleDiscipline(d.code)}
+                        title={d.name}
+                        className={cn(
+                          "rounded-md border px-2.5 py-1 text-xs font-mono transition-colors",
+                          active
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-background text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {d.code}
+                      </button>
+                    );
+                  })}
+                  {extraCodes.map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => toggleDiscipline(code)}
+                      className="rounded-md border border-primary bg-primary px-2.5 py-1 text-xs font-mono text-primary-foreground"
+                    >
+                      {code}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <input id="num_disc" value={v.discipline_codes} onChange={(e) => s.patch({ discipline_codes: e.target.value })} className={inputClass} />
+              )}
+            </Field>
             <Field label="Document types (comma-separated)" htmlFor="num_types"><input id="num_types" value={v.document_types} onChange={(e) => s.patch({ document_types: e.target.value })} className={inputClass} /></Field>
           </div>
         </div>
@@ -209,7 +263,7 @@ export function ApprovalsSection({ project, mode }: SetupSectionProps) {
           {FLOW_TYPES.map((f) => (
             <div key={f.value} className="grid items-center gap-2 md:grid-cols-[12rem_1fr]">
               <label htmlFor={`fl_${f.value}`} className="flex items-center gap-1.5 text-sm">
-                {v[f.value] ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <span className="h-3.5 w-3.5 rounded-full border border-muted-foreground/40" />}
+                {v[f.value] ? <CheckCircle2 className="h-3.5 w-3.5 text-status-ontrack-fg" /> : <span className="h-3.5 w-3.5 rounded-full border border-muted-foreground/40" />}
                 {f.label}
               </label>
               <input id={`fl_${f.value}`} placeholder="Engineer → Discipline Lead → PM → Consultant" value={v[f.value]} onChange={(e) => s.patch({ [f.value]: e.target.value })} className={inputClass} />

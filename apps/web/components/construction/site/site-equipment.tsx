@@ -34,10 +34,10 @@ const STATUS_CONFIG: Record<
   string,
   { label: string; badge: string }
 > = {
-  active: { label: "Active", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  idle: { label: "Idle / Standby", badge: "bg-amber-50 text-amber-700 border-amber-200" },
-  under_maintenance: { label: "Under Maintenance", badge: "bg-rose-50 text-rose-700 border-rose-200" },
-  off_site: { label: "Off Site", badge: "bg-slate-100 text-slate-600 border-slate-200" },
+  active: { label: "Active", badge: "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line" },
+  idle: { label: "Idle / standby", badge: "bg-status-draft-bg text-status-draft-fg border-status-draft-line" },
+  under_maintenance: { label: "Under maintenance", badge: "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line" },
+  off_site: { label: "Off site", badge: "bg-surface-sunken text-text-body border-line-hairline" },
 };
 
 const OWNERSHIP_CONFIG: Record<string, string> = {
@@ -298,7 +298,7 @@ export function SiteEquipment() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+            className="h-9 rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
           >
             <option value="all">All Statuses ({rows.length})</option>
             {Object.keys(STATUS_CONFIG).map((s) => (
@@ -336,30 +336,30 @@ export function SiteEquipment() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-3 border-border bg-card shadow-sm">
+        <Card className="p-3 border-border bg-card shadow-ds-1">
           <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
-            <Truck className="h-3.5 w-3.5 text-blue-600" /> Active Machines
+            <Truck className="h-3.5 w-3.5 text-text-link" /> Active Machines
           </p>
           <p className="text-2xl font-bold mt-1 text-foreground">{activeCount}</p>
           <p className="text-[11px] text-muted-foreground mt-0.5">Operating on site</p>
         </Card>
 
-        <Card className="p-3 border-border bg-card shadow-sm">
+        <Card className="p-3 border-border bg-card shadow-ds-1">
           <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-emerald-600" /> Total Operating Hours
+            <Clock className="h-3.5 w-3.5 text-status-ontrack-fg" /> Total Operating Hours
           </p>
           <p className="text-2xl font-bold mt-1 text-foreground">{totalOperatingHours}h</p>
           <p className="text-[11px] text-muted-foreground mt-0.5">Productive machine hours</p>
         </Card>
 
-        <Card className="p-3 border-border bg-card shadow-sm">
+        <Card className="p-3 border-border bg-card shadow-ds-1">
           <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
-            <AlertTriangle className="h-3.5 w-3.5 text-amber-600" /> Standby Hours Lost
+            <AlertTriangle className="h-3.5 w-3.5 text-status-atrisk-fg" /> Standby Hours Lost
           </p>
           <p
             className={cn(
               "text-2xl font-bold mt-1",
-              totalStandbyHours > 0 ? "text-amber-600" : "text-foreground"
+              totalStandbyHours > 0 ? "text-status-atrisk-fg" : "text-foreground"
             )}
           >
             {totalStandbyHours}h
@@ -367,14 +367,14 @@ export function SiteEquipment() {
           <p className="text-[11px] text-muted-foreground mt-0.5">Idle waiting time</p>
         </Card>
 
-        <Card className="p-3 border-border bg-card shadow-sm">
+        <Card className="p-3 border-border bg-card shadow-ds-1">
           <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
-            <DollarSign className="h-3.5 w-3.5 text-rose-600" /> Standby Idle Cost
+            <DollarSign className="h-3.5 w-3.5 text-status-blocked-fg" /> Standby Idle Cost
           </p>
           <p
             className={cn(
               "text-2xl font-bold mt-1",
-              totalStandbyCost > 0 ? "text-rose-600" : "text-foreground"
+              totalStandbyCost > 0 ? "text-status-blocked-fg" : "text-foreground"
             )}
           >
             ${totalStandbyCost.toLocaleString()}
@@ -385,7 +385,7 @@ export function SiteEquipment() {
 
       {/* Form Card */}
       {showForm && (
-        <Card className="border-primary/20 bg-card shadow-sm">
+        <Card className="border-primary/20 bg-card shadow-ds-1">
           <CardContent className="pt-5">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="flex items-center justify-between border-b pb-3">
@@ -410,7 +410,7 @@ export function SiteEquipment() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Equipment Name *</Label>
+                  <Label className="text-xs font-semibold">Equipment name *</Label>
                   <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -421,7 +421,7 @@ export function SiteEquipment() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Equipment Code / Tag</Label>
+                  <Label className="text-xs">Equipment code / tag</Label>
                   <Input
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
@@ -431,7 +431,7 @@ export function SiteEquipment() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Equipment Type / Category</Label>
+                  <Label className="text-xs">Equipment type / category</Label>
                   <Input
                     value={eqType}
                     onChange={(e) => setEqType(e.target.value)}
@@ -441,9 +441,9 @@ export function SiteEquipment() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Ownership Type</Label>
+                  <Label className="text-xs font-semibold">Ownership type</Label>
                   <select
-                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                     value={ownership}
                     onChange={(e) =>
                       setOwnership(e.target.value as "owned" | "hired" | "subcontractor")
@@ -460,7 +460,7 @@ export function SiteEquipment() {
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">Status</Label>
                   <select
-                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
                   >
@@ -473,7 +473,7 @@ export function SiteEquipment() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Operator Name</Label>
+                  <Label className="text-xs">Operator name</Label>
                   <Input
                     value={operator}
                     onChange={(e) => setOperator(e.target.value)}
@@ -483,7 +483,7 @@ export function SiteEquipment() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Hours Operated</Label>
+                  <Label className="text-xs font-semibold">Hours operated</Label>
                   <Input
                     type="number"
                     step="0.5"
@@ -495,26 +495,26 @@ export function SiteEquipment() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-amber-600">Standby (Idle) Hours</Label>
+                  <Label className="text-xs font-semibold text-status-atrisk-fg">Standby (Idle) Hours</Label>
                   <Input
                     type="number"
                     step="0.5"
                     min="0"
                     value={hoursStandby}
                     onChange={(e) => setHoursStandby(e.target.value)}
-                    className="text-xs border-amber-300"
+                    className="text-xs border-status-atrisk-line"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-rose-600">Breakdown Hours</Label>
+                  <Label className="text-xs font-semibold text-status-blocked-fg">Breakdown hours</Label>
                   <Input
                     type="number"
                     step="0.5"
                     min="0"
                     value={hoursBreakdown}
                     onChange={(e) => setHoursBreakdown(e.target.value)}
-                    className="text-xs border-rose-300"
+                    className="text-xs border-status-blocked-line"
                   />
                 </div>
 
@@ -544,11 +544,11 @@ export function SiteEquipment() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Linked Schedule Activity</Label>
+                  <Label className="text-xs">Linked schedule activity</Label>
                   <select
                     value={wbsTaskId}
                     onChange={(e) => setWbsTaskId(e.target.value)}
-                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground shadow-ds-1 focus:outline-none focus:ring-1 focus:ring-ring"
                   >
                     <option value="">(None - General Plant)</option>
                     {tasks.map((t) => (
@@ -560,7 +560,7 @@ export function SiteEquipment() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Location / Work Area</Label>
+                  <Label className="text-xs">Location / work area</Label>
                   <Input
                     value={eqLocation}
                     onChange={(e) => setEqLocation(e.target.value)}
@@ -570,7 +570,7 @@ export function SiteEquipment() {
                 </div>
 
                 <div className="col-span-full space-y-1">
-                  <Label className="text-xs font-semibold text-amber-700">
+                  <Label className="text-xs font-semibold text-status-atrisk-fg">
                     Standby / Idle Reason (For Delay Claims)
                   </Label>
                   <Input
@@ -612,20 +612,20 @@ export function SiteEquipment() {
       )}
 
       {/* Equipment Table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
+      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-ds-1">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead>
-              <tr className="border-b border-border bg-muted/40 font-semibold text-muted-foreground uppercase tracking-wider text-[11px]">
+              <tr className="border-b border-border bg-muted/40 font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r text-[11px]">
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3">Equipment</th>
                 <th className="px-4 py-3">Type & Ownership</th>
                 <th className="px-4 py-3">Operator</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Operating</th>
-                <th className="px-4 py-3 text-right">Standby / Break</th>
+                <th className="px-4 py-3 text-right">Standby / break</th>
                 <th className="px-4 py-3 text-right">Fuel (L)</th>
-                <th className="px-4 py-3 text-center">Delay Link</th>
+                <th className="px-4 py-3 text-center">Delay link</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -633,7 +633,7 @@ export function SiteEquipment() {
               {filtered.map((r) => {
                 const conf = STATUS_CONFIG[r.status] || {
                   label: r.status,
-                  badge: "bg-slate-100 text-slate-700 border-slate-200",
+                  badge: "bg-surface-sunken text-text-body border-line-hairline",
                 };
                 const hasDowntime = (Number(r.hours_standby) || 0) > 0 || (Number(r.hours_breakdown) || 0) > 0;
                 return (
@@ -649,7 +649,7 @@ export function SiteEquipment() {
                         </span>
                       )}
                       {r.wbs_tasks && (
-                        <div className="flex items-center gap-1 text-[10px] text-blue-600 font-medium truncate max-w-[160px]">
+                        <div className="flex items-center gap-1 text-[10px] text-text-link font-medium truncate max-w-[160px]">
                           <Layers className="h-2.5 w-2.5 shrink-0" />
                           <span className="truncate">{r.wbs_tasks.task_name}</span>
                         </div>
@@ -679,12 +679,12 @@ export function SiteEquipment() {
                       {hasDowntime ? (
                         <div>
                           {Number(r.hours_standby) > 0 && (
-                            <span className="text-amber-600 font-semibold block">
+                            <span className="text-status-atrisk-fg font-semibold block">
                               +{r.hours_standby}h standby
                             </span>
                           )}
                           {Number(r.hours_breakdown) > 0 && (
-                            <span className="text-rose-600 font-semibold block">
+                            <span className="text-status-blocked-fg font-semibold block">
                               +{r.hours_breakdown}h breakdown
                             </span>
                           )}
@@ -698,8 +698,8 @@ export function SiteEquipment() {
                     </td>
                     <td className="px-4 py-3 text-center">
                       {r.delay_event_id ? (
-                        <span className="inline-flex items-center gap-1 rounded border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-semibold text-purple-700">
-                          <CheckCircle2 className="h-3 w-3 text-purple-600" /> In Delay Register
+                        <span className="inline-flex items-center gap-1 rounded border border-trade-finishes/30 bg-trade-finishes/10 px-2 py-0.5 text-[10px] font-semibold text-trade-finishes">
+                          <CheckCircle2 className="h-3 w-3 text-trade-finishes" /> In Delay Register
                         </span>
                       ) : hasDowntime ? (
                         <Button
@@ -707,7 +707,7 @@ export function SiteEquipment() {
                           variant="outline"
                           onClick={() => handlePushToDelay(r.id)}
                           disabled={pushingDelayId === r.id}
-                          className="h-6 text-[10px] px-2 text-amber-700 border-amber-300 hover:bg-amber-50 gap-1 font-semibold"
+                          className="h-6 text-[10px] px-2 text-status-atrisk-fg border-status-atrisk-line hover:bg-status-atrisk-bg gap-1 font-semibold"
                         >
                           {pushingDelayId === r.id ? (
                             <Loader2 className="h-3 w-3 animate-spin" />

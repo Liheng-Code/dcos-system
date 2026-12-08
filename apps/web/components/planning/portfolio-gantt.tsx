@@ -86,8 +86,8 @@ export function PortfolioGantt({ scheduleLevel }: PortfolioGanttProps) {
   if (fetchError) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-        <AlertTriangle className="mb-2 h-8 w-8 text-amber-500" />
-        <p className="text-xs text-amber-600">{fetchError}</p>
+        <AlertTriangle className="mb-2 h-8 w-8 text-status-atrisk-fg" />
+        <p className="text-xs text-status-atrisk-fg">{fetchError}</p>
       </div>
     );
   }
@@ -108,16 +108,16 @@ export function PortfolioGantt({ scheduleLevel }: PortfolioGanttProps) {
         <div className="rounded-lg border border-border bg-card p-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <GanttChartSquare className="h-3.5 w-3.5" />
-            Active Projects
+            Active projects
           </div>
           <div className="mt-1 text-2xl font-bold">{projects.length}</div>
         </div>
         <div className="rounded-lg border border-border bg-card p-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <AlertTriangle className="h-3.5 w-3.5" />
-            Delayed Tasks
+            Delayed tasks
           </div>
-          <div className={cn("mt-1 text-2xl font-bold", totalDelayed > 0 ? "text-red-600" : "text-green-600")}>
+          <div className={cn("mt-1 text-2xl font-bold", totalDelayed > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
             {totalDelayed}/{totalTasks}
           </div>
         </div>
@@ -126,7 +126,7 @@ export function PortfolioGantt({ scheduleLevel }: PortfolioGanttProps) {
             <TrendingUp className="h-3.5 w-3.5" />
             Avg SPI
           </div>
-          <div className={cn("mt-1 text-2xl font-bold", avgSpi !== null && avgSpi >= 1 ? "text-green-600" : "text-amber-600")}>
+          <div className={cn("mt-1 text-2xl font-bold", avgSpi !== null && avgSpi >= 1 ? "text-status-ontrack-fg" : "text-status-atrisk-fg")}>
             {avgSpi !== null ? avgSpi.toFixed(2) : "-"}
           </div>
         </div>
@@ -135,7 +135,7 @@ export function PortfolioGantt({ scheduleLevel }: PortfolioGanttProps) {
             <DollarSign className="h-3.5 w-3.5" />
             Avg CPI
           </div>
-          <div className={cn("mt-1 text-2xl font-bold", avgCpi !== null && avgCpi >= 1 ? "text-green-600" : "text-amber-600")}>
+          <div className={cn("mt-1 text-2xl font-bold", avgCpi !== null && avgCpi >= 1 ? "text-status-ontrack-fg" : "text-status-atrisk-fg")}>
             {avgCpi !== null ? avgCpi.toFixed(2) : "-"}
           </div>
         </div>
@@ -146,7 +146,7 @@ export function PortfolioGantt({ scheduleLevel }: PortfolioGanttProps) {
         {/* Project list (left) */}
         <div className="shrink-0 overflow-y-auto border border-border rounded-l-lg bg-card" style={{ width: 300 }}>
           <div
-            className="sticky top-0 z-10 bg-muted/50 border-b border-border px-3 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider"
+            className="sticky top-0 z-10 bg-muted/50 border-b border-border px-3 py-2 text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r"
             style={{ height: HEADER_H }}
           >
             Project
@@ -160,7 +160,7 @@ export function PortfolioGantt({ scheduleLevel }: PortfolioGanttProps) {
               <div className="flex items-center gap-2">
                 <span className={cn(
                   "h-2 w-2 shrink-0 rounded-full",
-                  p.delayed_count > 0 ? "bg-red-500" : p.progress < 50 ? "bg-amber-500" : "bg-green-500",
+                  p.delayed_count > 0 ? "bg-status-blocked-dot" : p.progress < 50 ? "bg-status-atrisk-dot" : "bg-status-ontrack-dot",
                 )} />
                 <span className="text-xs font-semibold">{p.project_name}</span>
               </div>
@@ -168,13 +168,13 @@ export function PortfolioGantt({ scheduleLevel }: PortfolioGanttProps) {
                 <span className="font-mono text-[9px] text-muted-foreground">{p.project_code}</span>
                 <span className={cn(
                   "text-[9px] font-medium",
-                  p.spi !== null && p.spi < 0.9 ? "text-red-600" : p.spi !== null && p.spi < 1 ? "text-amber-600" : "text-green-600",
+                  p.spi !== null && p.spi < 0.9 ? "text-status-blocked-fg" : p.spi !== null && p.spi < 1 ? "text-status-atrisk-fg" : "text-status-ontrack-fg",
                 )}>
                   SPI: {p.spi?.toFixed(2) ?? "-"}
                 </span>
                 <span className={cn(
                   "text-[9px] font-medium",
-                  p.cpi !== null && p.cpi < 0.9 ? "text-red-600" : p.cpi !== null && p.cpi < 1 ? "text-amber-600" : "text-green-600",
+                  p.cpi !== null && p.cpi < 0.9 ? "text-status-blocked-fg" : p.cpi !== null && p.cpi < 1 ? "text-status-atrisk-fg" : "text-status-ontrack-fg",
                 )}>
                   CPI: {p.cpi?.toFixed(2) ?? "-"}
                 </span>
@@ -207,8 +207,8 @@ export function PortfolioGantt({ scheduleLevel }: PortfolioGanttProps) {
                   >
                     <div
                       className={cn(
-                        "absolute top-1/2 -translate-y-1/2 h-5 rounded-full shadow-sm",
-                        p.delayed_count > 0 ? "bg-red-400" : p.progress < 50 ? "bg-amber-400" : "bg-green-500",
+                        "absolute top-1/2 -translate-y-1/2 h-5 rounded-full shadow-ds-1",
+                        p.delayed_count > 0 ? "bg-status-blocked-dot" : p.progress < 50 ? "bg-status-atrisk-dot" : "bg-status-ontrack-dot",
                       )}
                       style={{ left: x, width: w, minWidth: dayW }}
                     >

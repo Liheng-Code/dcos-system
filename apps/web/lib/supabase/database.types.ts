@@ -29648,6 +29648,117 @@ export type Database = {
           },
         ]
       }
+      wbs_project_governance: {
+        Row: {
+          active_revision_id: string
+          active_revision_number: number
+          approved_at: string
+          approved_by: string
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          active_revision_id: string
+          active_revision_number: number
+          approved_at: string
+          approved_by: string
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          active_revision_id?: string
+          active_revision_number?: number
+          approved_at?: string
+          approved_by?: string
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      wbs_revision_approvers: {
+        Row: {
+          active: boolean
+          assigned_at: string
+          assigned_by: string | null
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          assigned_at?: string
+          assigned_by?: string | null
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          assigned_at?: string
+          assigned_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wbs_revisions: {
+        Row: {
+          applied_at: string | null
+          base_revision_id: string | null
+          content_hash: string
+          created_at: string
+          created_by: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_comment: string | null
+          id: string
+          project_id: string
+          proposed_snapshot: Json
+          reason: string
+          revision_number: number
+          revision_type: string
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          applied_at?: string | null
+          base_revision_id?: string | null
+          content_hash: string
+          created_at?: string
+          created_by: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_comment?: string | null
+          id?: string
+          project_id: string
+          proposed_snapshot: Json
+          reason: string
+          revision_number: number
+          revision_type: string
+          status: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          applied_at?: string | null
+          base_revision_id?: string | null
+          content_hash?: string
+          created_at?: string
+          created_by?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_comment?: string | null
+          id?: string
+          project_id?: string
+          proposed_snapshot?: Json
+          reason?: string
+          revision_number?: number
+          revision_type?: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       wbs_projects_sync: {
         Row: {
           created_at: string
@@ -32709,10 +32820,38 @@ export type Database = {
         }
         Returns: undefined
       }
+      is_wbs_revision_approver: {
+        Args: { p_user_id?: string }
+        Returns: boolean
+      }
+      wbs_amendment_create: {
+        Args: { p_project_id: string; p_reason: string }
+        Returns: string
+      }
+      wbs_initial_revision_submit: {
+        Args: { p_project_id: string; p_reason: string }
+        Returns: string
+      }
       wbs_node_effectively_locked: { Args: { p_id: string }; Returns: boolean }
       wbs_node_is_external_works: {
         Args: { p_wbs_node_id: string }
         Returns: boolean
+      }
+      wbs_revision_decide: {
+        Args: { p_comment?: string; p_decision: string; p_revision_id: string }
+        Returns: undefined
+      }
+      wbs_revision_save_draft: {
+        Args: { p_revision_id: string; p_snapshot: Json }
+        Returns: undefined
+      }
+      wbs_revision_submit: {
+        Args: { p_revision_id: string }
+        Returns: undefined
+      }
+      wbs_revision_withdraw: {
+        Args: { p_revision_id: string }
+        Returns: undefined
       }
     }
     Enums: {

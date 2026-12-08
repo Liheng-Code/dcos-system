@@ -71,13 +71,13 @@ export function PlanMoveProjectDialog({
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex w-full max-w-[440px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex w-full max-w-[440px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <CalendarRange className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold leading-tight">Move Project</h2>
+            <h2 className="text-sm font-bold leading-tight">Move project</h2>
             <p className="text-[11px] text-white/70">Shift the whole schedule to a new start date</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-md p-1 text-white/70 hover:bg-white/10">
@@ -139,7 +139,7 @@ export function PlanMoveProjectDialog({
             Weekend landings are re-snapped by the next Calculate.
           </p>
           {blocked && (
-            <p className="text-[11px] font-medium text-amber-600">
+            <p className="text-[11px] font-medium text-status-atrisk-fg">
               A locked WBS backbone exists — unlock it (or ask an admin / project manager) to move
               the project.
             </p>

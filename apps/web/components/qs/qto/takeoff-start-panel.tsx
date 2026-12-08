@@ -131,7 +131,7 @@ export function TakeoffStartPanel({ tool, defaultName, target, onStart, onCancel
     <div
       role="dialog"
       aria-label={`New ${meta.title}`}
-      className="absolute left-3 top-3 z-30 max-h-[calc(100%-1.5rem)] w-[26rem] max-w-[calc(100%-1.5rem)] overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-background text-sm shadow-xl"
+      className="absolute left-3 top-3 z-30 max-h-[calc(100%-1.5rem)] w-[26rem] max-w-[calc(100%-1.5rem)] overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-background text-sm shadow-ds-3"
       onKeyDown={(e) => {
         if (e.key === "Escape") onCancel();
         if (e.key === "Enter" && !(e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); void start(); }

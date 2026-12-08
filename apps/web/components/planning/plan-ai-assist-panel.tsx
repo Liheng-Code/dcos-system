@@ -62,7 +62,7 @@ export function PlanAiAssistPanel({
   const list = rows?.projectId === projectId ? rows.list : null;
   const off = status && !status.enabled;
   return (
-    <section className="rounded-xl border border-border bg-card shadow-sm">
+    <section className="rounded-xl border border-border bg-card shadow-ds-1">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3">
         <div>
           <h3 className="flex items-center gap-1.5 text-sm font-semibold"><Sparkles className="h-4 w-4 text-primary" />{title}</h3>

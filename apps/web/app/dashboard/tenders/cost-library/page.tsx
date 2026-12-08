@@ -138,7 +138,7 @@ export default function CostLibraryPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Preliminaries Cost Library</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Preliminaries cost library</h1>
           <p className="text-sm text-muted-foreground">
             Reusable parameter-driven build-up templates for Z-code prelims. Adjust Site Data to auto-calculate rates.
             To use them on a tender, save the case, then use Load from Library on the tender&apos;s Preliminaries tab in Cost Estimation.
@@ -164,7 +164,7 @@ export default function CostLibraryPage() {
         <div>
           <h2 className="text-sm font-semibold">Project category and prelim profile</h2>
           <p className="text-xs text-muted-foreground">Category suggests a starting profile. Confirm scale and construction method before pricing.</p>
-          <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">Library rates are legacy USD values marked unverified. Confirm market, currency, source, and effective date before tender submission.</p>
+          <p className="mt-1 text-xs text-status-atrisk-fg dark:text-status-atrisk-dot">Library rates are legacy USD values marked unverified. Confirm market, currency, source, and effective date before tender submission.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="space-y-1 text-xs font-medium">
@@ -199,7 +199,7 @@ export default function CostLibraryPage() {
           </label>
         )}
         {scaleNeedsReview && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-xs text-status-atrisk-fg dark:border-status-atrisk-fg dark:bg-status-atrisk-fg dark:text-status-atrisk-bg">
             <span>Current building inputs suggest {PRELIM_PROFILES.find((p) => p.code === scaleReviewProfile)?.name}. Review the profile against actual method and scope.</span>
             <Button size="sm" variant="outline" onClick={() => handleProfileChange(scaleReviewProfile!)}>Use suggested profile</Button>
           </div>

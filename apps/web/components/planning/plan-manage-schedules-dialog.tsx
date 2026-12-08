@@ -37,12 +37,12 @@ const REVISION_STATUS_LABEL: Record<RevisionStatus, string> = {
   rejected: "Rejected",
 };
 const REVISION_STATUS_CLASS: Record<RevisionStatus, string> = {
-  draft: "bg-slate-100 text-slate-600",
-  submitted_internal: "bg-amber-50 text-amber-700",
-  approved_internal: "bg-blue-50 text-blue-700",
-  submitted_client: "bg-violet-50 text-violet-700",
-  approved_client: "bg-emerald-50 text-emerald-700",
-  rejected: "bg-red-50 text-red-700",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  submitted_internal: "bg-status-live-bg text-status-live-fg",
+  approved_internal: "bg-status-complete-bg text-status-complete-fg",
+  submitted_client: "bg-status-live-bg text-status-live-fg",
+  approved_client: "bg-status-complete-bg text-status-complete-fg",
+  rejected: "bg-status-blocked-bg text-status-blocked-fg",
 };
 
 type StreamType = ScheduleStream["stream_type"];
@@ -133,13 +133,13 @@ export function PlanManageSchedulesDialog({ projectId, onClose, onChanged }: Pro
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex max-h-[88vh] w-full max-w-[560px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex max-h-[88vh] w-full max-w-[560px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <Layers className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold leading-tight">Manage Schedules</h2>
+            <h2 className="text-sm font-bold leading-tight">Manage schedules</h2>
             <p className="text-[11px] text-white/70">
               Saved sets of project dates for the Comparison tab — your live Gantt is never changed
             </p>
@@ -204,7 +204,7 @@ export function PlanManageSchedulesDialog({ projectId, onClose, onChanged }: Pro
 
                     {/* Create a(nother) schedule of this type */}
                     <div className="rounded-lg border border-border p-3">
-                      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <p className="mb-1.5 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                         {list.length === 0 ? `Create the ${TYPE_LABELS[t]} schedule` : `New ${TYPE_LABELS[t]} schedule`}
                       </p>
                       <div className="flex gap-2">
@@ -398,7 +398,7 @@ function StreamCard({
                       })
                     }
                     disabled={busy}
-                    className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                    className="rounded bg-status-blocked-dot px-1.5 py-0.5 text-[10px] font-semibold text-white hover:bg-status-blocked-dot disabled:opacity-50"
                   >
                     Yes
                   </button>
@@ -413,7 +413,7 @@ function StreamCard({
                 <button
                   onClick={() => setConfirmDeleteStream(true)}
                   title="Delete schedule"
-                  className="rounded p-1 text-muted-foreground hover:bg-red-50 hover:text-red-600"
+                  className="rounded p-1 text-muted-foreground hover:bg-status-blocked-bg hover:text-status-blocked-fg"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -424,7 +424,7 @@ function StreamCard({
 
       <div className="p-3">
         {/* Versions */}
-        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Versions</p>
+        <p className="mb-1.5 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Versions</p>
         {stream.revisions.length === 0 ? (
           <p className="text-[11px] text-muted-foreground">No versions yet — add the first one below.</p>
         ) : (
@@ -437,7 +437,7 @@ function StreamCard({
 
         {/* Add a version */}
         <div className="mt-3 rounded-md border border-dashed border-border p-2.5">
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Add a version</p>
+          <p className="mb-2 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Add a version</p>
           <div className="grid gap-1.5 sm:grid-cols-2">
             <label
               className={cn(
@@ -679,7 +679,7 @@ function RevisionRow({
                     })
                   }
                   disabled={busy}
-                  className="rounded bg-red-600 px-1 py-0.5 text-[9px] font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                  className="rounded bg-status-blocked-dot px-1 py-0.5 text-[9px] font-semibold text-white hover:bg-status-blocked-dot disabled:opacity-50"
                 >
                   Delete
                 </button>
@@ -694,7 +694,7 @@ function RevisionRow({
               <button
                 onClick={() => setConfirmDelete(true)}
                 title="Delete version"
-                className="rounded p-0.5 text-muted-foreground hover:bg-red-50 hover:text-red-600"
+                className="rounded p-0.5 text-muted-foreground hover:bg-status-blocked-bg hover:text-status-blocked-fg"
               >
                 <Trash2 className="h-3 w-3" />
               </button>
@@ -727,14 +727,14 @@ function RevisionRow({
             <button
               onClick={() => void transition("approve")}
               disabled={busy}
-              className="rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="rounded bg-status-ontrack-dot px-1.5 py-0.5 text-[9px] font-semibold text-white hover:bg-status-ontrack-dot disabled:opacity-50"
             >
               Approve
             </button>
             <button
               onClick={() => void transition("reject")}
               disabled={busy}
-              className="rounded border border-red-200 px-1.5 py-0.5 text-[9px] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+              className="rounded border border-status-blocked-line px-1.5 py-0.5 text-[9px] font-semibold text-status-blocked-fg hover:bg-status-blocked-bg disabled:opacity-50"
             >
               Reject
             </button>
@@ -744,7 +744,7 @@ function RevisionRow({
           <button
             onClick={() => void transition("submit_client")}
             disabled={busy}
-            className="rounded bg-violet-600 px-1.5 py-0.5 text-[9px] font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+            className="rounded bg-trade-finishes px-1.5 py-0.5 text-[9px] font-semibold text-white hover:bg-trade-finishes disabled:opacity-50"
           >
             Submit to client
           </button>
@@ -755,14 +755,14 @@ function RevisionRow({
               onClick={() => void transition("client_approve")}
               disabled={busy}
               title="Records the client's decision on their behalf and creates a new baseline"
-              className="rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="rounded bg-status-ontrack-dot px-1.5 py-0.5 text-[9px] font-semibold text-white hover:bg-status-ontrack-dot disabled:opacity-50"
             >
               Record client approval
             </button>
             <button
               onClick={() => void transition("client_reject")}
               disabled={busy}
-              className="rounded border border-red-200 px-1.5 py-0.5 text-[9px] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+              className="rounded border border-status-blocked-line px-1.5 py-0.5 text-[9px] font-semibold text-status-blocked-fg hover:bg-status-blocked-bg disabled:opacity-50"
             >
               Record client rejection
             </button>
@@ -770,12 +770,12 @@ function RevisionRow({
         )}
         {rev.status === "approved_client" && perms.canApproveProgramme && (
           rev.transmittal_id ? (
-            <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold text-slate-600">Transmitted</span>
+            <span className="rounded-full bg-surface-sunken px-1.5 py-0.5 text-[9px] font-semibold text-text-body">Transmitted</span>
           ) : (
             <button
               onClick={() => void openTransmit()}
               disabled={busy}
-              className="inline-flex items-center gap-1 rounded bg-slate-700 px-1.5 py-0.5 text-[9px] font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded bg-surface-inverse-2 px-1.5 py-0.5 text-[9px] font-semibold text-white hover:bg-surface-inverse-2 disabled:opacity-50"
             >
               <Send className="h-2.5 w-2.5" />
               Transmit

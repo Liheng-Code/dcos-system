@@ -53,7 +53,7 @@ export function PlanCalibrateNormDialog({ norm, projectId, onClose, onProposed }
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative w-full max-w-md rounded-xl border border-border bg-card shadow-2xl">
+      <div className="relative w-full max-w-md rounded-xl border border-border bg-card shadow-ds-overlay">
         <div className="flex items-start gap-3 border-b border-border bg-muted px-4 py-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-bold text-foreground">Propose calibrated norm</h2>
@@ -76,13 +76,13 @@ export function PlanCalibrateNormDialog({ norm, projectId, onClose, onProposed }
                 <div><p className="text-muted-foreground">Period</p><p className="tabular-nums">{preview.fromDate} → {preview.toDate}</p></div>
               </div>
               {delta !== null && (
-                <div className={cn("flex items-center gap-1.5 text-xs font-medium", delta < 0 ? "text-emerald-400" : delta > 0 ? "text-amber-400" : "text-muted-foreground")}>
+                <div className={cn("flex items-center gap-1.5 text-xs font-medium", delta < 0 ? "text-status-ontrack-dot" : delta > 0 ? "text-status-atrisk-dot" : "text-muted-foreground")}>
                   {delta < 0 ? <TrendingDown className="h-3.5 w-3.5" /> : delta > 0 ? <TrendingUp className="h-3.5 w-3.5" /> : null}
                   Site is running {Math.abs(roundTo((delta / norm.labour_constant_hr_per_unit) * 100, 1))}% {delta < 0 ? "faster" : delta === 0 ? "on norm" : "slower"} than the approved norm.
                 </div>
               )}
               {!canPropose && (
-                <p className="text-xs text-amber-400">Need at least {MIN_LOGS} usable logs to propose a calibration (have {preview.sampleCount}).</p>
+                <p className="text-xs text-status-atrisk-dot">Need at least {MIN_LOGS} usable logs to propose a calibration (have {preview.sampleCount}).</p>
               )}
               <p className="text-[11px] text-muted-foreground">
                 This creates a new <strong>draft</strong> norm ({norm.code}-CAL-…) scoped to this project, with the crew copied from the approved norm — it never changes the approved norm itself, and needs its own approval before anything uses it.

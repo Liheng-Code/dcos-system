@@ -217,7 +217,7 @@ How to work with the rule:
 What was done:
 
 - `.github/CODEOWNERS`: every module's folders listed, all owned by `@Liheng-Code` until assigned; database, CI, the module contract and the lint baseline always stay with the project owner. A test keeps it in step with `module-boundaries.mjs`.
-- `supabase/seeds/dev_demo_project.sql`: a fictional project (`DEMO-001`) with a small WBS and ten tasks, applied automatically on a fresh `supabase start`. Fresh stacks already get 35 demo users from `staff_list-seed.sql`. Dry-run in a rolled-back transaction; not applied to the owner's database.
+- `supabase/seeds/seed_dev_demo_project.sql`: a fictional project (`DEMO-001`) with a small WBS and ten tasks, applied automatically on a fresh `supabase start`. Fresh stacks already get 35 demo users from `seed_staff_list.sql`. Dry-run in a rolled-back transaction; not applied to the owner's database.
 - `.github/pull_request_template.md`: checks, release status, migration rules, cross-module imports.
 - `scripts/check-migrations.mjs`, run in CI: migration file naming and unique versions.
 - [DCOS-Developer-Onboarding.md](DCOS-Developer-Onboarding.md): setup, module layout, the rules, the workflow.
@@ -229,7 +229,7 @@ Remaining with the project owner:
 3. **Trial a from-empty setup.** A fresh `supabase start` replaying all 470 migrations plus both seeds has not been tested here, because that would mean wiping the working database. The first new member's setup is the test; expect to fix a migration or two.
 4. **Decide what preview deployments connect to.** A preview that points at the production database would run unreleased code against live data. Options: a separate staging Supabase project, or previews with no database until one exists.
 
-Also worth checking: the seeded demo accounts all use the password in `staff_list-seed.sql`. If any production account shares one of those emails and that password, change it before giving anyone access to the repository.
+Also worth checking: the seeded demo accounts all use the password in `seed_staff_list.sql`. If any production account shares one of those emails and that password, change it before giving anyone access to the repository.
 
 ### Phase 5 — Pilot on HR (1–2 weeks)
 

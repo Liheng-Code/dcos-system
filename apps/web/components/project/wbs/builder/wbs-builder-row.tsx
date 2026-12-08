@@ -15,7 +15,6 @@ import {
   Info,
   Layers,
   Lock,
-  LockOpen,
   Puzzle,
   Trash2,
   TriangleAlert,
@@ -84,7 +83,7 @@ function ActivityRowView({
         >
           {col.field === "wbs_name" ? (
             <span className="flex min-w-0 items-center gap-1" style={{ paddingLeft: level * 14 }}>
-              <ListChecks className="h-3.5 w-3.5 shrink-0 text-sky-500/80" />
+              <ListChecks className="h-3.5 w-3.5 shrink-0 text-text-link/80" />
               <span className="truncate">{task.task_name}</span>
             </span>
           ) : col.field === "action" ? (
@@ -119,15 +118,15 @@ const NODE_ICONS: Record<string, typeof Building2> = {
 };
 
 const NODE_COLORS: Record<string, string> = {
-  project: "text-blue-600",
-  phase: "text-violet-600",
-  building: "text-blue-500",
-  level: "text-emerald-500",
-  zone: "text-amber-500",
-  room: "text-purple-500",
-  element: "text-cyan-500",
-  discipline: "text-rose-500",
-  task_group: "text-gray-500",
+  project: "text-tone-neutral-fg",
+  phase: "text-tone-neutral-fg",
+  building: "text-tone-neutral-fg",
+  level: "text-tone-neutral-fg",
+  zone: "text-tone-neutral-fg",
+  room: "text-tone-neutral-fg",
+  element: "text-tone-neutral-fg",
+  discipline: "text-tone-neutral-fg",
+  task_group: "text-text-muted",
 };
 
 const fmtGfa = (n: number) =>
@@ -215,7 +214,7 @@ function GfaCell({
         }}
         onBlur={commit}
         onMouseDown={(e) => e.stopPropagation()}
-        className="h-full w-full rounded-[3px] bg-white px-1.5 text-right text-xs tabular-nums outline-none ring-2 ring-primary/60"
+        className="h-full w-full rounded-[3px] bg-surface-card px-1.5 text-right text-xs tabular-nums outline-none ring-2 ring-primary/60"
       />
     );
   }
@@ -236,10 +235,10 @@ function GfaCell({
       className={cn(
         "flex h-full items-center justify-end gap-1 px-1.5 text-xs tabular-nums",
         editable ? "cursor-cell" : "cursor-default",
-        gfa.own == null && gfa.rollup != null && "text-blue-600",
+        gfa.own == null && gfa.rollup != null && "text-text-link",
       )}
     >
-      {gfa.mismatch && <TriangleAlert className="h-3 w-3 shrink-0 text-amber-500" />}
+      {gfa.mismatch && <TriangleAlert className="h-3 w-3 shrink-0 text-status-atrisk-fg" />}
       {gfa.display != null ? (
         <>
           <span>{fmtGfa(gfa.display)}</span>
@@ -265,7 +264,6 @@ interface WbsBuilderRowProps {
   editKey: number;
   gfa: NodeGfa;
   lock: NodeLock;
-  isManager: boolean;
   onActivateCell: (rowId: string, field: WbsBuilderField) => void;
   onStartEdit: (rowId: string, field: WbsBuilderField) => void;
   onCommitCell: (raw: string, nav: CellNav) => void;
@@ -274,7 +272,6 @@ interface WbsBuilderRowProps {
   onDeleteRow: (nodeId: string) => void;
   onSetGfa: (nodeId: string, value: number) => void;
   onClearGfa: (nodeId: string) => void;
-  onToggleLock: (nodeId: string, locked: boolean) => void;
   /** Columns to render (View › Columns). */
   columns: WbsBuilderColumn[];
   /** Activities under this node (count + % complete). */
@@ -300,7 +297,6 @@ export function WbsBuilderRowView({
   editKey,
   gfa,
   lock,
-  isManager,
   onActivateCell,
   onStartEdit,
   onCommitCell,
@@ -309,7 +305,6 @@ export function WbsBuilderRowView({
   onDeleteRow,
   onSetGfa,
   onClearGfa,
-  onToggleLock,
   columns,
   rollup,
   onOpenActivity,
@@ -334,7 +329,7 @@ export function WbsBuilderRowView({
   const data = row.node;
   const isProjectRow = data.node_type === "project";
   const Icon = NODE_ICONS[data.node_type] ?? FolderTree;
-  const iconColor = NODE_COLORS[data.node_type] ?? "text-gray-500";
+  const iconColor = NODE_COLORS[data.node_type] ?? "text-text-muted";
   const gfaEditable = gfa.editable && !readOnly && !lock.locked;
 
   return (
@@ -343,9 +338,9 @@ export function WbsBuilderRowView({
       className={cn(
         "group relative flex h-full items-stretch border-b text-xs transition-colors",
         isProjectRow
-          ? "border-blue-200/80 bg-blue-50/80 font-semibold text-slate-900"
-          : "border-border/60 bg-white hover:bg-slate-50/80",
-        lock.locked && !isProjectRow && "bg-amber-50/50",
+          ? "border-status-complete-line/80 bg-surface-info-soft/80 font-semibold text-text-strong"
+          : "border-border/60 bg-surface-card hover:bg-surface-hover/80",
+        lock.locked && !isProjectRow && "bg-status-atrisk-bg/50",
         selected && "bg-primary/8",
         node.isDragging && "opacity-40",
         node.willReceiveDrop && "ring-1 ring-inset ring-primary/60",
@@ -358,13 +353,13 @@ export function WbsBuilderRowView({
         onDoubleClick={isProjectRow ? undefined : () => onOpenDetails(data.id)}
         title={isProjectRow ? undefined : "Double-click for details"}
       >
-        {isProjectRow ? <Building2 className="h-3.5 w-3.5 text-blue-600" /> : rowNumber}
+        {isProjectRow ? <Building2 className="h-3.5 w-3.5 text-text-link" /> : rowNumber}
       </div>
 
       {columns.map((col) => {
         const active =
           activeCell?.rowId === row.id && activeCell.field === (col.field as WbsBuilderField);
-        const editable = !readOnly;
+        const editable = !isProjectRow && (!readOnly || col.field === "status");
 
         if (col.field === "gfa") {
           return (
@@ -405,56 +400,18 @@ export function WbsBuilderRowView({
                   >
                     <Info className="h-3.5 w-3.5" />
                   </button>
-                  {lock.locked && !lock.self ? (
-                    <span
-                      className="p-1 text-amber-500/70"
-                      title="Locked by a parent node — unlock that node"
-                    >
-                      <Lock className="h-3.5 w-3.5" />
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={!isManager}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleLock(data.id, !lock.self);
-                      }}
-                      title={
-                        !isManager
-                          ? "Admin / project manager only"
-                          : lock.self
-                            ? "Unlock this subtree"
-                            : "Lock this subtree (Planning backbone)"
-                      }
-                      aria-label={lock.self ? "Unlock WBS subtree" : "Lock WBS subtree"}
-                      className={cn(
-                        "rounded p-1",
-                        lock.self
-                          ? "text-amber-600 hover:bg-amber-100"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                        !isManager && "cursor-not-allowed opacity-40 hover:bg-transparent",
-                      )}
-                    >
-                      {lock.self ? (
-                        <Lock className="h-3.5 w-3.5" />
-                      ) : (
-                        <LockOpen className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  )}
                   <button
                     type="button"
-                    disabled={lock.locked}
+                    disabled={lock.locked || readOnly}
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteRow(data.id);
                     }}
-                    title={lock.locked ? "Unlock first" : `Delete ${data.wbs_name}`}
+                    title={readOnly ? "Create an amendment to remove nodes" : lock.locked ? "Unlock first" : `Delete ${data.wbs_name}`}
                     aria-label={`Delete ${data.wbs_name}`}
                     className={cn(
                       "rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
-                      lock.locked && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-muted-foreground",
+                      (lock.locked || readOnly) && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-muted-foreground",
                     )}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -543,7 +500,7 @@ export function WbsBuilderRowView({
                   <Lock
                     className={cn(
                       "h-3 w-3 shrink-0",
-                      lock.self ? "text-amber-600" : "text-amber-500/60",
+                      lock.self ? "text-status-atrisk-fg" : "text-status-atrisk-fg/60",
                     )}
                   />
                 )}

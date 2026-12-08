@@ -200,7 +200,7 @@ export function DwlLaborRateImportDialog({ open, onOpenChange, tenantId, userId,
 
         <div className="space-y-4">
           <div className="rounded-lg border border-border p-3">
-            <p className="text-sm font-medium">Download Standardized Template</p>
+            <p className="text-sm font-medium">Download standardized template</p>
             <p className="text-xs text-muted-foreground">
               One row per trade. Code, Skill Level, Trade Description, Basic Rate and Overtime Rate are required.
               Code must match L-GRP-NNN, e.g. L-MAS-001. Rate Basis defaults to Day if left blank.
@@ -259,7 +259,7 @@ export function DwlLaborRateImportDialog({ open, onOpenChange, tenantId, userId,
           {result && (
             <div className="rounded-lg border border-border p-3 text-sm">
               <p className="flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Import report
+                <CheckCircle2 className="h-3.5 w-3.5 text-status-ontrack-fg" /> Import report
               </p>
               <p className="mt-1 text-muted-foreground">
                 {result.inserted} new labor rate{result.inserted === 1 ? "" : "s"} registered,{" "}
@@ -279,7 +279,7 @@ export function DwlLaborRateImportDialog({ open, onOpenChange, tenantId, userId,
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="button" className="bg-emerald-600 hover:bg-emerald-700" disabled={!canConfirm} onClick={() => void confirmImport()}>
+          <Button type="button"  disabled={!canConfirm} onClick={() => void confirmImport()}>
             {importing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Confirm Import ({rows.length} Record{rows.length === 1 ? "" : "s"})
           </Button>

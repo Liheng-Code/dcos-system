@@ -79,12 +79,12 @@ export function PlanScheduleReports() {
                 delay_status: t.delay_status,
               }))}
               columns={[
-                { key: "task_code", label: "Task Code" },
+                { key: "task_code", label: "Task code" },
                 { key: "task_name", label: "Task Name" },
                 { key: "discipline", label: "Discipline" },
                 { key: "status", label: "Status" },
                 { key: "progress", label: "Progress (%)" },
-                { key: "delay_status", label: "Delay Status" },
+                { key: "delay_status", label: "Delay status" },
               ]}
               filename="schedule-summary"
             />
@@ -99,7 +99,7 @@ export function PlanScheduleReports() {
           </div>
 
           <Card><CardContent className="p-4">
-            <p className="text-sm font-semibold mb-2">Discipline Breakdown</p>
+            <p className="text-sm font-semibold mb-2">Discipline breakdown</p>
             <div className="space-y-2">
               {Object.entries(
                 tasks.reduce((acc, t) => {
@@ -114,7 +114,7 @@ export function PlanScheduleReports() {
                   <span>{discipline}</span>
                   <span className="text-muted-foreground">
                     {counts.total} tasks
-                    {counts.delayed > 0 && <span className="text-red-500 ml-1">({counts.delayed} delayed)</span>}
+                    {counts.delayed > 0 && <span className="text-status-blocked-fg ml-1">({counts.delayed} delayed)</span>}
                   </span>
                 </div>
               ))}
@@ -138,11 +138,11 @@ export function PlanScheduleReports() {
                 status: t.status,
               }))}
               columns={[
-                { key: "task_code", label: "Task Code" },
+                { key: "task_code", label: "Task code" },
                 { key: "task_name", label: "Task Name" },
                 { key: "owner", label: "Owner" },
                 { key: "baseline_finish", label: "Baseline Finish" },
-                { key: "target_date", label: "Target Date" },
+                { key: "target_date", label: "Target date" },
                 { key: "progress", label: "Progress (%)" },
                 { key: "status", label: "Status" },
               ]}
@@ -157,7 +157,7 @@ export function PlanScheduleReports() {
                   <th className="px-3 py-2 text-left font-medium">Name</th>
                   <th className="px-3 py-2 text-left font-medium">Owner</th>
                   <th className="px-3 py-2 text-center font-medium">Baseline Finish</th>
-                  <th className="px-3 py-2 text-center font-medium">Target Date</th>
+                  <th className="px-3 py-2 text-center font-medium">Target date</th>
                   <th className="px-3 py-2 text-center font-medium">Variance</th>
                   <th className="px-3 py-2 text-center font-medium">Progress</th>
                   <th className="px-3 py-2 text-left font-medium">Status</th>
@@ -178,7 +178,7 @@ export function PlanScheduleReports() {
                       <td className="px-3 py-2 text-center">{t.end_date?.slice(0, 10) || "—"}</td>
                       <td className="px-3 py-2 text-center">
                         {varianceDays === null ? "—" : (
-                          <span className={varianceDays > 0 ? "text-red-600 font-medium" : varianceDays < 0 ? "text-green-600 font-medium" : ""}>
+                          <span className={varianceDays > 0 ? "text-status-blocked-fg font-medium" : varianceDays < 0 ? "text-status-ontrack-fg font-medium" : ""}>
                             {varianceDays > 0 ? "+" : ""}{varianceDays}d
                           </span>
                         )}

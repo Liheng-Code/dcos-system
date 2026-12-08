@@ -32,12 +32,12 @@ const whole = (n: number) => new Intl.NumberFormat(undefined, { maximumFractionD
 const idx = (n: number | null) => (n == null ? "-" : n.toFixed(2));
 
 const LINES: { key: "pv" | "forecast" | "ev" | "ac" | "certified" | "committed"; name: string; color: string; dash?: string; width: number; step?: boolean }[] = [
-  { key: "pv", name: "Planned value (baseline)", color: "#2563eb", width: 2.5 },
-  { key: "forecast", name: "Forecast (current programme)", color: "#2563eb", dash: "5 4", width: 1.5 },
-  { key: "ev", name: "Earned value", color: "#059669", width: 2.5 },
-  { key: "ac", name: "Actual cost", color: "#e11d48", width: 2 },
-  { key: "certified", name: "Certified (IPC)", color: "#7c3aed", width: 2, step: true },
-  { key: "committed", name: "Committed (PO)", color: "#94a3b8", dash: "2 3", width: 1.25 },
+  { key: "pv", name: "Planned value (baseline)", color: "var(--chart-1)", width: 2.5 },
+  { key: "forecast", name: "Forecast (current programme)", color: "var(--chart-1)", dash: "5 4", width: 1.5 },
+  { key: "ev", name: "Earned value", color: "var(--chart-2)", width: 2.5 },
+  { key: "ac", name: "Actual cost", color: "var(--chart-4)", width: 2 },
+  { key: "certified", name: "Certified (IPC)", color: "var(--chart-5)", width: 2, step: true },
+  { key: "committed", name: "Committed (PO)", color: "var(--text-faint)", dash: "2 3", width: 1.25 },
 ];
 
 function Toggle<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
@@ -57,9 +57,9 @@ function Toggle<T extends string>({ value, options, onChange }: { value: T; opti
 function Tile({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "good" | "bad" | null }) {
   return (
     <div className="rounded-lg border border-border px-3 py-2">
-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-[11px] font-mono uppercase tracking-[0.09em] text-muted-foreground">{label}</p>
       <p className={cn("text-lg font-semibold tabular-nums",
-        tone === "good" && "text-emerald-600 dark:text-emerald-400", tone === "bad" && "text-red-600 dark:text-red-400")}>{value}</p>
+        tone === "good" && "text-status-ontrack-fg", tone === "bad" && "text-status-blocked-fg")}>{value}</p>
       {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );
@@ -117,7 +117,7 @@ export function ProjectScurveCard({ projectId, compact: small = false, className
             {warnings.map((w) => (
               <div key={w.code} className={cn("flex items-start gap-2 rounded-md border px-3 py-2 text-xs",
                 w.severity === "warning"
-                  ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
+                  ? "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg"
                   : "border-border bg-muted/40 text-muted-foreground")}>
                 {w.severity === "warning" ? <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> : <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
                 <span>

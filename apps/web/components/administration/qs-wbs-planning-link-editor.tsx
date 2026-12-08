@@ -147,7 +147,7 @@ export function QsWbsPlanningLinkEditor() {
     <main className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold">QS ↔ Planning WBS Template Links</h2>
+          <h2 className="text-base font-semibold">QS ↔ planning WBS template links</h2>
           <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
             Pair an estimate scaffold with a delivery WBS template. Associations pin both library versions; this does not apply or alter a project WBS.
           </p>

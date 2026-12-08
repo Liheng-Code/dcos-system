@@ -47,7 +47,7 @@ const ToolBtn = ({ icon: Icon, label, active, onClick, variant = "ghost" }: {
           variant={active ? "outline" : variant}
           size="sm"
           onClick={onClick}
-          className={active ? "bg-blue-600 text-white hover:bg-blue-700" : "text-gray-300 hover:text-white hover:bg-gray-700"}
+          className={active ? "bg-blueprint-50 text-white hover:bg-blueprint-50" : "text-text-faint hover:text-white hover:bg-surface-inverse-2"}
         />
       }
     >
@@ -206,33 +206,33 @@ export function BimToolbar({ modelId, model, onModelUpdated }: BimToolbarProps) 
           active={activeTool === "walkthrough"}
           onClick={() => setActiveTool(activeTool === "walkthrough" ? "orbit" : "walkthrough")}
         />
-        <div className="w-px h-6 bg-gray-600 mx-1" />
-        <ToolBtn icon={Maximize2} label="Fit All (F)" onClick={handleFitAll} />
-        <div className="w-px h-6 bg-gray-600 mx-1" />
-        <ToolBtn icon={Scissors} label="Section Plane" active={activeTool === "section-plane"} onClick={toggleSectionPlane} />
-        <ToolBtn icon={RotateCcw} label="Clear Sections" onClick={clearSections} />
-        <div className="w-px h-6 bg-gray-600 mx-1" />
+        <div className="w-px h-6 bg-graphite-60 mx-1" />
+        <ToolBtn icon={Maximize2} label="Fit all (F)" onClick={handleFitAll} />
+        <div className="w-px h-6 bg-graphite-60 mx-1" />
+        <ToolBtn icon={Scissors} label="Section plane" active={activeTool === "section-plane"} onClick={toggleSectionPlane} />
+        <ToolBtn icon={RotateCcw} label="Clear sections" onClick={clearSections} />
+        <div className="w-px h-6 bg-graphite-60 mx-1" />
         <ToolBtn icon={Ruler} label="Measure" active={activeTool === "measure"} onClick={() => setActiveTool(activeTool === "measure" ? null : "measure")} />
         <ToolBtn icon={Eye} label="Isolate selection" onClick={handleIsolate} />
         <ToolBtn icon={EyeOff} label="Hide selection" onClick={handleHide} />
-        <ToolBtn icon={Layers} label="Show All" onClick={handleShowAll} />
-        <ToolBtn icon={Ghost} label="Ghost Mode" active={ghostMode} onClick={() => setGhostMode(!ghostMode)} />
-        <div className="w-px h-6 bg-gray-600 mx-1" />
-        <ToolBtn icon={Grid3X3} label="Toggle Grid" active={showGrid} onClick={() => setShowGrid(!showGrid)} />
+        <ToolBtn icon={Layers} label="Show all" onClick={handleShowAll} />
+        <ToolBtn icon={Ghost} label="Ghost mode" active={ghostMode} onClick={() => setGhostMode(!ghostMode)} />
+        <div className="w-px h-6 bg-graphite-60 mx-1" />
+        <ToolBtn icon={Grid3X3} label="Toggle grid" active={showGrid} onClick={() => setShowGrid(!showGrid)} />
         <ToolBtn icon={ArrowUpFromLine} label="Perspective/Ortho" onClick={toggleProjection} />
         <div className="ml-auto" />
         {model && (
           <>
             <ToolBtn icon={Camera} label="Screenshot" onClick={() => {}} />
-            <div className="w-px h-6 bg-gray-600 mx-1" />
+            <div className="w-px h-6 bg-graphite-60 mx-1" />
             <ToolBtn
               icon={extracting ? SpinningLoaderIcon : ClipboardListIcon}
               label={extracting ? "Extracting..." : "Extract for Takeoff"}
               onClick={handleExtractTakeoff}
             />
-            <ToolBtn icon={ListChecks} label="Review & Promote Takeoff" onClick={() => setPromoteOpen(true)} />
-            <ToolBtn icon={Pencil} label="Edit Model" onClick={() => setEditOpen(true)} />
-            <ToolBtn icon={Trash2} label="Delete Model" onClick={() => setDeleteOpen(true)} />
+            <ToolBtn icon={ListChecks} label="Review & promote takeoff" onClick={() => setPromoteOpen(true)} />
+            <ToolBtn icon={Pencil} label="Edit model" onClick={() => setEditOpen(true)} />
+            <ToolBtn icon={Trash2} label="Delete model" onClick={() => setDeleteOpen(true)} />
           </>
         )}
       </div>

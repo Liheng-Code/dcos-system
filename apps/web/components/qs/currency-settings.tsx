@@ -15,21 +15,21 @@ import {
 } from "@/lib/qs/qs-service";
 
 const COMMON_CURRENCIES = [
-  { code: "USD", name: "US Dollar" },
+  { code: "USD", name: "US dollar" },
   { code: "EUR", name: "Euro" },
-  { code: "GBP", name: "British Pound" },
-  { code: "AUD", name: "Australian Dollar" },
-  { code: "CAD", name: "Canadian Dollar" },
-  { code: "SGD", name: "Singapore Dollar" },
-  { code: "MYR", name: "Malaysian Ringgit" },
-  { code: "CNY", name: "Chinese Yuan" },
-  { code: "JPY", name: "Japanese Yen" },
-  { code: "AED", name: "UAE Dirham" },
-  { code: "SAR", name: "Saudi Riyal" },
-  { code: "QAR", name: "Qatari Riyal" },
-  { code: "INR", name: "Indian Rupee" },
-  { code: "IDR", name: "Indonesian Rupiah" },
-  { code: "THB", name: "Thai Baht" },
+  { code: "GBP", name: "British pound" },
+  { code: "AUD", name: "Australian dollar" },
+  { code: "CAD", name: "Canadian dollar" },
+  { code: "SGD", name: "Singapore dollar" },
+  { code: "MYR", name: "Malaysian ringgit" },
+  { code: "CNY", name: "Chinese yuan" },
+  { code: "JPY", name: "Japanese yen" },
+  { code: "AED", name: "UAE dirham" },
+  { code: "SAR", name: "Saudi riyal" },
+  { code: "QAR", name: "Qatari riyal" },
+  { code: "INR", name: "Indian rupee" },
+  { code: "IDR", name: "Indonesian rupiah" },
+  { code: "THB", name: "Thai baht" },
 ];
 
 const BLANK_RATE = { from_currency: "USD", to_currency: "USD", rate: "", effective_date: new Date().toISOString().split("T")[0], source: "" };
@@ -104,15 +104,15 @@ export function CurrencySettings({ projectId }: Props) {
   }
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
 
   return (
     <div className="space-y-8">
       {/* Base Currency Card */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="mb-1 text-sm font-semibold text-slate-800">Project Base Currency</h3>
-        <p className="mb-4 text-xs text-slate-500">
+      <div className="rounded-xl border border-line-hairline bg-surface-card p-6 shadow-ds-1">
+        <h3 className="mb-1 text-sm font-semibold text-text-body">Project base currency</h3>
+        <p className="mb-4 text-xs text-text-muted">
           All QS reports and budget summaries will display amounts in this currency.
           Cost transactions entered in other currencies will be converted using the exchange rates below.
         </p>
@@ -126,26 +126,26 @@ export function CurrencySettings({ projectId }: Props) {
               className={cn(
                 "rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
                 baseCurrency === c.code
-                  ? "border-emerald-500 bg-emerald-50 text-emerald-700"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                  ? "border-status-ontrack-dot bg-status-ontrack-bg text-status-ontrack-fg"
+                  : "border-line-hairline bg-surface-card text-text-muted hover:bg-surface-hover",
               )}
             >
               {c.code}
-              <span className="ml-1 font-normal text-slate-400">{c.name}</span>
+              <span className="ml-1 font-normal text-text-faint">{c.name}</span>
             </button>
           ))}
         </div>
-        <p className="mt-3 text-xs text-slate-400">
-          Current base currency: <strong className="text-slate-700">{baseCurrency}</strong>
+        <p className="mt-3 text-xs text-text-faint">
+          Current base currency: <strong className="text-text-body">{baseCurrency}</strong>
         </p>
       </div>
 
       {/* Exchange Rates Table */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+      <div className="rounded-xl border border-line-hairline bg-surface-card shadow-ds-1">
+        <div className="flex items-center justify-between border-b border-line-hairline px-5 py-4">
           <div>
-            <h3 className="text-sm font-semibold text-slate-800">Exchange Rates</h3>
-            <p className="text-xs text-slate-500">Used to convert foreign currency cost transactions to {baseCurrency}</p>
+            <h3 className="text-sm font-semibold text-text-body">Exchange rates</h3>
+            <p className="text-xs text-text-muted">Used to convert foreign currency cost transactions to {baseCurrency}</p>
           </div>
           <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => void load()} className="gap-1.5">
@@ -159,44 +159,44 @@ export function CurrencySettings({ projectId }: Props) {
 
         {/* Add rate form */}
         {showAdd && (
-          <div className="border-b border-slate-100 bg-slate-50 p-4">
-            <p className="mb-3 text-xs font-medium text-slate-600">New Exchange Rate</p>
+          <div className="border-b border-line-hairline bg-surface-page p-4">
+            <p className="mb-3 text-xs font-medium text-text-muted">New exchange rate</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-wider text-slate-400">From</label>
+                <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">From</label>
                 <select value={form.from_currency}
                   onChange={(e) => setForm((p) => ({ ...p, from_currency: e.target.value }))}
-                  className="w-full rounded border border-border bg-white px-2 py-1.5 text-xs outline-none focus:border-primary">
+                  className="w-full rounded border border-border bg-surface-card px-2 py-1.5 text-xs outline-none focus:border-primary">
                   {COMMON_CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-wider text-slate-400">To</label>
+                <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">To</label>
                 <select value={form.to_currency}
                   onChange={(e) => setForm((p) => ({ ...p, to_currency: e.target.value }))}
-                  className="w-full rounded border border-border bg-white px-2 py-1.5 text-xs outline-none focus:border-primary">
+                  className="w-full rounded border border-border bg-surface-card px-2 py-1.5 text-xs outline-none focus:border-primary">
                   {COMMON_CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-wider text-slate-400">Rate</label>
+                <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Rate</label>
                 <input type="number" min="0.000001" step="any" value={form.rate}
                   onChange={(e) => setForm((p) => ({ ...p, rate: e.target.value }))}
                   placeholder="1.3500"
-                  className="w-full rounded border border-border bg-white px-2 py-1.5 text-xs outline-none focus:border-primary" />
+                  className="w-full rounded border border-border bg-surface-card px-2 py-1.5 text-xs outline-none focus:border-primary" />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-wider text-slate-400">Effective Date</label>
+                <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Effective Date</label>
                 <input type="date" value={form.effective_date}
                   onChange={(e) => setForm((p) => ({ ...p, effective_date: e.target.value }))}
-                  className="w-full rounded border border-border bg-white px-2 py-1.5 text-xs outline-none focus:border-primary" />
+                  className="w-full rounded border border-border bg-surface-card px-2 py-1.5 text-xs outline-none focus:border-primary" />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-wider text-slate-400">Source</label>
+                <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Source</label>
                 <input value={form.source}
                   onChange={(e) => setForm((p) => ({ ...p, source: e.target.value }))}
                   placeholder="e.g. Central Bank"
-                  className="w-full rounded border border-border bg-white px-2 py-1.5 text-xs outline-none focus:border-primary" />
+                  className="w-full rounded border border-border bg-surface-card px-2 py-1.5 text-xs outline-none focus:border-primary" />
               </div>
             </div>
             <div className="mt-3 flex gap-2">
@@ -210,14 +210,14 @@ export function CurrencySettings({ projectId }: Props) {
         )}
 
         {rates.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-400">
+          <div className="py-12 text-center text-sm text-text-faint">
             No exchange rates configured. Add rates to enable multi-currency cost entry.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
+                <tr className="font-mono bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-faint">
                   <th className="px-4 py-2 text-left">From</th>
                   <th className="px-4 py-2 text-left">To</th>
                   <th className="px-4 py-2 text-right">Rate</th>
@@ -228,21 +228,21 @@ export function CurrencySettings({ projectId }: Props) {
               </thead>
               <tbody>
                 {rates.map((r) => (
-                  <tr key={r.id} className="border-t border-slate-100 hover:bg-slate-50/40">
+                  <tr key={r.id} className="border-t border-line-hairline hover:bg-surface-hover/40">
                     <td className="px-4 py-2">
-                      <span className="rounded bg-blue-50 px-2 py-0.5 font-mono font-semibold text-blue-700">{r.from_currency}</span>
+                      <span className="rounded bg-surface-info-soft px-2 py-0.5 font-mono font-semibold text-tone-info-fg">{r.from_currency}</span>
                     </td>
                     <td className="px-4 py-2">
-                      <span className="rounded bg-emerald-50 px-2 py-0.5 font-mono font-semibold text-emerald-700">{r.to_currency}</span>
+                      <span className="rounded bg-status-ontrack-bg px-2 py-0.5 font-mono font-semibold text-status-ontrack-fg">{r.to_currency}</span>
                     </td>
-                    <td className="px-4 py-2 text-right font-mono font-medium text-slate-700">
+                    <td className="px-4 py-2 text-right font-mono font-medium text-text-body">
                       {Number(r.rate).toFixed(6)}
                     </td>
-                    <td className="px-4 py-2 text-center text-slate-500">{r.effective_date}</td>
-                    <td className="px-4 py-2 text-slate-400">{r.source ?? "—"}</td>
+                    <td className="px-4 py-2 text-center text-text-muted">{r.effective_date}</td>
+                    <td className="px-4 py-2 text-text-faint">{r.source ?? "—"}</td>
                     <td className="px-4 py-2 text-right">
                       <button onClick={() => void handleDelete(r.id)}
-                        className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-500">
+                        className="rounded p-1 text-text-faint hover:bg-status-blocked-bg hover:text-status-blocked-fg">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </td>
@@ -255,7 +255,7 @@ export function CurrencySettings({ projectId }: Props) {
       </div>
 
       {/* Usage Note */}
-      <div className="rounded-lg bg-blue-50 px-4 py-3 text-xs text-blue-700">
+      <div className="rounded-lg bg-surface-info-soft px-4 py-3 text-xs text-tone-info-fg">
         <strong>How it works:</strong> When entering cost transactions, select the transaction currency and enter the rate at transaction date.
         The system automatically computes the base-currency equivalent amount for reporting.
         Exchange rates are stored per project so each project can manage its own rate table.

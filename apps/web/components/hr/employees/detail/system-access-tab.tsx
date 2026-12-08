@@ -16,20 +16,20 @@ export function SystemAccessTab({ c }: { c: LoadedEmployeeDetail }) {
         {/* Onboarding Checklist */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-semibold">Onboarding Checklist</CardTitle>
+            <CardTitle className="text-sm font-semibold">Onboarding checklist</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {[
-              { label: "Account Created", done: true },
-              { label: "Role Assigned", done: assignedRoles.length > 0 },
-              { label: "Project Assigned", done: false },
-              { label: "Password Changed", done: !!profile.password_changed_at },
-              { label: "First Login Completed", done: !!profile.first_login_at },
+              { label: "Account created", done: true },
+              { label: "Role assigned", done: assignedRoles.length > 0 },
+              { label: "Project assigned", done: false },
+              { label: "Password changed", done: !!profile.password_changed_at },
+              { label: "First login completed", done: !!profile.first_login_at },
             ].map(({ label, done }) => (
               <div key={label} className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2.5">
                 {done
-                  ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
-                  : <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />}
+                  ? <CheckCircle2 className="h-4 w-4 shrink-0 text-status-ontrack-fg" />
+                  : <AlertCircle className="h-4 w-4 shrink-0 text-status-atrisk-dot" />}
                 <span className={`text-sm ${done ? "text-foreground" : "text-muted-foreground"}`}>{label}</span>
                 <span className="ml-auto text-xs font-medium">{done ? "Done" : "Pending"}</span>
               </div>
@@ -40,13 +40,13 @@ export function SystemAccessTab({ c }: { c: LoadedEmployeeDetail }) {
         {/* Account Identity */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-semibold">Account Identity</CardTitle>
+            <CardTitle className="text-sm font-semibold">Account identity</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
-            <Field label="User ID (System Generated)">
+            <Field label="User ID (system generated)">
               <Input value={profile.user_code ?? "—"} disabled />
             </Field>
-            <Field label="Employee ID (HR Assigned)">
+            <Field label="Employee ID (HR assigned)">
               <Input value={profile.employee_id ?? "—"} disabled />
             </Field>
             <Field label="Username">
@@ -64,17 +64,17 @@ export function SystemAccessTab({ c }: { c: LoadedEmployeeDetail }) {
         {/* Account Access */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-semibold">Account Access</CardTitle>
+            <CardTitle className="text-sm font-semibold">Account access</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
-            <Field label="System Role">
+            <Field label="System role">
               <NativeSelect value={sysForm.role} onChange={(v) => setSysForm((f) => ({ ...f, role: v }))}>
                 {["admin", "project_manager", "department_manager", "contractor", "inspector", "viewer"].map((r) => (
                   <option key={r} value={r}>{r.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</option>
                 ))}
               </NativeSelect>
             </Field>
-            <Field label="Account Status">
+            <Field label="Account status">
               <NativeSelect value={sysForm.status} onChange={(v) => setSysForm((f) => ({ ...f, status: v }))}>
                 {[
                   { value: "pending",    label: "Pending — awaiting first login" },
@@ -89,13 +89,13 @@ export function SystemAccessTab({ c }: { c: LoadedEmployeeDetail }) {
             </Field>
             {sysForm.status === "suspended" && (
               <div className="md:col-span-2">
-                <Field label="Suspension Reason">
+                <Field label="Suspension reason">
                   <NativeSelect value={sysForm.suspended_reason} onChange={(v) => setSysForm((f) => ({ ...f, suspended_reason: v }))}>
                     <option value="">— Select reason —</option>
                     <option value="investigation">Investigation</option>
-                    <option value="security_incident">Security Incident</option>
-                    <option value="extended_leave">Extended Leave</option>
-                    <option value="contract_expired">Contract Expired</option>
+                    <option value="security_incident">Security incident</option>
+                    <option value="extended_leave">Extended leave</option>
+                    <option value="contract_expired">Contract expired</option>
                   </NativeSelect>
                 </Field>
               </div>
@@ -111,7 +111,7 @@ export function SystemAccessTab({ c }: { c: LoadedEmployeeDetail }) {
         {/* RBAC Role Assignments */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-semibold">RBAC Role Assignments</CardTitle>
+            <CardTitle className="text-sm font-semibold">RBAC role assignments</CardTitle>
           </CardHeader>
           <CardContent>
             {sysRoles.length === 0 ? (
@@ -123,7 +123,7 @@ export function SystemAccessTab({ c }: { c: LoadedEmployeeDetail }) {
                   if (group.length === 0) return null;
                   return (
                     <div key={type} className="mb-3">
-                      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      <p className="mb-1.5 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                         {type === "internal_level" ? "Internal Hierarchy" : type === "functional" ? "Functional Roles" : "External Roles"}
                       </p>
                       {group.map((role) => (

@@ -134,7 +134,7 @@ export default function DailyReportMiniAppPage() {
   if (state.status === "done") {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-        <CheckCircle2 className="h-10 w-10 text-emerald-600" />
+        <CheckCircle2 className="h-10 w-10 text-status-ontrack-fg" />
         <p className="text-sm">
           {state.reportNo ? <span className="font-semibold">{state.reportNo}</span> : "Your report"} was sent to the project manager for
           review.

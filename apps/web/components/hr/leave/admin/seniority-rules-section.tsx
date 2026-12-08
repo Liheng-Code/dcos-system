@@ -27,10 +27,10 @@ export function SeniorityRulesSection({ c }: { c: LeaveAdminController }) {
             <table className="w-full text-sm">
               <thead className="bg-muted/50 border-b border-border">
                 <tr>
-                  <th className="text-left font-medium py-3 px-4">Leave Type</th>
-                  <th className="text-center font-medium py-3 px-4">Min Years</th>
-                  <th className="text-center font-medium py-3 px-4">Max Years</th>
-                  <th className="text-center font-medium py-3 px-4">Days / Year</th>
+                  <th className="text-left font-medium py-3 px-4">Leave type</th>
+                  <th className="text-center font-medium py-3 px-4">Min years</th>
+                  <th className="text-center font-medium py-3 px-4">Max years</th>
+                  <th className="text-center font-medium py-3 px-4">Days / year</th>
                 </tr>
               </thead>
               <tbody>

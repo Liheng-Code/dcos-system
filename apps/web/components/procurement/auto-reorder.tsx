@@ -166,13 +166,13 @@ export function AutoReorder() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-sm font-medium">{item.item_code}</span>
-                        <Badge className="bg-red-500/10 text-red-600 border-red-200" variant="outline">Low Stock</Badge>
+                        <Badge className="bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line" variant="outline">Low stock</Badge>
                       </div>
                       <p className="text-sm">{item.item_description}</p>
                       <div className="flex gap-4 text-xs text-muted-foreground">
                         <span>On hand: <strong className="text-foreground">{item.quantity_on_hand}</strong> {item.unit}</span>
                         <span>Min: <strong>{item.minimum_stock}</strong> {item.unit}</span>
-                        <span>Deficit: <strong className="text-red-600">{deficit}</strong> {item.unit}</span>
+                        <span>Deficit: <strong className="text-status-blocked-fg">{deficit}</strong> {item.unit}</span>
                         {item.unit_cost != null && <span>Unit cost: <strong>${item.unit_cost.toFixed(2)}</strong></span>}
                       </div>
                       <p className="text-xs text-muted-foreground">Suggested reorder: {suggestedQty} {item.unit} (est. ${(suggestedQty * (item.unit_cost || 0)).toFixed(2)})</p>

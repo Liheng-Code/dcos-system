@@ -1233,43 +1233,6 @@ export async function bulkInsertPriceList(
   return rows.length;
 }
 
-export async function pullFromUnitRateLibrary(tenderId: string): Promise<number> {
-  const supabase = createClient();
-
-  const { data: unitRates, error: fetchError } = await supabase
-    .from("unit_rate_library")
-    .select("*")
-    .order("category");
-  if (fetchError) throw new Error(fetchError.message);
-  if (!unitRates || unitRates.length === 0) return 0;
-
-  const { data: existing } = await supabase
-    .from("tender_price_list")
-    .select("source_unit_rate_id")
-    .eq("tender_id", tenderId);
-  const existingIds = new Set((existing ?? []).map((r) => r.source_unit_rate_id).filter(Boolean));
-
-  const newRates = unitRates.filter((r) => !existingIds.has(r.id));
-  if (newRates.length === 0) return 0;
-
-  const rows = newRates.map((r) => ({
-    tender_id: tenderId,
-    item_code: r.code,
-    description: r.description,
-    unit: r.unit,
-    labor_net_cost: r.category === "labour" ? r.base_rate : 0,
-    labor_margin_pct: 0,
-    material_net_cost: r.category === "material" ? r.base_rate : 0,
-    material_margin_pct: 0,
-    basis_source: "Pulled from Unit Rate Library",
-    source_unit_rate_id: r.id,
-  }));
-
-  const { error: insertError } = await supabase.from("tender_price_list").insert(rows);
-  if (insertError) throw new Error(insertError.message);
-  return rows.length;
-}
-
 export async function getElementLibraryForPicker(): Promise<{
   elements: QsElementLibraryItem[];
   descriptions: QsDescriptionLibraryItem[];

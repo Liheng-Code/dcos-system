@@ -4,7 +4,7 @@ import { GitBranch } from "lucide-react";
 
 export default function Page() {
   return (
-    <DesignPageShell title="Cross-Discipline Coordination" description="Coordination log between Architecture, Structure, and MEP" icon={<GitBranch className="h-5 w-5 text-indigo-600" />}>
+    <DesignPageShell title="Cross-discipline coordination" description="Coordination log between Architecture, Structure, and MEP" icon={<GitBranch className="h-5 w-5 text-text-link" />}>
       <DesignCoordinationLog />
     </DesignPageShell>
   );

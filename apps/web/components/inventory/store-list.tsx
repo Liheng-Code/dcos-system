@@ -20,11 +20,11 @@ interface ProjectOption {
 }
 
 const STORE_TYPE_CLASSES: Record<string, string> = {
-  central: "border-blue-300 text-blue-700 bg-blue-50",
-  site: "border-emerald-300 text-emerald-700 bg-emerald-50",
-  temporary: "border-amber-300 text-amber-700 bg-amber-50",
-  yard: "border-purple-300 text-purple-700 bg-purple-50",
-  dg: "border-red-300 text-red-700 bg-red-50",
+  central: "border-line-hairline text-tone-neutral-fg bg-tone-neutral-bg",
+  site: "border-trade-sitework/30 text-trade-sitework bg-trade-sitework/10",
+  temporary: "border-line-hairline text-tone-neutral-fg bg-tone-neutral-bg",
+  yard: "border-line-hairline text-tone-neutral-fg bg-tone-neutral-bg",
+  dg: "border-line-hairline text-tone-neutral-fg bg-tone-neutral-bg",
 }
 
 export function StoreList() {
@@ -104,7 +104,7 @@ export function StoreList() {
           value={storeType}
           onChange={(e) => setStoreType(e.target.value)}
         >
-          <option value="">All Store Types</option>
+          <option value="">All store types</option>
           {Object.entries(STORE_TYPE_LABELS).map(([key, l]) => <option key={key} value={key}>{l}</option>)}
         </select>
 
@@ -176,8 +176,8 @@ export function StoreList() {
                       <Badge
                         variant="outline"
                         className={(store.status ?? "active") === "active"
-                          ? "text-xs border-emerald-300 text-emerald-700 bg-emerald-50"
-                          : "text-xs border-gray-300 text-gray-600 bg-gray-50"}
+                          ? "text-xs border-status-ontrack-line text-status-ontrack-fg bg-status-ontrack-bg"
+                          : "text-xs border-line-strong text-text-body bg-surface-page"}
                       >
                         {(store.status ?? "active") === "active" ? "Active" : "Closed"}
                       </Badge>

@@ -26,8 +26,8 @@ export function ReportBasisStrip({ projectId, className }: { projectId: string |
       {lines.map((l) => (
         <span key={l.label} className="flex items-center gap-1">
           <span className="text-muted-foreground">{l.label}:</span>
-          <span className={cn("font-medium", l.warn && "text-amber-600")}>{l.value}</span>
-          {l.warn && <AlertTriangle className="h-3 w-3 text-amber-600" />}
+          <span className={cn("font-medium", l.warn && "text-status-atrisk-fg")}>{l.value}</span>
+          {l.warn && <AlertTriangle className="h-3 w-3 text-status-atrisk-fg" />}
         </span>
       ))}
     </div>

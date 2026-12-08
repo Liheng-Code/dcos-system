@@ -218,7 +218,7 @@ export function PlanActivityTemplates() {
                 const itemMethods = methods.filter((x) => x.master_id === it.master_id);
                 return (
                   <li key={it.key}>
-                    <div className="rounded-lg border border-border bg-card px-4 py-2.5 shadow-sm">
+                    <div className="rounded-lg border border-border bg-card px-4 py-2.5 shadow-ds-1">
                       <div className="flex items-center gap-3">
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">{String(i + 1).padStart(2, "0")}</span>
                         <div className="min-w-0 flex-1">
@@ -264,7 +264,7 @@ export function PlanActivityTemplates() {
                             const from = items.findIndex((x) => x.key === d.from_key);
                             return (
                               <div key={idx} className="flex items-center gap-2 text-xs text-muted-foreground">
-                                <Link2 className={cn("h-3 w-3", isBackward(d) && "text-red-500")} /> <span className={cn(isBackward(d) && "font-semibold text-red-500")}>after #{from + 1}{isBackward(d) ? " — out of order" : ""}</span>
+                                <Link2 className={cn("h-3 w-3", isBackward(d) && "text-status-blocked-fg")} /> <span className={cn(isBackward(d) && "font-semibold text-status-blocked-fg")}>after #{from + 1}{isBackward(d) ? " — out of order" : ""}</span>
                                 {editable ? (
                                   <>
                                     <select className={selectCls} value={d.relation} onChange={(e) => patchDep(idx, { relation: e.target.value as Relation })}>
@@ -345,7 +345,7 @@ function NewTemplateDialog({ onClose, onCreated }: { onClose: () => void; onCrea
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent>
-        <DialogHeader><DialogTitle>New Activity Template</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>New activity template</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <Input placeholder="TPL-STR-HR-RC-FLOOR-002" value={code} onChange={(e) => setCode(e.target.value)} />
           <Input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />

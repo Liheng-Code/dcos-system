@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,8 @@ import { PlanActSiteHistory } from "./plan-act-site-history";
 import { ApplicabilityEditor, LogicEditor, NewStandardForm, QuantityRulesEditor, RequirementsEditor } from "./plan-act-master-editors";
 import * as ed from "@/lib/planning/activity-library/library-editors";
 import { ActStatusPill, CodeChip, EmptyNote, STATUS_LABEL, nextStatuses } from "./plan-act-shared";
+import { ActivityNeedsPanel } from "@/components/work-library/activity-needs-panel";
+import { ActivityChangesTab } from "@/components/work-library/activity-changes-tab";
 
 interface Loaded {
   master: ActMaster;
@@ -41,6 +43,29 @@ interface Loaded {
   templates: (ActTemplate & { seq: number })[];
 }
 
+// One activity, one page (Work Library model): what it needs (Work Library data), how to plan it (methods,
+// output rates, logic…), the templates that use it, and its history. ?tab= opens a top-level tab.
+const TOP_TABS = [
+  { value: "needs", label: "What it needs" },
+  { value: "plan", label: "How to plan it" },
+  { value: "templates", label: "Templates" },
+  { value: "history", label: "History" },
+] as const;
+type TopTab = (typeof TOP_TABS)[number]["value"];
+
+const PLAN_TABS: { value: string; label: string }[] = [
+  { value: "overview", label: "Overview" },
+  { value: "methods", label: "Construction approaches" },
+  { value: "productivity", label: "Output rates" },
+  { value: "resources", label: "Resources" },
+  { value: "quantity", label: "Quantity rules" },
+  { value: "logic", label: "Logic" },
+  { value: "qaqc", label: "QA/QC" },
+  { value: "hse", label: "HSE" },
+  { value: "documents", label: "Documents" },
+  { value: "applicability", label: "Where it applies" },
+];
+
 const REQ_TABS: { value: string; label: string; kinds: ActRequirement["kind"][] }[] = [
   { value: "qaqc", label: "QA/QC", kinds: ["qaqc", "hold_point"] },
   { value: "hse", label: "HSE", kinds: ["hse"] },
@@ -49,6 +74,9 @@ const REQ_TABS: { value: string; label: string; kinds: ActRequirement["kind"][] 
 
 export function PlanActivityDetail({ id }: { id: string }) {
   const router = useRouter();
+  const params = useSearchParams();
+  const tabParam = params.get("tab");
+  const [top, setTop] = useState<TopTab>(TOP_TABS.some((t) => t.value === tabParam) ? (tabParam as TopTab) : "plan");
   const supabase = useMemo(() => createClient(), []);
   const [data, setData] = useState<Loaded | null>(null);
   const [busy, setBusy] = useState(false);
@@ -116,9 +144,6 @@ export function PlanActivityDetail({ id }: { id: string }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="ghost" render={<Link href="/dashboard/administration/work-library" />}>
-              BOQ, MS, T&amp;C &amp; packages in Work Library →
-            </Button>
             {nextStatuses(master.status).filter((s) => s !== "archived" || master.status !== "draft").map((s) => (
               <Button key={s} size="sm" variant="outline" disabled={busy} onClick={() => transition(s)}>{STATUS_LABEL[s]}</Button>
             ))}
@@ -133,31 +158,47 @@ export function PlanActivityDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col">
+      <Tabs value={top} onValueChange={(v) => setTop(v as TopTab)} className="flex min-h-0 flex-1 flex-col">
         <TabsList className="mx-6 mt-3 h-auto w-fit flex-wrap justify-start">
-          {["overview", "methods", "productivity", "resources", "quantity", "logic", "templates", "qaqc", "hse", "documents", "applicability", "history"].map((t) => (
-            <TabsTrigger key={t} value={t} className="capitalize">
-              {t === "qaqc" ? "QA/QC" : t === "hse" ? "HSE" : t === "history" ? "Version History" : t === "quantity" ? "Quantity Rules" : t === "methods" ? "Construction Approaches" : t}
-            </TabsTrigger>
-          ))}
+          {TOP_TABS.map((t) => <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>)}
         </TabsList>
         <div className="min-h-0 flex-1 overflow-auto p-6">
-          <TabsContent value="overview"><Overview d={data} /></TabsContent>
-          <TabsContent value="methods"><Methods d={data} onChanged={load} /></TabsContent>
-          <TabsContent value="productivity"><Productivity d={data} onSaved={load} /></TabsContent>
-          <TabsContent value="resources"><Resources d={data} /></TabsContent>
-          <TabsContent value="quantity"><QuantityRulesEditor master={master} rules={data.qrules} onChanged={load} /></TabsContent>
-          <TabsContent value="logic"><LogicEditor master={master} logic={data.logic} names={data.logicNames} onChanged={load} /></TabsContent>
-          <TabsContent value="templates"><Templates d={data} /></TabsContent>
-          {REQ_TABS.map((t) => (
-            <TabsContent key={t.value} value={t.value}>
-              <RequirementsEditor master={master} reqs={data.reqs} kinds={t.kinds} onChanged={load} />
-            </TabsContent>
-          ))}
-          <TabsContent value="applicability">
-            <ApplicabilityEditor targetType="master" targetId={master.id} editable={master.status === "draft"} onChanged={load} />
+          <TabsContent value="needs"><ActivityNeedsPanel activityId={master.id} /></TabsContent>
+          <TabsContent value="plan">
+            <Tabs defaultValue="overview">
+              <TabsList aria-label="How to plan it" className="h-auto w-fit flex-wrap justify-start">
+                {PLAN_TABS.map((t) => <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>)}
+              </TabsList>
+              <div className="pt-4">
+                <TabsContent value="overview"><Overview d={data} /></TabsContent>
+                <TabsContent value="methods"><Methods d={data} onChanged={load} /></TabsContent>
+                <TabsContent value="productivity"><Productivity d={data} onSaved={load} /></TabsContent>
+                <TabsContent value="resources"><Resources d={data} /></TabsContent>
+                <TabsContent value="quantity"><QuantityRulesEditor master={master} rules={data.qrules} onChanged={load} /></TabsContent>
+                <TabsContent value="logic"><LogicEditor master={master} logic={data.logic} names={data.logicNames} onChanged={load} /></TabsContent>
+                {REQ_TABS.map((t) => (
+                  <TabsContent key={t.value} value={t.value}>
+                    <RequirementsEditor master={master} reqs={data.reqs} kinds={t.kinds} onChanged={load} />
+                  </TabsContent>
+                ))}
+                <TabsContent value="applicability">
+                  <ApplicabilityEditor targetType="master" targetId={master.id} editable={master.status === "draft"} onChanged={load} />
+                </TabsContent>
+              </div>
+            </Tabs>
           </TabsContent>
-          <TabsContent value="history"><History d={data} /></TabsContent>
+          <TabsContent value="templates"><Templates d={data} /></TabsContent>
+          <TabsContent value="history">
+            <div className="space-y-6">
+              <History d={data} />
+              {master.version > 1 && (
+                <section>
+                  <h3 className="mb-2 text-sm font-semibold">Changes vs v{master.version - 1}</h3>
+                  <ActivityChangesTab db={supabase} masterId={master.id} />
+                </section>
+              )}
+            </div>
+          </TabsContent>
         </div>
       </Tabs>
       {editing && <PlanActMasterForm tree={data.tree} master={master} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); void load(); }} />}
@@ -383,7 +424,7 @@ function StandardCard({ s, supabase, methodName, onSaved }: { s: ActProductivity
       <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
         {s.factors.map((f) => (
           <label key={f.id} className="text-xs">
-            <span className="mb-1 flex items-center justify-between capitalize text-muted-foreground">{f.factor_type.replace("_", " ")}{s.status === "draft" && <button type="button" aria-label="Remove factor" className="text-red-500" onClick={async () => { try { await ed.deleteFactor(supabase, f.id!); onSaved(); } catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); } }}>×</button>}</span>
+            <span className="mb-1 flex items-center justify-between capitalize text-muted-foreground">{f.factor_type.replace("_", " ")}{s.status === "draft" && <button type="button" aria-label="Remove factor" className="text-status-blocked-fg" onClick={async () => { try { await ed.deleteFactor(supabase, f.id!); onSaved(); } catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); } }}>×</button>}</span>
             <Input type="number" step="0.01" value={values[f.id!]} onChange={(e) => setValues((v) => ({ ...v, [f.id!]: e.target.value }))} />
           </label>
         ))}

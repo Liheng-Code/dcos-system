@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useProject } from "@/components/dashboard/project-context";
 import { usePlanningPermissions } from "@/hooks/use-planning-permissions";
@@ -38,9 +38,10 @@ export function PlanProjectMembers() {
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
+  const addInFlight = useRef(false);
 
   const [profileOptions, setProfileOptions] = useState<
-    { id: string; full_name: string; email: string }[]
+    { id: string; full_name: string; email: string; job_title: string | null }[]
   >([]);
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedRole, setSelectedRole] = useState("");
@@ -80,7 +81,7 @@ export function PlanProjectMembers() {
     listProfilesOrderedByFullName()
       .then(({ data, error }) => {
         if (error) { toast.error(error.message); return; }
-        setProfileOptions((data as { id: string; full_name: string; email: string }[]) ?? []);
+        setProfileOptions((data as { id: string; full_name: string; email: string; job_title: string | null }[]) ?? []);
       });
   }, [showAdd, supabase]);
 
@@ -90,16 +91,42 @@ export function PlanProjectMembers() {
     setShowAdd(true);
   }
 
-  async function handleAdd() {
-    if (!selectedProjectId || !selectedUserId || !selectedRole) return;
-    const { data: { user } } = await supabase.auth.getUser();
-    setSaving(true);
-    const { error } = await insertProjectMember({ project_id: selectedProjectId, user_id: selectedUserId, role_code: selectedRole, added_by: user?.id ?? null });
-    setSaving(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Member added");
+  function cancelAdd() {
     setShowAdd(false);
-    load();
+    setSelectedUserId("");
+    setSelectedRole("");
+  }
+
+  async function handleAdd() {
+    if (!selectedProjectId || !selectedUserId || !selectedRole || addInFlight.current) return;
+    addInFlight.current = true;
+    setSaving(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const { error } = await insertProjectMember({ project_id: selectedProjectId, user_id: selectedUserId, role_code: selectedRole, added_by: user?.id ?? null });
+      if (error) {
+        if (error.code === "23505") {
+          toast.info("This person is already assigned to the project.");
+          setShowAdd(false);
+          setSelectedUserId("");
+          setSelectedRole("");
+          await load();
+          return;
+        }
+        toast.error(error.message);
+        return;
+      }
+      toast.success("Member added");
+      setShowAdd(false);
+      setSelectedUserId("");
+      setSelectedRole("");
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to add member");
+    } finally {
+      addInFlight.current = false;
+      setSaving(false);
+    }
   }
 
   async function handleRemove(member: ProjectMemberRow) {
@@ -123,8 +150,8 @@ export function PlanProjectMembers() {
           are granted through these role assignments.
         </p>
         {canEdit && (
-          <Button onClick={openAdd} size="sm">
-            {showAdd ? <><X className="mr-1 h-4 w-4" />Cancel</> : <><UserPlus className="mr-1 h-4 w-4" />Add Member</>}
+          <Button type="button" onClick={showAdd ? cancelAdd : openAdd} size="sm">
+            {showAdd ? <><X className="mr-1 h-4 w-4" />Cancel</> : <><UserPlus className="mr-1 h-4 w-4" />Add member</>}
           </Button>
         )}
       </div>
@@ -143,12 +170,14 @@ export function PlanProjectMembers() {
                 {profileOptions
                   .filter(p => !existingUserIds.has(p.id))
                   .map(p => (
-                    <option key={p.id} value={p.id}>{p.full_name || p.email}</option>
+                    <option key={p.id} value={p.id}>
+                      {p.full_name || p.email}{p.job_title ? ` [${p.job_title}]` : ""}
+                    </option>
                   ))}
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label>Role *</Label>
+              <Label>Planning access role *</Label>
               <select
                 className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
                 value={selectedRole}
@@ -180,7 +209,7 @@ export function PlanProjectMembers() {
                 <th className="px-4 py-2.5 font-medium">Member</th>
                 <th className="px-4 py-2.5 font-medium">Email</th>
                 <th className="px-4 py-2.5 font-medium">Role</th>
-                <th className="px-4 py-2.5 font-medium">Added On</th>
+                <th className="px-4 py-2.5 font-medium">Added on</th>
                 {canEdit && <th className="w-14 px-4 py-2.5" />}
               </tr>
             </thead>

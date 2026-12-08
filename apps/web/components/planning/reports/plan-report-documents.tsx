@@ -119,7 +119,7 @@ export function PlanReportDocuments() {
   if (!projectId) return null;
   const list = rows?.projectId === projectId ? rows.list : null;
   return (
-    <section className="rounded-xl border border-border bg-card shadow-sm">
+    <section className="rounded-xl border border-border bg-card shadow-ds-1">
       <div className="border-b border-border px-4 py-3">
         <h3 className="text-sm font-semibold">Report documents</h3>
         <p className="text-xs text-muted-foreground">

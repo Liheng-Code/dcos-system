@@ -49,13 +49,13 @@ export function PlanProgressLineDialog({ style, onClose, onSave }: Props) {
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex w-full max-w-[440px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex w-full max-w-[440px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <TrendingUp className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold leading-tight">Progress Line</h2>
+            <h2 className="text-sm font-bold leading-tight">Progress line</h2>
             <p className="text-[11px] text-white/70">Where it&apos;s drawn and how it looks — like MS Project&apos;s Progress Lines dialog</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-md p-1 text-white/70 hover:bg-white/10">
@@ -85,7 +85,7 @@ export function PlanProgressLineDialog({ style, onClose, onSave }: Props) {
                 className="mt-2 rounded-md border border-border bg-background px-2 py-1 text-xs outline-none"
               />
             )}
-            {invalid && <p className="mt-1 text-[11px] text-red-600">Pick a custom date.</p>}
+            {invalid && <p className="mt-1 text-[11px] text-status-blocked-fg">Pick a custom date.</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">

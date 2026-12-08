@@ -66,15 +66,15 @@ function DayCell({
   const today = isToday(day);
 
   const countColor =
-    count === 0 ? "" : count <= 2 ? "bg-amber-100 text-amber-800 border-amber-200" : "bg-red-100 text-red-800 border-red-200";
+    count === 0 ? "" : count <= 2 ? "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line" : "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line";
 
   return (
     <div
       className={cn(
-        "relative flex min-h-20 flex-col rounded-lg border p-1.5 text-left text-xs transition-all hover:shadow-sm",
+        "relative flex min-h-20 flex-col rounded-lg border p-1.5 text-left text-xs transition-all hover:shadow-ds-1",
         !isCurrentMonth && "opacity-40",
         today && "ring-2 ring-primary",
-        hasHoliday && !today && "bg-indigo-50/60 border-indigo-200 dark:bg-indigo-950/20 dark:border-indigo-800",
+        hasHoliday && !today && "bg-surface-info-soft/60 border-status-complete-line",
         !hasHoliday && !today && "bg-card border-border",
       )}
     >
@@ -91,7 +91,7 @@ function DayCell({
 
       {/* Holiday badge */}
       {hasHoliday && (
-        <div className="mb-0.5 flex items-center gap-0.5 rounded bg-indigo-100 px-1 py-0.5 text-[9px] font-medium text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+        <div className="mb-0.5 flex items-center gap-0.5 rounded bg-tone-info-bg px-1 py-0.5 text-[9px] font-medium text-tone-info-fg">
           <Star className="size-2.5 shrink-0 fill-current" />
           <span className="truncate">{holidays[0].holiday_name}</span>
         </div>
@@ -133,7 +133,7 @@ function DayPopoverContent({
             {format(day, "EEEE, d MMMM yyyy")}
           </PopoverTitle>
           {holidays.length > 0 && (
-            <PopoverDescription className="mt-1 flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400">
+            <PopoverDescription className="mt-1 flex items-center gap-1.5 text-text-link">
               <Star className="size-3 fill-current" />
               {holidays.map((h) => h.holiday_name).join(", ")}
             </PopoverDescription>
@@ -277,7 +277,7 @@ export default function TeamCalendarPage() {
       {/* Header */}
       <div className="leave-page-header flex flex-wrap items-start justify-between gap-4">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Team Calendar</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Team calendar</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
             Who is on leave this month
           </p>
@@ -314,7 +314,7 @@ export default function TeamCalendarPage() {
                 {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
                   <div
                     key={d}
-                    className="py-1.5 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                    className="py-1.5 text-center text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground"
                   >
                     {d}
                   </div>
@@ -358,15 +358,15 @@ export default function TeamCalendarPage() {
           <span>No leave</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="size-3 rounded border border-amber-200 bg-amber-100" />
+          <div className="size-3 rounded border border-status-atrisk-line bg-status-atrisk-bg" />
           <span>1–2 on leave</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="size-3 rounded border border-red-200 bg-red-100" />
+          <div className="size-3 rounded border border-status-blocked-line bg-status-blocked-bg" />
           <span>3+ on leave</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Star className="size-3 text-indigo-600" />
+          <Star className="size-3 text-text-link" />
           <span>Public holiday</span>
         </div>
       </div>

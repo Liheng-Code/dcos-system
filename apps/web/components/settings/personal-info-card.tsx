@@ -96,7 +96,7 @@ export function PersonalInfoCard({ userId, initial, onSaved }: PersonalInfoCardP
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-semibold">
           <Contact className="h-4 w-4 text-muted-foreground" />
-          Personal Information
+          Personal information
         </CardTitle>
         <CardAction>
           {editing ? (
@@ -149,7 +149,7 @@ export function PersonalInfoCard({ userId, initial, onSaved }: PersonalInfoCardP
               </select>
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="current_address">Current Address</Label>
+              <Label htmlFor="current_address">Current address</Label>
               <Input
                 id="current_address"
                 value={toFormValue(form.current_address)}
@@ -158,7 +158,7 @@ export function PersonalInfoCard({ userId, initial, onSaved }: PersonalInfoCardP
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="emergency_contact_name">Emergency Contact Name</Label>
+              <Label htmlFor="emergency_contact_name">Emergency contact name</Label>
               <Input
                 id="emergency_contact_name"
                 value={toFormValue(form.emergency_contact_name)}
@@ -166,7 +166,7 @@ export function PersonalInfoCard({ userId, initial, onSaved }: PersonalInfoCardP
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="emergency_contact_relationship">Emergency Contact Relationship</Label>
+              <Label htmlFor="emergency_contact_relationship">Emergency contact relationship</Label>
               <Input
                 id="emergency_contact_relationship"
                 value={toFormValue(form.emergency_contact_relationship)}
@@ -175,7 +175,7 @@ export function PersonalInfoCard({ userId, initial, onSaved }: PersonalInfoCardP
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="emergency_contact_phone">Emergency Contact Phone</Label>
+              <Label htmlFor="emergency_contact_phone">Emergency contact phone</Label>
               <Input
                 id="emergency_contact_phone"
                 type="tel"
@@ -195,21 +195,21 @@ export function PersonalInfoCard({ userId, initial, onSaved }: PersonalInfoCardP
               <p className="text-sm font-medium capitalize text-foreground">{displayValue(initial.gender)}</p>
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <p className="text-xs text-muted-foreground">Current Address</p>
+              <p className="text-xs text-muted-foreground">Current address</p>
               <p className="text-sm font-medium text-foreground">{displayValue(initial.current_address)}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">Emergency Contact Name</p>
+              <p className="text-xs text-muted-foreground">Emergency contact name</p>
               <p className="text-sm font-medium text-foreground">{displayValue(initial.emergency_contact_name)}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">Emergency Contact Relationship</p>
+              <p className="text-xs text-muted-foreground">Emergency contact relationship</p>
               <p className="text-sm font-medium text-foreground">
                 {displayValue(initial.emergency_contact_relationship)}
               </p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">Emergency Contact Phone</p>
+              <p className="text-xs text-muted-foreground">Emergency contact phone</p>
               <p className="text-sm font-medium text-foreground">{displayValue(initial.emergency_contact_phone)}</p>
             </div>
           </>

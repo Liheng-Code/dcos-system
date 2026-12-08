@@ -31,13 +31,13 @@ function KpiCard({
   color: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-white p-5 shadow-sm flex flex-col gap-3">
+    <div className="rounded-xl border border-border bg-surface-card p-5 shadow-ds-1 flex flex-col gap-3">
       <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${color}`}>
         <Icon className="h-5 w-5" />
       </div>
       <div>
         <p className="text-2xl font-bold tracking-tight">{value}</p>
-        <p className="text-sm font-medium text-slate-700">{label}</p>
+        <p className="text-sm font-medium text-text-body">{label}</p>
         <p className="text-xs text-muted-foreground mt-0.5">{sub}</p>
       </div>
     </div>
@@ -133,31 +133,31 @@ export function WbsTaskKpiPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           icon={CheckCircle2}
-          label="Completion Rate"
+          label="Completion rate"
           value={kpi.completionRate !== null ? `${kpi.completionRate}%` : "—"}
           sub={`${kpi.completedTasks} of ${kpi.totalTasks} tasks done`}
-          color="bg-emerald-100 text-emerald-700"
+          color="bg-status-ontrack-bg text-status-ontrack-fg"
         />
         <KpiCard
           icon={Clock3}
-          label="Avg Approval Time"
+          label="Avg approval time"
           value={kpi.avgApprovalDays !== null ? `${kpi.avgApprovalDays}d` : "—"}
           sub="Submit to approval"
-          color="bg-blue-100 text-blue-700"
+          color="bg-tone-info-bg text-tone-info-fg"
         />
         <KpiCard
           icon={AlertTriangle}
-          label="Overdue Tasks"
+          label="Overdue tasks"
           value={kpi.overduePercent !== null ? `${kpi.overduePercent}%` : "—"}
           sub={`${kpi.overdueCount} tasks past due date`}
-          color={kpi.overdueCount > 0 ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-600"}
+          color={kpi.overdueCount > 0 ? "bg-status-blocked-bg text-status-blocked-fg" : "bg-surface-sunken text-text-body"}
         />
         <KpiCard
           icon={ThumbsUp}
-          label="First-Time Approval"
+          label="First-time approval"
           value={kpi.firstTimeApprovalRate !== null ? `${kpi.firstTimeApprovalRate}%` : "—"}
           sub={`${kpi.firstTimeApproved} of ${kpi.totalApproved} approved without rework`}
-          color="bg-violet-100 text-violet-700"
+          color="bg-trade-finishes/10 text-trade-finishes"
         />
       </div>
     </div>

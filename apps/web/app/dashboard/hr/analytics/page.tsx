@@ -59,14 +59,14 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">HR Analytics</h2>
+        <h2 className="text-2xl font-bold tracking-tight">HR analytics</h2>
         <p className="text-muted-foreground">Workforce metrics and insights</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Employees</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total employees</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.total}</p>
@@ -74,7 +74,7 @@ export default function AnalyticsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Active Employees</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Active employees</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.active}</p>
@@ -101,7 +101,7 @@ export default function AnalyticsPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Headcount by Department</CardTitle>
+            <CardTitle>Headcount by department</CardTitle>
             <CardDescription>Current distribution of staff</CardDescription>
           </CardHeader>
           <CardContent>
@@ -137,13 +137,13 @@ export default function AnalyticsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Key Metrics</CardTitle>
+            <CardTitle>Key metrics</CardTitle>
             <CardDescription>Summary statistics</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div>
-                <p className="text-sm text-muted-foreground">Active Rate</p>
+                <p className="text-sm text-muted-foreground">Active rate</p>
                 <p className="text-2xl font-bold">
                   {stats.total > 0 ? ((stats.active / stats.total) * 100).toFixed(1) : "—"}%
                 </p>
@@ -165,7 +165,7 @@ export default function AnalyticsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Attendance Overview</CardTitle>
+          <CardTitle>Attendance overview</CardTitle>
           <CardDescription>Monthly attendance statistics</CardDescription>
         </CardHeader>
         <CardContent>

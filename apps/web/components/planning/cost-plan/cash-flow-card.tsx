@@ -55,7 +55,7 @@ export function CashFlowCard({ projectId, className }: { projectId: string | nul
   return (
     <>
       <ChartWrapper
-        title="Planned Cash Flow"
+        title="Planned cash flow"
         description={
           result && result.rows.length > 0
             ? `Money in after ${s!.paymentLagDays} days less ${s!.retentionPct}% retention${s!.advancePct ? ` and advance recovery` : ""}; money out ${s!.costLagDays} days after the cost is incurred`
@@ -106,8 +106,8 @@ export function CashFlowCard({ projectId, className }: { projectId: string | nul
               />
               <Legend wrapperStyle={LEGEND_STYLE} />
               <ReferenceLine y={0} stroke="var(--border)" />
-              <Bar dataKey="cashIn" name="Money in" stackId="cash" fill="#059669" maxBarSize={26} />
-              <Bar dataKey="cashOutNeg" name="Money out" stackId="cash" fill="#e11d48" maxBarSize={26} />
+              <Bar dataKey="cashIn" name="Money in" stackId="cash" fill="var(--chart-2)" maxBarSize={26} />
+              <Bar dataKey="cashOutNeg" name="Money out" stackId="cash" fill="var(--chart-4)" maxBarSize={26} />
               <Line dataKey="cumulativeNet" name="Cumulative position" stroke="var(--foreground)" strokeWidth={2} dot={false} type="monotone" />
             </ComposedChart>
           </ResponsiveContainer>
@@ -129,7 +129,7 @@ function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?
   return (
     <div className="min-w-0">
       <p className="truncate text-muted-foreground">{label}</p>
-      <p className={`font-semibold tabular-nums ${tone === "warn" ? "text-red-600" : ""}`}>{value}</p>
+      <p className={`font-semibold tabular-nums ${tone === "warn" ? "text-status-blocked-fg" : ""}`}>{value}</p>
       {hint && <p className="truncate text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );

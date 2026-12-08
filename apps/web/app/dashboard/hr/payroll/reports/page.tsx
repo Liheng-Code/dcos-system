@@ -39,12 +39,12 @@ interface ReportEntry {
 type ReportType = "payroll_register" | "tos_report" | "nssf_report" | "department_cost" | "overtime_report" | "compliance";
 
 const REPORT_DEFS: { key: ReportType; label: string; description: string; icon: typeof FileText; userAccess: string }[] = [
-  { key: "payroll_register", label: "Payroll Register",     description: "All employees with full salary breakdown", icon: FileText,  userAccess: "HR / Finance" },
-  { key: "tos_report",       label: "Tax on Salary Report", description: "TOS per employee with effective rate",     icon: Receipt,   userAccess: "HR / Finance" },
-  { key: "nssf_report",      label: "NSSF Report",          description: "Employee and employer NSSF contributions", icon: Shield,    userAccess: "HR / Finance" },
-  { key: "department_cost",  label: "Cost by Department",   description: "Summarized payroll cost per department",   icon: BarChart2, userAccess: "Management" },
-  { key: "overtime_report",  label: "Overtime Report",      description: "OT hours per employee",                    icon: Clock,     userAccess: "HR / Manager" },
-  { key: "compliance",       label: "Compliance Exports",   description: "LACMS, GDT and NSSF filing-ready exports", icon: CalendarClock, userAccess: "HR / Finance" },
+  { key: "payroll_register", label: "Payroll register",     description: "All employees with full salary breakdown", icon: FileText,  userAccess: "HR / Finance" },
+  { key: "tos_report",       label: "Tax on salary report", description: "TOS per employee with effective rate",     icon: Receipt,   userAccess: "HR / Finance" },
+  { key: "nssf_report",      label: "NSSF report",          description: "Employee and employer NSSF contributions", icon: Shield,    userAccess: "HR / Finance" },
+  { key: "department_cost",  label: "Cost by department",   description: "Summarized payroll cost per department",   icon: BarChart2, userAccess: "Management" },
+  { key: "overtime_report",  label: "Overtime report",      description: "OT hours per employee",                    icon: Clock,     userAccess: "HR / Manager" },
+  { key: "compliance",       label: "Compliance exports",   description: "LACMS, GDT and NSSF filing-ready exports", icon: CalendarClock, userAccess: "HR / Finance" },
 ];
 
 /** Next LACMS/GDT/NSSF filing deadlines for a given payroll period's month. */
@@ -54,9 +54,9 @@ function filingDeadlines(periodYear: number, periodMonth: number) {
   const m = nextMonthDate.getMonth(); // 0-indexed
   const fmtDate = (day: number) => new Date(y, m, day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   return [
-    { label: "NSSF Form D03", date: fmtDate(15) },
-    { label: "GDT Tax on Salary Return", date: fmtDate(20) },
-    { label: "MLVT Payroll Book (LACMS)", date: fmtDate(20) },
+    { label: "NSSF form D03", date: fmtDate(15) },
+    { label: "GDT tax on salary return", date: fmtDate(20) },
+    { label: "MLVT payroll book (LACMS)", date: fmtDate(20) },
   ];
 }
 
@@ -68,10 +68,10 @@ function runNo(y: number, m: number) {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  paid: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  locked: "border-orange-200 bg-orange-50 text-orange-700",
-  exported: "border-cyan-200 bg-cyan-50 text-cyan-700",
-  calculated: "border-blue-200 bg-blue-50 text-blue-700",
+  paid: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  locked: "border-status-live-line bg-status-live-bg text-status-live-fg",
+  exported: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  calculated: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
 };
 
 interface ComplianceEntry {
@@ -118,7 +118,7 @@ function ReportTable({
           <th className="px-4 py-2.5 text-right font-medium">TOS</th>
           <th className="px-4 py-2.5 text-right font-medium">NSSF EE</th>
           <th className="px-4 py-2.5 text-right font-medium">NSSF ER</th>
-          <th className="px-4 py-2.5 text-right font-medium">Net Pay</th>
+          <th className="px-4 py-2.5 text-right font-medium">Net pay</th>
           <th className="px-4 py-2.5 text-center font-medium">Status</th>
         </tr></thead>
         <tbody className="divide-y divide-border">
@@ -127,21 +127,21 @@ function ReportTable({
               <td className="px-4 py-2.5 font-medium">{e.employee_name}</td>
               <td className="px-4 py-2.5 text-muted-foreground capitalize text-xs">{e.department}</td>
               <td className="px-4 py-2.5 text-right tabular-nums">{fmt(e.gross_salary)}</td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-red-600">{e.total_tos > 0 ? `-${fmt(e.total_tos)}` : "—"}</td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-red-600">{e.total_nssf_ee > 0 ? `-${fmt(e.total_nssf_ee)}` : "—"}</td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-amber-600">{e.total_nssf_er > 0 ? fmt(e.total_nssf_er) : "—"}</td>
-              <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-emerald-600">{fmt(e.net_salary)}</td>
-              <td className="px-4 py-2.5 text-center"><Badge variant="outline" className={cn("capitalize text-[10px]", STATUS_COLORS[e.status] ?? "border-gray-200 text-gray-600")}>{e.status.replace(/_/g, " ")}</Badge></td>
+              <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">{e.total_tos > 0 ? `-${fmt(e.total_tos)}` : "—"}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">{e.total_nssf_ee > 0 ? `-${fmt(e.total_nssf_ee)}` : "—"}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums text-status-atrisk-fg">{e.total_nssf_er > 0 ? fmt(e.total_nssf_er) : "—"}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-status-ontrack-fg">{fmt(e.net_salary)}</td>
+              <td className="px-4 py-2.5 text-center"><Badge variant="outline" className={cn("capitalize text-[10px]", STATUS_COLORS[e.status] ?? "border-line-hairline text-text-body")}>{e.status.replace(/_/g, " ")}</Badge></td>
             </tr>
           ))}
         </tbody>
         <tfoot><tr className="border-t-2 border-border bg-muted/30 font-semibold text-sm">
           <td className="px-4 py-2.5" colSpan={2}>Total ({reportData.length})</td>
           <td className="px-4 py-2.5 text-right tabular-nums">{fmt(totals.gross)}</td>
-          <td className="px-4 py-2.5 text-right tabular-nums text-red-600">-{fmt(totals.tos)}</td>
-          <td className="px-4 py-2.5 text-right tabular-nums text-red-600">-{fmt(totals.ee)}</td>
-          <td className="px-4 py-2.5 text-right tabular-nums text-amber-600">{fmt(totals.er)}</td>
-          <td className="px-4 py-2.5 text-right tabular-nums text-emerald-600">{fmt(totals.net)}</td>
+          <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">-{fmt(totals.tos)}</td>
+          <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">-{fmt(totals.ee)}</td>
+          <td className="px-4 py-2.5 text-right tabular-nums text-status-atrisk-fg">{fmt(totals.er)}</td>
+          <td className="px-4 py-2.5 text-right tabular-nums text-status-ontrack-fg">{fmt(totals.net)}</td>
           <td />
         </tr></tfoot>
       </table>
@@ -161,14 +161,14 @@ function ReportTable({
             <tr key={e.id} className="hover:bg-muted/20">
               <td className="px-4 py-2.5 font-medium">{e.employee_name}</td><td className="px-4 py-2.5 text-muted-foreground capitalize text-xs">{e.department}</td>
               <td className="px-4 py-2.5 text-right tabular-nums">{fmt(e.gross_salary)}</td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-red-600">{fmt(e.total_tos)}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">{fmt(e.total_tos)}</td>
               <td className="px-4 py-2.5 text-right">{e.gross_salary > 0 ? ((e.total_tos / e.gross_salary) * 100).toFixed(2) + "%" : "—"}</td>
             </tr>
           ))}
         </tbody>
         <tfoot><tr className="border-t-2 border-border bg-muted/30 font-semibold text-sm">
           <td className="px-4 py-2.5" colSpan={2}>Total</td>
-          <td className="px-4 py-2.5 text-right">{fmt(totals.gross)}</td><td className="px-4 py-2.5 text-right text-red-600">{fmt(totals.tos)}</td><td />
+          <td className="px-4 py-2.5 text-right">{fmt(totals.gross)}</td><td className="px-4 py-2.5 text-right text-status-blocked-fg">{fmt(totals.tos)}</td><td />
         </tr></tfoot>
       </table>
     );
@@ -188,16 +188,16 @@ function ReportTable({
             <tr key={e.id} className="hover:bg-muted/20">
               <td className="px-4 py-2.5 font-medium">{e.employee_name}</td><td className="px-4 py-2.5 text-muted-foreground capitalize text-xs">{e.department}</td>
               <td className="px-4 py-2.5 text-right tabular-nums">{fmt(e.gross_salary)}</td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-red-600">{fmt(e.total_nssf_ee)}</td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-amber-600">{fmt(e.total_nssf_er)}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">{fmt(e.total_nssf_ee)}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums text-status-atrisk-fg">{fmt(e.total_nssf_er)}</td>
               <td className="px-4 py-2.5 text-right tabular-nums font-medium">{fmt(e.total_nssf_ee + e.total_nssf_er)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot><tr className="border-t-2 border-border bg-muted/30 font-semibold text-sm">
           <td className="px-4 py-2.5" colSpan={2}>Total</td><td className="px-4 py-2.5 text-right">{fmt(totals.gross)}</td>
-          <td className="px-4 py-2.5 text-right text-red-600">{fmt(totals.ee)}</td>
-          <td className="px-4 py-2.5 text-right text-amber-600">{fmt(totals.er)}</td>
+          <td className="px-4 py-2.5 text-right text-status-blocked-fg">{fmt(totals.ee)}</td>
+          <td className="px-4 py-2.5 text-right text-status-atrisk-fg">{fmt(totals.er)}</td>
           <td className="px-4 py-2.5 text-right">{fmt(totals.ee + totals.er)}</td>
         </tr></tfoot>
       </table>
@@ -216,15 +216,15 @@ function ReportTable({
         <thead><tr className="border-b bg-muted/30 text-xs text-muted-foreground">
           <th className="px-4 py-2.5 text-left font-medium">Department</th><th className="px-4 py-2.5 text-center font-medium">Employees</th>
           <th className="px-4 py-2.5 text-right font-medium">Gross</th><th className="px-4 py-2.5 text-right font-medium">Deductions</th>
-          <th className="px-4 py-2.5 text-right font-medium">Net Pay</th>
+          <th className="px-4 py-2.5 text-right font-medium">Net pay</th>
         </tr></thead>
         <tbody className="divide-y divide-border">
           {Object.entries(byDept).sort((a, b) => b[1].g - a[1].g).map(([dept, d]) => (
             <tr key={dept} className="hover:bg-muted/20">
               <td className="px-4 py-2.5 font-medium capitalize">{dept}</td><td className="px-4 py-2.5 text-center">{d.cnt}</td>
               <td className="px-4 py-2.5 text-right tabular-nums">{fmt(d.g)}</td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-red-600">-{fmt(d.t)}</td>
-              <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-emerald-600">{fmt(d.n)}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums text-status-blocked-fg">-{fmt(d.t)}</td>
+              <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-status-ontrack-fg">{fmt(d.n)}</td>
             </tr>
           ))}
         </tbody>
@@ -238,7 +238,7 @@ function ReportTable({
       <table className="w-full text-sm">
         <thead><tr className="border-b bg-muted/30 text-xs text-muted-foreground">
           <th className="px-4 py-2.5 text-left font-medium">Employee</th><th className="px-4 py-2.5 text-left font-medium">Department</th>
-          <th className="px-4 py-2.5 text-right font-medium">OT Hours</th>
+          <th className="px-4 py-2.5 text-right font-medium">OT hours</th>
         </tr></thead>
         <tbody className="divide-y divide-border">
           {withOT.length === 0 ? <tr><td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">No overtime this period.</td></tr>
@@ -273,7 +273,7 @@ function ComplianceExportsPanel({
 
   return (
     <div className="p-4 space-y-4">
-      <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 flex items-start gap-2 text-xs text-amber-800">
+      <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg/40 p-3 flex items-start gap-2 text-xs text-status-atrisk-fg">
         <Info className="h-4 w-4 shrink-0 mt-0.5" />
         <p>
           These are data exports for manual upload/re-entry into the LACMS, GDT, and NSSF portals — none of them expose a public API, so DCOS cannot file directly.
@@ -283,7 +283,7 @@ function ComplianceExportsPanel({
       </div>
 
       <div className="rounded-lg border border-border p-3">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 flex items-center gap-1.5">
+        <p className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em] mb-2 flex items-center gap-1.5">
           <CalendarClock className="h-3.5 w-3.5" /> Next filing deadlines for {selectedPeriod.label}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
@@ -298,21 +298,21 @@ function ComplianceExportsPanel({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="rounded-lg border border-border p-4 space-y-2">
-          <p className="text-sm font-semibold">MLVT Payroll Ledger</p>
+          <p className="text-sm font-semibold">MLVT payroll ledger</p>
           <p className="text-xs text-muted-foreground">Basic wage, working days, OT by type, other components — for LACMS upload.</p>
           <Button onClick={onExportLedger} disabled={complianceData.length === 0} size="sm" variant="outline" className="gap-1.5 w-full">
             <Download className="h-3.5 w-3.5" /> Export CSV
           </Button>
         </div>
         <div className="rounded-lg border border-border p-4 space-y-2">
-          <p className="text-sm font-semibold">GDT Tax on Salary Return</p>
+          <p className="text-sm font-semibold">GDT tax on salary return</p>
           <p className="text-xs text-muted-foreground">Taxable income and TOS withheld per employee, for the monthly GDT return.</p>
           <Button onClick={onExportTos} disabled={complianceData.length === 0} size="sm" variant="outline" className="gap-1.5 w-full">
             <Download className="h-3.5 w-3.5" /> Export CSV
           </Button>
         </div>
         <div className="rounded-lg border border-border p-4 space-y-2">
-          <p className="text-sm font-semibold">NSSF Form D03</p>
+          <p className="text-sm font-semibold">NSSF form D03</p>
           <p className="text-xs text-muted-foreground">Employee/employer contributions and capped wage base, for the NSSF declaration.</p>
           <Button onClick={onExportNssf} disabled={complianceData.length === 0} size="sm" variant="outline" className="gap-1.5 w-full">
             <Download className="h-3.5 w-3.5" /> Export CSV
@@ -486,7 +486,7 @@ export default function PayrollReportsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Payroll Reports</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Payroll reports</h2>
           <p className="text-muted-foreground text-sm">Export and review payroll data by period</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap justify-end">
@@ -507,8 +507,8 @@ export default function PayrollReportsPage() {
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-ds-1">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
 
         {/* Report type tabs */}
         <div className="flex gap-1 border-b border-border px-4 pt-3 flex-wrap">
@@ -541,7 +541,7 @@ export default function PayrollReportsPage() {
             </p>
           </div>
           {activeReport !== "compliance" && reportData.length > 0 && (
-            <p className="text-xs text-muted-foreground">Net: <span className="font-semibold text-emerald-600">{fmt(totals.net)}</span></p>
+            <p className="text-xs text-muted-foreground">Net: <span className="font-semibold text-status-ontrack-fg">{fmt(totals.net)}</span></p>
           )}
         </div>
 

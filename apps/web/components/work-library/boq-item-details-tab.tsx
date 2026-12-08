@@ -70,7 +70,7 @@ export function BoqItemDetailsTab({
         <Input {...register("name")} readOnly={!edit} className={readOnlyCls} aria-invalid={!!errors.name} />
       </Field>
 
-      <Field label="Division of Work" error={errors.csi_division_code?.message}>
+      <Field label="Division of work" error={errors.csi_division_code?.message}>
         {edit ? (
           <select
             {...register("csi_division_code", { onChange: () => form.setValue("csi_section_code", "", { shouldDirty: true }) })}

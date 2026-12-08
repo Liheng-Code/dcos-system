@@ -87,7 +87,6 @@ export const PLANNING_GROUPS: ModuleNavGroup[] = [
     items: [
       { label: "Norm Library", href: "/dashboard/planning/productivity" },
       { label: "Task Work", href: "/dashboard/planning/productivity/task-work" },
-      { label: "BOQ Mapping", href: "/dashboard/planning/productivity/boq-mapping" },
       { label: "Cost Rollup", href: "/dashboard/planning/productivity/cost-rollup" },
       { label: "Site Records", href: "/dashboard/planning/productivity/site-records" },
     ],
@@ -96,41 +95,46 @@ export const PLANNING_GROUPS: ModuleNavGroup[] = [
     // Plan: docs/04-Business-Modules/06-Planning-Scheduling/18-Activity-Library-and-Schedule-Generation-Plan.md
     key: "activity_library",
     navKey: "group:planning:activity_library",
-    label: "Activity Library",
+    // One activity list (plan_act_masters) with two views: this one (how to plan it) and Administration ›
+    // Work Library (what it needs). Both open the same activity page. Group key kept for saved nav settings.
+    label: "Work Library",
     href: "/dashboard/planning/activity-library",
     items: [
       { label: "Activities", href: "/dashboard/planning/activity-library" },
-      { label: "Templates", href: "/dashboard/planning/activity-library/templates" },
+      { label: "Activity templates", href: "/dashboard/planning/activity-library/templates" },
       // Generation kits: the templates per part of a building pattern (Generate builds a building in one run)
-      { label: "Kits", href: "/dashboard/planning/activity-library/kits" },
+      { label: "Building templates", href: "/dashboard/planning/activity-library/kits" },
       // Step breakdown of one activity (progress weights, time shares). The URL predates the move into
       // the Activity Library and is kept so existing links work; the group comes from this item.
-      { label: "Step Templates", href: "/dashboard/planning/activity-step-templates" },
-      { label: "Generate", href: "/dashboard/planning/activity-library/generate" },
-      { label: "QS Bridge", href: "/dashboard/planning/activity-library/qs-bridge" },
-      { label: "Quantity Links", href: "/dashboard/planning/activity-library/quantity-links" },
-      { label: "BIM Quantities", href: "/dashboard/planning/activity-library/bim" },
+      { label: "Activity steps", href: "/dashboard/planning/activity-step-templates" },
+      { label: "BOQ rules", href: "/dashboard/planning/activity-library/qs-bridge" },
+      { label: "BIM quantities", href: "/dashboard/planning/activity-library/bim" },
       { label: "Recovery", href: "/dashboard/planning/activity-library/recovery" },
-      { label: "AI Assistant", href: "/dashboard/planning/activity-library/ai" },
+      { label: "AI assistant", href: "/dashboard/planning/activity-library/ai" },
+      // Shortcut: the page lives in Administration (core); same route listed under several modules.
+      { label: "What work needs", href: "/dashboard/administration/work-library", status: "development" },
     ],
   },
   {
-    // BOQ-driven programme and the project checks built on the Construction Work Library (core,
-    // Administration; formerly the Activity Database here). navKey keeps its historical slug so
-    // nav_item_settings rows survive the relabel. Hidden until switched on.
+    // BOQ to Programme: one project, four steps (link BOQ → check → generate → requirements). The Overview page
+    // shows each step's live status; the step pages are the existing tools. navKey keeps its historical slug
+    // (formerly "Activity Database", then "BOQ & Requirements") so nav_item_settings rows survive the relabel.
     key: "activity_database",
     navKey: "group:planning:activity_database",
-    label: "BOQ & Requirements",
-    href: "/dashboard/planning/boq-programme",
+    label: "BOQ to Programme",
+    href: "/dashboard/planning/boq-to-programme",
     items: [
-      // Shortcut: the page lives in Administration, the same route listed under two modules.
-      { label: "Work Library", href: "/dashboard/administration/work-library", status: "development" },
-      // Doc 24 phase 1: BOQ readiness report (programme generation follows in phase 2)
-      { label: "Generate from BOQ", href: "/dashboard/planning/boq-programme", status: "development" },
-      // doc 35 Phase B: mapped vs BOQ quantity, double counting, BOQ change reviews, mapping history
-      { label: "BOQ Mapping Check", href: "/dashboard/planning/boq-check", status: "development" },
-      // Phase 4: what the project's activities need (shop drawings, method statements, T&C) vs submittals and ITPs
-      { label: "Requirements Tracker", href: "/dashboard/planning/requirements-tracker", status: "development" },
+      { label: "Overview", href: "/dashboard/planning/boq-to-programme", status: "development" },
+      // ① Link BOQ: suggestions to confirm, then the confirmed links
+      { label: "① Link BOQ", href: "/dashboard/planning/productivity/boq-mapping" },
+      { label: "Linked BOQ lines", href: "/dashboard/planning/activity-library/quantity-links" },
+      // ② Check: mapped vs BOQ quantity, double counting, BOQ change reviews, mapping history (doc 35 Phase B)
+      { label: "② Check", href: "/dashboard/planning/boq-check", status: "development" },
+      // ③ Generate: from the linked BOQ (doc 24), or from activity/building templates
+      { label: "③ Generate from BOQ", href: "/dashboard/planning/boq-programme", status: "development" },
+      { label: "Generate from templates", href: "/dashboard/planning/activity-library/generate" },
+      // ④ Requirements: shop drawings, method statements, T&C and coordination vs the records that fulfil them
+      { label: "④ Requirements", href: "/dashboard/planning/requirements-tracker", status: "development" },
     ],
   },
 ];

@@ -129,7 +129,7 @@ export function SupplierRFQResponse({ supplierId }: { supplierId: string }) {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold">Quotation Response</h3>
+            <h3 className="font-semibold">Quotation response</h3>
             <p className="text-sm text-muted-foreground">RFQ: {rfq?.procurement_rfqs?.rfq_number}</p>
           </div>
           <Button variant="ghost" size="sm" onClick={cancelResponse}><X className="h-4 w-4 mr-1" /> Cancel</Button>
@@ -137,7 +137,7 @@ export function SupplierRFQResponse({ supplierId }: { supplierId: string }) {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label>Quotation Reference</Label>
+            <Label>Quotation reference</Label>
             <Input value={quoteRef} onChange={e => setQuoteRef(e.target.value)} placeholder="e.g. QT-2026-001" />
           </div>
         </div>
@@ -149,9 +149,9 @@ export function SupplierRFQResponse({ supplierId }: { supplierId: string }) {
                 <th className="text-left px-3 py-2">#</th>
                 <th className="text-left px-3 py-2">Item</th>
                 <th className="text-right px-3 py-2">Qty</th>
-                <th className="text-right px-3 py-2">Unit Price</th>
+                <th className="text-right px-3 py-2">Unit price</th>
                 <th className="text-right px-3 py-2">Total</th>
-                <th className="text-left px-3 py-2">Delivery Date</th>
+                <th className="text-left px-3 py-2">Delivery date</th>
               </tr>
             </thead>
             <tbody>
@@ -210,11 +210,11 @@ export function SupplierRFQResponse({ supplierId }: { supplierId: string }) {
       <table className="w-full">
         <thead>
           <tr className="border-b bg-muted/50">
-            <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">RFQ#</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Issued</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Deadline</th>
-            <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Responded</th>
-            <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Action</th>
+            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">RFQ#</th>
+            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Issued</th>
+            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Deadline</th>
+            <th className="text-center px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Responded</th>
+            <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Action</th>
           </tr>
         </thead>
         <tbody>
@@ -225,9 +225,9 @@ export function SupplierRFQResponse({ supplierId }: { supplierId: string }) {
               <td className="px-4 py-3 text-sm">{rs.procurement_rfqs?.response_deadline ?? "—"}</td>
               <td className="px-4 py-3 text-center">
                 {rs.responded ? (
-                  <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-200">Responded</Badge>
+                  <Badge className="bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line">Responded</Badge>
                 ) : (
-                  <Badge variant="outline" className="text-amber-600 border-amber-200">Pending</Badge>
+                  <Badge variant="outline" className="text-status-atrisk-fg border-status-atrisk-line">Pending</Badge>
                 )}
               </td>
               <td className="px-4 py-3 text-right">

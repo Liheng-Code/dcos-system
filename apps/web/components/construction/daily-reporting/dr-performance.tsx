@@ -41,9 +41,9 @@ function WeeklyTrend({ weeks }: { weeks: PerformanceData["weeks"] }) {
           <div key={w.week_start} className="flex min-w-10 flex-col items-center gap-1" title={`Week of ${w.week_start}: ${w.on_time} on time, ${w.late} late, ${w.missing} missing`}>
             <span className="text-xs tabular-nums text-muted-foreground">{total > 0 ? `${Math.round((w.on_time / total) * 100)}%` : "—"}</span>
             <div className="flex w-7 flex-col-reverse overflow-hidden rounded-sm bg-muted">
-              <div className="bg-emerald-500" style={{ height: h(w.on_time) }} />
-              <div className="bg-amber-400" style={{ height: h(w.late) }} />
-              <div className="bg-red-500" style={{ height: h(w.missing) }} />
+              <div className="bg-status-ontrack-dot" style={{ height: h(w.on_time) }} />
+              <div className="bg-status-atrisk-dot" style={{ height: h(w.late) }} />
+              <div className="bg-status-blocked-dot" style={{ height: h(w.missing) }} />
             </div>
             <span className="text-[10px] tabular-nums text-muted-foreground">{w.week_start.slice(5)}</span>
           </div>
@@ -144,7 +144,7 @@ export function DrPerformance({ projectId }: { projectId: string }) {
                       </td>
                       <td className="px-2 py-2 text-right tabular-nums">{u.due}</td>
                       <td className="px-2 py-2 text-right tabular-nums">{u.late}</td>
-                      <td className={cn("px-2 py-2 text-right tabular-nums", u.missing > 0 && "font-medium text-red-700")}>{u.missing}</td>
+                      <td className={cn("px-2 py-2 text-right tabular-nums", u.missing > 0 && "font-medium text-status-blocked-fg")}>{u.missing}</td>
                       <td className="px-2 py-2 text-right tabular-nums">{u.returned}</td>
                       <td className="px-2 py-2 text-right tabular-nums">{u.reports > 0 ? fmt(u.warnings / u.reports) : "—"}</td>
                     </tr>
@@ -163,9 +163,9 @@ export function DrPerformance({ projectId }: { projectId: string }) {
             <SectionCard title="Reports per week">
               <WeeklyTrend weeks={data.weeks} />
               <p className="mt-2 text-xs text-muted-foreground">
-                <span className="mr-3 inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-emerald-500" /> on time</span>
-                <span className="mr-3 inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-amber-400" /> late</span>
-                <span className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-red-500" /> missing</span>
+                <span className="mr-3 inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-status-ontrack-dot" /> on time</span>
+                <span className="mr-3 inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-status-atrisk-dot" /> late</span>
+                <span className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-sm bg-status-blocked-dot" /> missing</span>
                 <span className="ml-3">The figure above each bar is the share on time.</span>
               </p>
             </SectionCard>

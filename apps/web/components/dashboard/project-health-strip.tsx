@@ -28,9 +28,9 @@ interface ProjectHealthStripProps {
 
 function toneFor(value: number | null | undefined, badBelow: number): { text: string; badge: string } {
   if (value == null || !Number.isFinite(value)) return { text: "text-muted-foreground", badge: "text-muted-foreground" };
-  if (value < badBelow) return { text: "text-red-600", badge: "bg-red-50 text-red-700" };
-  if (value < 1) return { text: "text-amber-600", badge: "bg-amber-50 text-amber-700" };
-  return { text: "text-emerald-600", badge: "bg-emerald-50 text-emerald-700" };
+  if (value < badBelow) return { text: "text-status-blocked-fg", badge: "bg-status-blocked-bg text-status-blocked-fg" };
+  if (value < 1) return { text: "text-status-atrisk-fg", badge: "bg-status-atrisk-bg text-status-atrisk-fg" };
+  return { text: "text-status-ontrack-fg", badge: "bg-status-ontrack-bg text-status-ontrack-fg" };
 }
 
 export function ProjectHealthStrip({
@@ -50,7 +50,7 @@ export function ProjectHealthStrip({
 
   return (
     <div className="relative overflow-hidden rounded-xl border border-border bg-background p-4">
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600" />
+      <div className="absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
       <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
         <div className="min-w-[220px] flex-1">
           <div className="flex items-center gap-2 text-sm font-semibold">
@@ -66,7 +66,7 @@ export function ProjectHealthStrip({
               <div
                 className={cn(
                   "h-full rounded-full transition-all",
-                  progress >= 70 ? "bg-emerald-500" : progress >= 40 ? "bg-amber-500" : "bg-red-500"
+                  progress >= 70 ? "bg-status-ontrack-dot" : progress >= 40 ? "bg-status-atrisk-dot" : "bg-status-blocked-dot"
                 )}
                 style={{ width: `${Math.min(100, progress)}%` }}
               />
@@ -85,7 +85,7 @@ export function ProjectHealthStrip({
             value={ratio(spi)}
             tone={spiTone}
             hint={spi != null && spi < 1 ? "behind schedule" : spi != null ? "ahead" : "n/a"}
-            gradient="from-amber-500 to-orange-600"
+            gradient="bg-status-atrisk-dot"
           />
           <HealthStat
             icon={<TrendingUp className="h-4 w-4" />}
@@ -93,7 +93,7 @@ export function ProjectHealthStrip({
             value={ratio(cpi)}
             tone={cpiTone}
             hint={cpi != null && cpi < 1 ? "over budget" : cpi != null ? "healthy" : "n/a"}
-            gradient="from-emerald-500 to-teal-600"
+            gradient="bg-status-ontrack-dot"
           />
           <HealthStat
             icon={<CircleDollarSign className="h-4 w-4" />}
@@ -101,7 +101,7 @@ export function ProjectHealthStrip({
             value={`${burn.toFixed(0)}%`}
             tone={{ text: "text-foreground", badge: "text-muted-foreground" }}
             hint={`${currency(actual)} of ${currency(budget)}`}
-            gradient="from-blue-500 to-indigo-600"
+            gradient="bg-blueprint-50"
           />
         </div>
 
@@ -135,14 +135,14 @@ function HealthStat({
     <div className="flex items-center gap-3">
       <div
         className={cn(
-          "flex h-9 w-9 items-center justify-center rounded-lg shadow-sm bg-gradient-to-br",
+          "flex h-9 w-9 items-center justify-center rounded-lg shadow-ds-1",
           gradient
         )}
       >
         <div className="h-4 w-4 text-white">{icon}</div>
       </div>
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+        <p className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">{label}</p>
         <p className={cn("text-base font-bold tabular-nums leading-tight", tone.text)}>{value}</p>
         <p className="text-[10px] text-muted-foreground">{hint}</p>
       </div>

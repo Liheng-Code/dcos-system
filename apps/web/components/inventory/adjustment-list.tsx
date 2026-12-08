@@ -72,8 +72,8 @@ export function AdjustmentList() {
           value={status}
           onChange={e => { setStatus(e.target.value); setPage(1) }}
         >
-          <option value="">All Statuses</option>
-          <option value="pending_approval">Pending Approval</option>
+          <option value="">All statuses</option>
+          <option value="pending_approval">Pending approval</option>
           <option value="approved">Approved</option>
           <option value="rejected">Rejected</option>
         </select>

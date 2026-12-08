@@ -12,13 +12,13 @@ import { WhoIsOnLeaveToday } from "@/components/hr/leave/who-is-on-leave-today";
 import { getProfileById, listLeaveBalancesByEmployeeIdAndFiscalYearOrderedByLeaveTypeId, listLeaveRequestsByEmployeeIdAndStartDateFromAndStartDateToWithStatusApprovedPendingCancellationSubmitted, listLeaveRequestsByEmployeeIdAndStartDateFromWithStatusApproved, listLeaveRequestsByEmployeeIdWithStatusSubmitted, listLeaveTypesWithIsActive, listUserRolesByUserIdWithRoleCodeHRManagerAdmin } from "@/lib/hr/hr-queries";
 
 const ADMIN_LINKS = [
-  { href: "/dashboard/administration/leave-types",    label: "Leave Types",     icon: Settings },
-  { href: "/dashboard/hr/leave/approval-chains",       label: "Approval Chains", icon: GitBranch },
-  { href: "/dashboard/administration/team-capacity",  label: "Team Capacity",   icon: Users },
-  { href: "/dashboard/hr/leave/seniority-rules", label: "Seniority Rules", icon: TrendingUp },
-  { href: "/dashboard/hr/leave/reports",               label: "Leave Reports",   icon: BarChart2 },
-  { href: "/dashboard/administration/year-end",       label: "Year-End Run",    icon: Calendar },
-  { href: "/dashboard/hr/leave/public-holidays",       label: "Public Holidays", icon: Globe },
+  { href: "/dashboard/administration/leave-types",    label: "Leave types",     icon: Settings },
+  { href: "/dashboard/hr/leave/approval-chains",       label: "Approval chains", icon: GitBranch },
+  { href: "/dashboard/administration/team-capacity",  label: "Team capacity",   icon: Users },
+  { href: "/dashboard/hr/leave/seniority-rules", label: "Seniority rules", icon: TrendingUp },
+  { href: "/dashboard/hr/leave/reports",               label: "Leave reports",   icon: BarChart2 },
+  { href: "/dashboard/administration/year-end",       label: "Year-end run",    icon: Calendar },
+  { href: "/dashboard/hr/leave/public-holidays",       label: "Public holidays", icon: Globe },
 ];
 
 // ── Color map (matches admin page) ────────────────────────────────────────────
@@ -103,7 +103,7 @@ function BalanceCard({ row, pendingDays, href }: { row: DisplayRow; pendingDays:
 
   return (
     <Link href={href} className="block group">
-      <Card className="rounded-xl group-hover:shadow-md group-hover:border-primary/20 transition-all cursor-pointer">
+      <Card className="rounded-xl group-hover:shadow-ds-2 group-hover:border-primary/20 transition-all cursor-pointer">
         <CardContent className="pt-5 pb-5 px-5">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -129,17 +129,17 @@ function BalanceCard({ row, pendingDays, href }: { row: DisplayRow; pendingDays:
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full flex-shrink-0 bg-amber-400" />
+                <span className="h-2 w-2 rounded-[1px] flex-shrink-0 bg-status-atrisk-dot" />
                 <span className="text-muted-foreground">Pending</span>
               </div>
-              <span className={`font-medium ${pendingDays > 0 ? "text-amber-600" : ""}`}>
+              <span className={`font-medium ${pendingDays > 0 ? "text-status-atrisk-fg" : ""}`}>
                 {pendingDays} days
               </span>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full flex-shrink-0 bg-gray-300" />
+                <span className="h-2 w-2 rounded-[1px] flex-shrink-0 bg-graphite-30" />
                 <span className="text-muted-foreground">Remaining</span>
               </div>
               <span className="font-medium">{row.remaining_days} days</span>
@@ -252,14 +252,14 @@ export default function LeaveDashboardPage() {
         {/* Header */}
         <div className="leave-page-header flex items-start justify-between">
           <div className="-ml-56">
-            <h2 className="text-2xl font-bold tracking-tight">Leave Balance</h2>
+            <h2 className="text-2xl font-bold tracking-tight">Leave balance</h2>
             <p className="text-muted-foreground">
               View your leave balances for the current year
             </p>
           </div>
           <Button onClick={() => router.push("/dashboard/hr/leave/apply")} className="gap-2">
             <Plus className="h-4 w-4" />
-            Apply Leave
+            Apply leave
           </Button>
         </div>
 
@@ -349,11 +349,11 @@ export default function LeaveDashboardPage() {
       {/* Admin shortcuts */}
       {isAdmin && (
         <div className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Admin</h3>
+          <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Admin</h3>
           <div className="grid grid-cols-4 gap-3">
             {ADMIN_LINKS.map(({ href, label, icon: Icon }) => (
               <Link key={href} href={href}>
-                <Card className="rounded-xl hover:shadow-md hover:border-primary/20 transition-all cursor-pointer">
+                <Card className="rounded-xl hover:shadow-ds-2 hover:border-primary/20 transition-all cursor-pointer">
                   <CardContent className="py-3 px-4 flex items-center gap-2.5">
                     <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
                     <span className="text-sm font-medium">{label}</span>

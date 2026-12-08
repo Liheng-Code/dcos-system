@@ -221,7 +221,7 @@ export function StakeholderListPage() {
             <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold tracking-tight">Stakeholders Directory</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Stakeholders directory</h1>
             <p className="mt-0.5 max-w-2xl text-sm text-muted-foreground">
               Manage your organizational ecosystem: define stakeholder companies (internal
               departments &amp; external partners) and register contact rosters.
@@ -231,7 +231,7 @@ export function StakeholderListPage() {
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={() => { setShowCreate(true); setSelected(null); }}>
             <Plus className="h-3.5 w-3.5" />
-            Add Stakeholder Company
+            Add stakeholder company
           </Button>
         </div>
       </div>
@@ -239,20 +239,20 @@ export function StakeholderListPage() {
       {/* KPI row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KPICard
-          label="Stakeholder Companies" value={total} icon={Building2}
+          label="Stakeholder companies" value={total} icon={Building2}
           subtitle={`${internalCount} Int / ${externalCount} Ext`}
         />
         <KPICard
-          label="Total Registered Personnel" value={staff.length} icon={UsersRound}
-          iconBg="bg-emerald-50" iconColor="text-emerald-600" subtitle="across all rosters"
+          label="Total registered personnel" value={staff.length} icon={UsersRound}
+          iconBg="bg-status-ontrack-bg" iconColor="text-status-ontrack-fg" subtitle="across all rosters"
         />
         <KPICard
-          label="Active Projects Cover" value={activeProjectsCover} icon={FolderKanban}
-          iconBg="bg-blue-50" iconColor="text-blue-600" subtitle="projects integrated"
+          label="Active projects cover" value={activeProjectsCover} icon={FolderKanban}
+          iconBg="bg-surface-info-soft" iconColor="text-text-link" subtitle="projects integrated"
         />
         <KPICard
-          label="External Partner Ratio" value={`${externalRatio}%`} icon={PieChart}
-          iconBg="bg-amber-50" iconColor="text-amber-600" subtitle="external synergy"
+          label="External partner ratio" value={`${externalRatio}%`} icon={PieChart}
+          iconBg="bg-status-atrisk-bg" iconColor="text-status-atrisk-fg" subtitle="external synergy"
         />
       </div>
 
@@ -345,7 +345,7 @@ export function StakeholderListPage() {
             className="fixed inset-0 z-50 bg-black/40"
             onClick={() => { setSelected(null); setShowCreate(false); }}
           />
-          <div className="fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-xl flex-col bg-background shadow-2xl">
+          <div className="fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-xl flex-col bg-background shadow-ds-overlay">
             <StakeholderEditSheet
               key={showCreate ? `create-${categoryFilter}` : selected?.id}
               stakeholder={showCreate ? null : selected}

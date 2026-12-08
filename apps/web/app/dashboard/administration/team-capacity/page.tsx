@@ -47,14 +47,14 @@ export default function TeamCapacityAdminPage() {
       <div className="flex items-center gap-3">
         <Users className="h-6 w-6 text-muted-foreground" />
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Team Capacity</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Team capacity</h2>
           <p className="text-muted-foreground">Maximum percentage of a department that can be on leave simultaneously</p>
         </div>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Set Capacity Limit</CardTitle>
+          <CardTitle className="text-base">Set capacity limit</CardTitle>
           <CardDescription>Configure per-department leave overlap threshold</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -81,9 +81,9 @@ export default function TeamCapacityAdminPage() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Indicator: <span className="text-green-600 font-medium">Green</span> = 0–29%,{" "}
-            <span className="text-amber-600 font-medium">Yellow</span> = 30–49%,{" "}
-            <span className="text-red-600 font-medium">Red</span> = 50%+
+            Indicator: <span className="text-status-ontrack-fg font-medium">Green</span> = 0–29%,{" "}
+            <span className="text-status-atrisk-fg font-medium">Yellow</span> = 30–49%,{" "}
+            <span className="text-status-blocked-fg font-medium">Red</span> = 50%+
           </p>
         </CardContent>
       </Card>
@@ -96,7 +96,7 @@ export default function TeamCapacityAdminPage() {
             <thead className="bg-muted/50 border-b border-border">
               <tr>
                 <th className="text-left font-medium py-3 px-4">Department</th>
-                <th className="text-center font-medium py-3 px-4">Max % on Leave</th>
+                <th className="text-center font-medium py-3 px-4">Max % on leave</th>
               </tr>
             </thead>
             <tbody>
@@ -106,7 +106,7 @@ export default function TeamCapacityAdminPage() {
                 <tr key={cap.id} className="border-b border-border">
                   <td className="py-3 px-4 font-medium">{cap.departments?.department_name || "Unknown"}</td>
                   <td className="py-3 px-4 text-center">
-                    <span className={`font-bold ${cap.max_percent >= 50 ? "text-red-600" : cap.max_percent >= 30 ? "text-amber-600" : "text-green-600"}`}>
+                    <span className={`font-bold ${cap.max_percent >= 50 ? "text-status-blocked-fg" : cap.max_percent >= 30 ? "text-status-atrisk-fg" : "text-status-ontrack-fg"}`}>
                       {cap.max_percent}%
                     </span>
                   </td>

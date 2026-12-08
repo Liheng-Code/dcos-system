@@ -84,7 +84,7 @@ export function DrAiFindings({
           <Loader2 className="h-4 w-4 animate-spin" /> The check is running. Reload in a minute.
         </p>
       ) : lastRun && lastRun.status !== "SUCCEEDED" ? (
-        <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <p className="mt-3 rounded-md border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
           The AI check did not run for this version{lastRun.status === "SKIPPED_BUDGET" ? ": the project's daily limit was reached." : "."} Review the
           photos yourself.
           {lastRun.status === "FAILED" && lastRun.error ? <span className="mt-1 block text-xs">{lastRun.error}</span> : null}

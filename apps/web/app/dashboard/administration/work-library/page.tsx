@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Loader2, Network } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { WorkLibraryView } from "@/components/work-library/work-library-view";
@@ -28,13 +29,16 @@ export default function WorkLibraryPage() {
       <div className="flex h-full flex-col">
         <div className="shrink-0 border-b border-border px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50">
-              <Network className="h-5 w-5 text-teal-600" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg">
+              <Network className="h-5 w-5 text-status-ontrack-fg" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold">Construction Work Library</h1>
+              <h1 className="text-xl font-semibold">Work Library: what each activity needs</h1>
               <p className="text-sm text-muted-foreground">
-                Divisions, activities and what each needs: BOQ items, method statements, materials, coordination, shop drawings, resources, T&amp;C and procurement packages
+                BOQ items, method statements, materials, coordination, shop drawings, resources, T&amp;C and procurement packages, by CSI division.
+                {" "}One activity list with{" "}
+                <Link href="/dashboard/planning/activity-library" className="text-text-link hover:underline">Planning › Work Library</Link>
+                {" "}(how to plan each activity); both open the same activity page.
               </p>
             </div>
           </div>

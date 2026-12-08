@@ -52,6 +52,7 @@ export function RaisePrFromBoqDialog({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [sourceItems, setSourceItems] = useState<BoqItemForPr[]>([]);
+  const boqItemIdsKey = boqItemIds.join(",");
 
   const [form, setForm] = useState({
     preparation_date: new Date().toISOString().slice(0, 10),
@@ -67,9 +68,10 @@ export function RaisePrFromBoqDialog({
 
   // Packages the selected BOQ lines lead to (cost item -> activities -> packages); one shared package is preselected.
   useEffect(() => {
-    if (!open || boqItemIds.length === 0) return;
+    if (!open || !boqItemIdsKey) return;
+    const selectedBoqItemIds = boqItemIdsKey.split(",");
     let live = true;
-    packagesForBoqItems(db, boqItemIds)
+    packagesForBoqItems(db, selectedBoqItemIds)
       .then((byLine) => {
         if (!live) return;
         const lists = [...byLine.values()];
@@ -79,7 +81,7 @@ export function RaisePrFromBoqDialog({
       })
       .catch(() => { /* suggestions are optional */ });
     return () => { live = false; };
-  }, [open, boqItemIds, db]);
+  }, [open, boqItemIdsKey, db]);
 
   const [lineItems, setLineItems] = useState<{
     boq_item_id: string;
@@ -93,9 +95,10 @@ export function RaisePrFromBoqDialog({
   }[]>([]);
 
   useEffect(() => {
-    if (!open || boqItemIds.length === 0) return;
+    if (!open || !boqItemIdsKey) return;
+    const selectedBoqItemIds = boqItemIdsKey.split(",");
     setLoading(true);
-    listBoqRequisitionStatusByBoqItemIds(boqItemIds).then((boqRes) => {
+    listBoqRequisitionStatusByBoqItemIds(selectedBoqItemIds).then((boqRes) => {
       if (boqRes.error) { toast.error(procErrorMessage(boqRes.error)); return; }
       const rows = (boqRes.data ?? []) as BoqItemForPr[];
       setSourceItems(rows);
@@ -121,7 +124,7 @@ export function RaisePrFromBoqDialog({
         if (data?.location) setForm(prev => ({ ...prev, ship_to: data.location }));
       });
     }
-  }, [open, boqItemIds, projectLocation, projectId]);
+  }, [open, boqItemIdsKey, projectLocation, projectId]);
 
   function updateLine(idx: number, field: string, value: string | number) {
     setLineItems((prev) =>
@@ -217,7 +220,7 @@ export function RaisePrFromBoqDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Raise Purchase Requisition</DialogTitle>
+          <DialogTitle>Raise purchase requisition</DialogTitle>
           <DialogDescription>
             {projectName ? `${projectName} — ` : ""}
             {boqItemIds.length} BOQ item{boqItemIds.length !== 1 ? "s" : ""} selected.
@@ -238,7 +241,7 @@ export function RaisePrFromBoqDialog({
 
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs">Date Prepared</Label>
+                <Label className="text-xs">Date prepared</Label>
                 <Input
                   type="date"
                   className="h-8 text-xs"
@@ -247,7 +250,7 @@ export function RaisePrFromBoqDialog({
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Required Date</Label>
+                <Label className="text-xs">Required date</Label>
                 <Input
                   type="date"
                   className="h-8 text-xs"
@@ -271,7 +274,7 @@ export function RaisePrFromBoqDialog({
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs">Ship To</Label>
+              <Label className="text-xs">Ship to</Label>
               <Input
                 className="h-8 text-xs"
                 value={form.ship_to}
@@ -302,11 +305,11 @@ export function RaisePrFromBoqDialog({
             <div className="rounded-lg border">
               <table className="w-full text-xs">
                 <thead>
-                    <tr className="bg-muted/50 text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <tr className="bg-muted/50 text-[10px] font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                       <th className="px-3 py-2 text-left">Code</th>
                       <th className="px-3 py-2 text-left">Description</th>
                       <th className="px-3 py-2 text-center">Unit</th>
-                      <th className="px-3 py-2 text-right">BOQ Qty</th>
+                      <th className="px-3 py-2 text-right">BOQ qty</th>
                       <th className="px-3 py-2 text-right">Remaining</th>
                       <th className="px-3 py-2 text-right">Qty</th>
                       <th className="px-3 py-2 text-right">Rate</th>
@@ -319,19 +322,19 @@ export function RaisePrFromBoqDialog({
                       const remainingQty = src?.remaining_quantity ?? 0;
                       const over = item.quantity > remainingQty;
                       return (
-                      <tr key={idx} className={cn("border-t", over && "bg-red-50")}>
+                      <tr key={idx} className={cn("border-t", over && "bg-status-blocked-bg")}>
                         <td className="px-3 py-1.5 text-muted-foreground">{item.item_code || "—"}</td>
                         <td className="px-3 py-1.5">
                           <div className="flex items-center gap-1">
                             <span>{item.description}</span>
-                            {over && <AlertTriangle className="h-3 w-3 shrink-0 text-red-500" />}
+                            {over && <AlertTriangle className="h-3 w-3 shrink-0 text-status-blocked-fg" />}
                           </div>
                         </td>
                         <td className="px-3 py-1.5 text-center">{item.unit}</td>
                         <td className="px-3 py-1.5 text-right text-muted-foreground">
                           {src?.boq_quantity.toLocaleString()}
                         </td>
-                        <td className="px-3 py-1.5 text-right font-medium text-amber-600">
+                        <td className="px-3 py-1.5 text-right font-medium text-status-atrisk-fg">
                           {remainingQty.toLocaleString()}
                         </td>
                         <td className="px-3 py-1.5">
@@ -339,11 +342,11 @@ export function RaisePrFromBoqDialog({
                             type="number"
                             min="0.01"
                             step="0.01"
-                            className={cn("h-7 w-20 text-right text-xs", over && "border-red-400 text-red-600")}
+                            className={cn("h-7 w-20 text-right text-xs", over && "border-status-blocked-dot text-status-blocked-fg")}
                             value={item.quantity}
                             onChange={(e) => updateLine(idx, "quantity", parseFloat(e.target.value) || 0)}
                           />
-                          {over && <p className="mt-0.5 text-[10px] text-red-500">Exceeds remaining by {(item.quantity - remainingQty).toLocaleString()}</p>}
+                          {over && <p className="mt-0.5 text-[10px] text-status-blocked-fg">Exceeds remaining by {(item.quantity - remainingQty).toLocaleString()}</p>}
                         </td>
                         <td className="px-3 py-1.5">
                           <Input
@@ -376,7 +379,7 @@ export function RaisePrFromBoqDialog({
         )}
 
         {hasOverReq && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <div className="flex items-center gap-2 rounded-md border border-status-blocked-line bg-status-blocked-bg px-3 py-2 text-xs text-status-blocked-fg">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>Some items exceed the remaining BOQ quantity. Reduce quantities before submitting.</span>
           </div>

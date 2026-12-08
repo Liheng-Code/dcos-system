@@ -16,13 +16,13 @@ export function EmployeeHeader({ c }: { c: LoadedEmployeeDetail }) {
     <>
       {/* Archived read-only banner */}
       {isArchived && (
-        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
-          <XCircle className="h-4 w-4 shrink-0 text-gray-400" />
+        <div className="flex items-center gap-3 rounded-lg border border-line-hairline bg-surface-page px-4 py-3 text-sm text-text-body">
+          <XCircle className="h-4 w-4 shrink-0 text-text-faint" />
           <span>This account is <strong>Archived</strong> — all records are read-only. Changes cannot be saved.</span>
         </div>
       )}
       {/* Header */}
-      <div className="rounded-xl border border-border bg-gradient-to-br from-background via-background to-muted/30 p-5">
+      <div className="rounded-xl border border-border bg-background p-5">
         <div className="flex items-start gap-4">
           <Button variant="ghost" size="icon" asChild className="-ml-2 mt-0.5 shrink-0">
             <Link href="/dashboard/hr/employees"><ArrowLeft className="h-4 w-4" /></Link>
@@ -35,7 +35,7 @@ export function EmployeeHeader({ c }: { c: LoadedEmployeeDetail }) {
               </Avatar>
               <div className={cn(
                 "absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-2 border-background",
-                profile.status === "active" ? "bg-emerald-500" : "bg-amber-400"
+                profile.status === "active" ? "bg-status-ontrack-dot" : "bg-status-atrisk-dot"
               )} />
             </div>
             <div className="min-w-0">
@@ -59,7 +59,7 @@ export function EmployeeHeader({ c }: { c: LoadedEmployeeDetail }) {
               { label: "Bank", ok: hasBankAccount },
             ].map(({ label, ok }) => (
               <div key={label} className="flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5">
-                <div className={cn("h-2 w-2 rounded-full", ok ? "bg-emerald-500" : "bg-amber-300")} />
+                <div className={cn("h-2 w-2 rounded-full", ok ? "bg-status-ontrack-dot" : "bg-status-atrisk-dot")} />
                 <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
               </div>
             ))}

@@ -7,7 +7,7 @@ import { BookUser, LayoutDashboard, ListChecks, Tags } from "lucide-react";
 
 const TABS = [
   { href: "/dashboard/hr/employees", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/hr/employees/list", label: "Detail List", icon: ListChecks },
+  { href: "/dashboard/hr/employees/list", label: "Detail list", icon: ListChecks },
   { href: "/dashboard/hr/employees/classify", label: "Classify", icon: Tags },
   { href: "/dashboard/hr/employees/register", label: "Register", icon: BookUser },
 ];
@@ -16,7 +16,7 @@ export function EmployeesTabs() {
   const pathname = usePathname();
 
   return (
-    <div className="inline-flex items-center rounded-lg border bg-muted/40 p-1 shadow-sm">
+    <div className="inline-flex items-center rounded-lg border bg-muted/40 p-1 shadow-ds-1">
       {TABS.map((tab) => {
         const isActive = pathname === tab.href;
         const Icon = tab.icon;
@@ -27,7 +27,7 @@ export function EmployeesTabs() {
             className={cn(
               "inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-all",
               isActive
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-primary text-primary-foreground shadow-ds-1"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

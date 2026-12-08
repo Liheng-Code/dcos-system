@@ -232,7 +232,7 @@ export function FieldApp() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
       <header>
-        <h1 className="text-xl font-semibold">Daily Report</h1>
+        <h1 className="text-xl font-semibold">Daily report</h1>
         <p className="text-sm text-muted-foreground">
           {bundle ? `${bundle.user.name} · works without signal` : "DCOS Field App"}
         </p>
@@ -258,7 +258,7 @@ export function FieldApp() {
       </div>
 
       {signedOut ? (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+        <div className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
           You are signed out. Your saved reports stay on this device.{" "}
           <Link className="font-medium underline" href="/">
             Sign in
@@ -307,12 +307,12 @@ export function FieldApp() {
             </Button>
           </div>
           {already ? (
-            <p className="text-sm text-amber-700">
+            <p className="text-sm text-status-atrisk-fg">
               {already} already covers this unit and date. To correct it, use Daily Reporting in DCOS when you are online.
             </p>
           ) : null}
           {!canWrite ? (
-            <p className="text-sm text-red-700">
+            <p className="text-sm text-status-blocked-fg">
               Offline use on this device has expired. Connect to the internet and press Sync now before writing a new report.
             </p>
           ) : (
@@ -352,11 +352,11 @@ export function FieldApp() {
                     </span>
                   </div>
                   {item.result?.review_flags?.length ? (
-                    <p className="mt-1 text-xs text-amber-700">
+                    <p className="mt-1 text-xs text-status-atrisk-fg">
                       Reason: {item.result.review_flags.map((f) => FLAG_TEXT[f] ?? f).join("; ")}.
                     </p>
                   ) : null}
-                  {item.last_error && item.state !== "SYNCED" ? <p className="mt-1 text-xs text-red-700">{item.last_error}</p> : null}
+                  {item.last_error && item.state !== "SYNCED" ? <p className="mt-1 text-xs text-status-blocked-fg">{item.last_error}</p> : null}
                   {item.state === "CONFLICT" && item.result?.conflict_id ? (
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <span className="text-xs text-muted-foreground">

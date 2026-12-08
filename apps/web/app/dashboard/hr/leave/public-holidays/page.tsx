@@ -50,7 +50,7 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
     >
       <span
         className={cn(
-          "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition-transform",
+          "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-card shadow-ds-1 ring-0 transition-transform",
           checked ? "translate-x-5" : "translate-x-0",
         )}
       />
@@ -233,7 +233,7 @@ export default function PublicHolidaysPage() {
       {/* Header */}
       <div className="leave-page-header flex items-start justify-between">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Public Holidays</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Public holidays</h2>
           <p className="text-muted-foreground">Cambodia — {selectedYear} national public holidays</p>
         </div>
 
@@ -342,9 +342,9 @@ export default function PublicHolidaysPage() {
       {/* ── Add Holiday Modal ──────────────────────────────────────────────────── */}
       {showAddForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-background rounded-xl shadow-2xl border border-border w-full max-w-md max-h-[90vh] overflow-y-auto">
+          <div className="bg-background rounded-xl shadow-ds-overlay border border-border w-full max-w-md max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-              <h3 className="text-base font-semibold">Add Public Holiday</h3>
+              <h3 className="text-base font-semibold">Add public holiday</h3>
               <button onClick={() => setShowAddForm(false)} className="text-muted-foreground hover:text-foreground">
                 <X className="h-4 w-4" />
               </button>
@@ -353,7 +353,7 @@ export default function PublicHolidaysPage() {
             <div className="px-6 py-5 space-y-4">
               {/* Name */}
               <div>
-                <label className={labelCls}>Holiday Name</label>
+                <label className={labelCls}>Holiday name</label>
                 <input
                   className={inputCls}
                   value={addName}
@@ -412,7 +412,7 @@ export default function PublicHolidaysPage() {
               </div>
 
               {addError && (
-                <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{addError}</p>
+                <p className="text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2">{addError}</p>
               )}
             </div>
 
@@ -429,9 +429,9 @@ export default function PublicHolidaysPage() {
       {/* ── Edit Modal ─────────────────────────────────────────────────────────── */}
       {editingHoliday && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-background rounded-xl shadow-2xl border border-border w-full max-w-md">
+          <div className="bg-background rounded-xl shadow-ds-overlay border border-border w-full max-w-md">
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-              <h3 className="text-base font-semibold">Edit Public Holiday</h3>
+              <h3 className="text-base font-semibold">Edit public holiday</h3>
               <button onClick={() => setEditingHoliday(null)} className="text-muted-foreground hover:text-foreground">
                 <X className="h-4 w-4" />
               </button>
@@ -451,7 +451,7 @@ export default function PublicHolidaysPage() {
 
               {/* Name */}
               <div>
-                <label className={labelCls}>Holiday Name</label>
+                <label className={labelCls}>Holiday name</label>
                 <input
                   className={inputCls}
                   value={editForm.holiday_name}
@@ -481,7 +481,7 @@ export default function PublicHolidaysPage() {
               </div>
 
               {editError && (
-                <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{editError}</p>
+                <p className="text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2">{editError}</p>
               )}
             </div>
 
@@ -498,7 +498,7 @@ export default function PublicHolidaysPage() {
       {/* ── Roll-Forward Confirmation ─────────────────────────────────────────── */}
       {showRollForward && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-background rounded-xl shadow-2xl border border-border w-full max-w-sm">
+          <div className="bg-background rounded-xl shadow-ds-overlay border border-border w-full max-w-sm">
             <div className="px-6 py-5 space-y-3">
               <h3 className="text-base font-semibold">Copy to {selectedYear + 1}</h3>
               <p className="text-sm text-muted-foreground">
@@ -508,7 +508,7 @@ export default function PublicHolidaysPage() {
                 You can edit individual dates afterward for any that shift.
               </p>
               {rollError && (
-                <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{rollError}</p>
+                <p className="text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2">{rollError}</p>
               )}
             </div>
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-border">
@@ -524,11 +524,11 @@ export default function PublicHolidaysPage() {
       {/* ── Delete Confirmation ────────────────────────────────────────────────── */}
       {deletingHoliday && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-background rounded-xl shadow-2xl border border-border w-full max-w-sm">
+          <div className="bg-background rounded-xl shadow-ds-overlay border border-border w-full max-w-sm">
             <div className="px-6 py-5">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-100">
-                  <AlertTriangle className="h-5 w-5 text-red-600" />
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-status-blocked-bg">
+                  <AlertTriangle className="h-5 w-5 text-status-blocked-fg" />
                 </div>
                 <div>
                   <h3 className="text-base font-semibold">Delete public holiday</h3>
@@ -540,12 +540,12 @@ export default function PublicHolidaysPage() {
                 </div>
               </div>
               {deleteError && (
-                <p className="mt-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{deleteError}</p>
+                <p className="mt-3 text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2">{deleteError}</p>
               )}
             </div>
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-border">
               <Button variant="outline" onClick={() => setDeletingHoliday(null)} disabled={deleteLoading}>Cancel</Button>
-              <Button onClick={confirmDelete} disabled={deleteLoading} className="bg-red-600 hover:bg-red-700 text-white">
+              <Button variant="destructive" onClick={confirmDelete} disabled={deleteLoading} >
                 {deleteLoading ? "Deleting..." : "Delete"}
               </Button>
             </div>

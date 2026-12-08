@@ -28,6 +28,7 @@ import { getProfileById } from "@/lib/project/wbs/wbs-queries";
 interface WbsVersionsDialogProps {
   onClose: () => void;
   projectId: string;
+  restoreDisabledReason?: string;
   /** Called after a successful save or restore so the grid can reload. */
   onChanged: () => void;
 }
@@ -85,6 +86,7 @@ function SnapshotTree({ nodes }: { nodes: WbsVersionSnapshotNode[] }) {
 export function WbsVersionsDialog({
   onClose,
   projectId,
+  restoreDisabledReason,
   onChanged,
 }: WbsVersionsDialogProps) {
   const [versions, setVersions] = useState<WbsVersionSummary[]>([]);
@@ -170,6 +172,10 @@ export function WbsVersionsDialog({
   }
 
   async function handleRestore() {
+    if (restoreDisabledReason) {
+      toast.error(restoreDisabledReason);
+      return;
+    }
     if (!selectedId || !snapshot) return;
     setRestoring(true);
     try {
@@ -281,9 +287,17 @@ export function WbsVersionsDialog({
             {!confirming ? (
               <div className="flex items-center justify-between">
                 <p className="text-xs text-muted-foreground">
-                  Restore the project structure to <strong>{snapshot.baseline_name}</strong>.
+                  {restoreDisabledReason
+                    ? restoreDisabledReason
+                    : <>Restore the project structure to <strong>{snapshot.baseline_name}</strong>.</>}
                 </p>
-                <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setConfirming(true)}
+                  disabled={!!restoreDisabledReason}
+                  title={restoreDisabledReason}
+                >
                   <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Restore…
                 </Button>
               </div>

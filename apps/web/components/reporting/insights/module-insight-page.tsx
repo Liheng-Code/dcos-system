@@ -58,7 +58,7 @@ export default function ModuleInsightPage() {
           <BarChart2 className="h-5 w-5 text-primary" />
         </div>
         <div>
-          <h1 className="text-xl font-semibold">Module Insights</h1>
+          <h1 className="text-xl font-semibold">Module insights</h1>
           <p className="text-sm text-muted-foreground">
             Task status summary by discipline module
           </p>
@@ -67,17 +67,17 @@ export default function ModuleInsightPage() {
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-lg border border-status-blocked-line bg-status-blocked-bg px-4 py-3 text-sm text-status-blocked-fg">
           {error}
         </div>
       )}
 
       {/* Empty state */}
       {!loading && !error && disciplines.length === 0 && selectedProjectId && (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 py-20 text-center">
-          <BarChart2 className="mb-3 h-10 w-10 text-slate-300" />
-          <p className="text-sm font-medium text-slate-500">No tasks found</p>
-          <p className="mt-1 text-xs text-slate-400">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong py-20 text-center">
+          <BarChart2 className="mb-3 h-10 w-10 text-text-faint" />
+          <p className="text-sm font-medium text-text-muted">No tasks found</p>
+          <p className="mt-1 text-xs text-text-faint">
             This project has no tasks yet, or no tasks are linked to a discipline.
           </p>
         </div>
@@ -85,9 +85,9 @@ export default function ModuleInsightPage() {
 
       {/* No project selected */}
       {!selectedProjectId && (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 py-20 text-center">
-          <BarChart2 className="mb-3 h-10 w-10 text-slate-300" />
-          <p className="text-sm font-medium text-slate-500">Select a project to view insights</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong py-20 text-center">
+          <BarChart2 className="mb-3 h-10 w-10 text-text-faint" />
+          <p className="text-sm font-medium text-text-muted">Select a project to view insights</p>
         </div>
       )}
 
@@ -98,7 +98,7 @@ export default function ModuleInsightPage() {
           <section>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                Module Overview
+                Module overview
               </h2>
               <ReportExport
                 data={disciplines.map((d) => ({
@@ -112,15 +112,15 @@ export default function ModuleInsightPage() {
                 }))}
                 columns={[
                   { key: "discipline", label: "Module" },
-                  { key: "totalTasks", label: "Total Tasks" },
-                  { key: "avgProgress", label: "Avg Progress (%)" },
+                  { key: "totalTasks", label: "Total tasks" },
+                  { key: "avgProgress", label: "Avg progress (%)" },
                   { key: "overdueCount", label: "Overdue" },
-                  { key: "totalBudget", label: "Total Budget" },
-                  { key: "totalActual", label: "Total Actual" },
-                  { key: "costVariancePct", label: "Cost Variance (%)" },
+                  { key: "totalBudget", label: "Total budget" },
+                  { key: "totalActual", label: "Total actual" },
+                  { key: "costVariancePct", label: "Cost variance (%)" },
                 ]}
                 filename="insights-module-overview"
-                label="Export Overview"
+                label="Export overview"
               />
             </div>
             <ModuleOverviewCards disciplines={disciplines} previousDisciplines={prevDisciplinesRef.current} loading={loading} />
@@ -130,7 +130,7 @@ export default function ModuleInsightPage() {
           <section>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                Task Status by Module
+                Task status by module
               </h2>
               <ReportExport
                 data={disciplines.flatMap((d) =>
@@ -146,7 +146,7 @@ export default function ModuleInsightPage() {
                   { key: "count", label: "Count" },
                 ]}
                 filename="insights-task-status"
-                label="Export Status"
+                label="Export status"
               />
             </div>
             <TaskStatusTable disciplines={disciplines} loading={loading} onDrillDown={(discipline) => router.push(`/dashboard/tasks`)} />
@@ -156,7 +156,7 @@ export default function ModuleInsightPage() {
           <section>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                Approval Pipeline by Module
+                Approval pipeline by module
               </h2>
               <ReportExport
                 data={approvals.map((a) => ({
@@ -168,13 +168,13 @@ export default function ModuleInsightPage() {
                 }))}
                 columns={[
                   { key: "discipline", label: "Module" },
-                  { key: "pending_review", label: "Pending Review" },
-                  { key: "pending_approval", label: "Pending Approval" },
+                  { key: "pending_review", label: "Pending review" },
+                  { key: "pending_approval", label: "Pending approval" },
                   { key: "approved", label: "Approved" },
                   { key: "rejected", label: "Rejected" },
                 ]}
                 filename="insights-approval-pipeline"
-                label="Export Approvals"
+                label="Export approvals"
               />
             </div>
             <ApprovalPipelineTable approvals={approvals} loading={loading} />

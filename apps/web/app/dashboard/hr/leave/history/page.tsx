@@ -102,7 +102,7 @@ export default function LeaveHistoryPage() {
     <div className="space-y-6">
       <div className="leave-page-header flex flex-wrap items-start justify-between gap-3">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Leave History</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Leave history</h2>
           <p className="text-muted-foreground">
             {canViewAll ? "Your leave history and every employee's" : "Your leave balances and requests"}
           </p>
@@ -124,7 +124,7 @@ export default function LeaveHistoryPage() {
         </div>
       </div>
 
-      {error && <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-md border border-status-blocked-line bg-status-blocked-bg px-3 py-2 text-sm text-status-blocked-fg">{error}</p>}
 
       {canViewAll ? (
         <Card className="py-0">
@@ -186,7 +186,7 @@ export default function LeaveHistoryPage() {
                         </span>
                         <span className="shrink-0 text-right text-xs">
                           <span className="block tabular-nums">{fmtDays(e.approved_days)} d</span>
-                          {e.pending_count > 0 && <span className="block font-medium text-amber-600">{e.pending_count} pending</span>}
+                          {e.pending_count > 0 && <span className="block font-medium text-status-atrisk-fg">{e.pending_count} pending</span>}
                         </span>
                       </button>
                     ))}
@@ -218,7 +218,7 @@ export default function LeaveHistoryPage() {
             <span className="text-sm text-muted-foreground">{subtitle(selected)}</span>
             <span className="text-sm text-muted-foreground">
               · {fmtDays(selected.approved_days)} day{selected.approved_days === 1 ? "" : "s"} approved in {listYear}
-              {selected.pending_count > 0 && <span className="font-medium text-amber-600"> · {selected.pending_count} pending</span>}
+              {selected.pending_count > 0 && <span className="font-medium text-status-atrisk-fg"> · {selected.pending_count} pending</span>}
             </span>
           </div>
         )}

@@ -35,7 +35,7 @@ function groupByKey(items: TenderBoqItem[], mode: "floor" | "trade" | "budget_co
     .map(([name, amount]) => ({ name, amount }));
 }
 
-const barColors = ["#2563eb", "#16a34a", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#06b6d4", "#84cc16", "#f97316", "#6366f1"];
+const barColors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--trade-sitework)", "var(--trade-concrete)", "var(--blueprint-40)", "var(--status-draft-fg)", "var(--text-muted)"];
 
 function MiniChart({ title, data }: { title: string; data: { name: string; amount: number }[] }) {
   if (data.length === 0) return null;
@@ -45,7 +45,7 @@ function MiniChart({ title, data }: { title: string; data: { name: string; amoun
       <h3 className="text-sm font-semibold mb-3">{title}</h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={data} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line-hairline)" />
           <XAxis dataKey="name" tick={{ fontSize: 12 }} interval={0} angle={needsRotation ? -35 : 0} textAnchor={needsRotation ? "end" : "middle"} height={needsRotation ? 60 : 30} />
           <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} width={60} />
           <Tooltip formatter={(value) => fmt(Number(value))} labelStyle={{ fontWeight: 600 }} />
@@ -90,22 +90,22 @@ export function CostSummaryTab({ tenderId }: { tenderId: string }) {
       <div className="grid grid-cols-3 gap-4">
         <div className="rounded-lg border border-border p-4 text-center">
           <p className="text-2xl font-bold">{fmt(grandTotal)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Direct Works Total</p>
+          <p className="text-xs text-muted-foreground mt-1">Direct works total</p>
         </div>
         <div className="rounded-lg border border-border p-4 text-center">
           <p className="text-2xl font-bold">{fmt(prelimTotal)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Preliminaries Total</p>
+          <p className="text-xs text-muted-foreground mt-1">Preliminaries total</p>
         </div>
         <div className="rounded-lg border border-border p-4 text-center">
           <p className="text-2xl font-bold">{fmt(grandTotal + prelimTotal)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Combined Total</p>
+          <p className="text-xs text-muted-foreground mt-1">Combined total</p>
         </div>
       </div>
 
-      <MiniChart title="Direct Works by Floor / Level" data={byFloor} />
-      <MiniChart title="Direct Works by Trade / Section" data={byTrade} />
-      <MiniChart title="Direct Works by Budget Code" data={byBudgetCode} />
-      <MiniChart title="Preliminaries Breakdown" data={prelimChartData} />
+      <MiniChart title="Direct works by floor / level" data={byFloor} />
+      <MiniChart title="Direct works by trade / section" data={byTrade} />
+      <MiniChart title="Direct works by budget code" data={byBudgetCode} />
+      <MiniChart title="Preliminaries breakdown" data={prelimChartData} />
     </div>
   );
 }

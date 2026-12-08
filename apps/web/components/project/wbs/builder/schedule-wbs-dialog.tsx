@@ -106,7 +106,7 @@ export function ScheduleWbsDialog({
             {busy === "preview" || !preview ? (
               <span className="flex items-center gap-1.5 text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> Calculating…</span>
             ) : !preview.ok ? (
-              <span className="text-red-600">Circular links: {preview.cycle.join(" → ")}</span>
+              <span className="text-status-blocked-fg">Circular links: {preview.cycle.join(" → ")}</span>
             ) : ok && ok.rows.length === 0 ? (
               <span className="text-muted-foreground">No activities to schedule.</span>
             ) : ok ? (

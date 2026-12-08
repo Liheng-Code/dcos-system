@@ -189,8 +189,8 @@ export function PlanResourceDialog({ projectId, resource, onClose, onSaved }: Pr
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex max-h-[92vh] w-full max-w-[440px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex max-h-[92vh] w-full max-w-[440px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <Users className="h-4 w-4" />
           </div>
@@ -328,7 +328,7 @@ export function PlanResourceDialog({ projectId, resource, onClose, onSaved }: Pr
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="font-semibold">Max Units %</span>
+              <span className="font-semibold">Max units %</span>
               <input
                 type="number"
                 className="mt-1 w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm outline-none"
@@ -353,7 +353,7 @@ export function PlanResourceDialog({ projectId, resource, onClose, onSaved }: Pr
           </p>
 
           <label className="block">
-            <span className="font-semibold">Unit Label</span>
+            <span className="font-semibold">Unit label</span>
             <input
               className="mt-1 w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm outline-none"
               value={unitLabel}

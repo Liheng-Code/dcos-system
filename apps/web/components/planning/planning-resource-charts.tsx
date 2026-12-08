@@ -188,11 +188,11 @@ function AllocationHistogramCard({ projectId, asOf, range, className, refreshTok
   }, [points, type, range]);
 
   const barColor = (demand: number, cap: number) =>
-    cap > 0 && demand > cap ? "#ef4444" : cap > 0 && demand > cap * 0.85 ? "#f59e0b" : "var(--chart-1)";
+    cap > 0 && demand > cap ? "var(--chart-4)" : cap > 0 && demand > cap * 0.85 ? "var(--chart-3)" : "var(--chart-1)";
 
   return (
     <ChartWrapper
-      title="Manpower Histogram"
+      title="Manpower histogram"
       description={
         hasAny
           ? `Weekly peak ${(TYPE_LABEL[type] ?? type).toLowerCase()} demand vs available · peak ${peak}${capacity > 0 ? ` of ${varies ? "up to " : ""}${capacity}` : ""} · ${weeks.length} weeks, project start to finish`
@@ -309,7 +309,7 @@ export function LevellingDiagramCard({ projectId, asOf, range, className, refres
 
   return (
     <ChartWrapper
-      title="Resource Levelling"
+      title="Resource levelling"
       description={
         summary
           ? `${summary.shifts} start shift${summary.shifts === 1 ? "" : "s"} within float · over-allocated resource-days ${summary.profile.overDaysBefore} → ${summary.profile.overDaysAfter}${summary.residual > 0 ? ` · ${summary.residual} unresolved (${summary.stoppedAtLimit ? "pass limit reached" : "float exhausted"})` : ""} · total demand across all trades, ${weeks.length} weeks, project start to finish · preview only`
@@ -334,20 +334,20 @@ export function LevellingDiagramCard({ projectId, asOf, range, className, refres
             {capacity > 0 && (
               <ReferenceLine
                 y={capacity}
-                stroke="#ef4444"
+                stroke="var(--chart-4)"
                 strokeDasharray="5 4"
-                label={{ value: `Capacity ${capacity}`, position: "insideTopRight", fill: "#ef4444", fontSize: 11 }}
+                label={{ value: `Capacity ${capacity}`, position: "insideTopRight", fill: "var(--chart-4)", fontSize: 11 }}
               />
             )}
             {todayMarker(weeks, asOf)}
-            <Area type="stepAfter" dataKey="before" name="Before levelling" stroke="#f59e0b" strokeWidth={2} strokeDasharray="4 3" fill="#f59e0b" fillOpacity={0.18} dot={false} />
-            <Line type="stepAfter" dataKey="after" name="After levelling" stroke="#22c55e" strokeWidth={2.5} dot={false} />
+            <Area type="stepAfter" dataKey="before" name="Before levelling" stroke="var(--chart-3)" strokeWidth={2} strokeDasharray="4 3" fill="var(--chart-3)" fillOpacity={0.18} dot={false} />
+            <Line type="stepAfter" dataKey="after" name="After levelling" stroke="var(--chart-2)" strokeWidth={2.5} dot={false} />
           </ComposedChart>
         </ResponsiveContainer>
         <p className="px-3 pb-2 text-right text-[11px] text-muted-foreground">
           Apply the shifts in{" "}
           <Link href="/dashboard/planning/resource-loading" className="font-medium text-primary hover:underline">
-            Resource Loading
+            Resource loading
           </Link>
         </p>
       </div>
@@ -420,7 +420,7 @@ export function CostLevellingDiagramCard({ projectId, asOf, range, className, re
 
   return (
     <ChartWrapper
-      title="Cost Levelling"
+      title="Cost levelling"
       description={
         summary
           ? `Weekly cash flow before vs after the same ${summary.shifts} start shift${summary.shifts === 1 ? "" : "s"} — same total cost, ${money(totalAfter)}, redistributed by week · preview only`
@@ -444,9 +444,9 @@ export function CostLevellingDiagramCard({ projectId, asOf, range, className, re
             <Tooltip {...TOOLTIP_STYLE} labelFormatter={(wk) => `Week of ${fullDate(String(wk))}`} formatter={(v, name) => [money(Number(v)), String(name)]} />
             <Legend wrapperStyle={LEGEND_STYLE} iconType="circle" iconSize={8} />
             {todayMarker(rows.map((r) => r.week), asOf)}
-            <Bar yAxisId="l" dataKey="before" name="Weekly cost before" fill="#f59e0b" fillOpacity={0.45} radius={[2, 2, 0, 0]} maxBarSize={14} />
+            <Bar yAxisId="l" dataKey="before" name="Weekly cost before" fill="var(--chart-3)" fillOpacity={0.45} radius={[2, 2, 0, 0]} maxBarSize={14} />
             <Bar yAxisId="l" dataKey="after" name="Weekly cost after" fill="var(--chart-1)" radius={[2, 2, 0, 0]} maxBarSize={14} />
-            <Line yAxisId="r" type="monotone" dataKey="cumulativeBefore" name="Cumulative before" stroke="#f59e0b" strokeWidth={2} strokeDasharray="4 3" dot={false} />
+            <Line yAxisId="r" type="monotone" dataKey="cumulativeBefore" name="Cumulative before" stroke="var(--chart-3)" strokeWidth={2} strokeDasharray="4 3" dot={false} />
             <Line yAxisId="r" type="monotone" dataKey="cumulativeAfter" name="Cumulative after" stroke="var(--chart-3)" strokeWidth={2.5} dot={false} />
           </ComposedChart>
         </ResponsiveContainer>

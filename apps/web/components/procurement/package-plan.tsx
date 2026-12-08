@@ -15,10 +15,10 @@ import { getPackagePlan, type PackagePlanRow } from "@/lib/procurement/package-p
 import { COVERAGE_LABEL, packageUrgency, URGENCY_LABEL, urgencyCounts, type PackageUrgency } from "@/lib/procurement/package-plan-rules";
 
 const URGENCY_CLS: Record<PackageUrgency, string> = {
-  overdue: "border-red-300 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300",
-  due_soon: "border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200",
+  overdue: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
+  due_soon: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",
   planned: "border-border text-muted-foreground",
-  covered: "border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
+  covered: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -142,7 +142,7 @@ export function PackagePlan() {
                     <TableCell className="text-right tabular-nums">{r.task_count}</TableCell>
                     <TableCell className="text-sm">
                       {r.pr_numbers ? (
-                        <><div>{r.pr_numbers}</div><div className={cn("text-xs", r.coverage === "pr_late" ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}>{COVERAGE_LABEL[r.coverage]}{r.pr_required_date ? `, needed ${r.pr_required_date}` : ""}</div></>
+                        <><div>{r.pr_numbers}</div><div className={cn("text-xs", r.coverage === "pr_late" ? "text-status-atrisk-fg" : "text-muted-foreground")}>{COVERAGE_LABEL[r.coverage]}{r.pr_required_date ? `, needed ${r.pr_required_date}` : ""}</div></>
                       ) : (
                         <Link href="/dashboard/procurement/pr/new" className="text-primary underline-offset-2 hover:underline">Raise PR</Link>
                       )}

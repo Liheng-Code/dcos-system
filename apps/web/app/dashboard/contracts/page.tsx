@@ -15,11 +15,11 @@ interface TimeBarAlert {
 }
 
 const QUICK_LINKS = [
-  { href: "/dashboard/contracts/register", label: "Contract Register", icon: FileSignature, desc: "Head contracts and subcontracts", color: "bg-blue-50 text-blue-600" },
-  { href: "/dashboard/contracts/notices", label: "Notices", icon: AlertTriangle, desc: "Contractual notices and time bars", color: "bg-red-50 text-red-600" },
-  { href: "/dashboard/contracts/employer-instructions", label: "Employer Instructions", icon: ScrollText, desc: "Client directions and instructions", color: "bg-amber-50 text-amber-600" },
-  { href: "/dashboard/contracts/correspondence", label: "Correspondence", icon: MessageSquare, desc: "Formal correspondence log", color: "bg-emerald-50 text-emerald-600" },
-  { href: "/dashboard/contracts/entitlements", label: "Entitlements", icon: Shield, desc: "Time and cost entitlements", color: "bg-purple-50 text-purple-600" },
+  { href: "/dashboard/contracts/register", label: "Contract Register", icon: FileSignature, desc: "Head contracts and subcontracts", color: "bg-surface-info-soft text-text-link" },
+  { href: "/dashboard/contracts/notices", label: "Notices", icon: AlertTriangle, desc: "Contractual notices and time bars", color: "bg-status-blocked-bg text-status-blocked-fg" },
+  { href: "/dashboard/contracts/employer-instructions", label: "Employer Instructions", icon: ScrollText, desc: "Client directions and instructions", color: "bg-status-atrisk-bg text-status-atrisk-fg" },
+  { href: "/dashboard/contracts/correspondence", label: "Correspondence", icon: MessageSquare, desc: "Formal correspondence log", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+  { href: "/dashboard/contracts/entitlements", label: "Entitlements", icon: Shield, desc: "Time and cost entitlements", color: "bg-trade-finishes/10 text-trade-finishes" },
 ];
 
 export default function ContractsDashboardPage() {
@@ -56,25 +56,25 @@ export default function ContractsDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Contract Administration</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Contract administration</h1>
         <p className="text-sm text-muted-foreground">Manage contractual obligations, notices, entitlements, and correspondence</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-info-soft text-text-link">
               <FileSignature className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">{stats.contracts}</p>
-              <p className="text-xs text-muted-foreground">Total Contracts</p>
+              <p className="text-xs text-muted-foreground">Total contracts</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-ontrack-bg text-status-ontrack-fg">
               <FileSignature className="h-5 w-5" />
             </div>
             <div>
@@ -85,23 +85,23 @@ export default function ContractsDashboardPage() {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-atrisk-bg text-status-atrisk-fg">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">{stats.notices}</p>
-              <p className="text-xs text-muted-foreground">Notices Served</p>
+              <p className="text-xs text-muted-foreground">Notices served</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50 text-red-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-blocked-bg text-status-blocked-fg">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">{stats.overdue}</p>
-              <p className="text-xs text-muted-foreground">Overdue / Time-Barring</p>
+              <p className="text-xs text-muted-foreground">Overdue / time-barring</p>
             </div>
           </CardContent>
         </Card>
@@ -112,7 +112,7 @@ export default function ContractsDashboardPage() {
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-3">
               <Clock className="h-4 w-4 text-muted-foreground" />
-              <p className="text-sm font-semibold">Time-Bar Alerts</p>
+              <p className="text-sm font-semibold">Time-bar alerts</p>
             </div>
             <div className="space-y-1">
               {alerts.slice(0, 10).map((a) => (
@@ -120,16 +120,16 @@ export default function ContractsDashboardPage() {
                   className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted/50 transition-colors">
                   <div className={cn(
                     "h-2 w-2 rounded-full",
-                    a.alert_level === "overdue" ? "bg-red-500" :
-                    a.alert_level === "approaching" ? "bg-amber-500" : "bg-green-500"
+                    a.alert_level === "overdue" ? "bg-status-blocked-dot" :
+                    a.alert_level === "approaching" ? "bg-status-atrisk-dot" : "bg-status-ontrack-dot"
                   )} />
                   <span className="font-medium flex-1">{a.notice_no}</span>
                   <span className="text-muted-foreground flex-1 truncate">{a.title}</span>
                   <span className="text-xs text-muted-foreground">{a.contract_no}</span>
                   <span className={cn(
                     "text-xs font-medium",
-                    a.alert_level === "overdue" ? "text-red-600" :
-                    a.alert_level === "approaching" ? "text-amber-600" : "text-green-600"
+                    a.alert_level === "overdue" ? "text-status-blocked-fg" :
+                    a.alert_level === "approaching" ? "text-status-atrisk-fg" : "text-status-ontrack-fg"
                   )}>{a.deadline_date}</span>
                 </Link>
               ))}

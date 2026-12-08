@@ -53,7 +53,7 @@ export function QuantityRulesEditor({ master, rules, onChanged }: { master: ActM
         <Card key={r.id} title={r.name} action={editable && (
           <Button size="icon" variant="ghost" aria-label="Delete rule" onClick={() => run(() => ed.deleteQuantityRule(db, r.id), onChanged, "Rule deleted")}><Trash2 className="h-4 w-4" /></Button>
         )}>
-          <pre className="rounded bg-slate-900 p-3 font-mono text-xs text-slate-100">{`Quantity = ${r.metric_code}${r.deduction_metrics.map((m) => `\n         - ${m}`).join("")}${r.addition_metrics.map((m) => `\n         + ${m}`).join("")}`}</pre>
+          <pre className="rounded bg-surface-inverse p-3 font-mono text-xs text-graphite-10">{`Quantity = ${r.metric_code}${r.deduction_metrics.map((m) => `\n         - ${m}`).join("")}${r.addition_metrics.map((m) => `\n         + ${m}`).join("")}`}</pre>
           <p className="mt-3 text-sm">Provider priority: <b>{r.provider_priority.map((p) => p.toUpperCase()).join(" → ")}</b></p>
           {r.note && <p className="mt-1 text-xs text-muted-foreground">{r.note}</p>}
         </Card>
@@ -177,7 +177,7 @@ export function RequirementsEditor({ master, reqs, kinds, onChanged }: { master:
           {shown.map((r) => (
             <li key={r.id} className="flex items-center gap-3 px-4 py-2 text-sm">
               <span className="flex-1">{r.title}</span>
-              {r.kind === "hold_point" && <span className="rounded bg-amber-50 px-1.5 text-[11px] font-semibold text-amber-700">HOLD POINT</span>}
+              {r.kind === "hold_point" && <span className="rounded bg-status-atrisk-bg px-1.5 text-[11px] font-semibold text-status-atrisk-fg">HOLD POINT</span>}
               {r.doc_type && <span className="text-xs text-muted-foreground">{r.doc_type}</span>}
               {r.is_mandatory && <span className="text-[11px] text-muted-foreground">Mandatory</span>}
               {editable && <Button size="icon" variant="ghost" aria-label="Delete" onClick={() => run(() => ed.deleteRequirement(db, r.id), onChanged)}><Trash2 className="h-4 w-4" /></Button>}

@@ -27,11 +27,11 @@ const fmt = (n: number | null | undefined, dp = 2) =>
   n == null ? "-" : new Intl.NumberFormat(undefined, { maximumFractionDigits: dp }).format(n);
 
 const STATUS: Record<MappingStatus, { label: string; cls: string }> = {
-  complete: { label: "Complete", cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" },
-  partial: { label: "Partial", cls: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" },
-  over: { label: "Counted twice", cls: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300" },
+  complete: { label: "Complete", cls: "bg-status-complete-bg text-status-complete-fg" },
+  partial: { label: "Partial", cls: "bg-status-atrisk-bg text-status-atrisk-fg" },
+  over: { label: "Counted twice", cls: "bg-status-blocked-bg text-status-blocked-fg" },
   unmapped: { label: "Unmapped", cls: "bg-muted text-muted-foreground" },
-  converted: { label: "Other unit", cls: "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300" },
+  converted: { label: "Other unit", cls: "bg-status-complete-bg text-status-complete-fg" },
 };
 
 const ISSUE: Record<MappingIssue, string> = {
@@ -142,7 +142,7 @@ export function PlanBoqMappingCheck() {
           {s.totals.length > 0 && (
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-xs">
-                <thead className="bg-muted/50 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                <thead className="bg-muted/50 text-left text-[10px] font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                   <tr><th className="px-3 py-2">Unit</th><th className="px-3 py-2 text-right">Lines</th><th className="px-3 py-2 text-right">BOQ quantity</th><th className="px-3 py-2 text-right">Mapped</th><th className="px-3 py-2 text-right">Mapped %</th></tr>
                 </thead>
                 <tbody>
@@ -154,7 +154,7 @@ export function PlanBoqMappingCheck() {
                         <td className="px-3 py-1.5 text-right">{t.lines}</td>
                         <td className="px-3 py-1.5 text-right">{fmt(t.boq_quantity)}</td>
                         <td className="px-3 py-1.5 text-right">{fmt(t.mapped_quantity)}</td>
-                        <td className={cn("px-3 py-1.5 text-right font-semibold", pct != null && pct > 100.5 ? "text-red-600" : pct != null && pct < 99.5 ? "text-amber-600" : "")}>{pct == null ? "-" : `${fmt(pct, 1)}%`}</td>
+                        <td className={cn("px-3 py-1.5 text-right font-semibold", pct != null && pct > 100.5 ? "text-status-blocked-fg" : pct != null && pct < 99.5 ? "text-status-atrisk-fg" : "")}>{pct == null ? "-" : `${fmt(pct, 1)}%`}</td>
                       </tr>
                     );
                   })}
@@ -181,7 +181,7 @@ export function PlanBoqMappingCheck() {
 
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-xs">
-              <thead className="bg-muted/50 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+              <thead className="bg-muted/50 text-left text-[10px] font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2">Item</th><th className="px-3 py-2">Description</th><th className="px-3 py-2">Location</th>
                   <th className="px-3 py-2 text-right">BOQ qty</th><th className="px-3 py-2 text-right">Mapped</th><th className="px-3 py-2 text-right">%</th>
@@ -242,8 +242,8 @@ export function PlanBoqMappingCheck() {
 function Card({ label, value, tone }: { label: string; value: number; tone?: "good" | "warn" | "bad" }) {
   return (
     <div className="rounded-lg border border-border p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className={cn("text-xl font-semibold tabular-nums", tone === "good" && "text-emerald-600", tone === "warn" && "text-amber-600", tone === "bad" && "text-red-600")}>{value}</p>
+      <p className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">{label}</p>
+      <p className={cn("text-xl font-semibold tabular-nums", tone === "good" && "text-status-ontrack-fg", tone === "warn" && "text-status-atrisk-fg", tone === "bad" && "text-status-blocked-fg")}>{value}</p>
     </div>
   );
 }
@@ -307,8 +307,8 @@ function ChangeQueue({ open, closed, labels, canDecide, onDecided, decide }: {
                 </div>
                 <div className="mt-1 tabular-nums">
                   {r.change_kind === "removed"
-                    ? <span className="font-semibold text-red-600">Line deleted from the BOQ (was {fmt(r.old_quantity)} {r.unit})</span>
-                    : <span>{fmt(r.old_quantity)} → <b>{fmt(r.new_quantity)}</b> {r.unit}{delta != null && <span className={cn("ml-1", delta > 0 ? "text-amber-600" : "text-sky-600")}>({delta > 0 ? "+" : ""}{fmt(delta, 1)}%)</span>}</span>}
+                    ? <span className="font-semibold text-status-blocked-fg">Line deleted from the BOQ (was {fmt(r.old_quantity)} {r.unit})</span>
+                    : <span>{fmt(r.old_quantity)} → <b>{fmt(r.new_quantity)}</b> {r.unit}{delta != null && <span className={cn("ml-1", delta > 0 ? "text-status-atrisk-fg" : "text-text-link")}>({delta > 0 ? "+" : ""}{fmt(delta, 1)}%)</span>}</span>}
                 </div>
                 <p className="mt-1 text-muted-foreground">
                   {r.task_ids.length} {r.task_ids.length === 1 ? "activity" : "activities"}
@@ -415,7 +415,7 @@ function MappingHistory({ projectId, itemId, refById, onClearItem }: {
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-xs">
-            <thead className="bg-muted/50 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+            <thead className="bg-muted/50 text-left text-[10px] font-mono uppercase tracking-[0.09em]r text-muted-foreground">
               <tr><th className="px-3 py-2">When</th><th className="px-3 py-2">BOQ item</th><th className="px-3 py-2">Route</th><th className="px-3 py-2">Action</th><th className="px-3 py-2">Activity / level</th><th className="px-3 py-2">Change</th></tr>
             </thead>
             <tbody>

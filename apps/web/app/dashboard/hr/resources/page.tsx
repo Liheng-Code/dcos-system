@@ -20,7 +20,7 @@ export default function ResourcesPage() {
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Allocated Employees</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Allocated employees</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">—</p>
@@ -28,7 +28,7 @@ export default function ResourcesPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Unallocated Employees</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Unallocated employees</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">—</p>
@@ -36,7 +36,7 @@ export default function ResourcesPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Avg. Utilization</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Avg. utilization</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">—</p>
@@ -46,7 +46,7 @@ export default function ResourcesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Resource Assignments</CardTitle>
+          <CardTitle>Resource assignments</CardTitle>
           <CardDescription>View and manage employee project allocations</CardDescription>
         </CardHeader>
         <CardContent>

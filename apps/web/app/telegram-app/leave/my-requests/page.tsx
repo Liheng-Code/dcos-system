@@ -26,13 +26,13 @@ interface LeaveRequest {
 // apps/web/app/dashboard/hr/leave/my-requests/page.tsx (read-only reference,
 // not imported from there).
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-600",
-  submitted: "bg-amber-100 text-amber-700",
-  approved: "bg-green-100 text-green-700",
-  rejected: "bg-red-100 text-red-700",
-  cancelled: "bg-gray-100 text-gray-500",
-  withdrawn: "bg-purple-100 text-purple-700",
-  pending_cancellation: "bg-orange-100 text-orange-700",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  submitted: "bg-status-live-bg text-status-live-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg",
+  rejected: "bg-status-blocked-bg text-status-blocked-fg",
+  cancelled: "bg-status-draft-bg text-status-draft-fg",
+  withdrawn: "bg-status-draft-bg text-status-draft-fg",
+  pending_cancellation: "bg-status-atrisk-bg text-status-atrisk-fg",
 };
 
 export default function MyLeaveRequestsPage() {
@@ -109,11 +109,11 @@ export default function MyLeaveRequestsPage() {
                   <Badge variant="outline" className="text-xs">
                     {req.leave_name}
                   </Badge>
-                  <Badge className={cn("text-xs", STATUS_COLORS[req.status] ?? "bg-gray-100 text-gray-600")}>
+                  <Badge className={cn("text-xs", STATUS_COLORS[req.status] ?? "bg-surface-sunken text-text-body")}>
                     {req.status.replace(/_/g, " ").toUpperCase()}
                   </Badge>
                   {req.is_half_day && (
-                    <Badge variant="outline" className="text-xs text-blue-600">
+                    <Badge variant="outline" className="text-xs text-text-link">
                       Half-day
                     </Badge>
                   )}
@@ -123,7 +123,7 @@ export default function MyLeaveRequestsPage() {
                   {req.days_requested} day{req.days_requested !== 1 ? "s" : ""}
                 </p>
                 {req.pending_approver_name && (
-                  <p className="text-xs text-red-600">Pending approval from {req.pending_approver_name}</p>
+                  <p className="text-xs text-status-blocked-fg">Pending approval from {req.pending_approver_name}</p>
                 )}
               </CardContent>
             </Card>

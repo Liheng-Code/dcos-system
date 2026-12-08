@@ -9,35 +9,35 @@ const REPORT_GROUPS = [
   {
     title: "Executive",
     reports: [
-      { href: "/dashboard", label: "Executive Dashboard", icon: BarChart2, desc: "Cross-module KPIs and trends", color: "bg-blue-50 text-blue-600" },
+      { href: "/dashboard", label: "Executive dashboard", icon: BarChart2, desc: "Cross-module KPIs and trends", color: "bg-surface-info-soft text-text-link" },
     ],
   },
   {
     title: "Financial",
     reports: [
-      { href: "/dashboard/account/reports/trial-balance", label: "Trial Balance", icon: DollarSign, desc: "General ledger trial balance", color: "bg-emerald-50 text-emerald-600" },
-      { href: "/dashboard/account/reports/profit-loss", label: "Profit & Loss", icon: TrendingUp, desc: "Income and expense summary", color: "bg-emerald-50 text-emerald-600" },
-      { href: "/dashboard/account/reports/balance-sheet", label: "Balance Sheet", icon: FileText, desc: "Assets, liabilities, equity", color: "bg-emerald-50 text-emerald-600" },
-      { href: "/dashboard/account/reports/cash-flow", label: "Cash Flow", icon: DollarSign, desc: "Cash flow forecast", color: "bg-emerald-50 text-emerald-600" },
-      { href: "/dashboard/account/reports/ap-aging", label: "AP Aging", icon: Clock, desc: "Supplier invoice aging", color: "bg-emerald-50 text-emerald-600" },
-      { href: "/dashboard/account/reports/ar-aging", label: "AR Aging", icon: Clock, desc: "Client invoice aging", color: "bg-emerald-50 text-emerald-600" },
-      { href: "/dashboard/account/reports/budget-vs-actual", label: "Budget vs Actual", icon: TrendingUp, desc: "Budget variance analysis", color: "bg-emerald-50 text-emerald-600" },
+      { href: "/dashboard/account/reports/trial-balance", label: "Trial balance", icon: DollarSign, desc: "General ledger trial balance", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+      { href: "/dashboard/account/reports/profit-loss", label: "Profit & loss", icon: TrendingUp, desc: "Income and expense summary", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+      { href: "/dashboard/account/reports/balance-sheet", label: "Balance sheet", icon: FileText, desc: "Assets, liabilities, equity", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+      { href: "/dashboard/account/reports/cash-flow", label: "Cash flow", icon: DollarSign, desc: "Cash flow forecast", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+      { href: "/dashboard/account/reports/ap-aging", label: "AP aging", icon: Clock, desc: "Supplier invoice aging", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+      { href: "/dashboard/account/reports/ar-aging", label: "AR aging", icon: Clock, desc: "Client invoice aging", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+      { href: "/dashboard/account/reports/budget-vs-actual", label: "Budget vs actual", icon: TrendingUp, desc: "Budget variance analysis", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
     ],
   },
   {
-    title: "Planning & Schedule",
+    title: "Planning & schedule",
     reports: [
-      { href: "/dashboard/planning/reports", label: "Schedule Reports", icon: Clock, desc: "Delay analysis, milestones", color: "bg-teal-50 text-teal-600" },
-      { href: "/dashboard/planning/comparison", label: "Plan Comparison", icon: BarChart2, desc: "Baseline vs planned variance", color: "bg-teal-50 text-teal-600" },
+      { href: "/dashboard/planning/reports", label: "Schedule Reports", icon: Clock, desc: "Delay analysis, milestones", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+      { href: "/dashboard/planning/comparison", label: "Plan comparison", icon: BarChart2, desc: "Baseline vs planned variance", color: "bg-status-ontrack-bg text-status-ontrack-fg" },
     ],
   },
   {
     title: "Operations",
     reports: [
-      { href: "/dashboard/procurement", label: "Procurement Status", icon: Package, desc: "PR/PO status overview", color: "bg-amber-50 text-amber-600" },
-      { href: "/dashboard/hse", label: "HSE Dashboard", icon: AlertTriangle, desc: "Safety metrics and incidents", color: "bg-red-50 text-red-600" },
-      { href: "/dashboard/site", label: "Site Dashboard", icon: HardHat, desc: "Daily reports and progress", color: "bg-orange-50 text-orange-600" },
-      { href: "/dashboard/documents/controller", label: "Document Status", icon: ClipboardList, desc: "Document control KPIs", color: "bg-purple-50 text-purple-600" },
+      { href: "/dashboard/procurement", label: "Procurement status", icon: Package, desc: "PR/PO status overview", color: "bg-status-atrisk-bg text-status-atrisk-fg" },
+      { href: "/dashboard/hse", label: "HSE dashboard", icon: AlertTriangle, desc: "Safety metrics and incidents", color: "bg-status-blocked-bg text-status-blocked-fg" },
+      { href: "/dashboard/site", label: "Site dashboard", icon: HardHat, desc: "Daily reports and progress", color: "bg-status-atrisk-bg text-status-atrisk-fg" },
+      { href: "/dashboard/documents/controller", label: "Document status", icon: ClipboardList, desc: "Document control KPIs", color: "bg-trade-finishes/10 text-trade-finishes" },
     ],
   },
 ];

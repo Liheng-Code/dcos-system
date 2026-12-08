@@ -77,7 +77,7 @@ export function CustomCategoryDialog({
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-2xl animate-in fade-in-0 zoom-in-95 duration-150">
+      <div className="relative w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-ds-overlay animate-in fade-in-0 zoom-in-95 duration-150">
         <button
           type="button"
           onClick={onClose}
@@ -103,7 +103,7 @@ export function CustomCategoryDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           {!isSector && (
             <div className="rounded-lg bg-muted/50 p-3 text-xs border border-border/50">
-              <span className="text-muted-foreground">Parent Sector: </span>
+              <span className="text-muted-foreground">Parent sector: </span>
               <span className="font-semibold text-foreground">
                 {sectorLabel || sectorSlug}
               </span>

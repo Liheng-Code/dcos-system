@@ -38,12 +38,12 @@ function ProjectBadges({ project }: { project: PaletteProject }) {
       {/* Phase / Type badge */}
       <span
         className={cn(
-          "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold leading-none",
+          "inline-flex items-center rounded-sm border px-2 py-0.5 text-[10px] font-semibold leading-none",
           isTender
-            ? "border-amber-200 bg-amber-50 text-amber-800"
+            ? "border-status-atrisk-line bg-tone-warning-bg text-tone-warning-fg"
             : isAwarded
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-slate-200 bg-slate-100 text-slate-700",
+              ? "border-status-ontrack-line bg-tone-success-bg text-tone-success-fg"
+              : "border-line-hairline bg-surface-sunken text-text-body",
         )}
       >
         {isTender ? "Tender" : isAwarded ? "Awarded" : "Internal"}
@@ -51,17 +51,17 @@ function ProjectBadges({ project }: { project: PaletteProject }) {
 
       {/* Lifecycle status badge */}
       {status === "on_hold" && (
-        <span className="inline-flex items-center rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[10px] font-semibold leading-none text-orange-700">
-          On Hold
+        <span className="inline-flex items-center rounded-sm border border-status-live-line bg-tone-accent-bg px-2 py-0.5 text-[10px] font-semibold leading-none text-tone-accent-fg">
+          On hold
         </span>
       )}
       {status === "completed" && (
-        <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold leading-none text-sky-700">
+        <span className="inline-flex items-center rounded-sm border border-status-complete-line bg-surface-info-soft px-2 py-0.5 text-[10px] font-semibold leading-none text-tone-info-fg">
           Completed
         </span>
       )}
       {status === "archived" && (
-        <span className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold leading-none text-slate-600">
+        <span className="inline-flex items-center rounded-sm border border-line-strong bg-surface-sunken px-2 py-0.5 text-[10px] font-semibold leading-none text-text-muted">
           Archived
         </span>
       )}
@@ -137,7 +137,7 @@ export function CommandPalette() {
     { id: "all", label: "All", count: counts.all },
     { id: "tender", label: "Tender", count: counts.tender },
     { id: "awarded", label: "Awarded", count: counts.awarded },
-    { id: "on_hold", label: "On Hold", count: counts.on_hold },
+    { id: "on_hold", label: "On hold", count: counts.on_hold },
     { id: "completed", label: "Completed", count: counts.completed },
     { id: "archived", label: "Archived", count: counts.archived },
   ];
@@ -175,7 +175,7 @@ export function CommandPalette() {
           </div>
 
           {/* Status & Phase Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 border-b bg-slate-50/70 px-3 py-2">
+          <div className="flex flex-wrap items-center gap-1.5 border-b bg-surface-page/70 px-3 py-2">
             {filterTabs.map((tab) => {
               const isSelected = filter === tab.id;
               return (
@@ -190,14 +190,14 @@ export function CommandPalette() {
                     "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
                     isSelected
                       ? "border-primary bg-primary text-primary-foreground shadow-2xs"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900",
+                      : "border-line-hairline bg-surface-card text-text-muted hover:border-line-strong hover:text-text-strong",
                   )}
                 >
                   <span>{tab.label}</span>
                   <span
                     className={cn(
                       "rounded-full px-1.5 py-0.2 text-[10px] font-semibold tabular-nums",
-                      isSelected ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600",
+                      isSelected ? "bg-white/20 text-white" : "bg-surface-sunken text-text-muted",
                     )}
                   >
                     {tab.count}

@@ -124,13 +124,13 @@ export function GrnDetailPage({ id }: { id: string }) {
 
       {/* Status banners */}
       {grn.status === "confirmed" && (
-        <div className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950/30 dark:text-green-200">
+        <div className="flex items-center gap-2 rounded-md border border-status-ontrack-line bg-status-ontrack-bg px-4 py-3 text-sm text-status-ontrack-fg">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           GRN confirmed — stock has been updated in the system.
         </div>
       )}
       {pendingInspectionLines.length > 0 && (
-        <div className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+        <div className="flex items-center gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3 text-sm text-status-atrisk-fg">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           Pending QA/QC inspection for {pendingInspectionLines.length} item(s) before these can be moved to available stock.
         </div>
@@ -138,19 +138,19 @@ export function GrnDetailPage({ id }: { id: string }) {
 
       {/* Header details */}
       <Card>
-        <CardHeader><CardTitle className="text-base">Delivery Details</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Delivery details</CardTitle></CardHeader>
         <CardContent>
           <dl className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
             <div>
-              <dt className="text-xs text-muted-foreground">PO Number</dt>
+              <dt className="text-xs text-muted-foreground">PO number</dt>
               <dd className="font-mono font-medium">{grn.po_number || "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Delivery Note</dt>
+              <dt className="text-xs text-muted-foreground">Delivery note</dt>
               <dd>{grn.supplier_delivery_note || "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Vehicle Plate</dt>
+              <dt className="text-xs text-muted-foreground">Vehicle plate</dt>
               <dd>{grn.vehicle_plate || "—"}</dd>
             </div>
             <div>
@@ -158,7 +158,7 @@ export function GrnDetailPage({ id }: { id: string }) {
               <dd>{grn.driver_name || "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Received Date</dt>
+              <dt className="text-xs text-muted-foreground">Received date</dt>
               <dd>{format(new Date(grn.received_date), "dd MMM yyyy")}</dd>
             </div>
             {grn.remarks && (
@@ -189,9 +189,9 @@ export function GrnDetailPage({ id }: { id: string }) {
                   <tr className="border-b border-border bg-muted/40">
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Item</th>
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">UoM</th>
-                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Received Qty</th>
-                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Unit Cost</th>
-                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Total Cost</th>
+                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Received qty</th>
+                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Unit cost</th>
+                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Total cost</th>
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Batch No.</th>
                     <th className="px-4 py-2.5 text-center text-xs font-medium text-muted-foreground">Inspection</th>
                   </tr>

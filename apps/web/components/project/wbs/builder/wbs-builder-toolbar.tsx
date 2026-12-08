@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -16,6 +17,7 @@ import {
   Ruler,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { WbsBuilderLayout } from "./wbs-builder-types";
 
 interface WbsBuilderToolbarProps {
   nodeCount: number;
@@ -39,6 +41,9 @@ interface WbsBuilderToolbarProps {
   onSchedule: () => void;
   /** View menu (depth, activities, columns). */
   viewMenu?: React.ReactNode;
+  layout: WbsBuilderLayout;
+  onLayoutChange: (layout: WbsBuilderLayout) => void;
+  structureReadOnly?: boolean;
 }
 
 export function WbsBuilderToolbar({
@@ -58,8 +63,12 @@ export function WbsBuilderToolbar({
   onImportFile,
   onSchedule,
   viewMenu,
+  layout,
+  onLayoutChange,
+  structureReadOnly = false,
 }: WbsBuilderToolbarProps) {
   const noSelection = !selectedRowId;
+  const [expansionAction, setExpansionAction] = useState<"expand" | "collapse" | null>(null);
   return (
     <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-1.5">
       <Button
@@ -67,8 +76,8 @@ export function WbsBuilderToolbar({
         variant="outline"
         className="h-7 gap-1 text-[11px]"
         onClick={onAddLevels}
-        disabled={!onAddLevels}
-        title={onAddLevels ? "Add levels from a level template" : "Add a Building / Area row first"}
+        disabled={!onAddLevels || structureReadOnly}
+        title={structureReadOnly ? "Create an amendment to change the WBS" : onAddLevels ? "Add levels from a level template" : "Add a Building / Area row first"}
       >
         <Layers className="h-3.5 w-3.5" /> Levels from template
       </Button>
@@ -77,8 +86,8 @@ export function WbsBuilderToolbar({
         variant="outline"
         className="h-7 gap-1 text-[11px]"
         onClick={onAddChainage}
-        disabled={!onAddChainage}
-        title={onAddChainage ? "Split a road / pipeline route into chainage sections" : "Add a route row first"}
+        disabled={!onAddChainage || structureReadOnly}
+        title={structureReadOnly ? "Create an amendment to change the WBS" : onAddChainage ? "Split a road / pipeline route into chainage sections" : "Add a route row first"}
       >
         <Ruler className="h-3.5 w-3.5" /> Chainage sections
       </Button>
@@ -90,7 +99,7 @@ export function WbsBuilderToolbar({
         variant="outline"
         className="h-7 w-7 p-0"
         onClick={onMoveUp}
-        disabled={noSelection}
+        disabled={noSelection || structureReadOnly}
         title="Move up (Alt+Up)"
         aria-label="Move row up"
       >
@@ -101,7 +110,7 @@ export function WbsBuilderToolbar({
         variant="outline"
         className="h-7 w-7 p-0"
         onClick={onMoveDown}
-        disabled={noSelection}
+        disabled={noSelection || structureReadOnly}
         title="Move down (Alt+Down)"
         aria-label="Move row down"
       >
@@ -115,7 +124,7 @@ export function WbsBuilderToolbar({
         variant="outline"
         className="h-7 gap-1 text-[11px]"
         onClick={onOutdent}
-        disabled={noSelection}
+        disabled={noSelection || structureReadOnly}
         title="Outdent (Shift+Tab on the selected row)"
       >
         <IndentDecrease className="h-3.5 w-3.5" /> Outdent
@@ -125,7 +134,7 @@ export function WbsBuilderToolbar({
         variant="outline"
         className="h-7 gap-1 text-[11px]"
         onClick={onIndent}
-        disabled={noSelection}
+        disabled={noSelection || structureReadOnly}
         title="Indent (Tab on the selected row)"
       >
         <IndentIncrease className="h-3.5 w-3.5" /> Indent
@@ -133,12 +142,48 @@ export function WbsBuilderToolbar({
 
       <span className="mx-1 h-4 w-px bg-border" />
 
-      <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={onExpandAll} title="Expand all">
-        <ChevronsUpDown className="h-3.5 w-3.5" />
-      </Button>
-      <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={onCollapseAll} title="Collapse all">
-        <ChevronsDownUp className="h-3.5 w-3.5" />
-      </Button>
+      <div
+        role="group"
+        aria-label="Tree expansion controls"
+        className="flex items-center gap-1 rounded-md border border-status-complete-line bg-surface-info-soft/70 p-1"
+      >
+        <Button
+          size="sm"
+          variant="outline"
+          aria-pressed={expansionAction === "expand"}
+          className={`h-7 gap-1 px-2 text-[11px] ${
+            expansionAction === "expand"
+              ? "border-status-complete-dot bg-blueprint-50 text-white shadow-ds-1 hover:bg-blueprint-50"
+              : "border-status-complete-line bg-tone-info-bg text-tone-info-fg hover:bg-tone-info-bg"
+          }`}
+          onClick={() => {
+            onExpandAll();
+            setExpansionAction("expand");
+          }}
+          title="Expand all WBS levels"
+        >
+          <ChevronsUpDown className="h-3.5 w-3.5" />
+          Expand all
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          aria-pressed={expansionAction === "collapse"}
+          className={`h-7 gap-1 px-2 text-[11px] ${
+            expansionAction === "collapse"
+              ? "border-graphite-70 bg-surface-inverse-2 text-white shadow-ds-1 hover:bg-surface-inverse-2"
+              : "border-line-strong bg-surface-card text-text-body hover:bg-surface-active"
+          }`}
+          onClick={() => {
+            onCollapseAll();
+            setExpansionAction("collapse");
+          }}
+          title="Collapse all WBS levels"
+        >
+          <ChevronsDownUp className="h-3.5 w-3.5" />
+          Collapse all
+        </Button>
+      </div>
 
       <span className="mx-1 h-4 w-px bg-border" />
 
@@ -148,13 +193,13 @@ export function WbsBuilderToolbar({
 
       <span className="mx-1 h-4 w-px bg-border" />
 
-      <Button size="sm" variant="outline" className="h-7 gap-1 text-[11px]" onClick={onApplyWbsTemplate} title="Copy a company WBS template into this project">
+      <Button size="sm" variant="outline" className="h-7 gap-1 text-[11px]" onClick={onApplyWbsTemplate} disabled={structureReadOnly} title={structureReadOnly ? "Create an amendment to apply a template" : "Copy a company WBS template into this project"}>
         <LayoutTemplate className="h-3.5 w-3.5" /> Apply WBS template
       </Button>
       <Button size="sm" variant="outline" className="h-7 gap-1 text-[11px]" onClick={onSaveWbsTemplate} title="Save this WBS as a company template">
         <BookmarkPlus className="h-3.5 w-3.5" /> Save as template
       </Button>
-      <Button size="sm" variant="outline" className="h-7 gap-1 text-[11px]" onClick={onImportFile} title="Import WBS and activities from an Excel or CSV file">
+      <Button size="sm" variant="outline" className="h-7 gap-1 text-[11px]" onClick={onImportFile} disabled={structureReadOnly} title={structureReadOnly ? "Create an amendment to import WBS structure" : "Import WBS and activities from an Excel or CSV file"}>
         <FileSpreadsheet className="h-3.5 w-3.5" /> Import Excel / CSV
       </Button>
       <Button size="sm" variant="outline" className="h-7 gap-1 text-[11px]" onClick={onSchedule} title="Calculate start and finish dates from durations and links">
@@ -162,6 +207,28 @@ export function WbsBuilderToolbar({
       </Button>
 
       <div className="ml-auto flex items-center gap-2 text-[11px] text-muted-foreground">
+        <div role="group" aria-label="WBS layout" className="inline-flex items-center rounded-md border border-border bg-muted/60 p-0.5">
+          <button
+            type="button"
+            aria-pressed={layout === "builder"}
+            onClick={() => onLayoutChange("builder")}
+            className={`rounded px-2 py-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              layout === "builder" ? "bg-primary text-primary-foreground shadow-ds-1" : "hover:bg-background hover:text-foreground"
+            }`}
+          >
+            Builder
+          </button>
+          <button
+            type="button"
+            aria-pressed={layout === "tree"}
+            onClick={() => onLayoutChange("tree")}
+            className={`rounded px-2 py-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              layout === "tree" ? "bg-primary text-primary-foreground shadow-ds-1" : "hover:bg-background hover:text-foreground"
+            }`}
+          >
+            Tree
+          </button>
+        </div>
         {viewMenu}
         {nodeCount} node{nodeCount === 1 ? "" : "s"}
       </div>

@@ -68,11 +68,11 @@ import {
 
 export const STATUS_TONE: Record<VersionStatus, string> = {
   DRAFT: "bg-muted text-muted-foreground",
-  IN_PROGRESS: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200",
-  SUBMITTED_FOR_REVIEW: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200",
-  CHANGES_REQUESTED: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  APPROVED: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
-  PUBLISHED: "bg-emerald-600 text-white",
+  IN_PROGRESS: "bg-status-ontrack-bg text-status-ontrack-fg",
+  SUBMITTED_FOR_REVIEW: "bg-status-live-bg text-status-live-fg dark:bg-status-live-dot dark:text-status-live-fg",
+  CHANGES_REQUESTED: "bg-status-live-bg text-status-live-fg",
+  APPROVED: "bg-status-complete-bg text-status-complete-fg",
+  PUBLISHED: "bg-status-complete-bg text-status-complete-fg",
   CANCELLED: "bg-muted text-muted-foreground line-through",
 };
 
@@ -82,9 +82,9 @@ export function VersionStatusBadge({ status }: { status: VersionStatus }) {
 
 const QTY_TONE: Record<string, string> = {
   FIRM: "",
-  PROVISIONAL: "border-l-2 border-l-amber-500",
+  PROVISIONAL: "border-l-2 border-l-status-draft-dot",
   EXCLUDED: "opacity-60 line-through",
-  PENDING_CLARIFICATION: "border-l-2 border-l-violet-500",
+  PENDING_CLARIFICATION: "border-l-2 border-l-status-live-line",
 };
 
 type BottomTab = "issues" | "changes" | "history";
@@ -604,7 +604,7 @@ export function QtoSessionWorkspace({ sessionId }: { sessionId: string }) {
           <Badge variant="outline" className="h-5 px-1.5 text-[10px]">{session.purpose === "TENDER" ? "Tender" : "Construction"}</Badge>
           <p className="hidden truncate text-[11px] text-muted-foreground xl:block">
             {tender ? `${tender.tender_no} · ` : ""}{drawing ? `${drawing.drawing_no} Rev ${revision?.revision}` : "No source"} · rules {rulesetLabel}
-            {revision && revision.status !== "current" && <span className="ml-1 text-amber-700 dark:text-amber-300">({revision.status} revision)</span>}
+            {revision && revision.status !== "current" && <span className="ml-1 text-status-atrisk-fg">({revision.status} revision)</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -668,7 +668,7 @@ export function QtoSessionWorkspace({ sessionId }: { sessionId: string }) {
         </p>
       )}
       {publication && (
-        <p className="rounded-md bg-emerald-50 px-3 py-1.5 text-xs text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
+        <p className="rounded-md bg-status-ontrack-bg px-3 py-1.5 text-xs text-status-ontrack-fg">
           Published {new Date(publication.published_at).toLocaleString()} by {names[publication.published_by ?? ""] ?? "—"} · {publication.item_count} items · sha256 {publication.snapshot_hash.slice(0, 16)}… · immutable
         </p>
       )}
@@ -740,7 +740,7 @@ export function QtoSessionWorkspace({ sessionId }: { sessionId: string }) {
             {Object.keys(totals).length === 0 ? <span className="text-muted-foreground">No quantities yet</span> : Object.entries(totals).map(([u, t]) => (
               <div key={u} className="flex justify-between tabular-nums">
                 <span className="text-muted-foreground">Total {u}</span>
-                <span>{fmtQty(t.firm)}{t.provisional ? <span className="text-amber-700 dark:text-amber-300"> + {fmtQty(t.provisional)} prov.</span> : null}</span>
+                <span>{fmtQty(t.firm)}{t.provisional ? <span className="text-status-atrisk-fg"> + {fmtQty(t.provisional)} prov.</span> : null}</span>
               </div>
             ))}
           </div>
@@ -1040,7 +1040,7 @@ export function ChangesTable({ rows }: { rows: ChangeRow[] }) {
               <td className="max-w-[240px] truncate">{(r.current ?? r.previous)?.description}</td>
               <td className="text-right tabular-nums">{r.previousQty ?? "—"}</td>
               <td className="text-right tabular-nums">{r.currentQty ?? "—"} {(r.current ?? r.previous)?.unit}</td>
-              <td className={cn("text-right tabular-nums", r.variance?.startsWith("-") ? "text-red-700 dark:text-red-300" : r.variance && r.variance !== "0" ? "text-emerald-700 dark:text-emerald-300" : "")}>
+              <td className={cn("text-right tabular-nums", r.variance?.startsWith("-") ? "text-status-blocked-fg" : r.variance && r.variance !== "0" ? "text-status-ontrack-fg" : "")}>
                 {r.unitChanged ? "unit changed" : r.variance && r.variance !== "0" && !r.variance.startsWith("-") ? `+${r.variance}` : r.variance}
               </td>
               <td className="text-right tabular-nums">{r.variancePct === null ? "—" : `${r.variancePct.startsWith("-") ? "" : "+"}${r.variancePct}%`}</td>

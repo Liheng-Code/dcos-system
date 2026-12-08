@@ -52,8 +52,8 @@ export const QS_GROUPS: ModuleNavGroup[] = [
     label: "Cost & Estimation",
     href: "/dashboard/qs/dwl-cost-items",
     // Levels 2-4 (work items, assemblies, estimates) plus the classification libraries.
-    // Unit Rate Library is intentionally not linked: it is a legacy standalone list that no
-    // tender consumes (pullFromUnitRateLibrary has no callers). Its route still exists.
+    // The legacy Unit Rate Library and per-sector cost libraries are retired: their old
+    // routes redirect to the Cost Item Library and their tables are marked deprecated.
     items: [
       { label: "Cost Item Library", href: "/dashboard/qs/dwl-cost-items" },
       // Advanced editors: Cost Item Library is the primary UI (one work item per item). These two

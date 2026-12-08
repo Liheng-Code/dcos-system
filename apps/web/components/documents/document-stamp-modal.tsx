@@ -140,7 +140,7 @@ export function DocumentStampModal({
       toast.success(`Controlled Copy #${copyNumber} generated and downloaded!`);
       fetchRevisionAndLogs();
     } catch (err: unknown) {
-      toast.error("PDF Stamping Error: " + (err instanceof Error ? err.message : String(err)));
+      toast.error("PDF stamping error: " + (err instanceof Error ? err.message : String(err)));
     } finally {
       setStamping(false);
     }
@@ -172,7 +172,7 @@ export function DocumentStampModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="relative w-full max-w-2xl bg-background rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-2xl bg-background rounded-2xl border border-border shadow-ds-overlay overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border px-5 py-4 bg-muted/30">
           <div className="flex items-center gap-2.5">
@@ -198,9 +198,9 @@ export function DocumentStampModal({
         {/* Modal Content */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {/* Live Stamp Visual Mockup */}
-          <div className="rounded-xl border border-border p-4 bg-slate-50 space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              <span>Title Block Stamp Preview</span>
+          <div className="rounded-xl border border-border p-4 bg-surface-page space-y-3">
+            <div className="flex items-center justify-between text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
+              <span>Title block stamp preview</span>
               <a
                 href={verifyUrl}
                 target="_blank"
@@ -214,14 +214,14 @@ export function DocumentStampModal({
             {/* Stamp Box */}
             <div
               className={cn(
-                "rounded-lg border-2 p-3 bg-white shadow-xs max-w-md mx-auto transition-colors",
-                isIFC ? "border-emerald-600" : isSuperseded ? "border-red-600" : "border-blue-600"
+                "rounded-lg border-2 p-3 bg-surface-card shadow-xs max-w-md mx-auto transition-colors",
+                isIFC ? "border-status-ontrack-dot" : isSuperseded ? "border-status-blocked-dot" : "border-status-complete-dot"
               )}
             >
               <div
                 className={cn(
-                  "text-center py-1 text-[10px] font-black uppercase tracking-wider text-white rounded mb-2.5",
-                  isIFC ? "bg-emerald-600" : isSuperseded ? "bg-red-600" : "bg-blue-600"
+                  "text-center py-1 text-[10px] font-black font-mono uppercase tracking-[0.09em]r text-white rounded mb-2.5",
+                  isIFC ? "bg-status-ontrack-dot" : isSuperseded ? "bg-status-blocked-dot" : "bg-blueprint-50"
                 )}
               >
                 {isIFC
@@ -233,19 +233,19 @@ export function DocumentStampModal({
 
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-1 text-xs">
-                  <p className="font-mono font-bold text-slate-900">{document.document_number}</p>
-                  <p className="text-[11px] font-semibold text-slate-700">
+                  <p className="font-mono font-bold text-text-strong">{document.document_number}</p>
+                  <p className="text-[11px] font-semibold text-text-body">
                     REV: {latestRevision?.revision_code || "R00"} | COPY #{String(copyNumber).padStart(2, "0")}
                   </p>
-                  <p className="text-[10px] text-slate-500 font-mono">
+                  <p className="text-[10px] text-text-muted font-mono">
                     ISSUED TO: {issuedToParty}
                   </p>
                 </div>
 
                 {qrPreviewUrl && (
                   <div className="flex flex-col items-center">
-                    <img src={qrPreviewUrl} alt="QR Code" className="h-16 w-16 border rounded p-0.5 bg-white" />
-                    <span className="text-[9px] font-bold text-slate-500 mt-0.5">SCAN TO VERIFY</span>
+                    <img src={qrPreviewUrl} alt="QR Code" className="h-16 w-16 border rounded p-0.5 bg-surface-card" />
+                    <span className="text-[9px] font-bold text-text-muted mt-0.5">SCAN TO VERIFY</span>
                   </div>
                 )}
               </div>
@@ -254,10 +254,10 @@ export function DocumentStampModal({
 
           {/* Issue Controlled Copy Form */}
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-foreground">Issue New Physical Controlled Copy</h3>
+            <h3 className="text-sm font-bold text-foreground">Issue new physical controlled copy</h3>
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground">Copy Number</label>
+                <label className="text-xs font-medium text-foreground">Copy number</label>
                 <input
                   type="number"
                   min={1}
@@ -267,7 +267,7 @@ export function DocumentStampModal({
                 />
               </div>
               <div className="space-y-1 col-span-2">
-                <label className="text-xs font-medium text-foreground">Issued to Party / Subcontractor</label>
+                <label className="text-xs font-medium text-foreground">Issued to party / subcontractor</label>
                 <input
                   value={issuedToParty}
                   onChange={(e) => setIssuedToParty(e.target.value)}
@@ -293,7 +293,7 @@ export function DocumentStampModal({
 
           {/* Active Controlled Copies Distribution Register */}
           <div className="space-y-2 pt-2 border-t border-border">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
               Controlled Copies Distribution Log ({printLogs.length})
             </h3>
 
@@ -321,7 +321,7 @@ export function DocumentStampModal({
                           {log.profiles?.full_name && ` by ${log.profiles.full_name}`}
                         </p>
                         {isRecalled && (
-                          <p className="text-[11px] text-red-600 mt-0.5 font-medium">
+                          <p className="text-[11px] text-status-blocked-fg mt-0.5 font-medium">
                             Recalled on {new Date(log.recalled_at!).toLocaleDateString()}: {log.recall_reason}
                           </p>
                         )}
@@ -329,7 +329,7 @@ export function DocumentStampModal({
 
                       <div>
                         {isRecalled ? (
-                          <span className="rounded-full bg-slate-100 text-slate-600 px-2 py-0.5 text-[10px] font-bold">
+                          <span className="rounded-full bg-surface-sunken text-text-body px-2 py-0.5 text-[10px] font-bold">
                             Recalled
                           </span>
                         ) : recallingId === log.id ? (
@@ -341,7 +341,7 @@ export function DocumentStampModal({
                               className="rounded border border-border px-2 py-1 text-[11px] outline-hidden w-40"
                             />
                             <Button size="sm" variant="destructive" className="h-6 text-[10px] px-2" onClick={() => handleRecallCopy(log.id)}>
-                              Confirm Recall
+                              Confirm recall
                             </Button>
                             <Button size="sm" variant="ghost" className="h-6 text-[10px] px-1" onClick={() => setRecallingId(null)}>
                               Cancel
@@ -351,14 +351,14 @@ export function DocumentStampModal({
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 text-xs text-amber-700 hover:bg-amber-50"
+                            className="h-7 text-xs text-status-atrisk-fg hover:bg-status-atrisk-bg"
                             onClick={() => {
                               setRecallingId(log.id);
                               setRecallReason(`Superseded by Revision`);
                             }}
                           >
                             <RotateCcw className="mr-1 h-3 w-3" />
-                            Recall Copy
+                            Recall copy
                           </Button>
                         )}
                       </div>

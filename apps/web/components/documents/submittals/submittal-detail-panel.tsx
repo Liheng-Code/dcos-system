@@ -76,33 +76,33 @@ interface SubmittalDetailPanelProps {
 const CONSULTANT_CODES = [
   {
     code: "code_a_approved",
-    label: "Code A — Approved (No Exceptions)",
+    label: "Code A — approved (No exceptions)",
     description: "Work may proceed in full compliance with contract.",
-    color: "bg-emerald-500/10 text-emerald-700 border-emerald-300 hover:bg-emerald-500/20",
+    color: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line hover:bg-status-ontrack-dot/20",
   },
   {
     code: "code_b_approved_as_noted",
-    label: "Code B — Approved as Noted",
+    label: "Code B — approved as noted",
     description: "Work may proceed subject to incorporating noted comments.",
-    color: "bg-teal-500/10 text-teal-700 border-teal-300 hover:bg-teal-500/20",
+    color: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line hover:bg-status-ontrack-dot/20",
   },
   {
     code: "code_c_revise_resubmit",
-    label: "Code C — Revise & Resubmit",
+    label: "Code C — revise & resubmit",
     description: "Work CANNOT proceed. Revise and resubmit with CRS.",
-    color: "bg-amber-500/10 text-amber-700 border-amber-300 hover:bg-amber-500/20",
+    color: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line hover:bg-status-atrisk-dot/20",
   },
   {
     code: "code_d_rejected",
-    label: "Code D — Rejected",
+    label: "Code D — rejected",
     description: "Submission violates contract specifications.",
-    color: "bg-red-500/10 text-red-700 border-red-300 hover:bg-red-500/20",
+    color: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line hover:bg-status-blocked-dot/20",
   },
   {
     code: "code_e_for_information",
-    label: "Code E — For Information Only",
+    label: "Code E — for information only",
     description: "Receipt acknowledged; no approval required.",
-    color: "bg-blue-500/10 text-blue-700 border-blue-300 hover:bg-blue-500/20",
+    color: "bg-blueprint-50/10 text-tone-info-fg border-status-complete-line hover:bg-blueprint-50/20",
   },
 ];
 
@@ -156,20 +156,20 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
       return {
         status: "completed",
         label: `Returned on ${new Date(submittal.consultant_returned_at).toLocaleDateString()}`,
-        color: "text-emerald-700 bg-emerald-50 border-emerald-200",
+        color: "text-status-ontrack-fg bg-status-ontrack-bg border-status-ontrack-line",
       };
     }
     if (diffDays < 0) {
       return {
         status: "overdue",
         label: `OVERDUE by ${Math.abs(diffDays)} day${Math.abs(diffDays) > 1 ? "s" : ""}`,
-        color: "text-red-700 bg-red-50 border-red-200 font-bold",
+        color: "text-status-blocked-fg bg-status-blocked-bg border-status-blocked-line font-bold",
       };
     }
     return {
       status: "pending",
       label: `${diffDays} day${diffDays > 1 ? "s" : ""} remaining for Consultant Review`,
-      color: diffDays <= 3 ? "text-amber-700 bg-amber-50 border-amber-200 font-bold" : "text-blue-700 bg-blue-50 border-blue-200",
+      color: diffDays <= 3 ? "text-status-atrisk-fg bg-status-atrisk-bg border-status-atrisk-line font-bold" : "text-tone-info-fg bg-surface-info-soft border-status-complete-line",
     };
   }, [submittal.consultant_due_date, submittal.consultant_returned_at]);
 
@@ -199,7 +199,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
     if (error) {
       toast.error(error.message);
     } else {
-      toast.success("Contractor QC Passed! Submittal transmitted for Consultant Review.");
+      toast.success("Contractor QC passed! submittal transmitted for consultant review.");
       onUpdate({ ...submittal, ...updates } as SubmittalRecord);
     }
     setActionLoading(false);
@@ -299,7 +299,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/40 backdrop-blur-xs" onClick={onClose} />
-      <div className="relative w-full max-w-3xl bg-background border-l border-border shadow-2xl flex flex-col h-full overflow-hidden">
+      <div className="relative w-full max-w-3xl bg-background border-l border-border shadow-ds-overlay flex flex-col h-full overflow-hidden">
         {/* Top Header */}
         <div className="border-b border-border p-5 bg-muted/20">
           <div className="flex items-start justify-between gap-4">
@@ -348,7 +348,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
           <div className="mt-4 flex items-center gap-2 flex-wrap">
             {submittal.contractor_qc_status === "pending" && (
               <Button size="sm" onClick={handlePassQC} disabled={actionLoading}>
-                <ShieldCheck className="mr-1.5 h-4 w-4 text-emerald-300" />
+                <ShieldCheck className="mr-1.5 h-4 w-4 text-status-ontrack-dot" />
                 Pass Internal QC &amp; Submit to Consultant
               </Button>
             )}
@@ -374,7 +374,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
                 disabled={actionLoading}
               >
                 <RotateCcw className="mr-1.5 h-4 w-4 text-primary" />
-                Create Resubmission Package
+                Create resubmission package
               </Button>
             )}
           </div>
@@ -416,7 +416,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
                 : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
-            Contractor QA/QC Gate
+            Contractor QA/QC gate
           </button>
         </div>
 
@@ -426,14 +426,14 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-foreground">Package Deliverables</h3>
+                  <h3 className="text-sm font-bold text-foreground">Package deliverables</h3>
                   <p className="text-xs text-muted-foreground">
                     Documents, technical specifications, and physical material samples included in this submittal.
                   </p>
                 </div>
                 <Button size="sm" onClick={() => setShowAddItem(true)}>
                   <Plus className="mr-1.5 h-3.5 w-3.5" />
-                  Attach Item / Sample
+                  Attach item / sample
                 </Button>
               </div>
 
@@ -441,8 +441,8 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
               {showAddItem && (
                 <form onSubmit={handleAddItem} className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                      Attach Deliverable to Submittal
+                    <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-primary">
+                      Attach deliverable to submittal
                     </p>
                     <div className="flex gap-2">
                       <button
@@ -453,7 +453,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
                           itemType === "document" ? "bg-primary text-white" : "bg-muted text-muted-foreground"
                         )}
                       >
-                        Document / Drawing
+                        Document / drawing
                       </button>
                       <button
                         type="button"
@@ -463,14 +463,14 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
                           itemType === "physical_sample" ? "bg-primary text-white" : "bg-muted text-muted-foreground"
                         )}
                       >
-                        Physical Sample
+                        Physical sample
                       </button>
                     </div>
                   </div>
 
                   {itemType === "document" ? (
                     <div className="space-y-2">
-                      <label className="text-xs font-medium text-foreground">Select Project Document</label>
+                      <label className="text-xs font-medium text-foreground">Select project document</label>
                       <select
                         value={selectedDocId}
                         onChange={(e) => {
@@ -480,7 +480,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
                         }}
                         className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-xs outline-hidden focus:border-primary"
                       >
-                        <option value="">— Choose Document —</option>
+                        <option value="">— choose document —</option>
                         {availableDocs.map((d) => (
                           <option key={d.id} value={d.id}>
                             {d.document_number} — {d.title}
@@ -491,7 +491,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
                   ) : (
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="text-xs font-medium text-foreground">Sample Quantity</label>
+                        <label className="text-xs font-medium text-foreground">Sample quantity</label>
                         <input
                           type="number"
                           min={1}
@@ -501,7 +501,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-medium text-foreground">Physical Storage Location</label>
+                        <label className="text-xs font-medium text-foreground">Physical storage location</label>
                         <input
                           value={sampleLoc}
                           onChange={(e) => setSampleLoc(e.target.value)}
@@ -513,7 +513,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
                   )}
 
                   <div className="space-y-1">
-                    <label className="text-xs font-medium text-foreground">Item Description *</label>
+                    <label className="text-xs font-medium text-foreground">Item description *</label>
                     <input
                       value={itemDesc}
                       onChange={(e) => setItemDesc(e.target.value)}
@@ -528,7 +528,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
                       Cancel
                     </Button>
                     <Button type="submit" size="sm">
-                      Attach Deliverable
+                      Attach deliverable
                     </Button>
                   </div>
                 </form>
@@ -599,7 +599,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
               <div className="rounded-lg border border-border p-4 bg-muted/20 space-y-3">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-5 w-5 text-primary" />
-                  <h4 className="text-sm font-bold text-foreground">Internal Contractor QA/QC Gate</h4>
+                  <h4 className="text-sm font-bold text-foreground">Internal contractor QA/QC gate</h4>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Before a submittal is transmitted externally to the Consultant / Resident Engineer, the Contractor QA/QC manager must verify technical compliance with project specifications.
@@ -607,14 +607,14 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
 
                 <div className="pt-2 border-t border-border grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <span className="text-muted-foreground">QC Status:</span>
+                    <span className="text-muted-foreground">QC status:</span>
                     <p className="font-bold text-foreground capitalize mt-0.5">
                       {submittal.contractor_qc_status}
                     </p>
                   </div>
                   {submittal.contractor_qc_at && (
                     <div>
-                      <span className="text-muted-foreground">QC Verified Date:</span>
+                      <span className="text-muted-foreground">QC verified date:</span>
                       <p className="font-mono text-foreground mt-0.5">
                         {new Date(submittal.contractor_qc_at).toLocaleDateString()}
                       </p>
@@ -629,7 +629,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
         {/* Consultant Review Modal */}
         {showReviewModal && (
           <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-lg bg-background rounded-xl border border-border shadow-2xl p-5 space-y-4">
+            <div className="w-full max-w-lg bg-background rounded-xl border border-border shadow-ds-overlay p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <h3 className="text-base font-bold text-foreground">Record Consultant Review Code</h3>
                 <button type="button" onClick={() => setShowReviewModal(false)} className="text-muted-foreground">
@@ -638,8 +638,8 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-foreground uppercase tracking-wider">
-                  Select Consultant Review Action Code
+                <label className="text-xs font-medium text-foreground font-mono uppercase tracking-[0.09em]r">
+                  Select consultant review action code
                 </label>
                 <div className="space-y-2">
                   {CONSULTANT_CODES.map((c) => (
@@ -668,7 +668,7 @@ export function SubmittalDetailPanel({ submittal, onClose, onUpdate }: Submittal
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground">Consultant Endorsement Remarks</label>
+                <label className="text-xs font-medium text-foreground">Consultant endorsement remarks</label>
                 <textarea
                   value={consultantRemarks}
                   onChange={(e) => setConsultantRemarks(e.target.value)}

@@ -196,7 +196,7 @@ export function StocktakeDetailPage({ id }: Props) {
     return (
       <div className="flex flex-col items-center gap-3 py-16">
         <p className="text-destructive font-medium">{error ?? "Stocktake not found"}</p>
-        <Button variant="outline" onClick={() => router.back()}>Go Back</Button>
+        <Button variant="outline" onClick={() => router.back()}>Go back</Button>
       </div>
     )
   }
@@ -213,7 +213,7 @@ export function StocktakeDetailPage({ id }: Props) {
             <h1 className="text-2xl font-semibold tracking-tight">{st.stocktake_number}</h1>
             <InvStatusBadge status={st.status} />
             {["open", "counting"].includes(st.status) && (
-              <Badge variant="outline" className="border-red-300 text-red-700 bg-red-50">Store Locked</Badge>
+              <Badge variant="outline" className="border-status-blocked-line text-status-blocked-fg bg-status-blocked-bg">Store locked</Badge>
             )}
           </div>
           <p className="mt-0.5 text-sm text-muted-foreground">
@@ -229,7 +229,7 @@ export function StocktakeDetailPage({ id }: Props) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
         <Card>
           <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground">Total Items</p>
+            <p className="text-xs text-muted-foreground">Total items</p>
             <p className="mt-0.5 text-xl font-semibold">{lines.length}</p>
           </CardContent>
         </Card>
@@ -241,16 +241,16 @@ export function StocktakeDetailPage({ id }: Props) {
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground">With Variance</p>
+            <p className="text-xs text-muted-foreground">With variance</p>
             <p className="mt-0.5 text-xl font-semibold">{lines.filter(l => Math.abs(l.variance ?? 0) > 0.0001).length}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4">
-            <p className="text-xs text-muted-foreground">Variance Value</p>
+            <p className="text-xs text-muted-foreground">Variance value</p>
             <p className={[
               "mt-0.5 text-xl font-semibold",
-              (st.total_variance_value ?? 0) > 0 ? "text-red-700" : "text-emerald-700",
+              (st.total_variance_value ?? 0) > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg",
             ].join(" ")}>
               {(st.total_variance_value ?? 0).toLocaleString()}
             </p>
@@ -277,8 +277,8 @@ export function StocktakeDetailPage({ id }: Props) {
               <thead>
                 <tr className="border-b border-border bg-muted/40">
                   <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Item</th>
-                  <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">System Qty</th>
-                  <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Counted Qty</th>
+                  <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">System qty</th>
+                  <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Counted qty</th>
                   <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Variance</th>
                   <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Var %</th>
                   <th className="px-4 py-2.5 text-center text-xs font-medium text-muted-foreground">Status</th>
@@ -314,7 +314,7 @@ export function StocktakeDetailPage({ id }: Props) {
                       </td>
                       <td className={[
                         "px-4 py-2.5 text-right font-mono tabular-nums font-medium",
-                        hasVariance ? (l.variance! > 0 ? "text-emerald-700" : "text-red-700") : "",
+                        hasVariance ? (l.variance! > 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg") : "",
                       ].join(" ")}>
                         {l.variance != null ? (l.variance > 0 ? "+" : "") + l.variance.toFixed(2) : "—"}
                       </td>
@@ -323,11 +323,11 @@ export function StocktakeDetailPage({ id }: Props) {
                       </td>
                       <td className="px-4 py-2.5 text-center">
                         {l.is_approved ? (
-                          <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">Approved</Badge>
+                          <Badge variant="outline" className="bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line">Approved</Badge>
                         ) : l.counted_quantity != null ? (
-                          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">Counted</Badge>
+                          <Badge variant="outline" className="bg-surface-info-soft text-tone-info-fg border-status-complete-line">Counted</Badge>
                         ) : (
-                          <Badge variant="outline" className="bg-gray-100 text-gray-500 border-gray-200">Pending</Badge>
+                          <Badge variant="outline" className="bg-surface-sunken text-text-muted border-line-hairline">Pending</Badge>
                         )}
                       </td>
                       {st.status === "counting" && (
@@ -401,7 +401,7 @@ export function StocktakeDetailPage({ id }: Props) {
       <AlertDialog open={showCancel} onOpenChange={setShowCancel}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancel Stocktake</AlertDialogTitle>
+            <AlertDialogTitle>Cancel stocktake</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to cancel this stocktake? All count data will be discarded.
             </AlertDialogDescription>
@@ -415,7 +415,7 @@ export function StocktakeDetailPage({ id }: Props) {
             />
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setCancelReason("")}>Keep Stocktake</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setCancelReason("")}>Keep stocktake</AlertDialogCancel>
             <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={handleCancel} disabled={acting}>
               {acting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Cancel Stocktake

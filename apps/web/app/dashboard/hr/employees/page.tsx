@@ -139,13 +139,13 @@ export default function EmployeesDashboardPage() {
           <Button variant="outline" className="gap-2" asChild>
             <Link href="/dashboard/hr/employees/list">
               <Users className="h-4 w-4" />
-              View Detail List
+              View detail list
             </Link>
           </Button>
           <Button className="gap-2" asChild>
             <Link href="/dashboard/hr/employees/new">
               <Plus className="h-4 w-4" />
-              New Employee
+              New employee
             </Link>
           </Button>
         </div>
@@ -157,19 +157,19 @@ export default function EmployeesDashboardPage() {
       </div>
 
       <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-7">
-        <SummaryCard title="Total Employees" value={stats.total} icon={Users} />
+        <SummaryCard title="Total employees" value={stats.total} icon={Users} />
         <SummaryCard title="Active" value={stats.active} icon={UserRound} tone="success" />
-        <SummaryCard title="Inactive / Resigned" value={stats.inactive} icon={BriefcaseBusiness} tone="muted" />
-        <SummaryCard title="Probation Due" value={stats.probationDue} icon={AlertCircle} tone="warning" />
-        <SummaryCard title="Contracts Due" value={stats.contractExpiring} icon={BriefcaseBusiness} tone="warning" />
-        <SummaryCard title="Docs Due" value={stats.docsDue} icon={FileText} tone="warning" />
-        <SummaryCard title="Certs Due" value={stats.certsDue} icon={Award} tone="warning" />
+        <SummaryCard title="Inactive / resigned" value={stats.inactive} icon={BriefcaseBusiness} tone="muted" />
+        <SummaryCard title="Probation due" value={stats.probationDue} icon={AlertCircle} tone="warning" />
+        <SummaryCard title="Contracts due" value={stats.contractExpiring} icon={BriefcaseBusiness} tone="warning" />
+        <SummaryCard title="Docs due" value={stats.docsDue} icon={FileText} tone="warning" />
+        <SummaryCard title="Certs due" value={stats.certsDue} icon={Award} tone="warning" />
       </div>
 
       <div>
         <h3 className="text-base font-semibold mb-3 flex items-center gap-2">
           <Building2 className="h-4 w-4 text-muted-foreground" />
-          Employees by Department
+          Employees by department
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {departmentCounts.map((dept, i) => (
@@ -182,7 +182,7 @@ export default function EmployeesDashboardPage() {
         <div>
           <h3 className="text-base font-semibold mb-3 flex items-center gap-2">
             <Users2 className="h-4 w-4 text-muted-foreground" />
-            Employees by Level
+            Employees by level
           </h3>
           <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {levelCounts.map((lv, i) => (
@@ -196,16 +196,16 @@ export default function EmployeesDashboardPage() {
 }
 
 const CARD_PALETTES = [
-  { border: "border-t-blue-500", text: "text-blue-600", bg: "bg-blue-50", icon: "text-blue-500" },
-  { border: "border-t-emerald-500", text: "text-emerald-600", bg: "bg-emerald-50", icon: "text-emerald-500" },
-  { border: "border-t-violet-500", text: "text-violet-600", bg: "bg-violet-50", icon: "text-violet-500" },
-  { border: "border-t-amber-500", text: "text-amber-600", bg: "bg-amber-50", icon: "text-amber-500" },
-  { border: "border-t-rose-500", text: "text-rose-600", bg: "bg-rose-50", icon: "text-rose-500" },
-  { border: "border-t-cyan-500", text: "text-cyan-600", bg: "bg-cyan-50", icon: "text-cyan-500" },
-  { border: "border-t-indigo-500", text: "text-indigo-600", bg: "bg-indigo-50", icon: "text-indigo-500" },
-  { border: "border-t-teal-500", text: "text-teal-600", bg: "bg-teal-50", icon: "text-teal-500" },
-  { border: "border-t-orange-500", text: "text-orange-600", bg: "bg-orange-50", icon: "text-orange-500" },
-  { border: "border-t-pink-500", text: "text-pink-600", bg: "bg-pink-50", icon: "text-pink-500" },
+  { border: "border-t-status-complete-dot", text: "text-text-link", bg: "bg-surface-info-soft", icon: "text-text-link" },
+  { border: "border-t-status-ontrack-dot", text: "text-status-ontrack-fg", bg: "bg-status-ontrack-bg", icon: "text-status-ontrack-fg" },
+  { border: "border-t-trade-finishes", text: "text-trade-finishes", bg: "bg-trade-finishes/10", icon: "text-trade-finishes" },
+  { border: "border-t-status-atrisk-dot", text: "text-status-atrisk-fg", bg: "bg-status-atrisk-bg", icon: "text-status-atrisk-fg" },
+  { border: "border-t-status-blocked-dot", text: "text-status-blocked-fg", bg: "bg-status-blocked-bg", icon: "text-status-blocked-fg" },
+  { border: "border-t-status-complete-dot", text: "text-text-link", bg: "bg-surface-info-soft", icon: "text-text-link" },
+  { border: "border-t-status-complete-dot", text: "text-text-link", bg: "bg-surface-info-soft", icon: "text-text-link" },
+  { border: "border-t-status-ontrack-dot", text: "text-status-ontrack-fg", bg: "bg-status-ontrack-bg", icon: "text-status-ontrack-fg" },
+  { border: "border-t-status-atrisk-dot", text: "text-status-atrisk-fg", bg: "bg-status-atrisk-bg", icon: "text-status-atrisk-fg" },
+  { border: "border-t-trade-finishes", text: "text-trade-finishes", bg: "bg-trade-finishes/10", icon: "text-trade-finishes" },
 ];
 
 function HueCard({ name, value, index, icon: Icon }: { name: string; value: number; index: number; icon: typeof Users }) {
@@ -240,9 +240,9 @@ function SummaryCard({
 }) {
   const palette = {
     default: { border: "border-t-primary", text: "text-primary", bg: "bg-primary/10", icon: "text-primary" },
-    success: { border: "border-t-emerald-500", text: "text-emerald-600", bg: "bg-emerald-50", icon: "text-emerald-500" },
-    warning: { border: "border-t-amber-500", text: "text-amber-600", bg: "bg-amber-50", icon: "text-amber-500" },
-    muted: { border: "border-t-slate-400", text: "text-slate-500", bg: "bg-slate-50", icon: "text-slate-400" },
+    success: { border: "border-t-status-ontrack-dot", text: "text-status-ontrack-fg", bg: "bg-status-ontrack-bg", icon: "text-status-ontrack-fg" },
+    warning: { border: "border-t-status-atrisk-dot", text: "text-status-atrisk-fg", bg: "bg-status-atrisk-bg", icon: "text-status-atrisk-fg" },
+    muted: { border: "border-t-line-strong", text: "text-text-muted", bg: "bg-surface-page", icon: "text-text-faint" },
   }[tone];
 
   return (

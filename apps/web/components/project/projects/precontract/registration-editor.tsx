@@ -22,16 +22,16 @@ const TENDER_TYPES = [
   { value: "restricted", label: "Restricted" },
 ];
 const PROCUREMENT_METHODS = [
-  { value: "public_bid", label: "Public Bid" },
-  { value: "limited_bid", label: "Limited Bid" },
-  { value: "direct_negotiation", label: "Direct Negotiation" },
+  { value: "public_bid", label: "Public bid" },
+  { value: "limited_bid", label: "Limited bid" },
+  { value: "direct_negotiation", label: "Direct negotiation" },
   { value: "framework", label: "Framework" },
 ];
 const CONTRACT_TYPES = [
-  { value: "lump_sum", label: "Lump Sum" },
+  { value: "lump_sum", label: "Lump sum" },
   { value: "unit_rate", label: "Unit Rate" },
-  { value: "cost_plus", label: "Cost Plus" },
-  { value: "design_build", label: "Design & Build" },
+  { value: "cost_plus", label: "Cost plus" },
+  { value: "design_build", label: "Design & build" },
   { value: "turnkey", label: "Turnkey" },
   { value: "reimbursable", label: "Reimbursable" },
 ];
@@ -89,7 +89,7 @@ export function RegistrationEditor({ ctx, onDone }: RegistrationEditorProps) {
       )}
 
       <fieldset className="grid gap-4 md:grid-cols-2">
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Opportunity</legend>
+        <legend className="mb-2 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Opportunity</legend>
         <Field label="Project name *" htmlFor="reg_project_name" className="md:col-span-2">{input("project_name")}</Field>
         <SectorFields idPrefix="reg" category={form.category} buildingType={form.building_type} onChange={(n) => set({ category: n.category, building_type: n.buildingType })} />
         <Field label="Client *" htmlFor="reg_client"><ClientField id="reg_client" value={form.client_id} onChange={(id) => set({ client_id: id })} /></Field>
@@ -100,7 +100,7 @@ export function RegistrationEditor({ ctx, onDone }: RegistrationEditorProps) {
         </Field>
         <Field label="Tender type" htmlFor="reg_tender_type">{select("tender_type", TENDER_TYPES)}</Field>
         <Field label="Procurement method" htmlFor="reg_procurement_method">{select("procurement_method", PROCUREMENT_METHODS)}</Field>
-        <Field label="Contract type" htmlFor="reg_contract_type">{select("contract_type", CONTRACT_TYPES, "—")}</Field>
+        <Field label="Pricing basis" htmlFor="reg_contract_type">{select("contract_type", CONTRACT_TYPES, "—")}</Field>
         <Field label="Currency" htmlFor="reg_currency">{select("currency", CURRENCIES.map((c) => ({ value: c, label: c })))}</Field>
         <Field label="Client budget" htmlFor="reg_budget_range" hint="If disclosed. Our estimate comes from Cost Estimation.">
           {input("budget_range", { type: "number", inputMode: "decimal" })}
@@ -111,7 +111,7 @@ export function RegistrationEditor({ ctx, onDone }: RegistrationEditorProps) {
       </fieldset>
 
       <fieldset className="grid gap-4 border-t pt-5 md:grid-cols-2">
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Schedule</legend>
+        <legend className="mb-2 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Schedule</legend>
         <Field label="Invitation date" htmlFor="reg_issue_date">{input("issue_date", { type: "date" })}</Field>
         <Field label="Site visit" htmlFor="reg_site_visit_date">{input("site_visit_date", { type: "date" })}</Field>
         <Field label="Query deadline" htmlFor="reg_query_deadline">{input("query_deadline", { type: "datetime-local" })}</Field>
@@ -123,7 +123,7 @@ export function RegistrationEditor({ ctx, onDone }: RegistrationEditorProps) {
       </fieldset>
 
       <fieldset className="grid gap-4 border-t pt-5 md:grid-cols-2">
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Team</legend>
+        <legend className="mb-2 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Team</legend>
         <Field label="Tender manager / person in charge *" htmlFor="reg_pm" hint="Workstream owners are assigned in Tender Management after the Go decision.">
           <StaffSelect id="reg_pm" value={form.project_manager_id} onChange={(id) => set({ project_manager_id: id })} staff={staff} />
         </Field>

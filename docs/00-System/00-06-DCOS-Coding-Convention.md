@@ -413,6 +413,9 @@ All screens must use:
 DCOS Design System
 ```
 
+Rules, tokens, components and the prompt for new UI work:
+[00-25-DCOS-Design-System-Rules.md](./00-25-DCOS-Design-System-Rules.md).
+
 ---
 
 ## Layout Standard

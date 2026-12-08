@@ -95,7 +95,7 @@ export default function MyApprovalChainPage() {
       {/* Header */}
       <div className="leave-page-header flex items-center justify-between gap-4">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">My Approval Chain</h2>
+          <h2 className="text-2xl font-bold tracking-tight">My approval chain</h2>
           <p className="text-muted-foreground">
             Who approves your leave requests
             {myRoleLabel && (
@@ -105,7 +105,7 @@ export default function MyApprovalChainPage() {
               </>
             )}
             {isManual && (
-              <Badge className="ml-2 bg-purple-100 text-purple-700 text-xs border-0 align-middle">
+              <Badge className="ml-2 bg-trade-finishes/10 text-trade-finishes text-xs border-0 align-middle">
                 Configured by HR
               </Badge>
             )}
@@ -115,7 +115,7 @@ export default function MyApprovalChainPage() {
         {canManage && (
           <Button className="gap-2" render={<Link href="/dashboard/hr/leave/approval-chains" />}>
             <Pencil className="h-4 w-4" />
-            Edit Approval Chain
+            Edit approval chain
           </Button>
         )}
       </div>
@@ -131,14 +131,14 @@ export default function MyApprovalChainPage() {
 
       {/* L0: Excluded */}
       {pageState === "excluded" && (
-        <Card className="border-blue-200 bg-blue-50/40">
+        <Card className="border-status-complete-line bg-surface-info-soft/40">
           <CardContent className="py-8 flex items-start gap-4">
-            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-blue-100">
-              <ShieldAlert className="h-5 w-5 text-blue-600" />
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-tone-info-bg">
+              <ShieldAlert className="h-5 w-5 text-text-link" />
             </div>
             <div>
-              <p className="font-semibold text-blue-800">Super Admin — Leave Approval Not Required</p>
-              <p className="text-sm text-blue-600 mt-1">
+              <p className="font-semibold text-tone-info-fg">Super admin — leave approval not required</p>
+              <p className="text-sm text-text-link mt-1">
                 Your account (<span className="font-medium">{myRoleLabel}</span>) is excluded from the
                 leave approval process. Super Admin accounts are exempt from requesting leave permission.
               </p>
@@ -165,9 +165,9 @@ export default function MyApprovalChainPage() {
                     <div className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold
                       ${step.isResolved
                         ? step.isFinal
-                          ? "bg-green-100 text-green-700 ring-1 ring-green-200"
+                          ? "bg-status-ontrack-bg text-status-ontrack-fg ring-1 ring-status-ontrack-line"
                           : "bg-primary/10 text-primary ring-1 ring-primary/20"
-                        : "bg-amber-100 text-amber-600 ring-1 ring-amber-200"
+                        : "bg-status-atrisk-bg text-status-atrisk-fg ring-1 ring-status-atrisk-line"
                       }`}
                     >
                       {step.stepNumber}
@@ -181,10 +181,10 @@ export default function MyApprovalChainPage() {
                   <div className={`flex-1 ${i < steps.length - 1 ? "mb-0" : ""}`}>
                     <div className="flex items-center gap-1.5 mb-0.5">
                       {step.isFinal
-                        ? <Award className="h-3.5 w-3.5 text-green-600" />
+                        ? <Award className="h-3.5 w-3.5 text-status-ontrack-fg" />
                         : <User className="h-3.5 w-3.5 text-muted-foreground" />
                       }
-                      <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+                      <span className="text-[11px] font-medium font-mono uppercase tracking-[0.09em]st text-muted-foreground">
                         {step.approvalLabel}
                       </span>
                     </div>
@@ -200,8 +200,8 @@ export default function MyApprovalChainPage() {
                       </>
                     ) : (
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <AlertTriangle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />
-                        <p className="text-sm text-amber-600">
+                        <AlertTriangle className="h-3.5 w-3.5 text-status-atrisk-fg flex-shrink-0" />
+                        <p className="text-sm text-status-atrisk-fg">
                           No one is currently assigned to this role. Contact HR.
                         </p>
                       </div>

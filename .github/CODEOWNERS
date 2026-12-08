@@ -33,6 +33,7 @@
 /apps/web/app/dashboard/contracts/                  @Liheng-Code
 /apps/web/app/dashboard/subcontractors/             @Liheng-Code
 /apps/web/app/api/tenders/                          @Liheng-Code
+/apps/web/app/api/qs/                               @Liheng-Code
 /apps/web/hooks/use-qs-permissions.ts               @Liheng-Code
 /apps/web/hooks/use-qto-permissions.ts              @Liheng-Code
 /apps/web/hooks/use-tender-permissions.ts           @Liheng-Code

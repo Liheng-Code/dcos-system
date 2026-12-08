@@ -14,7 +14,7 @@ interface LeaveMenuTile {
 const TILES: LeaveMenuTile[] = [
   {
     href: "/telegram-app/leave/apply",
-    label: "Apply for Leave",
+    label: "Apply for leave",
     description: "Submit a new leave request",
     icon: CalendarPlus,
   },
@@ -32,7 +32,7 @@ const TILES: LeaveMenuTile[] = [
   },
   {
     href: "/telegram-app/leave/approvals",
-    label: "Pending Approvals",
+    label: "Pending approvals",
     description: "Review requests awaiting your decision",
     icon: ClipboardCheck,
   },

@@ -317,7 +317,7 @@ export function TransferDetailPage({ id }: { id: string }) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-2 space-y-6">
           <Card>
-            <CardHeader><CardTitle className="text-base">Transfer Details</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">Transfer details</CardTitle></CardHeader>
             <CardContent>
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div className="sm:col-span-2">
@@ -325,30 +325,30 @@ export function TransferDetailPage({ id }: { id: string }) {
                   <dd className="font-medium">{transfer.transfer_reason}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Source Store</dt>
+                  <dt className="text-xs text-muted-foreground">Source store</dt>
                   <dd className="font-medium">{srcStore?.name ?? "—"} ({srcStore?.store_code})</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Source Project</dt>
+                  <dt className="text-xs text-muted-foreground">Source project</dt>
                   <dd>{srcProj?.project_code} — {srcProj?.project_name}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Destination Store</dt>
+                  <dt className="text-xs text-muted-foreground">Destination store</dt>
                   <dd className="font-medium">{dstStore?.name ?? "—"} ({dstStore?.store_code})</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Destination Project</dt>
+                  <dt className="text-xs text-muted-foreground">Destination project</dt>
                   <dd>{dstProj?.project_code} — {dstProj?.project_name}</dd>
                 </div>
                 {transfer.source_approved_at && (
                   <div>
-                    <dt className="text-xs text-muted-foreground">Source Approved</dt>
+                    <dt className="text-xs text-muted-foreground">Source approved</dt>
                     <dd>{format(new Date(transfer.source_approved_at), "dd MMM yyyy HH:mm")} by {srcApprover?.full_name ?? "—"}</dd>
                   </div>
                 )}
                 {transfer.dest_approved_at && (
                   <div>
-                    <dt className="text-xs text-muted-foreground">Destination Approved</dt>
+                    <dt className="text-xs text-muted-foreground">Destination approved</dt>
                     <dd>{format(new Date(transfer.dest_approved_at), "dd MMM yyyy HH:mm")} by {dstApprover?.full_name ?? "—"}</dd>
                   </div>
                 )}
@@ -385,7 +385,7 @@ export function TransferDetailPage({ id }: { id: string }) {
                       <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Requested</th>
                       <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Dispatched</th>
                       <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Received</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Unit Cost</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Unit cost</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -460,7 +460,7 @@ export function TransferDetailPage({ id }: { id: string }) {
       <AlertDialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Reject Transfer</AlertDialogTitle>
+            <AlertDialogTitle>Reject transfer</AlertDialogTitle>
             <AlertDialogDescription>Provide a reason for rejection.</AlertDialogDescription>
           </AlertDialogHeader>
           <div className="py-3">
@@ -484,7 +484,7 @@ export function TransferDetailPage({ id }: { id: string }) {
       <AlertDialog open={showDispatchDialog} onOpenChange={setShowDispatchDialog}>
         <AlertDialogContent className="max-w-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Dispatch Materials</AlertDialogTitle>
+            <AlertDialogTitle>Dispatch materials</AlertDialogTitle>
             <AlertDialogDescription>
               Enter the quantity to dispatch from the source store for each item.
             </AlertDialogDescription>
@@ -495,7 +495,7 @@ export function TransferDetailPage({ id }: { id: string }) {
                 <tr className="border-b border-border">
                   <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Item</th>
                   <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Requested</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">To Dispatch</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">To dispatch</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -536,7 +536,7 @@ export function TransferDetailPage({ id }: { id: string }) {
       <AlertDialog open={showReceiveDialog} onOpenChange={setShowReceiveDialog}>
         <AlertDialogContent className="max-w-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Receive Materials</AlertDialogTitle>
+            <AlertDialogTitle>Receive materials</AlertDialogTitle>
             <AlertDialogDescription>
               Enter the quantity received at the destination store for each item.
             </AlertDialogDescription>
@@ -547,7 +547,7 @@ export function TransferDetailPage({ id }: { id: string }) {
                 <tr className="border-b border-border">
                   <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Item</th>
                   <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Dispatched</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">To Receive</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-28">To receive</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

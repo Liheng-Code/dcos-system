@@ -15,47 +15,47 @@ interface DocType {
 
 const CONVENTION_DOC_TYPES = [
   // Construction Site Documents
-  { code: "MCL", name: "Main Contractor Letter", category: "Site" },
-  { code: "CL", name: "Client Letter", category: "Site" },
-  { code: "RFI", name: "Request for Information", category: "Site" },
-  { code: "AFI", name: "Available for Inspection", category: "Site" },
-  { code: "ITP", name: "Inspection & Test Plan", category: "Site" },
-  { code: "DR", name: "Daily Report", category: "Site" },
-  { code: "WR", name: "Weekly Report", category: "Site" },
-  { code: "MR", name: "Monthly Report", category: "Site" },
+  { code: "MCL", name: "Main contractor letter", category: "Site" },
+  { code: "CL", name: "Client letter", category: "Site" },
+  { code: "RFI", name: "Request for information", category: "Site" },
+  { code: "AFI", name: "Available for inspection", category: "Site" },
+  { code: "ITP", name: "Inspection & test plan", category: "Site" },
+  { code: "DR", name: "Daily report", category: "Site" },
+  { code: "WR", name: "Weekly report", category: "Site" },
+  { code: "MR", name: "Monthly report", category: "Site" },
   { code: "SCH", name: "Schedule", category: "Site" },
-  { code: "NCR", name: "Non-Conformance Report", category: "Site" },
-  { code: "MOM", name: "Minutes of Meeting", category: "Site" },
-  { code: "MSRA", name: "Method Statement — Request for Approval", category: "Site" },
-  { code: "MRA", name: "Material Request for Approval", category: "Site" },
-  { code: "NOD", name: "Notice of Delay", category: "Site" },
-  { code: "NOC", name: "Notice of Claim", category: "Site" },
-  { code: "CVI", name: "Confirmation of Verbal Instruction", category: "Site" },
-  { code: "AI", name: "Architect Instruction", category: "Site" },
-  { code: "NPCC", name: "Notice of Potential Contra Charge", category: "Site" },
+  { code: "NCR", name: "Non-conformance report", category: "Site" },
+  { code: "MOM", name: "Minutes of meeting", category: "Site" },
+  { code: "MSRA", name: "Method statement — request for approval", category: "Site" },
+  { code: "MRA", name: "Material request for approval", category: "Site" },
+  { code: "NOD", name: "Notice of delay", category: "Site" },
+  { code: "NOC", name: "Notice of claim", category: "Site" },
+  { code: "CVI", name: "Confirmation of verbal instruction", category: "Site" },
+  { code: "AI", name: "Architect instruction", category: "Site" },
+  { code: "NPCC", name: "Notice of potential contra charge", category: "Site" },
   // Commercial & Financial
-  { code: "IPC", name: "Interim Payment Certificate", category: "Commercial" },
-  { code: "BQ", name: "Bill of Quantities", category: "Commercial" },
-  { code: "PR", name: "Purchase Requisition", category: "Commercial" },
-  { code: "PO", name: "Purchase Order", category: "Commercial" },
+  { code: "IPC", name: "Interim payment certificate", category: "Commercial" },
+  { code: "BQ", name: "Bill of quantities", category: "Commercial" },
+  { code: "PR", name: "Purchase requisition", category: "Commercial" },
+  { code: "PO", name: "Purchase order", category: "Commercial" },
   { code: "INV", name: "Invoice", category: "Commercial" },
-  { code: "PAY", name: "Payment Certificate", category: "Commercial" },
-  { code: "VO", name: "Variation Order", category: "Commercial" },
+  { code: "PAY", name: "Payment certificate", category: "Commercial" },
+  { code: "VO", name: "Variation order", category: "Commercial" },
   { code: "FA", name: "Final Account", category: "Commercial" },
-  { code: "RET", name: "Retention Statement", category: "Commercial" },
+  { code: "RET", name: "Retention statement", category: "Commercial" },
   // Procurement
-  { code: "EOI", name: "Expression of Interest", category: "Procurement" },
+  { code: "EOI", name: "Expression of interest", category: "Procurement" },
   { code: "PQ", name: "Prequalification", category: "Procurement" },
-  { code: "TDP", name: "Tender Package", category: "Procurement" },
-  { code: "TDO", name: "Tender Opening", category: "Procurement" },
-  { code: "TDI", name: "Tender Interview", category: "Procurement" },
-  { code: "SV", name: "Site Visit", category: "Procurement" },
-  { code: "TER", name: "Tender Evaluation Report", category: "Procurement" },
-  { code: "TDA", name: "Tender Committee Approval", category: "Procurement" },
-  { code: "SCA", name: "Subcontract Agreement", category: "Procurement" },
-  { code: "MSA", name: "Master Service Agreement", category: "Procurement" },
-  { code: "KOMI", name: "Kickoff Meeting — Internal", category: "Procurement" },
-  { code: "KOMX", name: "Kickoff Meeting — External", category: "Procurement" },
+  { code: "TDP", name: "Tender package", category: "Procurement" },
+  { code: "TDO", name: "Tender opening", category: "Procurement" },
+  { code: "TDI", name: "Tender interview", category: "Procurement" },
+  { code: "SV", name: "Site visit", category: "Procurement" },
+  { code: "TER", name: "Tender evaluation report", category: "Procurement" },
+  { code: "TDA", name: "Tender committee approval", category: "Procurement" },
+  { code: "SCA", name: "Subcontract agreement", category: "Procurement" },
+  { code: "MSA", name: "Master service agreement", category: "Procurement" },
+  { code: "KOMI", name: "Kickoff meeting — internal", category: "Procurement" },
+  { code: "KOMX", name: "Kickoff meeting — external", category: "Procurement" },
 ];
 
 export function NamingDocumentTypesSync() {
@@ -131,9 +131,9 @@ export function NamingDocumentTypesSync() {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-muted/50">
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs uppercase tracking-wider">Status</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs uppercase tracking-wider">Code</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs uppercase tracking-wider">Name</th>
+              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Status</th>
+              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Code</th>
+              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Name</th>
             </tr>
           </thead>
           <tbody>
@@ -141,11 +141,11 @@ export function NamingDocumentTypesSync() {
               <tr key={d.code} className="border-t border-border hover:bg-muted/30">
                 <td className="px-4 py-2">
                   {d.action === "add" ? (
-                    <span className="inline-flex items-center rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 text-xs font-medium">
+                    <span className="inline-flex items-center rounded-sm bg-status-atrisk-bg text-status-atrisk-fg px-2 py-0.5 text-xs font-medium">
                       Missing
                     </span>
                   ) : (
-                    <span className="inline-flex items-center rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-xs font-medium">
+                    <span className="inline-flex items-center rounded-sm bg-status-ontrack-bg text-status-ontrack-fg px-2 py-0.5 text-xs font-medium">
                       Synced
                     </span>
                   )}

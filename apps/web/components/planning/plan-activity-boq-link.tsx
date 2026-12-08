@@ -123,7 +123,7 @@ export function PlanActivityBoqLink({
                       <span className="block text-xs text-muted-foreground">
                         {r.candidate.source === "qs_boq" ? "Project BOQ" : "Tender BOQ"} · {r.candidate.quantity} {r.candidate.unit}
                         {r.score > 0 && ` · match ${Math.round(r.score * 100)}%`} {r.reasons.length > 0 && `(${r.reasons.join(", ")})`}
-                        {!ok && <span className="ml-1 font-semibold text-red-500">unit differs from {rule.unit}</span>}
+                        {!ok && <span className="ml-1 font-semibold text-status-blocked-fg">unit differs from {rule.unit}</span>}
                       </span>
                     </span>
                   </label>
@@ -141,12 +141,12 @@ export function PlanActivityBoqLink({
                   </label>
                   <label className="flex items-center gap-1">Share per level <Input className="h-8 w-20" type="number" min={0.01} value={pct} onChange={(e) => { setPct(e.target.value); setExact(null); }} /> %</label>
                 </div>
-                {hint && <p className="text-xs text-amber-500">The BOQ description names {hint} levels{hint !== n ? `, this run has ${n}` : ""}.</p>}
+                {hint && <p className="text-xs text-status-atrisk-fg">The BOQ description names {hint} levels{hint !== n ? `, this run has ${n}` : ""}.</p>}
                 <p>
                   Quantity per level: <b>{Math.round(picked.quantity * factor * 1000) / 1000} {picked.unit}</b>
                   <span className="text-muted-foreground"> ({picked.quantity} × {Math.round(factor * 10000) / 100}%) — applied to {targets.length} level{targets.length === 1 ? "" : "s"}</span>
                 </p>
-                {!unitOk && <p className="text-xs font-semibold text-red-500">Unit differs from the activity ({rule.unit}). Linking is blocked.</p>}
+                {!unitOk && <p className="text-xs font-semibold text-status-blocked-fg">Unit differs from the activity ({rule.unit}). Linking is blocked.</p>}
                 <Input placeholder="Reason / note" value={reason} onChange={(e) => setReason(e.target.value)} />
               </div>
             )}

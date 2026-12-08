@@ -25,11 +25,11 @@ interface Period {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  open:       "bg-blue-100 text-blue-700",
-  processing: "bg-amber-100 text-amber-700",
-  approved:   "bg-emerald-100 text-emerald-700",
-  paid:       "bg-green-100 text-green-800",
-  closed:     "bg-gray-100 text-gray-500",
+  open:       "bg-status-ontrack-bg text-status-ontrack-fg",
+  processing: "bg-status-live-bg text-status-live-fg",
+  approved:   "bg-status-complete-bg text-status-complete-fg",
+  paid:       "bg-status-complete-bg text-status-complete-fg",
+  closed:     "bg-status-complete-bg text-status-complete-fg",
 };
 
 const STATUS_NEXT: Record<string, string> = {
@@ -131,7 +131,7 @@ export default function PayrollPeriodsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Payroll Periods</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Payroll periods</h2>
           <p className="text-muted-foreground text-sm">Manage monthly payroll periods and their status</p>
         </div>
         <Button size="sm" className="gap-1" onClick={() => setShowCreate(true)}>
@@ -142,9 +142,9 @@ export default function PayrollPeriodsPage() {
       {/* Create dialog */}
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-background rounded-xl shadow-xl w-80 p-6">
+          <div className="bg-background rounded-xl shadow-ds-3 w-80 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold">Create Payroll Period</h3>
+              <h3 className="text-sm font-semibold">Create payroll period</h3>
               <button onClick={() => setShowCreate(false)} className="text-muted-foreground hover:text-foreground">
                 <X className="h-4 w-4" />
               </button>
@@ -210,7 +210,7 @@ export default function PayrollPeriodsPage() {
                 <thead>
                   <tr className="border-b border-border bg-muted/30">
                     <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Period</th>
-                    <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Date Range</th>
+                    <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Date range</th>
                     <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Cutoff</th>
                     <th className="px-4 py-2.5 text-center font-medium text-muted-foreground">Status</th>
                     <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">Actions</th>
@@ -227,7 +227,7 @@ export default function PayrollPeriodsPage() {
                         {p.cutoff_date ? format(new Date(p.cutoff_date), "d MMM yyyy") : "—"}
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize", STATUS_COLORS[p.status] ?? "bg-gray-100 text-gray-500")}>
+                        <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize", STATUS_COLORS[p.status] ?? "bg-surface-sunken text-text-muted")}>
                           {p.status}
                         </span>
                       </td>

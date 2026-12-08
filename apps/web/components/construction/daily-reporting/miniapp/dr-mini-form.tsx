@@ -48,7 +48,7 @@ const card = "rounded-xl border border-border bg-card p-4";
 function Problems({ results }: { results: RuleResult[] }) {
   if (results.length === 0) return null;
   return (
-    <ul className="space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+    <ul className="space-y-1 rounded-lg border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
       {results.map((r, i) => (
         <li key={i} className="flex gap-2">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {r.message}
@@ -263,7 +263,7 @@ export function DrMiniForm({
     }
   }
 
-  if (loadError) return <p className="p-4 text-sm text-red-600">{loadError}</p>;
+  if (loadError) return <p className="p-4 text-sm text-status-blocked-fg">{loadError}</p>;
   if (!ctx) {
     return (
       <div className="flex justify-center py-16">
@@ -275,7 +275,7 @@ export function DrMiniForm({
   const header = (
     <div className={cn(card, "flex items-start justify-between gap-2")}>
       <div className="min-w-0">
-        <h1 className="text-base font-semibold">Daily Site Report</h1>
+        <h1 className="text-base font-semibold">Daily site report</h1>
         <p className="truncate text-xs text-muted-foreground">
           {[ctx.project?.code, ctx.project?.name, ctx.unit.display_name].filter(Boolean).join(" · ")}
         </p>
@@ -315,7 +315,7 @@ export function DrMiniForm({
           <p>
             <span className="font-semibold">{existing.report_no}</span> for {date}: {derivedLabel(existing)}.
           </p>
-          {ctx.correction?.message ? <p className="rounded-lg bg-amber-50 p-3 text-amber-900">{ctx.correction.message}</p> : null}
+          {ctx.correction?.message ? <p className="rounded-lg bg-status-atrisk-bg p-3 text-status-atrisk-fg">{ctx.correction.message}</p> : null}
           {returned ? (
             <button type="button" className="h-11 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground" onClick={onCorrect}>
               Fix the returned items
@@ -353,7 +353,7 @@ export function DrMiniForm({
         </div>
         {sent ? (
           <div className={cn(card, "space-y-2")}>
-            <h2 className="text-xs font-bold uppercase tracking-wide">Submitted report</h2>
+            <h2 className="text-xs font-medium font-mono uppercase tracking-[0.09em]">Submitted report</h2>
             <p className="whitespace-pre-wrap text-sm leading-relaxed">{sent}</p>
           </div>
         ) : null}
@@ -365,14 +365,14 @@ export function DrMiniForm({
     <div className="space-y-3 p-3 pb-28">
       {header}
       {readOnly ? (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <p className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
           You are viewing this form as an approver. Only the reporters of {ctx.unit.display_name} can submit the report.
         </p>
       ) : null}
 
       <div className={cn(card, "space-y-3")}>
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase tracking-wide">Standard fields</h2>
+          <h2 className="text-xs font-medium font-mono uppercase tracking-[0.09em]">Standard fields</h2>
           <label className="flex items-center gap-2 text-xs">
             <input type="checkbox" checked={state.noWork} onChange={(e) => change({ noWork: e.target.checked })} /> No work today
           </label>
@@ -530,7 +530,7 @@ export function DrMiniForm({
       {!state.noWork && (ctx.custom_fields?.fields.length ?? 0) > 0 ? (
         <div className={cn(card, "space-y-3")}>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xs font-bold uppercase tracking-wide">Custom fields</h2>
+            <h2 className="text-xs font-medium font-mono uppercase tracking-[0.09em]">Custom fields</h2>
             <span className="truncate rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{ctx.unit.display_name}</span>
           </div>
           <DrCustomFieldInputs fields={ctx.custom_fields?.fields ?? []} values={state.custom} onChange={(custom) => change({ custom })} />
@@ -574,14 +574,14 @@ export function DrMiniForm({
 
       {tried || serverResults.length > 0 ? <Problems results={errors} /> : null}
       {warns.length > 0 && (tried || serverResults.length > 0) ? (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+        <p className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-xs text-status-atrisk-fg">
           You can still submit. The project manager will see: {warns.map((w) => w.message).join(" ")}
         </p>
       ) : null}
 
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background p-3">
         {queued ? (
-          <p className="mb-2 flex items-center gap-1 text-xs text-amber-700">
+          <p className="mb-2 flex items-center gap-1 text-xs text-status-atrisk-fg">
             <CloudOff className="h-3.5 w-3.5" /> Saved on device — not yet sent
           </p>
         ) : null}

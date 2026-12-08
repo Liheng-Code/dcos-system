@@ -161,7 +161,7 @@ export function PlanScheduleCheck() {
                   <td className="px-3 py-2 tabular-nums">{r.number}</td>
                   <td className="px-3 py-2">
                     <span className="font-medium">{r.name}</span>
-                    {r.severity === "critical" && <span className="ml-1.5 rounded bg-red-100 px-1 text-[10px] font-semibold text-red-700 dark:bg-red-950 dark:text-red-300">critical</span>}
+                    {r.severity === "critical" && <span className="ml-1.5 rounded bg-status-blocked-bg px-1 text-[10px] font-semibold text-status-blocked-fg">critical</span>}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{r.notApplicable ? "-" : fmtMetric(r)}</td>
                   <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{fmtLimit(r)}</td>
@@ -169,9 +169,9 @@ export function PlanScheduleCheck() {
                     {r.notApplicable ? (
                       <span className="inline-flex items-center gap-1 text-muted-foreground"><MinusCircle className="h-3.5 w-3.5" /> N/A</span>
                     ) : r.pass ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5" /> Pass</span>
+                      <span className="inline-flex items-center gap-1 text-status-ontrack-fg"><CheckCircle2 className="h-3.5 w-3.5" /> Pass</span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400"><XCircle className="h-3.5 w-3.5" /> Fail</span>
+                      <span className="inline-flex items-center gap-1 text-status-blocked-fg"><XCircle className="h-3.5 w-3.5" /> Fail</span>
                     )}
                   </td>
                   <td className="px-3 py-2 text-muted-foreground">
@@ -202,7 +202,7 @@ export function PlanScheduleCheck() {
           <ul className="space-y-2">
             {findings.map((f) => (
               <li key={f.id} className={cn("rounded-lg border px-3 py-2 text-xs",
-                f.status === "accepted" ? "border-border bg-muted/30" : f.severity === "critical" ? "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/40" : "border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40")}>
+                f.status === "accepted" ? "border-border bg-muted/30" : f.severity === "critical" ? "border-status-blocked-line bg-status-blocked-bg" : "border-status-atrisk-line bg-status-atrisk-bg")}>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{f.check_number}. {f.check_name}</span>
                   <span className="rounded bg-background/60 px-1.5 text-[10px] font-semibold uppercase">{f.status === "accepted" ? "accepted" : f.severity}</span>

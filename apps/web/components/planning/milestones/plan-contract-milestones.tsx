@@ -26,11 +26,11 @@ import {
 } from "@/lib/planning/milestones/contract-milestone-service";
 
 const STATE_CLS: Record<MilestoneState, string> = {
-  achieved: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  achieved_late: "border-red-200 bg-red-50 text-red-700",
-  on_track: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  at_risk: "border-amber-200 bg-amber-50 text-amber-700",
-  late: "border-red-200 bg-red-50 text-red-700",
+  achieved: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  achieved_late: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
+  on_track: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  at_risk: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",
+  late: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
   no_activity: "border-border bg-muted text-muted-foreground",
 };
 const sel = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
@@ -122,14 +122,14 @@ export function PlanContractMilestones() {
                     <td className="px-3 py-2 whitespace-nowrap">{m.revised_date ? <>{fmt(m.revised_date)}<div className="text-xs text-muted-foreground">{m.revision_ref}</div></> : "—"}</td>
                     <td className="px-3 py-2">{t ? <><span className="font-mono text-xs">{t.task_code}</span> {t.task_name}<div className="text-xs text-muted-foreground">{s.byStart ? "start" : "finish"}{s.baseline ? ` · baseline ${fmt(s.baseline)}` : ""}</div></> : <span className="text-muted-foreground">—</span>}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{s.achieved ? <>{fmt(s.achieved)} <span className="text-xs text-muted-foreground">achieved</span></> : fmt(s.forecast)}</td>
-                    <td className={cn("px-3 py-2 text-right tabular-nums", (s.variance ?? 0) > 0 && "font-medium text-red-600")}>{s.variance == null ? "—" : s.variance > 0 ? `+${s.variance}` : s.variance}</td>
+                    <td className={cn("px-3 py-2 text-right tabular-nums", (s.variance ?? 0) > 0 && "font-medium text-status-blocked-fg")}>{s.variance == null ? "—" : s.variance > 0 ? `+${s.variance}` : s.variance}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{s.exposure ? money(s.exposure, m.ld_currency) : m.ld_rate != null ? "0" : "—"}
                       {m.ld_rate != null && <div className="text-xs text-muted-foreground">{money(Number(m.ld_rate), null)}/day{m.ld_cap != null ? `, cap ${money(Number(m.ld_cap), null)}` : ""}</div>}</td>
                     <td className="px-3 py-2"><span className={cn("inline-flex rounded-full border px-2 py-0.5 text-xs", STATE_CLS[s.state])}>{MILESTONE_STATE_LABEL[s.state]}</span></td>
                     <td className="whitespace-nowrap px-3 py-2 text-right">
                       <Button variant="ghost" size="sm" title="History" onClick={() => openHistory(m)}><History className="h-4 w-4" /></Button>
                       {canEdit && <Button variant="ghost" size="sm" title="Edit" onClick={() => setEditing({ id: m.id, form: { ...m }, original: m })}><Pencil className="h-4 w-4" /></Button>}
-                      {canApprove && <Button variant="ghost" size="sm" title="Delete" onClick={() => void remove(m)}><Trash2 className="h-4 w-4 text-red-500" /></Button>}
+                      {canApprove && <Button variant="ghost" size="sm" title="Delete" onClick={() => void remove(m)}><Trash2 className="h-4 w-4 text-status-blocked-fg" /></Button>}
                     </td>
                   </tr>
                 );
@@ -250,7 +250,7 @@ function Card({ label, value, hint, tone }: { label: string; value: string; hint
   return (
     <div className="rounded-lg border border-border bg-card px-3 py-2">
       <div className="text-[11px] text-muted-foreground">{label}</div>
-      <div className={cn("text-lg font-semibold", tone === "bad" && "text-red-600")}>{value}</div>
+      <div className={cn("text-lg font-semibold", tone === "bad" && "text-status-blocked-fg")}>{value}</div>
       {hint && <div className="text-[11px] text-muted-foreground">{hint}</div>}
     </div>
   );

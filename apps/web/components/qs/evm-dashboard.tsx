@@ -19,15 +19,15 @@ interface Props {
 
 function Kpi({ label, value, tone = "neutral" }: { label: string; value: string; tone?: "neutral" | "good" | "bad" | "warn" }) {
   const toneClass = {
-    neutral: "text-slate-900",
-    good: "text-emerald-700",
-    bad: "text-red-700",
-    warn: "text-amber-700",
+    neutral: "text-text-strong",
+    good: "text-status-ontrack-fg",
+    bad: "text-status-blocked-fg",
+    warn: "text-status-atrisk-fg",
   }[tone];
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
       <div className={cn("text-xl font-semibold tabular-nums", toneClass)}>{value}</div>
-      <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">{label}</div>
+      <div className="font-mono mt-1 text-[10px] uppercase tracking-[0.09em] text-text-faint">{label}</div>
     </div>
   );
 }
@@ -60,12 +60,12 @@ export function EvmDashboard({ projectId }: Props) {
   }, [project]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
 
   if (!project || !project.evm) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-200 py-16 text-center text-sm text-slate-400">
+      <div className="rounded-xl border border-dashed border-line-hairline py-16 text-center text-sm text-text-faint">
         Add BOQ budget, cost transactions, and task progress to calculate project EVM.
       </div>
     );
@@ -77,8 +77,8 @@ export function EvmDashboard({ projectId }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Earned Value Dashboard</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-lg font-semibold text-text-strong">Earned value dashboard</h2>
+          <p className="text-sm text-text-muted">
             {project.projectCode ? `[${project.projectCode}] ` : ""}{project.projectName}
           </p>
         </div>
@@ -90,16 +90,16 @@ export function EvmDashboard({ projectId }: Props) {
 
       <div className={cn(
         "flex items-start gap-3 rounded-xl border p-4",
-        trend === "good" && "border-emerald-200 bg-emerald-50",
-        trend === "watch" && "border-amber-200 bg-amber-50",
-        trend === "risk" && "border-red-200 bg-red-50",
+        trend === "good" && "border-status-ontrack-line bg-status-ontrack-bg",
+        trend === "watch" && "border-status-atrisk-line bg-status-atrisk-bg",
+        trend === "risk" && "border-status-blocked-line bg-status-blocked-bg",
       )}>
-        {trend === "good" ? <TrendingUp className="mt-0.5 h-5 w-5 text-emerald-700" /> : trend === "risk" ? <TrendingDown className="mt-0.5 h-5 w-5 text-red-700" /> : <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-700" />}
+        {trend === "good" ? <TrendingUp className="mt-0.5 h-5 w-5 text-status-ontrack-fg" /> : trend === "risk" ? <TrendingDown className="mt-0.5 h-5 w-5 text-status-blocked-fg" /> : <AlertTriangle className="mt-0.5 h-5 w-5 text-status-atrisk-fg" />}
         <div>
-          <div className="text-sm font-semibold text-slate-900">
+          <div className="text-sm font-semibold text-text-strong">
             {trend === "good" ? "Project is performing within EVM targets" : trend === "risk" ? "Cost or schedule performance needs action" : "Project is close to control thresholds"}
           </div>
-          <div className="mt-1 text-xs text-slate-600">
+          <div className="mt-1 text-xs text-text-muted">
             CPI {ratio(evm.cpi)} and SPI {ratio(evm.spi)} are calculated from BOQ budget, actual costs, and baseline task progress.
           </div>
         </div>
@@ -108,22 +108,22 @@ export function EvmDashboard({ projectId }: Props) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="BAC" value={currency(evm.bac)} />
         <Kpi label="Earned Value" value={currency(evm.ev)} />
-        <Kpi label="Planned Value" value={currency(evm.pv)} />
-        <Kpi label="Actual Cost" value={currency(evm.ac)} />
+        <Kpi label="Planned value" value={currency(evm.pv)} />
+        <Kpi label="Actual cost" value={currency(evm.ac)} />
         <Kpi label="CPI" value={ratio(evm.cpi)} tone={evm.cpi != null && evm.cpi >= 1 ? "good" : "bad"} />
         <Kpi label="SPI" value={ratio(evm.spi)} tone={evm.spi != null && evm.spi >= 1 ? "good" : "bad"} />
-        <Kpi label="Cost Variance" value={currency(evm.cv)} tone={evm.cv >= 0 ? "good" : "bad"} />
-        <Kpi label="Schedule Variance" value={currency(evm.sv)} tone={evm.sv >= 0 ? "good" : "bad"} />
-        <Kpi label="EAC Forecast" value={currency(evm.eac)} tone={evm.eac != null && evm.eac <= evm.bac ? "good" : "bad"} />
-        <Kpi label="VAC Forecast" value={currency(evm.vac)} tone={evm.vac != null && evm.vac >= 0 ? "good" : "bad"} />
+        <Kpi label="Cost variance" value={currency(evm.cv)} tone={evm.cv >= 0 ? "good" : "bad"} />
+        <Kpi label="Schedule variance" value={currency(evm.sv)} tone={evm.sv >= 0 ? "good" : "bad"} />
+        <Kpi label="EAC forecast" value={currency(evm.eac)} tone={evm.eac != null && evm.eac <= evm.bac ? "good" : "bad"} />
+        <Kpi label="VAC forecast" value={currency(evm.vac)} tone={evm.vac != null && evm.vac >= 0 ? "good" : "bad"} />
         <Kpi label="TCPI" value={ratio(evm.tcpi)} tone={evm.tcpi != null && evm.tcpi <= 1 ? "good" : "warn"} />
-        <Kpi label="Physical Progress" value={percent(project.progress)} />
+        <Kpi label="Physical progress" value={percent(project.progress)} />
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-line-hairline bg-surface-card shadow-ds-1">
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+            <tr className="font-mono border-b bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-muted">
               <th className="px-3 py-2 text-left">Metric</th>
               <th className="px-3 py-2 text-right">Formula</th>
               <th className="px-3 py-2 text-right">Result</th>
@@ -137,17 +137,17 @@ export function EvmDashboard({ projectId }: Props) {
               ["VAC", "BAC - EAC", currency(evm.vac)],
               ["TCPI", "(BAC - EV) / (BAC - AC)", ratio(evm.tcpi)],
             ].map(([metric, formula, result]) => (
-              <tr key={metric} className="border-b border-slate-100 last:border-0">
-                <td className="px-3 py-2 font-semibold text-slate-800">{metric}</td>
-                <td className="px-3 py-2 text-right font-mono text-slate-500">{formula}</td>
-                <td className="px-3 py-2 text-right font-semibold text-slate-800">{result}</td>
+              <tr key={metric} className="border-b border-line-hairline last:border-0">
+                <td className="px-3 py-2 font-semibold text-text-body">{metric}</td>
+                <td className="px-3 py-2 text-right font-mono text-text-muted">{formula}</td>
+                <td className="px-3 py-2 text-right font-semibold text-text-body">{result}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500">
+      <div className="flex items-center gap-2 rounded-xl bg-surface-page px-3 py-2 text-xs text-text-muted">
         <Activity className="h-3.5 w-3.5" />
         {project.tasks} tasks tracked, {project.delayedTasks} delayed or blocked.
       </div>

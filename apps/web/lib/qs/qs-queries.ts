@@ -1002,6 +1002,17 @@ export function deleteDwlSupplierByIdReturning(id: string | number | boolean) {
   return db().from("dwl_suppliers").delete().eq("id", id).select("id");
 }
 
+// Read-only pick list of the Procurement supplier register, the party master that QS
+// suppliers and subcontractors link to (ADR-QS-001 D1). Procurement has no public API
+// for this yet, so QS reads the table directly; it never writes it.
+// @table procurement_suppliers
+export function listProcurementSuppliersForLink() {
+  return db()
+    .from("procurement_suppliers")
+    .select("id, supplier_code, supplier_name, contact_person, phone, email, status")
+    .order("supplier_name");
+}
+
 // @table dwl_suppliers
 export function insertDwlSupplierReturning(row: object) {
   return db().from("dwl_suppliers").insert([row]).select("id").single();
@@ -1649,11 +1660,6 @@ export function deleteTenderAddendaById(id: string | number | boolean) {
 }
 
 // @table tender_addenda
-export function insertTenderAddenda(row: object) {
-  return db().from("tender_addenda").insert([row]);
-}
-
-// @table tender_addenda
 export function listTenderAddendaByTenderId(tenderId: string | number | boolean) {
   return db()
     .from("tender_addenda")
@@ -1812,11 +1818,6 @@ export function deleteTenderRiskItemById(id: string | number | boolean) {
 }
 
 // @table tender_risk_items
-export function insertTenderRiskItem(row: object) {
-  return db().from("tender_risk_items").insert([row]);
-}
-
-// @table tender_risk_items
 export function listTenderRiskItemsByTenderId(tenderId: string | number | boolean) {
   return db().from("tender_risk_items").select("*").eq("tender_id", tenderId);
 }
@@ -1826,11 +1827,6 @@ export function listTenderRiskItemsByTenderId(tenderId: string | number | boolea
 // @table tender_sub_quotes
 export function deleteTenderSubQuoteById(id: string | number | boolean) {
   return db().from("tender_sub_quotes").delete().eq("id", id);
-}
-
-// @table tender_sub_quotes
-export function insertTenderSubQuote(row: object) {
-  return db().from("tender_sub_quotes").insert([row]);
 }
 
 // @table tender_sub_quotes
@@ -1917,23 +1913,6 @@ export function updateTenderWinLossById(patch: object, id: string | number | boo
 // @table time_bar_alerts
 export function listTimeBarAlerts() {
   return db().from("time_bar_alerts").select("*").order("deadline_date");
-}
-
-// ── unit_rate_library ─────────────────────────────────────────────────────────
-
-// @table unit_rate_library
-export function deleteUnitRateLibraryById(id: string | number | boolean) {
-  return db().from("unit_rate_library").delete().eq("id", id);
-}
-
-// @table unit_rate_library
-export function insertUnitRateLibrary(row: object) {
-  return db().from("unit_rate_library").insert([row]);
-}
-
-// @table unit_rate_library
-export function listUnitRateLibrary() {
-  return db().from("unit_rate_library").select("*").order("category");
 }
 
 // ── Material Master code allocation / duplicate detection ─────────────────────

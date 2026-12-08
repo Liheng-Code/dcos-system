@@ -47,12 +47,12 @@ const LIFECYCLE_LABELS: Record<Lifecycle, string> = {
   closed: "Closed",
 };
 const LIFECYCLE_COLORS: Record<Lifecycle, string> = {
-  notified: "bg-slate-100 text-slate-600",
-  assessed: "bg-blue-100 text-blue-700",
-  submitted: "bg-violet-100 text-violet-700",
-  agreed: "bg-emerald-100 text-emerald-700",
-  rejected: "bg-red-100 text-red-700",
-  closed: "bg-slate-200 text-slate-700",
+  notified: "bg-surface-sunken text-text-body",
+  assessed: "bg-status-complete-bg text-status-complete-fg",
+  submitted: "bg-status-live-bg text-status-live-fg",
+  agreed: "bg-status-complete-bg text-status-complete-fg",
+  rejected: "bg-status-blocked-bg text-status-blocked-fg",
+  closed: "bg-line-hairline text-text-body",
 };
 
 const DELAY_TYPE_LABELS: Record<string, string> = {
@@ -63,16 +63,16 @@ const DELAY_TYPE_LABELS: Record<string, string> = {
 };
 
 const DELAY_TYPE_COLORS: Record<string, string> = {
-  excusable: "bg-blue-100 text-blue-700",
-  non_excusable: "bg-red-100 text-red-700",
-  compensable: "bg-green-100 text-green-700",
-  non_compensable: "bg-gray-100 text-gray-700",
+  excusable: "bg-status-complete-bg text-status-complete-fg",
+  non_excusable: "bg-status-blocked-bg text-status-blocked-fg",
+  compensable: "bg-status-complete-bg text-status-complete-fg",
+  non_compensable: "bg-surface-sunken text-text-body",
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  open: "bg-yellow-100 text-yellow-700",
-  resolved: "bg-green-100 text-green-700",
-  disputed: "bg-red-100 text-red-700",
+  open: "bg-status-ontrack-bg text-status-ontrack-fg",
+  resolved: "bg-status-complete-bg text-status-complete-fg",
+  disputed: "bg-status-blocked-bg text-status-blocked-fg",
 };
 
 interface DelayForm {
@@ -252,7 +252,7 @@ export function PlanDelayRegister() {
               onClick={() => setFilterStatus(s)}
               className={cn(
                 "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                filterStatus === s ? "bg-slate-900 text-white" : "bg-muted text-muted-foreground hover:text-foreground"
+                filterStatus === s ? "bg-surface-inverse text-white" : "bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
               {s === "all" ? `All (${rows.length})` : `${s.charAt(0).toUpperCase() + s.slice(1)} (${counts[s]})`}
@@ -260,7 +260,7 @@ export function PlanDelayRegister() {
           ))}
         </div>
         <Button onClick={() => { resetForm(); setShowForm(!showForm); }} size="sm">
-          {showForm ? <><X className="mr-1 h-4 w-4" />Cancel</> : <><Plus className="mr-1 h-4 w-4" />Log Delay</>}
+          {showForm ? <><X className="mr-1 h-4 w-4" />Cancel</> : <><Plus className="mr-1 h-4 w-4" />Log delay</>}
         </Button>
       </div>
 
@@ -300,7 +300,7 @@ export function PlanDelayRegister() {
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label>Delay Type *</Label>
+                <Label>Delay type *</Label>
                 <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
                   value={form.delay_type} onChange={e => setForm(p => ({ ...p, delay_type: e.target.value as DelayForm["delay_type"] }))}>
                   {Object.entries(DELAY_TYPE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -320,15 +320,15 @@ export function PlanDelayRegister() {
                 <Input value={form.cause} onChange={e => setForm(p => ({ ...p, cause: e.target.value }))} placeholder="Root cause of delay" />
               </div>
               <div className="space-y-1.5">
-                <Label>Responsible Party</Label>
+                <Label>Responsible party</Label>
                 <Input value={form.responsible_party} onChange={e => setForm(p => ({ ...p, responsible_party: e.target.value }))} placeholder="e.g. Contractor, Client, Designer" />
               </div>
               <div className="space-y-1.5">
-                <Label>Start Date</Label>
+                <Label>Start date</Label>
                 <Input type="date" value={form.start_date} onChange={e => setForm(p => ({ ...p, start_date: e.target.value }))} />
               </div>
               <div className="space-y-1.5">
-                <Label>Finish Date</Label>
+                <Label>Finish date</Label>
                 <Input type="date" value={form.finish_date} onChange={e => setForm(p => ({ ...p, finish_date: e.target.value }))} />
               </div>
               <div className="col-span-2 space-y-1.5">
@@ -387,7 +387,7 @@ export function PlanDelayRegister() {
                   <td className="px-3 py-2 text-center text-muted-foreground">{r.finish_date?.slice(0, 10) || "—"}</td>
                   <td className="px-3 py-2 text-center">
                     {r.impact_days !== null ? (
-                      <span className={cn("font-semibold", r.impact_days > 7 ? "text-red-600" : r.impact_days > 0 ? "text-yellow-600" : "")}>
+                      <span className={cn("font-semibold", r.impact_days > 7 ? "text-status-blocked-fg" : r.impact_days > 0 ? "text-status-atrisk-fg" : "")}>
                         {r.impact_days}d
                       </span>
                     ) : "—"}
@@ -405,7 +405,7 @@ export function PlanDelayRegister() {
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1">
                       <Button variant="ghost" size="sm" onClick={() => openEdit(r)}><Pencil className="h-3.5 w-3.5" /></Button>
-                      <Button variant="ghost" size="sm" onClick={() => handleDelete(r.id)}><Trash2 className="h-3.5 w-3.5 text-red-500" /></Button>
+                      <Button variant="ghost" size="sm" onClick={() => handleDelete(r.id)}><Trash2 className="h-3.5 w-3.5 text-status-blocked-fg" /></Button>
                       {r.eot_notice_id ? (
                         <Badge variant="outline" className="text-[10px]">EOT raised</Badge>
                       ) : (

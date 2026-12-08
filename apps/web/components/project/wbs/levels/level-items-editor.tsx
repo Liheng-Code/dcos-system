@@ -120,7 +120,7 @@ export function LevelItemsEditor({ items, onChange, existingCodes = [], disabled
             {items.map((it, i) => {
               const inBuilding = existing.has(it.level_code.trim().toUpperCase());
               return (
-                <tr key={i} className={cn("border-t border-border", inBuilding && "bg-amber-50/60 dark:bg-amber-950/20")}>
+                <tr key={i} className={cn("border-t border-border", inBuilding && "bg-status-atrisk-bg/60")}>
                   <td className="px-2 py-1 text-xs text-muted-foreground">{i + 1}</td>
                   <td className="px-2 py-1">
                     <input
@@ -135,7 +135,7 @@ export function LevelItemsEditor({ items, onChange, existingCodes = [], disabled
                   </td>
                   <td className="px-2 py-1">
                     <input value={it.level_name} disabled={disabled} onChange={(e) => update(i, { level_name: e.target.value })} className={cell} />
-                    {inBuilding && <p className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-300">Already in this building — will be skipped</p>}
+                    {inBuilding && <p className="mt-0.5 text-[11px] text-status-atrisk-fg">Already in this building — will be skipped</p>}
                   </td>
                   <td className="px-2 py-1">
                     <select value={it.level_type} disabled={disabled} onChange={(e) => update(i, { level_type: e.target.value as LevelType })} className={cell}>

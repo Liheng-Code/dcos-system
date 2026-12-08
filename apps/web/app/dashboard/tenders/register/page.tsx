@@ -132,9 +132,9 @@ export default function TenderRegisterPage() {
                 <span className="text-sm text-muted-foreground">{selectedProject.project_name}</span>
                 <span className={cn(
                   "ml-auto rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
-                  selectedProject.project_type === "tender" ? "bg-blue-50 text-blue-600 border-blue-200" :
-                  selectedProject.project_type === "awarded" ? "bg-emerald-50 text-emerald-600 border-emerald-200" :
-                  "bg-gray-50 text-gray-600 border-gray-200",
+                  selectedProject.project_type === "tender" ? "bg-surface-info-soft text-text-link border-status-complete-line" :
+                  selectedProject.project_type === "awarded" ? "bg-status-ontrack-bg text-status-ontrack-fg border-status-ontrack-line" :
+                  "bg-surface-page text-text-muted border-line-hairline",
                 )}>{selectedProject.project_type}</span>
               </div>
             )}
@@ -181,38 +181,38 @@ export default function TenderRegisterPage() {
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Issue Date</label>
+                <label className="text-xs font-medium">Issue date</label>
                 <input type="date" value={form.issue_date} onChange={(e) => setForm({ ...form, issue_date: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Submission Deadline</label>
+                <label className="text-xs font-medium">Submission deadline</label>
                 <input type="datetime-local" value={form.submission_deadline} onChange={(e) => setForm({ ...form, submission_deadline: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Tender Days</label>
+                <label className="text-xs font-medium">Tender days</label>
                 <input type="number" value={form.tender_days} onChange={(e) => setForm({ ...form, tender_days: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Procurement Method</label>
+                <label className="text-xs font-medium">Procurement method</label>
                 <select value={form.procurement_method} onChange={(e) => setForm({ ...form, procurement_method: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                  <option value="public_bid">Public Bid</option>
-                  <option value="limited_bid">Limited Bid</option>
-                  <option value="direct_negotiation">Direct Negotiation</option>
+                  <option value="public_bid">Public bid</option>
+                  <option value="limited_bid">Limited bid</option>
+                  <option value="direct_negotiation">Direct negotiation</option>
                   <option value="framework">Framework</option>
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Client Name</label>
+                <label className="text-xs font-medium">Client name</label>
                 <input value={form.client_name} onChange={(e) => setForm({ ...form, client_name: e.target.value })}
                   placeholder="e.g. Ministry of Health"
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Contractor Name</label>
+                <label className="text-xs font-medium">Contractor name</label>
                 <input value={form.contractor_name} onChange={(e) => setForm({ ...form, contractor_name: e.target.value })}
                   placeholder="e.g. Your Company Ltd."
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
@@ -241,9 +241,9 @@ export default function TenderRegisterPage() {
               <CardContent className="flex items-center gap-4 p-3">
                 <div className={cn(
                   "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                  t.status === "awarded" ? "bg-emerald-50 text-emerald-600" :
-                  t.status === "cancelled" ? "bg-red-50 text-red-600" :
-                  t.status === "draft" ? "bg-gray-50 text-gray-600" : "bg-blue-50 text-blue-600"
+                  t.status === "awarded" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                  t.status === "cancelled" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                  t.status === "draft" ? "bg-surface-page text-text-muted" : "bg-surface-info-soft text-text-link"
                 )}>{t.status.slice(0, 3).toUpperCase()}</div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold">{t.tender_no} — {t.title}</p>
@@ -275,7 +275,7 @@ export default function TenderRegisterPage() {
                     title="Delete tender"
                     disabled={deletingId === t.id}
                     onClick={() => handleDelete(t.id)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-status-blocked-bg hover:text-status-blocked-fg disabled:opacity-50"
                   >
                     {deletingId === t.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   </button>

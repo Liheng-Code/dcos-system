@@ -106,16 +106,16 @@ export function BimUploadDialog({ projectId, onClose, onComplete }: BimUploadDia
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-lg rounded-lg bg-white shadow-xl p-6 space-y-4">
+      <div className="w-full max-w-lg rounded-lg bg-surface-card shadow-ds-3 p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Import IFC Model</h2>
+          <h2 className="text-lg font-semibold">Import IFC model</h2>
           <Button variant="ghost" size="sm" onClick={onClose} disabled={uploading}>
             <X className="h-4 w-4" />
           </Button>
         </div>
 
         {done ? (
-          <div className="flex flex-col items-center py-8 text-green-600">
+          <div className="flex flex-col items-center py-8 text-status-ontrack-fg">
             <CheckCircle2 className="h-12 w-12 mb-2" />
             <p className="font-medium">Model uploaded successfully</p>
           </div>
@@ -126,7 +126,7 @@ export function BimUploadDialog({ projectId, onClose, onComplete }: BimUploadDia
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleDrop}
               onClick={() => inputRef.current?.click()}
-              className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 cursor-pointer hover:border-blue-400 hover:bg-blue-50/50 transition-colors"
+              className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 cursor-pointer hover:border-status-complete-dot hover:bg-surface-info-soft/50 transition-colors"
             >
               <Upload className="h-8 w-8 text-muted-foreground mb-2" />
               {file ? (
@@ -148,7 +148,7 @@ export function BimUploadDialog({ projectId, onClose, onComplete }: BimUploadDia
 
             <div className="space-y-3">
               <div>
-                <Label>Model Name</Label>
+                <Label>Model name</Label>
                 <Input
                   value={modelName}
                   onChange={(e) => setModelName(e.target.value)}
@@ -174,7 +174,7 @@ export function BimUploadDialog({ projectId, onClose, onComplete }: BimUploadDia
             </div>
 
             {error && (
-              <div className="flex items-center gap-2 rounded bg-red-50 p-3 text-sm text-red-700">
+              <div className="flex items-center gap-2 rounded bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
                 <FileWarning className="h-4 w-4 shrink-0" />
                 {error}
               </div>
@@ -182,9 +182,9 @@ export function BimUploadDialog({ projectId, onClose, onComplete }: BimUploadDia
 
             {uploading && (
               <div className="space-y-1">
-                <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                <div className="h-2 rounded-full bg-surface-sunken overflow-hidden">
                   <div
-                    className="h-full bg-blue-500 transition-all"
+                    className="h-full bg-blueprint-50 transition-all"
                     style={{ width: `${uploadPct}%` }}
                   />
                 </div>

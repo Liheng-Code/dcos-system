@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { nativeSelectClass } from "@/components/ui/native-select";
 import { useQsPermissions } from "@/hooks/use-qs-permissions";
 import { createClient } from "@/lib/supabase/client";
 import { canManageCsiLibrary } from "@/lib/csi-divisions";
@@ -42,7 +43,7 @@ const DIVISION_GROUPS = [
 ] as const;
 const OTHER_GROUP = "Other";
 
-const selectClass = "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm";
+const selectClass = nativeSelectClass;
 
 // "09-5100" → "09 51 00", the MasterFormat spelling the sections use.
 function sectionCodeFromPrefix(prefix: string | null): string | null {
@@ -225,14 +226,14 @@ export default function DwlMaterialDivisionsPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-status-complete-line bg-surface-info-soft px-3 py-2 text-xs text-tone-info-fg">
         <span className="flex items-center gap-2">
           <Info className="h-4 w-4 shrink-0" />
           CSI divisions are managed centrally in Administration › Master Libraries › CSI Divisions.
         </span>
         {canManageCsi && (
           <Button asChild variant="outline" size="sm" className="h-7">
-            <Link href="/dashboard/administration/master-libraries?tab=csi_divisions"><ExternalLink className="h-3 w-3" /> Edit in Administration</Link>
+            <Link href="/dashboard/administration/master-libraries?tab=csi_divisions"><ExternalLink className="h-3 w-3" /> Edit in administration</Link>
           </Button>
         )}
       </div>
@@ -262,7 +263,7 @@ export default function DwlMaterialDivisionsPage() {
               )}
               {groups.map((group) => (
                 <div key={group.name} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between rounded-md bg-muted px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <div className="font-mono flex items-center justify-between rounded-md bg-muted px-2 py-1 text-[11px] font-medium uppercase tracking-[0.09em] text-muted-foreground">
                     <span>{group.name}</span>
                     <span className="font-mono text-[10px]">{group.divisions.length} Divisions</span>
                   </div>
@@ -300,8 +301,8 @@ export default function DwlMaterialDivisionsPage() {
                                 <span className="w-[18px]" />
                               )}
                               {isOpen
-                                ? <FolderOpen className={cn("h-4 w-4 shrink-0", isSelected ? "text-amber-400" : "text-amber-600")} />
-                                : <Folder className={cn("h-4 w-4 shrink-0", isSelected ? "text-amber-400" : "text-amber-600")} />}
+                                ? <FolderOpen className={cn("h-4 w-4 shrink-0", isSelected ? "text-status-atrisk-dot" : "text-status-atrisk-fg")} />
+                                : <Folder className={cn("h-4 w-4 shrink-0", isSelected ? "text-status-atrisk-dot" : "text-status-atrisk-fg")} />}
                               <span className="rounded bg-muted-foreground/15 px-1.5 font-mono text-xs font-bold">{div.code}</span>
                               <span className="truncate text-xs">{div.name}</span>
                             </div>
@@ -331,7 +332,7 @@ export default function DwlMaterialDivisionsPage() {
                                       className={cn(
                                         "flex cursor-pointer items-center justify-between gap-2 rounded-md border border-transparent p-1.5 text-xs transition-colors",
                                         secSelected
-                                          ? "border-amber-300 bg-amber-100 font-semibold text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
+                                          ? "border-status-atrisk-line bg-status-atrisk-bg font-semibold text-status-atrisk-fg"
                                           : "hover:bg-muted",
                                       )}
                                     >
@@ -357,7 +358,7 @@ export default function DwlMaterialDivisionsPage() {
                                     </div>
 
                                     {secOpen && subs.length > 0 && (
-                                      <div className="my-0.5 ml-5 flex flex-col gap-1 border-l-2 border-amber-200 pl-3 dark:border-amber-900">
+                                      <div className="my-0.5 ml-5 flex flex-col gap-1 border-l-2 border-status-atrisk-line pl-3">
                                         {subs.map((sub) => {
                                           const subSelected = selectedNodeCode === sub.code;
                                           return (
@@ -370,12 +371,12 @@ export default function DwlMaterialDivisionsPage() {
                                               className={cn(
                                                 "flex cursor-pointer items-center justify-between gap-2 rounded border border-transparent p-1.5 text-[11px] transition-colors",
                                                 subSelected
-                                                  ? "border-sky-300 bg-sky-100 font-bold text-sky-900 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-200"
+                                                  ? "border-status-complete-line bg-tone-info-bg font-bold text-tone-info-fg"
                                                   : "text-muted-foreground hover:bg-muted",
                                               )}
                                             >
                                               <div className="flex min-w-0 items-center gap-2">
-                                                <FileCode className="h-3 w-3 shrink-0 text-sky-600" />
+                                                <FileCode className="h-3 w-3 shrink-0 text-text-link" />
                                                 <span className="font-mono text-[10px] font-semibold">{sub.code}</span>
                                                 <span className="truncate">{sub.name}</span>
                                               </div>
@@ -415,7 +416,7 @@ export default function DwlMaterialDivisionsPage() {
             ) : (
               <>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Hierarchy Inspector</span>
+                  <span className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-muted-foreground">Hierarchy inspector</span>
                 </div>
 
                 <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3">
@@ -427,13 +428,13 @@ export default function DwlMaterialDivisionsPage() {
                     {selectedNode?.parent_code && (
                       <>
                         <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                        <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 font-mono font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{selectedNode.parent_code}</span>
+                        <span className="rounded border border-status-atrisk-line bg-status-atrisk-bg px-1.5 py-0.5 font-mono font-bold text-status-atrisk-fg">{selectedNode.parent_code}</span>
                       </>
                     )}
                     {selectedNode && (
                       <>
                         <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                        <span className="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 font-mono font-bold text-sky-700 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200">{selectedNode.code}</span>
+                        <span className="rounded border border-status-complete-line bg-surface-info-soft px-1.5 py-0.5 font-mono font-bold text-tone-info-fg">{selectedNode.code}</span>
                         <span className="font-medium">{selectedNode.name}</span>
                       </>
                     )}
@@ -449,7 +450,7 @@ export default function DwlMaterialDivisionsPage() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Categories ({scopeCategories.length})</span>
+                  <span className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-muted-foreground">Categories ({scopeCategories.length})</span>
                   {scopeCategories.length === 0 ? (
                     <div className="rounded-lg border border-border bg-card p-3 text-center text-xs text-muted-foreground">
                       No Material Master category under this branch yet.
@@ -491,10 +492,10 @@ export default function DwlMaterialDivisionsPage() {
 
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Materials ({scopeMaterials.length})</span>
+                    <span className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-muted-foreground">Materials ({scopeMaterials.length})</span>
                     {scopeMaterials.length > 0 && (
                       <Link href={`/dashboard/qs/dwl-materials?division=${encodeURIComponent(selectedDivision.code)}`} className="text-[11px] font-medium text-primary hover:underline">
-                        Open in Material Master
+                        Open in material master
                       </Link>
                     )}
                   </div>
@@ -534,7 +535,7 @@ function Row({ label, value, mono, accent }: { label: string; value: string; mon
   return (
     <div className="flex justify-between gap-2">
       <span className="text-muted-foreground">{label}</span>
-      <span className={cn("font-semibold", mono && "font-mono", accent && "text-emerald-600")}>{value}</span>
+      <span className={cn("font-semibold", mono && "font-mono", accent && "text-status-ontrack-fg")}>{value}</span>
     </div>
   );
 }

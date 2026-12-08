@@ -83,6 +83,44 @@ export function listWbsTasksByDepartmentIds(departmentIds: readonly (string | nu
   return db().from("wbs_tasks").select("*").in("department_id", departmentIds);
 }
 
+// @table task_blockers
+export function listOpenBlockersByTaskIds(taskIds: readonly string[]) {
+  return db()
+    .from("task_blockers")
+    .select("id, wbs_task_id, title, required_action, status")
+    .in("wbs_task_id", taskIds)
+    .in("status", ["open", "escalated"]);
+}
+
+// @table task_reviews
+export function listTaskReviewDecisions(taskIds: readonly string[]) {
+  return db()
+    .from("task_reviews")
+    .select("wbs_task_id, decision, decided_at")
+    .in("wbs_task_id", taskIds)
+    .order("decided_at", { ascending: false });
+}
+
+// @table wbs_tasks
+export function listTeamTasksByDepartmentIds(departmentIds: readonly (string | number)[]) {
+  return db()
+    .from("wbs_tasks")
+    .select("*, projects(project_code, project_name)")
+    .in("department_id", departmentIds)
+    .order("end_date", { ascending: true, nullsFirst: false })
+    .limit(1000);
+}
+
+// @table wbs_tasks
+export function listMyApprovalTaskIds(userId: string) {
+  return db()
+    .from("wbs_tasks")
+    .select("id")
+    .or(`reviewer_id.eq.${userId},approver_id.eq.${userId}`)
+    .in("status", ["review", "submitted"])
+    .limit(1);
+}
+
 // @table wbs_tasks
 export function updateWbsTaskById(patch: object, id: string | number | boolean) {
   return db().from("wbs_tasks").update(patch).eq("id", id);

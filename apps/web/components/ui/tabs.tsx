@@ -25,7 +25,8 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "inline-flex items-center justify-start rounded-lg bg-muted p-1 text-muted-foreground",
+        // DCOS Design System tab bar: hairline underline, 2px signal marker on the active tab.
+        "inline-flex items-stretch justify-start gap-0.5 border-b border-border text-muted-foreground",
         className,
       )}
       {...props}
@@ -43,7 +44,7 @@ function TabsTrigger({
       data-slot="tabs-trigger"
       value={value}
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[active]:bg-background data-[active]:text-foreground data-[active]:shadow-sm",
+        "-mb-px inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 text-[13px] transition-colors duration-[140ms] hover:text-card-foreground focus-visible:outline-none focus-visible:shadow-ds-focus disabled:pointer-events-none disabled:text-action-disabled-text data-[active]:border-primary data-[active]:font-medium data-[active]:text-foreground",
         className,
       )}
       {...props}

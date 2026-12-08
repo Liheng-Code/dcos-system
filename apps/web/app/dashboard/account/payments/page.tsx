@@ -22,7 +22,7 @@ export default function PaymentsPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Payment Vouchers</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Payment vouchers</h1>
       <PaymentVoucherList />
     </div>
   );

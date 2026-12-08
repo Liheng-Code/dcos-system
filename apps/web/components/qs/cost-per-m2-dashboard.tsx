@@ -60,14 +60,14 @@ export function CostPerM2Dashboard({ projectId }: Props) {
   if (!loaded || loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+        <Loader2 className="h-6 w-6 animate-spin text-text-faint" />
       </div>
     );
   }
 
   if (!can("cost_per_m2", "view")) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white py-16 text-center text-sm text-slate-400">
+      <div className="rounded-xl border border-dashed border-line-strong bg-surface-card py-16 text-center text-sm text-text-faint">
         You don&apos;t have permission to view Cost / m² figures for this project.
       </div>
     );
@@ -84,12 +84,12 @@ export function CostPerM2Dashboard({ projectId }: Props) {
           + mandatory footnote below remain visible to everyone with view
           access, since that IS the sell-basis figure clients are meant to see. */}
       {warnings.length > 0 && !isClientOrConsultant && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-amber-800">
+        <div className="rounded-xl border border-status-atrisk-line bg-status-atrisk-bg p-4">
+          <div className="flex items-center gap-2 text-sm font-medium text-status-atrisk-fg">
             <AlertTriangle className="h-4 w-4" />
             {warnings.length} level{warnings.length !== 1 ? "s" : ""} with cost but no GFA entered
           </div>
-          <ul className="mt-2 space-y-1 text-xs text-amber-700">
+          <ul className="mt-2 space-y-1 text-xs text-status-atrisk-fg">
             {warnings.map((w) => (
               <li key={w.wbsNodeId}>{w.wbsName} — {money(w.cost)} committed, GFA not entered</li>
             ))}
@@ -127,18 +127,18 @@ export function CostPerM2Dashboard({ projectId }: Props) {
       </div>
 
       {gfa.gfaBasement > 0 && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-text-muted">
           Reported both split and blended, per house rule — never blended only. The above-ground building is {rate(summary.aboveGroundRate)} regardless of the basement.
         </p>
       )}
 
       {/* Elemental breakdown — internal working detail, not shown to clients/consultants */}
       {!isClientOrConsultant && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 className="mb-3 text-xs font-semibold text-slate-700">Elemental Breakdown (÷ GFA total)</h3>
+        <section className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+          <h3 className="mb-3 text-xs font-semibold text-text-body">Elemental Breakdown (÷ GFA total)</h3>
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-slate-100 text-left text-slate-400">
+              <tr className="border-b border-line-hairline text-left text-text-faint">
                 <th className="pb-2 font-medium">Element</th>
                 <th className="pb-2 font-medium text-right">Cost</th>
                 <th className="pb-2 font-medium text-right">$/m²</th>
@@ -146,15 +146,15 @@ export function CostPerM2Dashboard({ projectId }: Props) {
             </thead>
             <tbody>
               {elemental.length === 0 ? (
-                <tr><td colSpan={3} className="py-4 text-center text-slate-400">No classified BOQ items yet</td></tr>
+                <tr><td colSpan={3} className="py-4 text-center text-text-faint">No classified BOQ items yet</td></tr>
               ) : elemental.map((line) => (
-                <tr key={line.category} className="border-b border-slate-50 last:border-0">
+                <tr key={line.category} className="border-b border-line-hairline last:border-0">
                   <td className="py-1.5">{ELEMENTAL_LABELS[line.category] ?? line.category}</td>
                   <td className="py-1.5 text-right">{money(line.cost)}</td>
                   <td className="py-1.5 text-right">{rate(line.costPerM2)}</td>
                 </tr>
               ))}
-              <tr className="border-t border-slate-200 font-semibold">
+              <tr className="border-t border-line-hairline font-semibold">
                 <td className="py-1.5">Building total</td>
                 <td className="py-1.5 text-right">{money(summary.buildingCost)}</td>
                 <td className="py-1.5 text-right">{rate(summary.blendedRate)}</td>
@@ -165,11 +165,11 @@ export function CostPerM2Dashboard({ projectId }: Props) {
       )}
 
       {/* Standard Final Cost Summary — §9 mandatory format */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h3 className="mb-3 text-xs font-semibold text-slate-700">Standard Final Cost Summary</h3>
+      <section className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+        <h3 className="mb-3 text-xs font-semibold text-text-body">Standard final cost summary</h3>
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b border-slate-100 text-left text-slate-400">
+            <tr className="border-b border-line-hairline text-left text-text-faint">
               <th className="pb-2 font-medium">No.</th>
               <th className="pb-2 font-medium">Description</th>
               <th className="pb-2 font-medium text-right">Cost (USD)</th>
@@ -182,9 +182,9 @@ export function CostPerM2Dashboard({ projectId }: Props) {
               <tr
                 key={line.no}
                 className={cn(
-                  "border-b border-slate-50 last:border-0",
+                  "border-b border-line-hairline last:border-0",
                   (line.no === "A" || line.no === "B") && "font-semibold",
-                  line.no === "memo" && "text-slate-400 italic",
+                  line.no === "memo" && "text-text-faint italic",
                 )}
               >
                 <td className="py-1.5">{line.no}</td>
@@ -196,7 +196,7 @@ export function CostPerM2Dashboard({ projectId }: Props) {
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-[10px] text-slate-400">
+        <p className="mt-2 text-[10px] text-text-faint">
           Areas per DCOS-QS-GDL-001 §3 convention. Memo line is not a benchmark — see house reading notes (§9).
         </p>
       </section>
@@ -211,7 +211,7 @@ export function CostPerM2Dashboard({ projectId }: Props) {
 // than re-typing the wording.
 export function CostPerM2Footnote() {
   return (
-    <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-500">
+    <div className="flex items-start gap-2 rounded-xl border border-line-hairline bg-surface-page p-3 text-[11px] text-text-muted">
       <Ruler className="mt-0.5 h-3.5 w-3.5 shrink-0" />
       <p>
         &ldquo;$/m² per DCOS-QS-GDL-001 §5.1 house basis: incl. prelims &amp; OH&amp;P (sell); excl. VAT, land, fees, FF&amp;E, external works. Areas per §3 convention.&rdquo;

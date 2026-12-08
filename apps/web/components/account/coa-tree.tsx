@@ -23,11 +23,11 @@ interface CoaNode {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  asset: "text-blue-600",
-  liability: "text-amber-600",
-  equity: "text-purple-600",
-  income: "text-green-600",
-  expense: "text-red-600",
+  asset: "text-tone-neutral-fg",
+  liability: "text-tone-neutral-fg",
+  equity: "text-tone-neutral-fg",
+  income: "text-tone-neutral-fg",
+  expense: "text-tone-neutral-fg",
 };
 
 const BALANCE_LABELS: Record<string, string> = {
@@ -132,7 +132,7 @@ export function CoaTree() {
           </Button>
           {isLeaf && (
             <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => handleDelete(node.id)}>
-              <span className="text-red-500 text-xs">×</span>
+              <span className="text-status-blocked-fg text-xs">×</span>
             </Button>
           )}
         </div>
@@ -168,7 +168,7 @@ export function CoaTree() {
       </div>
 
       <div className="rounded-lg border divide-y">
-        <div className="px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider bg-muted/20 flex items-center gap-2">
+        <div className="px-4 py-2 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r bg-muted/20 flex items-center gap-2">
           <span className="w-4" />
           <span className="w-16">Code</span>
           <span className="flex-1">Name</span>

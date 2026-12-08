@@ -131,8 +131,8 @@ export function BudgetConfirmationDetail({ prId }: { prId: string }) {
           <Badge
             variant="outline"
             className={bc.budget_status === "over_budget"
-              ? "bg-red-500/10 text-red-600 border-red-200"
-              : "bg-emerald-500/10 text-emerald-600 border-emerald-200"}
+              ? "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line"
+              : "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line"}
           >
             {bc.budget_status === "over_budget" ? "Over Budget" : "Under Budget"}
           </Badge>
@@ -146,12 +146,12 @@ export function BudgetConfirmationDetail({ prId }: { prId: string }) {
         <CardContent className="pt-5 space-y-3">
           <h3 className="font-semibold text-sm">Header</h3>
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <div><span className="text-muted-foreground">PR Reference</span><p className="font-medium font-mono">{prNumber}</p></div>
-            <div><span className="text-muted-foreground">BC Type</span><p className="font-medium">{bc.bc_type ?? "—"}</p></div>
+            <div><span className="text-muted-foreground">PR reference</span><p className="font-medium font-mono">{prNumber}</p></div>
+            <div><span className="text-muted-foreground">BC type</span><p className="font-medium">{bc.bc_type ?? "—"}</p></div>
             <div><span className="text-muted-foreground">To</span><p className="font-medium">{[bc.to_name, bc.to_role].filter(Boolean).join(", ") || "—"}</p></div>
             <div><span className="text-muted-foreground">CC</span><p className="font-medium">{bc.cc ?? "—"}</p></div>
-            <div className="col-span-2"><span className="text-muted-foreground">BC Title</span><p className="font-medium">{bc.bc_title ?? "—"}</p></div>
-            <div><span className="text-muted-foreground">AI Ref No.</span><p className="font-medium">{bc.ai_ref_no ?? "—"}</p></div>
+            <div className="col-span-2"><span className="text-muted-foreground">BC title</span><p className="font-medium">{bc.bc_title ?? "—"}</p></div>
+            <div><span className="text-muted-foreground">AI ref No.</span><p className="font-medium">{bc.ai_ref_no ?? "—"}</p></div>
             <div><span className="text-muted-foreground">Registered after Approved</span><p className="font-medium">{bc.registered_after_approved ? `Yes${bc.signature_pic ? ` — ${bc.signature_pic}` : ""}` : "No"}</p></div>
           </div>
         </CardContent>
@@ -159,19 +159,19 @@ export function BudgetConfirmationDetail({ prId }: { prId: string }) {
 
       <Card>
         <CardContent className="pt-5 space-y-2">
-          <h3 className="font-semibold text-sm">Reason of Budget Confirmation</h3>
+          <h3 className="font-semibold text-sm">Reason of budget confirmation</h3>
           <p className="text-sm">{reasons.length > 0 ? reasons.join(", ") : "—"}{bc.reason_other ? ` · Other: ${bc.reason_other}` : ""}</p>
         </CardContent>
       </Card>
 
       <Card>
         <CardContent className="pt-5">
-          <h3 className="font-semibold text-sm mb-3">Summary Items Budget</h3>
+          <h3 className="font-semibold text-sm mb-3">Summary items budget</h3>
           <table className="w-full">
             <thead>
               <tr className="border-b bg-muted/50">
                 <th className="text-left px-2 py-2 text-xs font-semibold text-muted-foreground">#</th>
-                <th className="text-left px-2 py-2 text-xs font-semibold text-muted-foreground">Budget Group</th>
+                <th className="text-left px-2 py-2 text-xs font-semibold text-muted-foreground">Budget group</th>
                 <th className="text-left px-2 py-2 text-xs font-semibold text-muted-foreground">Description</th>
                 <th className="text-right px-2 py-2 text-xs font-semibold text-muted-foreground">Contract Target Budget (A)</th>
                 <th className="text-right px-2 py-2 text-xs font-semibold text-muted-foreground whitespace-nowrap">Amount raise PR (B)</th>
@@ -186,7 +186,7 @@ export function BudgetConfirmationDetail({ prId }: { prId: string }) {
                   <td className="px-2 py-2 text-sm">{item.item_description}</td>
                   <td className="px-2 py-2 text-sm text-right">${(item.contract_target_budget ?? 0).toLocaleString()}</td>
                   <td className="px-2 py-2 text-sm text-right">${(item.estimated_amount ?? 0).toLocaleString()}</td>
-                  <td className={`px-2 py-2 text-right text-base font-bold ${(item.remaining_work_amount ?? 0) >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                  <td className={`px-2 py-2 text-right text-base font-bold ${(item.remaining_work_amount ?? 0) >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
                     ${(item.remaining_work_amount ?? 0).toLocaleString()}
                   </td>
                 </tr>

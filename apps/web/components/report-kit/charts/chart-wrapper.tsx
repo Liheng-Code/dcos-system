@@ -49,7 +49,7 @@ export function ChartWrapper({
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         ) : error ? (
           <div className="flex flex-col items-center gap-1 px-4 text-center">
-            <p className="text-xs text-red-500">{error}</p>
+            <p className="text-xs text-status-blocked-fg">{error}</p>
             {onRetry && (
               <button
                 type="button"

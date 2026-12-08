@@ -62,7 +62,7 @@ export function PlanCalendarImpactDialog({
         {!current ? (
           <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Calculating both versions…</div>
         ) : current.error ? (
-          <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{current.error}</p>
+          <p className="rounded-md border border-status-blocked-line bg-status-blocked-bg px-3 py-2 text-sm text-status-blocked-fg">{current.error}</p>
         ) : p && (
           <div className="space-y-3 text-sm">
             <div className="grid grid-cols-3 gap-2">
@@ -74,7 +74,7 @@ export function PlanCalendarImpactDialog({
               {p.moved.length === 0 ? "No activity moves." : `${p.moved.length} of ${p.activities} activities move.`}
             </p>
             {p.notCalculated > 0 && (
-              <p className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <p className="flex items-start gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-xs text-status-atrisk-fg">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 {p.notCalculated} activit{p.notCalculated === 1 ? "y's" : "ies'"} saved dates already differ from a calculation with today&apos;s calendars (the programme was not recalculated after earlier edits). Recalculating now moves them too.
               </p>
@@ -88,7 +88,7 @@ export function PlanCalendarImpactDialog({
                     {p.milestones.map((m) => (
                       <tr key={m.code} className="border-t border-border">
                         <td className="py-1">{m.code} {m.name}</td><td>{fmt(m.date)}</td><td>{fmt(m.forecastBefore)}</td>
-                        <td className={m.forecastAfter && m.forecastAfter > m.date ? "font-medium text-red-600" : ""}>{fmt(m.forecastAfter)}</td>
+                        <td className={m.forecastAfter && m.forecastAfter > m.date ? "font-medium text-status-blocked-fg" : ""}>{fmt(m.forecastAfter)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -137,7 +137,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "go
   return (
     <div className="rounded-md border border-border px-3 py-2">
       <div className="text-[11px] text-muted-foreground">{label}</div>
-      <div className={tone === "bad" ? "font-semibold text-red-600" : tone === "good" ? "font-semibold text-emerald-600" : "font-semibold"}>{value}</div>
+      <div className={tone === "bad" ? "font-semibold text-status-blocked-fg" : tone === "good" ? "font-semibold text-status-ontrack-fg" : "font-semibold"}>{value}</div>
     </div>
   );
 }

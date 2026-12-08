@@ -156,14 +156,14 @@ export function TransmittalCreate({ onClose, onCreated }: TransmittalCreateProps
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">New Transmittal</h3>
+        <h3 className="text-lg font-semibold">New transmittal</h3>
         <Button variant="ghost" size="icon" onClick={onClose}><X className="h-4 w-4" /></Button>
       </div>
 
       <div className="rounded-xl border-2 border-primary/20 bg-primary/5 p-4 space-y-2">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-primary" />
-          <span className="text-sm font-medium text-primary">Auto-Generated Transmittal Code</span>
+          <span className="text-sm font-medium text-primary">Auto-generated transmittal code</span>
         </div>
         <div className="rounded-lg bg-muted/30 p-3 font-mono text-sm break-all text-center">
           {transmittalCode}
@@ -179,26 +179,26 @@ export function TransmittalCreate({ onClose, onCreated }: TransmittalCreateProps
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <Label>Issuing Company *</Label>
+          <Label>Issuing company *</Label>
           <select
             value={issuerCompanyId}
             onChange={(e) => setIssuerCompanyId(e.target.value)}
             className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-hidden focus:border-primary"
           >
-            <option value="">— Select —</option>
+            <option value="">— select —</option>
             {companies.map((c) => (
               <option key={c.id} value={c.id}>{c.code} — {c.name}</option>
             ))}
           </select>
         </div>
         <div className="space-y-1.5">
-          <Label>Receiving Party *</Label>
+          <Label>Receiving party *</Label>
           <select
             value={receiverStakeholderId}
             onChange={(e) => setReceiverStakeholderId(e.target.value)}
             className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-hidden focus:border-primary"
           >
-            <option value="">— Select —</option>
+            <option value="">— select —</option>
             {receivers.map((r) => (
               <option key={r.stakeholder_id} value={r.stakeholder_id}>{r.abbreviation} — {r.organization_name}</option>
             ))}
@@ -208,19 +208,19 @@ export function TransmittalCreate({ onClose, onCreated }: TransmittalCreateProps
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <Label>Issue Reason / Purpose *</Label>
+          <Label>Issue reason / purpose *</Label>
           <select
             value={issueReason}
             onChange={(e) => setIssueReason(e.target.value)}
             className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-hidden focus:border-primary"
           >
             <option value="for_review">For Review & Comment</option>
-            <option value="for_approval">For Formal Approval</option>
+            <option value="for_approval">For formal approval</option>
             <option value="for_construction">Issued for Construction (IFC)</option>
             <option value="for_information">For Information Only (FIO)</option>
             <option value="for_record">For Record / Archive</option>
-            <option value="for_tender">For Tender / Procurement</option>
-            <option value="for_fabrication">For Shop / Fabrication</option>
+            <option value="for_tender">For tender / procurement</option>
+            <option value="for_fabrication">For shop / fabrication</option>
           </select>
         </div>
 

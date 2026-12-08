@@ -33,7 +33,7 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
     <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
       className={cn("relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none",
         checked ? "bg-primary" : "bg-input")}>
-      <span className={cn("pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition-transform",
+      <span className={cn("pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-card shadow-ds-1 ring-0 transition-transform",
         checked ? "translate-x-5" : "translate-x-0")} />
     </button>
   );
@@ -134,7 +134,7 @@ export default function LeaveTypesAdminPage() {
         <div className="flex items-center gap-3">
           <Settings className="h-6 w-6 text-muted-foreground" />
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Leave Types</h2>
+            <h2 className="text-2xl font-bold tracking-tight">Leave types</h2>
             <p className="text-muted-foreground">Configure available leave types, entitlements, and rules</p>
           </div>
         </div>
@@ -150,7 +150,7 @@ export default function LeaveTypesAdminPage() {
           <table className="w-full text-sm">
             <thead className="bg-muted/50 border-b border-border">
               <tr>
-                <th className="text-left font-medium py-3 px-4">Leave Type</th>
+                <th className="text-left font-medium py-3 px-4">Leave type</th>
                 <th className="text-center font-medium py-3 px-4">Days/Year</th>
                 <th className="text-center font-medium py-3 px-4">Paid</th>
                 <th className="text-center font-medium py-3 px-4">Half-day</th>
@@ -182,7 +182,7 @@ export default function LeaveTypesAdminPage() {
                   <td className="py-3 px-4 text-center">{lt.advance_notice_days || "—"}</td>
                   <td className="py-3 px-4 text-center capitalize">{lt.gender_restriction === "all" ? "any" : lt.gender_restriction}</td>
                   <td className="py-3 px-4 text-center">
-                    <Badge className={`text-xs ${lt.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
+                    <Badge className={`text-xs ${lt.is_active ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-surface-sunken text-text-muted"}`}>
                       {lt.is_active ? "Active" : "Inactive"}
                     </Badge>
                   </td>
@@ -191,7 +191,7 @@ export default function LeaveTypesAdminPage() {
                       <button onClick={() => openEdit(lt)} className="text-muted-foreground hover:text-foreground p-1 rounded hover:bg-muted" title="Edit">
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
-                      <button onClick={() => confirmDelete(lt)} className="text-muted-foreground hover:text-red-600 p-1 rounded hover:bg-red-50" title="Delete">
+                      <button onClick={() => confirmDelete(lt)} className="text-muted-foreground hover:text-status-blocked-fg p-1 rounded hover:bg-status-blocked-bg" title="Delete">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -206,11 +206,11 @@ export default function LeaveTypesAdminPage() {
       {/* ── Delete Modal ─────────────────────────────────────────────────────── */}
       {deletingType && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-background rounded-xl shadow-2xl border border-border w-full max-w-sm">
+          <div className="bg-background rounded-xl shadow-ds-overlay border border-border w-full max-w-sm">
             <div className="px-6 py-5">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-100">
-                  <AlertTriangle className="h-5 w-5 text-red-600" />
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-status-blocked-bg">
+                  <AlertTriangle className="h-5 w-5 text-status-blocked-fg" />
                 </div>
                 <div>
                   <h3 className="text-base font-semibold">Delete leave type</h3>
@@ -219,11 +219,11 @@ export default function LeaveTypesAdminPage() {
                   </p>
                 </div>
               </div>
-              {deleteError && <p className="mt-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{deleteError}</p>}
+              {deleteError && <p className="mt-3 text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2">{deleteError}</p>}
             </div>
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-border">
               <Button variant="outline" onClick={() => setDeletingType(null)} disabled={deleteLoading}>Cancel</Button>
-              <Button onClick={doDelete} disabled={deleteLoading} className="bg-red-600 hover:bg-red-700 text-white">
+              <Button variant="destructive" onClick={doDelete} disabled={deleteLoading} >
                 {deleteLoading ? "Deleting..." : "Delete"}
               </Button>
             </div>
@@ -234,7 +234,7 @@ export default function LeaveTypesAdminPage() {
       {/* ── Form Modal ───────────────────────────────────────────────────────── */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="relative bg-background rounded-xl shadow-2xl border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto">
+          <div className="relative bg-background rounded-xl shadow-ds-overlay border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-6 py-4 border-b border-border sticky top-0 bg-background rounded-t-xl z-10">
               <h3 className="text-base font-semibold">{editingType ? "Edit leave type" : "Add leave type"}</h3>
               <button onClick={() => setShowForm(false)} className="text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>
@@ -323,7 +323,7 @@ export default function LeaveTypesAdminPage() {
                   </div>
                 ))}
               </div>
-              {formError && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{formError}</p>}
+              {formError && <p className="text-sm text-status-blocked-fg bg-status-blocked-bg border border-status-blocked-line rounded px-3 py-2">{formError}</p>}
             </div>
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-border sticky bottom-0 bg-background rounded-b-xl">
               <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>

@@ -11,8 +11,8 @@ export interface HeaderChip { key: string; label: ReactNode; title?: string; ton
 
 const CHIP_CLS: Record<NonNullable<HeaderChip["tone"]>, string> = {
   default: "bg-muted text-muted-foreground",
-  good: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  warn: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  good: "bg-status-ontrack-dot/15 text-status-ontrack-fg",
+  warn: "bg-status-atrisk-dot/15 text-status-atrisk-fg",
 };
 
 /**
@@ -64,9 +64,9 @@ export function TemplateEditorHeader({
             <button
               type="button" onClick={() => onActiveChange(!active)} title={activeHint} aria-pressed={active}
               className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium",
-                active ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-muted text-muted-foreground")}
+                active ? "bg-status-ontrack-dot/15 text-status-ontrack-fg" : "bg-muted text-muted-foreground")}
             >
-              <span className={cn("h-1.5 w-1.5 rounded-full", active ? "bg-emerald-500" : "bg-muted-foreground/50")} />
+              <span className={cn("h-1.5 w-1.5 rounded-full", active ? "bg-status-ontrack-dot" : "bg-muted-foreground/50")} />
               {active ? "Active" : "Inactive"}
             </button>
           </div>

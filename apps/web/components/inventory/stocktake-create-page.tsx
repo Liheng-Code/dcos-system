@@ -81,7 +81,7 @@ export function StocktakeCreatePage() {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">New Stock Take</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">New stock take</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
             Create a stocktake to count physical inventory in a store
           </p>
@@ -89,7 +89,7 @@ export function StocktakeCreatePage() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-sm font-semibold">Stocktake Details</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-sm font-semibold">Stocktake details</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
             <Label>Project <span className="text-destructive">*</span></Label>

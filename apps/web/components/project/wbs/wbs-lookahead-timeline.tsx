@@ -36,32 +36,32 @@ const LEFT_WIDTH = Object.values(LEFT_COL_WIDTHS).reduce((a, b) => a + b, 0);
 /** Status badge color mapping — shared with the print table's plain labels. */
 export function statusBadge(status: string): string {
   const map: Record<string, string> = {
-    open: "bg-slate-100 text-slate-600",
-    in_progress: "bg-blue-50 text-blue-700",
-    paused: "bg-amber-50 text-amber-700",
-    blocked: "bg-red-50 text-red-700",
-    review: "bg-violet-50 text-violet-700",
-    submitted: "bg-cyan-50 text-cyan-700",
-    completed: "bg-emerald-50 text-emerald-700",
-    closed: "bg-emerald-100 text-emerald-800",
-    rejected: "bg-rose-50 text-rose-700",
-    cancelled: "bg-slate-100 text-slate-400",
+    open: "bg-status-ontrack-bg text-status-ontrack-fg",
+    in_progress: "bg-status-ontrack-bg text-status-ontrack-fg",
+    paused: "bg-status-atrisk-bg text-status-atrisk-fg",
+    blocked: "bg-status-blocked-bg text-status-blocked-fg",
+    review: "bg-status-live-bg text-status-live-fg",
+    submitted: "bg-status-live-bg text-status-live-fg",
+    completed: "bg-status-complete-bg text-status-complete-fg",
+    closed: "bg-status-complete-bg text-status-complete-fg",
+    rejected: "bg-status-blocked-bg text-status-blocked-fg",
+    cancelled: "bg-status-draft-bg text-status-draft-fg",
   };
-  return map[status] ?? "bg-slate-100 text-slate-600";
+  return map[status] ?? "bg-surface-sunken text-text-body";
 }
 
 export function delayBadge(delay: string) {
   if (delay === "on_track") return null;
   const map: Record<string, string> = {
-    risk: "bg-amber-50 text-amber-700",
-    delayed: "bg-red-50 text-red-700",
-    blocked: "bg-rose-50 text-rose-800",
+    risk: "bg-status-atrisk-bg text-status-atrisk-fg",
+    delayed: "bg-status-blocked-bg text-status-blocked-fg",
+    blocked: "bg-status-blocked-bg text-status-blocked-fg",
   };
   return (
     <span
       className={cn(
         "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold",
-        map[delay] ?? "bg-slate-100 text-slate-600",
+        map[delay] ?? "bg-surface-sunken text-text-body",
       )}
     >
       <AlertTriangle className="h-2.5 w-2.5" />
@@ -94,22 +94,22 @@ export function WbsLookaheadTimeline({ tasks, float }: WbsLookaheadTimelineProps
 
   if (tasks.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-center text-sm text-slate-400">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-16 text-center text-sm text-text-faint">
         No tasks to plot on the timeline.
       </div>
     );
   }
 
   return (
-    <div className="max-h-[560px] overflow-auto rounded-xl border border-slate-200 shadow-sm">
+    <div className="max-h-[560px] overflow-auto rounded-xl border border-line-hairline shadow-ds-1">
       <div className="flex" style={{ width: LEFT_WIDTH + chartW }}>
         {/* Left: task label columns */}
         <div
-          className="sticky left-0 z-10 flex shrink-0 flex-col border-r border-slate-200 bg-background"
+          className="sticky left-0 z-10 flex shrink-0 flex-col border-r border-line-hairline bg-background"
           style={{ width: LEFT_WIDTH }}
         >
           <div
-            className="sticky top-0 z-20 flex items-center border-b border-slate-200 bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500"
+            className="sticky top-0 z-20 flex items-center border-b border-line-hairline bg-surface-page text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-text-muted"
             style={{ height: headerHeight }}
           >
             <div style={{ width: LEFT_COL_WIDTHS.code }} className="px-2">Code</div>
@@ -126,29 +126,29 @@ export function WbsLookaheadTimeline({ tasks, float }: WbsLookaheadTimelineProps
               <div
                 key={t.id}
                 className={cn(
-                  "flex items-center border-b border-slate-100 text-xs last:border-0",
-                  isOverdue && "bg-red-50/30",
+                  "flex items-center border-b border-line-hairline text-xs last:border-0",
+                  isOverdue && "bg-status-blocked-bg/30",
                 )}
                 style={{ height: ROW_HEIGHT }}
               >
                 <div
                   style={{ width: LEFT_COL_WIDTHS.code }}
-                  className="truncate px-2 font-mono font-medium text-slate-700"
+                  className="truncate px-2 font-mono font-medium text-text-body"
                 >
                   {t.task_code}
                 </div>
                 <div
                   style={{ width: LEFT_COL_WIDTHS.name }}
-                  className="truncate px-2 font-medium text-slate-800"
+                  className="truncate px-2 font-medium text-text-strong"
                   title={t.task_name}
                 >
                   {t.task_name}
                 </div>
-                <div style={{ width: LEFT_COL_WIDTHS.discipline }} className="truncate px-2 text-slate-500">
+                <div style={{ width: LEFT_COL_WIDTHS.discipline }} className="truncate px-2 text-text-muted">
                   {t.discipline ?? "—"}
                 </div>
-                <div style={{ width: LEFT_COL_WIDTHS.owner }} className="truncate px-2 text-slate-600">
-                  {t.owner_name ?? <span className="text-slate-300">Unassigned</span>}
+                <div style={{ width: LEFT_COL_WIDTHS.owner }} className="truncate px-2 text-text-body">
+                  {t.owner_name ?? <span className="text-text-faint">Unassigned</span>}
                 </div>
                 <div style={{ width: LEFT_COL_WIDTHS.status }} className="flex justify-center px-2">
                   <span className={cn("rounded-full px-1.5 py-0.5 text-[9px] font-semibold", statusBadge(t.status))}>
@@ -156,7 +156,7 @@ export function WbsLookaheadTimeline({ tasks, float }: WbsLookaheadTimelineProps
                   </span>
                 </div>
                 <div style={{ width: LEFT_COL_WIDTHS.delay }} className="flex justify-center px-2">
-                  {delayBadge(t.delay_status ?? "on_track") ?? <span className="text-slate-300">—</span>}
+                  {delayBadge(t.delay_status ?? "on_track") ?? <span className="text-text-faint">—</span>}
                 </div>
               </div>
             );
@@ -174,6 +174,13 @@ export function WbsLookaheadTimeline({ tasks, float }: WbsLookaheadTimelineProps
             todayX={showTodayMarker ? todayX : -1}
           />
           <div className="relative" style={{ width: chartW, height: bodyHeight }}>
+            {showTodayMarker && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 z-20 border-l border-dashed border-status-blocked-dot/80"
+                style={{ left: todayX }}
+              />
+            )}
             {tasks.map((t, i) => {
               const g = ganttTasks[i];
               const es = t.start_date ?? dateRange.min.toISOString().slice(0, 10);
@@ -183,7 +190,7 @@ export function WbsLookaheadTimeline({ tasks, float }: WbsLookaheadTimelineProps
               return (
                 <div
                   key={t.id}
-                  className="absolute inset-x-0 border-b border-slate-100"
+                  className="absolute inset-x-0 border-b border-line-hairline"
                   style={{ top: i * ROW_HEIGHT, height: ROW_HEIGHT }}
                 >
                   <GanttBar task={g} left={x} width={w} dayWidth={dayWidth} />

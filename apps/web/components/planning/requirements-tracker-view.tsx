@@ -17,10 +17,10 @@ import { listProjectRequirements, type Requirement } from "@/lib/planning/activi
 import { errorMessage } from "@/components/work-library/work-library-shared";
 
 const STATE_CLS: Record<RequirementState, string> = {
-  missing: "border-red-200 bg-red-50 text-red-700",
-  resubmit: "border-amber-200 bg-amber-50 text-amber-700",
-  in_progress: "border-blue-200 bg-blue-50 text-blue-700",
-  done: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  missing: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
+  resubmit: "border-status-live-line bg-status-live-bg text-status-live-fg",
+  in_progress: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  done: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
 };
 
 /** Where each kind of requirement is fulfilled. */
@@ -28,7 +28,7 @@ const FULFIL: Record<RequirementKind, { label: string; href: string }> = {
   shop_drawing: { label: "Submittals", href: "/dashboard/documents/submittals" },
   method_statement: { label: "Submittals", href: "/dashboard/documents/submittals" },
   tc: { label: "QA/QC ITPs", href: "/dashboard/qaqc?sub=itps" },
-  coordination: { label: "Coordination Log", href: "/dashboard/design/coordination" },
+  coordination: { label: "Coordination log", href: "/dashboard/design/coordination" },
 };
 
 const KIND_FILTERS: (RequirementKind | "all")[] = ["all", "shop_drawing", "method_statement", "tc", "coordination"];
@@ -104,7 +104,7 @@ export function RequirementsTrackerView() {
         <div className="space-y-2 rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           <p>No activity of this project is linked to a shop drawing type, method statement, T&amp;C item or coordination item yet.</p>
           <p>
-            Link them in the <Link href="/dashboard/administration/work-library" className="text-primary underline-offset-2 hover:underline">Construction Work Library</Link>
+            Link them in the <Link href="/dashboard/administration/work-library" className="text-primary underline-offset-2 hover:underline">Construction work library</Link>
             {" "}(open an activity, Details tab). Project tasks generated from those activities then show here.
           </p>
         </div>
@@ -134,7 +134,7 @@ export function RequirementsTrackerView() {
                       <ul className="space-y-0.5">
                         {r.records.slice(0, 3).map((rec) => (
                           <li key={rec.id} className="truncate" title={rec.label}>
-                            <span className={cn("mr-1 inline-block h-1.5 w-1.5 rounded-full", rec.state === "done" ? "bg-emerald-500" : rec.state === "resubmit" ? "bg-amber-500" : "bg-blue-500")} />
+                            <span className={cn("mr-1 inline-block h-1.5 w-1.5 rounded-full", rec.state === "done" ? "bg-status-ontrack-dot" : rec.state === "resubmit" ? "bg-status-atrisk-dot" : "bg-blueprint-50")} />
                             {rec.label}
                           </li>
                         ))}

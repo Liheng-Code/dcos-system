@@ -18,10 +18,10 @@ interface Drawing {
 }
 
 const statusColors: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-600", submitted: "bg-blue-100 text-blue-700",
-  under_review: "bg-yellow-100 text-yellow-700", approved: "bg-green-100 text-green-700",
-  rejected: "bg-red-100 text-red-700", ifc: "bg-emerald-100 text-emerald-700",
-  superseded: "bg-orange-100 text-orange-700", archived: "bg-slate-100 text-slate-500",
+  draft: "bg-status-draft-bg text-status-draft-fg", submitted: "bg-status-live-bg text-status-live-fg",
+  under_review: "bg-status-live-bg text-status-live-fg", approved: "bg-status-complete-bg text-status-complete-fg",
+  rejected: "bg-status-blocked-bg text-status-blocked-fg", ifc: "bg-status-complete-bg text-status-complete-fg",
+  superseded: "bg-status-draft-bg text-status-draft-fg", archived: "bg-status-draft-bg text-status-draft-fg",
 };
 
 export function DesignDrawingList({ discipline }: { discipline: string }) {
@@ -56,12 +56,12 @@ export function DesignDrawingList({ discipline }: { discipline: string }) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search drawings..." value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <Button size="sm" onClick={() => { setEditing(null); setShowForm(true); }} className="gap-2"><Plus className="h-4 w-4" /> New Drawing</Button>
+        <Button size="sm" onClick={() => { setEditing(null); setShowForm(true); }} className="gap-2"><Plus className="h-4 w-4" /> New drawing</Button>
       </div>
       <div className="rounded-lg border">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/20 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <tr className="border-b bg-muted/20 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">
               <th className="text-left px-4 py-2">Drawing No</th>
               <th className="text-left px-4 py-2">Title</th>
               <th className="text-left px-4 py-2">Revision</th>

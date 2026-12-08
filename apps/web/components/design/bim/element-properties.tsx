@@ -19,7 +19,7 @@ export function ElementProperties() {
 
   if (!elementProperties && selectedItems.size === 0) {
     return (
-      <div className="text-center text-sm text-gray-400 py-8">
+      <div className="text-center text-sm text-text-faint py-8">
         Select an element to view properties
       </div>
     );
@@ -28,10 +28,10 @@ export function ElementProperties() {
   if (selectedItems.size > 1 && !elementProperties) {
     return (
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-gray-200">
+        <h3 className="text-sm font-semibold text-graphite-20">
           {selectedItems.size} Elements Selected
         </h3>
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-text-faint">
           Combined selection - pick a single element for detailed properties.
         </p>
       </div>
@@ -43,10 +43,10 @@ export function ElementProperties() {
   const { globalId, ifcClass, name, tag, objectType, description, location, propertySets, quantities, materials } = elementProperties;
 
   const Section = ({ id, title, icon: Icon, children }: { id: string; title: string; icon: React.ComponentType<{ className?: string }>; children: React.ReactNode }) => (
-    <div className="border-b border-gray-700 last:border-b-0">
+    <div className="border-b border-graphite-70 last:border-b-0">
       <button
         onClick={() => toggleSection(id)}
-        className="flex items-center gap-2 w-full py-2 text-sm font-medium text-gray-200 hover:text-white"
+        className="flex items-center gap-2 w-full py-2 text-sm font-medium text-graphite-20 hover:text-white"
       >
         {openSections.has(id) ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
         <Icon className="h-3.5 w-3.5" />
@@ -58,8 +58,8 @@ export function ElementProperties() {
 
   const PropertyRow = ({ name: propName, value, unit }: { name: string; value: string; unit?: string }) => (
     <div className="flex items-start justify-between py-0.5 text-xs group">
-      <span className="text-gray-400 mr-2 shrink-0">{propName}</span>
-      <span className="text-gray-200 text-right">
+      <span className="text-text-faint mr-2 shrink-0">{propName}</span>
+      <span className="text-graphite-20 text-right">
         {value}{unit ? ` ${unit}` : ""}
       </span>
     </div>
@@ -70,10 +70,10 @@ export function ElementProperties() {
   return (
     <div className="space-y-0">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-gray-200">Element Properties</h3>
+        <h3 className="text-sm font-semibold text-graphite-20">Element properties</h3>
         <button
           onClick={() => copyToClipboard(globalId)}
-          className="text-xs text-gray-500 hover:text-gray-300 flex items-center gap-1"
+          className="text-xs text-text-muted hover:text-text-faint flex items-center gap-1"
         >
           <Copy className="h-3 w-3" /> Copy ID
         </button>
@@ -81,24 +81,24 @@ export function ElementProperties() {
 
       <Section id="identity" title="Identity" icon={Hash}>
         <PropertyRow name="GlobalId" value={globalId} />
-        <PropertyRow name="IFC Class" value={ifcClass} />
+        <PropertyRow name="IFC class" value={ifcClass} />
         <PropertyRow name="Name" value={name} />
         {tag && <PropertyRow name="Tag/Mark" value={tag} />}
-        {objectType && <PropertyRow name="Object Type" value={objectType} />}
+        {objectType && <PropertyRow name="Object type" value={objectType} />}
         {description && <PropertyRow name="Description" value={description} />}
       </Section>
 
       {location && (
         <Section id="location" title="Location" icon={MapPin}>
-          <div className="text-xs text-gray-300">{location}</div>
+          <div className="text-xs text-text-faint">{location}</div>
         </Section>
       )}
 
       {propertySets.length > 0 && (
-        <Section id="psets" title="Property Sets" icon={Layers}>
+        <Section id="psets" title="Property sets" icon={Layers}>
           {propertySets.map((ps) => (
             <div key={ps.name} className="mb-2">
-              <p className="text-xs font-medium text-gray-400 mb-1">{ps.name}</p>
+              <p className="text-xs font-medium text-text-faint mb-1">{ps.name}</p>
               {ps.properties.map((prop) => (
                 <PropertyRow key={prop.name} name={prop.name} value={prop.value} unit={prop.unit} />
               ))}

@@ -83,7 +83,7 @@ export function SheetToolbar({
 
       <div className="ml-auto text-[11px] text-muted-foreground">
         {taskCount} task{taskCount === 1 ? "" : "s"}
-        {capped && <span className="ml-1 text-amber-600">· showing first 1000 — use the Gantt for larger schedules</span>}
+        {capped && <span className="ml-1 text-status-atrisk-fg">· showing first 1000 — use the Gantt for larger schedules</span>}
       </div>
     </div>
   );

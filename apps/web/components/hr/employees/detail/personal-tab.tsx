@@ -14,13 +14,13 @@ export function PersonalTab({ c }: { c: LoadedEmployeeDetail }) {
     <TabsContent value="personal" className="mt-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-semibold">Personal Information</CardTitle>
+          <CardTitle className="text-sm font-semibold">Personal information</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
-          <Field label="Full Name (English)">
+          <Field label="Full name (English)">
             <Input value={profileForm.full_name ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, full_name: e.target.value }))} />
           </Field>
-          <Field label="Khmer Name">
+          <Field label="Khmer name">
             <Input value={profileForm.khmer_name ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, khmer_name: e.target.value }))} />
           </Field>
           <Field label="Gender">
@@ -29,7 +29,7 @@ export function PersonalTab({ c }: { c: LoadedEmployeeDetail }) {
               <option value="female">Female</option>
             </NativeSelect>
           </Field>
-          <Field label="Date of Birth">
+          <Field label="Date of birth">
             <Input type="date" value={profileForm.date_of_birth ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, date_of_birth: e.target.value }))} />
           </Field>
           <Field label="Nationality">
@@ -39,23 +39,23 @@ export function PersonalTab({ c }: { c: LoadedEmployeeDetail }) {
             <Input value={profileForm.phone ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))} />
           </Field>
           <div className="md:col-span-2">
-            <Field label="Current Address">
+            <Field label="Current address">
               <Input
                 value={profileForm.current_address ?? profileForm.address ?? ""}
                 onChange={(e) => setProfileForm((p) => ({ ...p, current_address: e.target.value }))}
               />
             </Field>
           </div>
-          <Field label="Emergency Contact">
+          <Field label="Emergency contact">
             <Input value={profileForm.emergency_contact_name ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, emergency_contact_name: e.target.value }))} />
           </Field>
-          <Field label="Emergency Relationship">
+          <Field label="Emergency relationship">
             <Input value={profileForm.emergency_contact_relationship ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, emergency_contact_relationship: e.target.value }))} />
           </Field>
-          <Field label="Emergency Phone">
+          <Field label="Emergency phone">
             <Input value={profileForm.emergency_contact_phone ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, emergency_contact_phone: e.target.value }))} />
           </Field>
-          <Field label="Emergency Address">
+          <Field label="Emergency address">
             <Input value={profileForm.emergency_contact_address ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, emergency_contact_address: e.target.value }))} />
           </Field>
           <div className="md:col-span-2 flex justify-end">

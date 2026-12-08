@@ -12,7 +12,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { LogOut, User, Loader2, LayoutGrid } from "lucide-react";
+import { LogOut, User, Loader2, LayoutGrid, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { getProfileById } from "@/lib/dashboard/dashboard-queries";
 
 interface Profile {
@@ -27,6 +28,8 @@ export function UserMenu() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const { signOut, loading } = useSupabaseAuth();
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
 
   useEffect(() => {
     const supabase = createClient();
@@ -116,14 +119,18 @@ export function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
           <User className="h-4 w-4" />
-          Profile Settings
+          Profile settings
         </DropdownMenuItem>
         {isAdmin && (
           <DropdownMenuItem onClick={() => router.push("/dashboard/settings?tab=modules")}>
             <LayoutGrid className="h-4 w-4" />
-            Module Visibility
+            Module visibility
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem onClick={() => setTheme(isDark ? "light" : "dark")}>
+          {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {isDark ? "Light mode" : "Dark mode"}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={signOut} variant="destructive">
           {loading ? (

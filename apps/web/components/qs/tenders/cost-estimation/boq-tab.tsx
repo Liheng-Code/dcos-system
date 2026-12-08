@@ -61,7 +61,7 @@ function MappingDot({ item }: { item: TenderBoqItem }) {
   const linked = !!item.dwl_work_item_id;
   const review = linked && item.dwl_match_status === "auto";
   const label = review ? "BOQ item: needs review" : linked ? "BOQ item: linked" : item.dwl_assembly_id ? "Priced from assembly" : "BOQ item: unmapped";
-  const color = review ? "bg-amber-500" : linked ? "bg-green-500" : item.dwl_assembly_id ? "bg-blue-400" : "bg-muted-foreground/30";
+  const color = review ? "bg-status-atrisk-dot" : linked ? "bg-status-ontrack-dot" : item.dwl_assembly_id ? "bg-blueprint-40" : "bg-muted-foreground/30";
   return <span title={label} aria-label={label} className={`ml-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full ${color}`} />;
 }
 
@@ -100,22 +100,22 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
     { id: "description", label: "Description", align: "left" as const },
     { id: "unit", label: "Unit", align: "left" as const },
     { id: "qty", label: "Qty", align: "right" as const },
-    { id: "labor_net", label: "Labor Net($)", align: "right" as const },
-    { id: "labor_margin", label: "Labor Margin(%)", align: "right" as const },
-    { id: "labor_rate", label: "Labor Rate($)", align: "right" as const },
-    { id: "material_net", label: "Material Net($)", align: "right" as const },
-    { id: "material_margin", label: "Material Margin(%)", align: "right" as const },
-    { id: "material_rate", label: "Material Rate($)", align: "right" as const },
-    { id: "total_rate", label: "Total Rate($)", align: "right" as const },
+    { id: "labor_net", label: "Labor net($)", align: "right" as const },
+    { id: "labor_margin", label: "Labor margin(%)", align: "right" as const },
+    { id: "labor_rate", label: "Labor rate($)", align: "right" as const },
+    { id: "material_net", label: "Material net($)", align: "right" as const },
+    { id: "material_margin", label: "Material margin(%)", align: "right" as const },
+    { id: "material_rate", label: "Material rate($)", align: "right" as const },
+    { id: "total_rate", label: "Total rate($)", align: "right" as const },
     { id: "amount", label: "Amount", align: "right" as const },
     { id: "level", label: "Level", align: "left" as const },
     { id: "budget_code", label: "Budget Code", align: "left" as const },
     { id: "section", label: "Section", align: "left" as const },
     { id: "sub_section", label: "Sub Section", align: "left" as const },
-    { id: "sub_element", label: "Sub Element", align: "left" as const },
+    { id: "sub_element", label: "Sub element", align: "left" as const },
     { id: "discipline", label: "Discipline", align: "left" as const },
     { id: "item_code", label: "Item Code", align: "left" as const },
-    { id: "rate_source", label: "Rate Source", align: "left" as const },
+    { id: "rate_source", label: "Rate source", align: "left" as const },
     { id: "building_code", label: "Building", align: "left" as const },
   ], []);
   const defaultVisible = useMemo(() => new Set(allFlatColumns.slice(0, 11).map((c) => c.id)), [allFlatColumns]);
@@ -775,7 +775,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                 <Columns3 className="mr-1 h-3.5 w-3.5" /> Columns
               </Button>
               {showColumnPicker && (
-                <div className="absolute right-0 top-full z-50 mt-1 w-56 rounded-lg border border-border bg-background shadow-lg p-2 space-y-0.5">
+                <div className="absolute right-0 top-full z-50 mt-1 w-56 rounded-lg border border-border bg-background shadow-ds-3 p-2 space-y-0.5">
                   <p className="text-[10px] text-muted-foreground px-2 pb-1">Drag to reorder · Click to toggle</p>
                   {orderedColumns.map((col) => (
                     <div
@@ -803,7 +803,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
             </div>
           )}
           {isLocked && can("tender_boq", "can_create") && (
-            <span className="text-xs text-amber-700">Pricing locked — adding items (incl. Assign from Cost Library) is disabled</span>
+            <span className="text-xs text-status-atrisk-fg">Pricing locked — adding items (incl. Assign from Cost Library) is disabled</span>
           )}
           {canSaveDatabase && (
           <Button size="sm" variant="outline" onClick={() => setShowSaveDatabase(true)} disabled={!grouped || flattenBoqItemsGrouped(grouped).length === 0} title="Save a frozen copy of this BOQ to Quantity Surveying → Cost Database">
@@ -832,11 +832,11 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
           )}
           {canAdd && (
           <>
-          <Button size="sm" variant="outline" onClick={() => setShowPlanningBridge(true)} disabled={saving} className="border-indigo-200 hover:bg-indigo-50/50 dark:border-indigo-900">
-            <GitMerge className="mr-1 h-4 w-4 text-indigo-600" /> Sync to Schedule
+          <Button size="sm" variant="outline" onClick={() => setShowPlanningBridge(true)} disabled={saving} className="border-status-complete-line hover:bg-surface-info-soft/50">
+            <GitMerge className="mr-1 h-4 w-4 text-text-link" /> Sync to Schedule
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setShowWbsTemplate(true)} disabled={saving} className="border-blue-200 hover:bg-blue-50/50 dark:border-blue-900">
-            <Layers className="mr-1 h-4 w-4 text-blue-600" /> Apply WBS Template
+          <Button size="sm" variant="outline" onClick={() => setShowWbsTemplate(true)} disabled={saving} className="border-status-complete-line hover:bg-surface-info-soft/50">
+            <Layers className="mr-1 h-4 w-4 text-text-link" /> Apply WBS Template
           </Button>
           </>
           )}
@@ -862,23 +862,23 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2">
           <span className="text-xs font-medium text-muted-foreground mr-1">Filter:</span>
           <select value={filterBudgetCode} onChange={(e) => setFilterBudgetCode(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-            <option value="">All Budget Codes</option>
+            <option value="">All budget codes</option>
             {filterOptions.budgetCodes.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <select value={filterLevel} onChange={(e) => setFilterLevel(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-            <option value="">All Levels</option>
+            <option value="">All levels</option>
             {filterOptions.levels.map((l) => <option key={l} value={l}>{l}</option>)}
           </select>
           <select value={filterSection} onChange={(e) => setFilterSection(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-            <option value="">All Sections</option>
+            <option value="">All sections</option>
             {filterOptions.sections.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <select value={filterSubSection} onChange={(e) => setFilterSubSection(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-            <option value="">All Sub Sections</option>
+            <option value="">All sub sections</option>
             {filterOptions.subSections.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <select value={filterSubElement} onChange={(e) => setFilterSubElement(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-            <option value="">All Sub Elements</option>
+            <option value="">All sub elements</option>
             {filterOptions.subElements.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           {hasActiveFilters && (
@@ -894,7 +894,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
           <CardContent className="p-4 space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-medium">Budget Code *</label>
+                <label className="text-xs font-medium">Budget code *</label>
                 <select value={form.budget_code} onChange={(e) => setForm({ ...form, budget_code: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
                   <option value="">Select...</option>
                   {budgetCodes.map((c) => <option key={c.id} value={c.code}>{c.code} — {c.description}</option>)}
@@ -902,7 +902,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
               </div>
               <div className="space-y-1"><label className="text-xs font-medium">Level</label>
                 <select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                  <option value="All">All — Unallocated</option>
+                  <option value="All">All — unallocated</option>
                   {wbsLevels.map((l) => <option key={l.id} value={l.wbs_code}>{l.wbs_code} — {l.wbs_name}</option>)}
                 </select>
               </div>
@@ -944,7 +944,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                   {subSectionOptions.map((ss) => <option key={ss} value={ss}>{ss}</option>)}
                 </select>
               </div>
-              <div className="space-y-1"><label className="text-xs font-medium">Sub Element</label>
+              <div className="space-y-1"><label className="text-xs font-medium">Sub element</label>
                 <select
                   value={form.sub_element}
                   onChange={(e) => handleSubElementSelect(e.target.value)}
@@ -979,9 +979,9 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                 </select>
               </div>
               <div className="space-y-1"><label className="text-xs font-medium">Quantity</label><input type="number" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Labor Net Cost</label><input type="number" value={form.labor_net_cost} onChange={(e) => setForm({ ...form, labor_net_cost: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Labor net cost</label><input type="number" value={form.labor_net_cost} onChange={(e) => setForm({ ...form, labor_net_cost: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Labor Margin %</label><input type="number" value={form.labor_margin_pct} onChange={(e) => setForm({ ...form, labor_margin_pct: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Material Net Cost</label><input type="number" value={form.material_net_cost} onChange={(e) => setForm({ ...form, material_net_cost: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Material net cost</label><input type="number" value={form.material_net_cost} onChange={(e) => setForm({ ...form, material_net_cost: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Material Margin %</label><input type="number" value={form.material_margin_pct} onChange={(e) => setForm({ ...form, material_margin_pct: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
@@ -1013,7 +1013,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
               {display.groups.map((g) => {
                 const itemCount = g.budgetCodes.reduce((m, b) => m + b.sections.reduce((k, s) => k + s.subSections.reduce((j, ss) => j + ss.items.length, 0), 0), 0);
                 return (
-                <tr key={`main-${g.codeLetter}`} className="bg-slate-100 cursor-pointer" onClick={() => toggle(g.codeLetter)}>
+                <tr key={`main-${g.codeLetter}`} className="bg-surface-sunken cursor-pointer" onClick={() => toggle(g.codeLetter)}>
                   <td className="px-3 py-2 font-semibold flex items-center gap-1">
                     {collapsed.has(g.codeLetter) ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                     {g.codeLetter} — {g.groupName}
@@ -1025,7 +1025,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                 );
               })}
               <tr className="font-semibold border-t-2 border-border">
-                <td className="px-3 py-2" colSpan={3}>Grand Total</td>
+                <td className="px-3 py-2" colSpan={3}>Grand total</td>
                 <td className="px-3 py-2 text-right">${fmt(display.grandTotal)}</td>
               </tr>
             </tbody>
@@ -1073,9 +1073,9 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                             </div>
                             {(staleness.rateChangedSincePriced || staleness.libraryPriceExpired || isPriceListSourced) && (
                               <div className="mt-0.5 flex flex-wrap gap-1">
-                                {staleness.rateChangedSincePriced && <Badge variant="outline" className="border-amber-400 bg-amber-50 text-amber-800 text-[9px]">Rate changed</Badge>}
+                                {staleness.rateChangedSincePriced && <Badge variant="outline" className="border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg text-[9px]">Rate changed</Badge>}
                                 {staleness.libraryPriceExpired && <Badge variant="outline" className="text-muted-foreground text-[9px]">Expired</Badge>}
-                                {isPriceListSourced && <Badge variant="outline" className="border-blue-300 bg-blue-50 text-blue-700 text-[9px]">Price List</Badge>}
+                                {isPriceListSourced && <Badge variant="outline" className="border-status-complete-line bg-surface-info-soft text-tone-info-fg text-[9px]">Price list</Badge>}
                               </div>
                             )}
                           </td>
@@ -1117,17 +1117,17 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                           <AlternateToggle count={itemAlts.length} expanded={altExpanded} onToggle={() => toggleAltExpanded(item.id)} />
                         )}
                         {canEditAlt && (
-                          <button onClick={() => setAltDialog({ item, alternate: null })} className="text-muted-foreground hover:text-violet-700" title="Add alternate">
+                          <button onClick={() => setAltDialog({ item, alternate: null })} className="text-muted-foreground hover:text-trade-finishes" title="Add alternate">
                             <GitBranchPlus className="h-3.5 w-3.5" />
                           </button>
                         )}
                         {isLibrarySourced && can("tender_boq", "edit") && (
-                          <button onClick={() => handleRefreshClick(item)} className="text-muted-foreground hover:text-blue-600" disabled={refreshTarget?.id === item.id && loadingRefreshPreview} title="Refresh from Library">
+                          <button onClick={() => handleRefreshClick(item)} className="text-muted-foreground hover:text-text-link" disabled={refreshTarget?.id === item.id && loadingRefreshPreview} title="Refresh from Library">
                             {refreshTarget?.id === item.id && loadingRefreshPreview ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
                           </button>
                         )}
                         {can("tender_boq", "delete") && (
-                          <button onClick={() => handleDelete(item.id)} className="text-muted-foreground hover:text-red-600" disabled={deletingId === item.id}>
+                          <button onClick={() => handleDelete(item.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === item.id}>
                             {deletingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                           </button>
                         )}
@@ -1180,7 +1180,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
             <tbody className="divide-y divide-border">
               {display.groups.map((g) => (
                 <Fragment key={`g-${g.codeLetter}`}>
-                  <tr className="bg-slate-100 cursor-pointer" onClick={() => toggle(g.codeLetter)}>
+                  <tr className="bg-surface-sunken cursor-pointer" onClick={() => toggle(g.codeLetter)}>
                     <td className="px-3 py-2 font-semibold flex items-center gap-1" colSpan={10}>
                       {collapsed.has(g.codeLetter) ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                       {g.codeLetter} — {g.groupName}
@@ -1190,7 +1190,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                   </tr>
                   {!collapsed.has(g.codeLetter) && g.budgetCodes.map((bc) => (
                     <Fragment key={`bc-${bc.budgetCodeId}-${bc.code}`}>
-                      <tr className="bg-slate-50">
+                      <tr className="bg-surface-page">
                         <td className="px-3 py-1.5 pl-6 font-medium text-xs" colSpan={10}>{bc.code} — {bc.description}</td>
                         <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(bc.subtotal)}</td>
                         <td />
@@ -1224,7 +1224,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                                     {(staleness.rateChangedSincePriced || staleness.libraryPriceExpired || isPriceListSourced) && (
                                       <div className="mt-1 flex flex-wrap gap-1">
                                         {staleness.rateChangedSincePriced && (
-                                          <Badge variant="outline" className="border-amber-400 bg-amber-50 text-amber-800">
+                                          <Badge variant="outline" className="border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg">
                                             Rate changed since priced
                                           </Badge>
                                         )}
@@ -1234,8 +1234,8 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                                           </Badge>
                                         )}
                                         {isPriceListSourced && (
-                                          <Badge variant="outline" className="border-blue-300 bg-blue-50 text-blue-700">
-                                            Linked to Price List
+                                          <Badge variant="outline" className="border-status-complete-line bg-surface-info-soft text-tone-info-fg">
+                                            Linked to price list
                                           </Badge>
                                         )}
                                       </div>
@@ -1254,14 +1254,14 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                                   <td className="px-2 py-1.5">
                                     <div className="flex items-center justify-end gap-2">
                                       {canEditAlt && (
-                                        <button onClick={() => setAltDialog({ item, alternate: null })} className="text-muted-foreground hover:text-violet-700" title="Add alternate">
+                                        <button onClick={() => setAltDialog({ item, alternate: null })} className="text-muted-foreground hover:text-trade-finishes" title="Add alternate">
                                           <GitBranchPlus className="h-3.5 w-3.5" />
                                         </button>
                                       )}
                                       {isLibrarySourced && can("tender_boq", "edit") && (
                                         <button
                                           onClick={() => handleRefreshClick(item)}
-                                          className="text-muted-foreground hover:text-blue-600"
+                                          className="text-muted-foreground hover:text-text-link"
                                           disabled={refreshTarget?.id === item.id && loadingRefreshPreview}
                                           title="Refresh from Library"
                                         >
@@ -1273,7 +1273,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                                         </button>
                                       )}
                                       {can("tender_boq", "delete") && (
-                                      <button onClick={() => handleDelete(item.id)} className="text-muted-foreground hover:text-red-600" disabled={deletingId === item.id}>
+                                      <button onClick={() => handleDelete(item.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === item.id}>
                                         {deletingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                                       </button>
                                       )}
@@ -1476,7 +1476,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                 onChange={(e) => setElementAssignForm({ ...elementAssignForm, level: e.target.value })}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               >
-                <option value="All">All — Unallocated</option>
+                <option value="All">All — unallocated</option>
                 {wbsLevels.map((l) => <option key={l.id} value={l.wbs_code}>{l.wbs_code} — {l.wbs_name}</option>)}
               </select>
             </div>
@@ -1603,13 +1603,13 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
               </div>
 
               {!refreshPreview.reconciles && (
-                <p className="text-xs text-amber-700">
+                <p className="text-xs text-status-atrisk-fg">
                   Library recipe lines don&apos;t fully reconcile with the header rate — review before confirming.
                 </p>
               )}
 
               {refreshPreview.equipmentSubconShare > EQUIPMENT_SUBCON_GUARDRAIL_PCT / 100 && (
-                <p className="text-xs text-amber-700">
+                <p className="text-xs text-status-atrisk-fg">
                   This rate is {(refreshPreview.equipmentSubconShare * 100).toFixed(0)}% equipment/subcontract —
                   material_margin_pct will apply to that amount too. Review the margin before confirming.
                 </p>

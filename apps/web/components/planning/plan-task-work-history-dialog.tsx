@@ -33,7 +33,7 @@ export function PlanTaskWorkHistoryDialog({ taskId, taskLabel, onClose }: Props)
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative flex max-h-[80vh] w-full max-w-[620px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+      <div className="relative flex max-h-[80vh] w-full max-w-[620px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-ds-overlay">
         <div className="flex items-start gap-3 border-b border-border bg-muted px-4 py-3">
           <History className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">

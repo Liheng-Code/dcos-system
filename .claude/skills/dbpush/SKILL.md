@@ -33,10 +33,18 @@ $sb = ".\node_modules\.bin\supabase.cmd"   # then: & $sb <args>
   Any output = stop and report; rename one file to an unused version.
 
 ### 2. Prove the migrations replay from an empty DB (skip if `fast`)
+**Back up the local DB first: this step wipes it, and two earlier wipes lost local data.** The backup is mandatory;
+never run `stop --no-backup` without a backup file written in this same step.
 ```powershell
+$out = powershell -NoProfile -File scripts\db-backup.ps1
+$out
+if ($LASTEXITCODE -ne 0 -or -not ($out -match '^Backup ')) { throw "Local backup failed or was skipped: do NOT wipe. Start the local stack (& `$sb start) and retry step 2." }
 & $sb stop --no-backup
 & $sb start
 ```
+`db-backup.ps1` prints `Skip:` and writes nothing when the DB container is not running, so the check above requires the
+`Backup <file>` line. Report the backup file path to the user. To get the data back after the replay check, run
+`powershell -File scripts\db-restore.ps1` (newest backup; it restores rows inside one transaction).
 This wipes the LOCAL database only (it is rebuilt from migrations + seeds). If `start` fails, stop, diagnose and fix the migration (see "Local Supabase" in `.claude/CLAUDE.md`), then restart from step 2. Never push a migration set that does not replay cleanly locally.
 
 ### 3. Compare local vs production

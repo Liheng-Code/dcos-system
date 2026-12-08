@@ -24,15 +24,15 @@ interface PayrollNotification {
 }
 
 const EVENT_LABELS: Record<string, { label: string; color: string }> = {
-  period_created:         { label: "Period Created",       color: "bg-gray-100 text-gray-700" },
-  payroll_calculated:     { label: "Calculated",            color: "bg-blue-100 text-blue-700" },
-  submitted_to_finance:   { label: "Submitted to Finance",  color: "bg-indigo-100 text-indigo-700" },
-  submitted_to_director:  { label: "Submitted to Director", color: "bg-violet-100 text-violet-700" },
-  director_approved:      { label: "Director Approved",     color: "bg-amber-100 text-amber-700" },
-  payroll_locked:         { label: "Locked",                color: "bg-orange-100 text-orange-700" },
-  payroll_exported:       { label: "Exported",              color: "bg-cyan-100 text-cyan-700" },
-  payroll_paid:           { label: "Paid",                  color: "bg-emerald-100 text-emerald-700" },
-  payroll_rejected:       { label: "Rejected",               color: "bg-red-100 text-red-700" },
+  period_created:         { label: "Period created",       color: "bg-surface-sunken text-text-body" },
+  payroll_calculated:     { label: "Calculated",            color: "bg-status-complete-bg text-status-complete-fg" },
+  submitted_to_finance:   { label: "Submitted to finance",  color: "bg-status-live-bg text-status-live-fg" },
+  submitted_to_director:  { label: "Submitted to director", color: "bg-status-live-bg text-status-live-fg" },
+  director_approved:      { label: "Director approved",     color: "bg-status-complete-bg text-status-complete-fg" },
+  payroll_locked:         { label: "Locked",                color: "bg-status-live-bg text-status-live-fg" },
+  payroll_exported:       { label: "Exported",              color: "bg-status-complete-bg text-status-complete-fg" },
+  payroll_paid:           { label: "Paid",                  color: "bg-status-complete-bg text-status-complete-fg" },
+  payroll_rejected:       { label: "Rejected",               color: "bg-status-blocked-bg text-status-blocked-fg" },
 };
 
 export function PayrollNotificationsList() {
@@ -106,7 +106,7 @@ export function PayrollNotificationsList() {
       ) : (
         <div className="space-y-2">
           {notifications.map((n) => {
-            const evt = EVENT_LABELS[n.event_type] ?? { label: n.event_type.replace(/_/g, " "), color: "bg-gray-100 text-gray-600" };
+            const evt = EVENT_LABELS[n.event_type] ?? { label: n.event_type.replace(/_/g, " "), color: "bg-surface-sunken text-text-body" };
             const isRead = !!n.sent_at;
             return (
               <div

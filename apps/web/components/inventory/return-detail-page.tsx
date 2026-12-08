@@ -32,9 +32,9 @@ interface ReturnDetail extends ReturnRow {
 }
 
 const CONDITION_CLASSES: Record<string, string> = {
-  good: "border-emerald-300 text-emerald-700 bg-emerald-50",
-  damaged: "border-amber-300 text-amber-700 bg-amber-50",
-  scrap: "border-red-300 text-red-700 bg-red-50",
+  good: "border-status-ontrack-line text-status-ontrack-fg bg-status-ontrack-bg",
+  damaged: "border-status-blocked-line text-status-blocked-fg bg-status-blocked-bg",
+  scrap: "border-line-hairline text-tone-neutral-fg bg-tone-neutral-bg",
 }
 
 export function ReturnDetailPage({ id }: { id: string }) {
@@ -181,7 +181,7 @@ export function ReturnDetailPage({ id }: { id: string }) {
       </div>
 
       {ret.status === "posted" && (
-        <div className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950/30 dark:text-green-200">
+        <div className="flex items-center gap-2 rounded-md border border-status-ontrack-line bg-status-ontrack-bg px-4 py-3 text-sm text-status-ontrack-fg">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           Return posted — good-condition quantities have been added back to available stock.
         </div>
@@ -206,7 +206,7 @@ export function ReturnDetailPage({ id }: { id: string }) {
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Item</th>
                     <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Quantity</th>
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Condition</th>
-                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Unit Cost</th>
+                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Unit cost</th>
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Remarks</th>
                   </tr>
                 </thead>
@@ -241,7 +241,7 @@ export function ReturnDetailPage({ id }: { id: string }) {
       <AlertDialog open={showInspect} onOpenChange={setShowInspect}>
         <AlertDialogContent className="max-w-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Inspect Return</AlertDialogTitle>
+            <AlertDialogTitle>Inspect return</AlertDialogTitle>
             <AlertDialogDescription>
               Confirm or adjust the condition and unit cost for each line before posting.
             </AlertDialogDescription>
@@ -252,7 +252,7 @@ export function ReturnDetailPage({ id }: { id: string }) {
                 <tr className="border-b border-border">
                   <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Item</th>
                   <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground w-32">Condition</th>
-                  <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-24">Unit Cost</th>
+                  <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground w-24">Unit cost</th>
                   <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Remarks</th>
                 </tr>
               </thead>
@@ -312,7 +312,7 @@ export function ReturnDetailPage({ id }: { id: string }) {
       <AlertDialog open={showPost} onOpenChange={setShowPost}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Post Return to Stock?</AlertDialogTitle>
+            <AlertDialogTitle>Post return to stock?</AlertDialogTitle>
             <AlertDialogDescription>
               Good-condition lines will be added back to available stock. Damaged/scrap lines are recorded but
               excluded from available stock. This cannot be undone.

@@ -118,7 +118,7 @@ export function StoreDetailPage({ id }: { id: string }) {
 
       {/* Store details */}
       <Card>
-        <CardHeader><CardTitle className="text-base">Store Details</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Store details</CardTitle></CardHeader>
         <CardContent>
           <dl className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
             <div>
@@ -126,7 +126,7 @@ export function StoreDetailPage({ id }: { id: string }) {
               <dd className="font-medium capitalize">{store.status ?? "active"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Location Description</dt>
+              <dt className="text-xs text-muted-foreground">Location description</dt>
               <dd>{store.location_description || "—"}</dd>
             </div>
             <div>
@@ -159,7 +159,7 @@ export function StoreDetailPage({ id }: { id: string }) {
               if (group.length === 0) return null
               return (
                 <div key={type} className="border-t border-border first:border-t-0">
-                  <p className="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="px-4 pt-3 pb-1 text-xs font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">
                     {LOCATION_TYPE_LABELS[type]}s ({group.length})
                   </p>
                   <table className="w-full text-sm">
@@ -175,7 +175,7 @@ export function StoreDetailPage({ id }: { id: string }) {
                           </td>
                           <td className="px-4 py-2.5">
                             {loc.is_dg_allowed && (
-                              <Badge variant="outline" className="text-xs border-red-300 text-red-700 bg-red-50 gap-1">
+                              <Badge variant="outline" className="text-xs border-status-blocked-line text-status-blocked-fg bg-status-blocked-bg gap-1">
                                 <AlertOctagon className="h-3 w-3" />DG OK
                               </Badge>
                             )}
@@ -184,8 +184,8 @@ export function StoreDetailPage({ id }: { id: string }) {
                             <Badge
                               variant="outline"
                               className={loc.status === "active"
-                                ? "text-xs border-emerald-300 text-emerald-700 bg-emerald-50"
-                                : "text-xs border-gray-300 text-gray-600 bg-gray-50"}
+                                ? "text-xs border-status-ontrack-line text-status-ontrack-fg bg-status-ontrack-bg"
+                                : "text-xs border-line-strong text-text-body bg-surface-page"}
                             >
                               {loc.status === "active" ? "Active" : "Inactive"}
                             </Badge>

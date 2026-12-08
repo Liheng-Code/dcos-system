@@ -1,7 +1,7 @@
 // doc 22 P2.2 (Wave 1 gate): the browser-side Planning services a release depends on. They are thin wrappers over
 // RPCs and tables, so these tests pin down what they send and how they read rows back: baseline-service,
 // schedule-service, the planning-queries helpers the Sheet uses, the quality-gate setting and the actual-date rule
-// the calculation applies (the database fills the same dates on write: supabase/tests/planning).
+// the calculation applies (the database fills the same dates on write: supabase/tests/planning_release_checks.test.sql).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Call = { kind: "rpc" | "from"; name: string; args?: unknown; ops: [string, unknown[]][] };

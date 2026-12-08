@@ -207,7 +207,7 @@ function GanttBarImpl({
       {/* Tooltip */}
       {tooltipVisible && !isDragging && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 pointer-events-none">
-          <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 shadow-md text-[11px] whitespace-nowrap">
+          <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 shadow-ds-2 text-[11px] whitespace-nowrap">
             <div className="font-semibold">{task.task_name}</div>
             <div className="text-muted-foreground mt-0.5 space-y-0.5">
               {task.start_date && <div>Planned: {formatDate(task.start_date)}</div>}
@@ -223,8 +223,8 @@ function GanttBarImpl({
                             className={cn(
                               "inline-block h-1.5 w-3 rounded-full border border-dashed",
                               r.tone === "a"
-                                ? "border-slate-500 bg-slate-300"
-                                : "border-blue-500 bg-blue-200",
+                                ? "border-graphite-50 bg-graphite-30"
+                                : "border-status-complete-dot bg-tone-info-bg",
                             )}
                           />
                           {r.label}
@@ -232,7 +232,7 @@ function GanttBarImpl({
                         <div>
                           Start: {formatDate(r.startISO)}
                           {sSlip ? (
-                            <span className={cn("ml-1", sSlip > 0 ? "text-red-600" : "text-emerald-600")}>
+                            <span className={cn("ml-1", sSlip > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
                               ({sSlip > 0 ? "+" : ""}
                               {sSlip}d)
                             </span>
@@ -241,7 +241,7 @@ function GanttBarImpl({
                         <div>
                           Finish: {formatDate(r.endISO)}
                           {fSlip ? (
-                            <span className={cn("ml-1", fSlip > 0 ? "text-red-600" : "text-emerald-600")}>
+                            <span className={cn("ml-1", fSlip > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
                               ({fSlip > 0 ? "+" : ""}
                               {fSlip}d)
                             </span>
@@ -258,7 +258,7 @@ function GanttBarImpl({
                       <div>
                         Start: {formatDate(task.baseline_start_date!)}
                         {startSlipDays !== null && startSlipDays !== 0 && (
-                          <span className={cn("ml-1", startSlipDays > 0 ? "text-red-600" : "text-emerald-600")}>
+                          <span className={cn("ml-1", startSlipDays > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
                             ({startSlipDays > 0 ? "+" : ""}
                             {startSlipDays}d)
                           </span>
@@ -267,7 +267,7 @@ function GanttBarImpl({
                       <div>
                         Finish: {formatDate(task.baseline_finish_date!)}
                         {finishSlipDays !== null && finishSlipDays !== 0 && (
-                          <span className={cn("ml-1", finishSlipDays > 0 ? "text-red-600" : "text-emerald-600")}>
+                          <span className={cn("ml-1", finishSlipDays > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
                             ({finishSlipDays > 0 ? "+" : ""}
                             {finishSlipDays}d)
                           </span>
@@ -304,8 +304,8 @@ function GanttBarImpl({
                 className={cn(
                   "pointer-events-none absolute h-1.5 rounded-full border border-dashed",
                   r.tone === "a"
-                    ? "top-0 border-slate-500 bg-slate-300"
-                    : "top-[20px] border-blue-500 bg-blue-200",
+                    ? "top-0 border-graphite-50 bg-graphite-30"
+                    : "top-[20px] border-status-complete-dot bg-tone-info-bg",
                 )}
                 style={{ left: r.left - left, width: Math.max(dayWidth, r.width) }}
               />
@@ -313,7 +313,7 @@ function GanttBarImpl({
           : hasReference &&
             (positionedRef ? (
               <div
-                className="pointer-events-none absolute top-0 h-1.5 rounded-full border border-dashed border-slate-500 bg-slate-300"
+                className="pointer-events-none absolute top-0 h-1.5 rounded-[1px] border border-dashed border-graphite-50 bg-graphite-30"
                 style={{
                   left: referenceLeft! - left,
                   width: Math.max(dayWidth, referenceWidth!),
@@ -321,7 +321,7 @@ function GanttBarImpl({
               />
             ) : (
               <div
-                className="absolute top-0 left-0 h-2 rounded-full border border-dashed border-slate-400 bg-slate-300 opacity-50"
+                className="absolute top-0 left-0 h-2 rounded-[1px] border border-dashed border-line-strong bg-graphite-30 opacity-50"
                 style={{ width: "100%" }}
               />
             ))}
@@ -329,17 +329,17 @@ function GanttBarImpl({
         {/* Layer 2: Current planned bar (color/shape per its category — Normal/Critical/Near-critical) */}
         <div
           className={cn(
-            "absolute top-2 left-0 h-3 shadow-sm transition-all duration-150",
-            "group-hover/bar:shadow-md group-hover/bar:brightness-110",
-            isDragging && "opacity-70 shadow-lg scale-105",
-            wheelActive && "ring-2 ring-green-500 ring-offset-1",
+            "absolute top-2 left-0 h-3 shadow-ds-1 transition-all duration-150",
+            "group-hover/bar:shadow-ds-2 group-hover/bar:brightness-110",
+            isDragging && "opacity-70 shadow-ds-3 scale-105",
+            wheelActive && "ring-2 ring-status-ontrack-dot ring-offset-1",
           )}
           style={{ width: "100%", background: category.color, borderRadius: barBorderRadius(category.shape) }}
         >
           {/* Layer 3: Actual progress fill (green overlay) */}
           {task.progress > 0 && (
             <div
-              className="absolute inset-y-0 left-0 bg-green-500/70"
+              className="absolute inset-y-0 left-0 bg-status-ontrack-dot/70"
               style={{
                 width: `${task.progress}%`,
                 minWidth: task.progress > 0 ? 4 : 0,
@@ -362,22 +362,22 @@ function GanttBarImpl({
 
       {/* Top / bottom / left / right labels — configurable via double-click "Format Bar" */}
       {textAt("top") && (
-        <span className="absolute inset-x-0 top-0 -translate-y-full truncate px-1 text-center text-[9px] leading-none text-slate-500">
+        <span className="absolute inset-x-0 top-0 -translate-y-full truncate px-1 text-center text-[9px] leading-none text-text-muted">
           {textAt("top")}
         </span>
       )}
       {textAt("bottom") && (
-        <span className="absolute inset-x-0 bottom-0 translate-y-full truncate px-1 text-center text-[9px] leading-none text-slate-500">
+        <span className="absolute inset-x-0 bottom-0 translate-y-full truncate px-1 text-center text-[9px] leading-none text-text-muted">
           {textAt("bottom")}
         </span>
       )}
       {textAt("left") && (
-        <span className="absolute right-full top-1/2 mr-1.5 -translate-y-1/2 whitespace-nowrap text-[9px] leading-none text-slate-500">
+        <span className="absolute right-full top-1/2 mr-1.5 -translate-y-1/2 whitespace-nowrap text-[9px] leading-none text-text-muted">
           {textAt("left")}
         </span>
       )}
       {textAt("right") && (
-        <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap text-[9px] leading-none text-slate-500">
+        <span className="absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap text-[9px] leading-none text-text-muted">
           {textAt("right")}
         </span>
       )}
@@ -387,7 +387,7 @@ function GanttBarImpl({
         <span
           className={cn(
             "absolute top-0 -translate-y-full px-1 text-[9px] font-semibold leading-none pt-0.5",
-            !highlightCritical && "text-slate-400",
+            !highlightCritical && "text-text-faint",
           )}
           style={highlightCritical ? { color: task.is_critical || task.is_near_critical ? category.color : "#94a3b8" } : undefined}
         >
@@ -407,7 +407,7 @@ function GanttBarImpl({
             onStartLink(e);
           }}
           onClick={(e) => e.stopPropagation()}
-          className="absolute top-1/2 right-0 z-30 hidden h-4 w-4 -translate-y-1/2 translate-x-1/2 cursor-crosshair items-center justify-center rounded-full border border-background bg-primary text-primary-foreground shadow transition-transform hover:scale-110 group-hover/bar:flex"
+          className="absolute top-1/2 right-0 z-30 hidden h-4 w-4 -translate-y-1/2 translate-x-1/2 cursor-crosshair items-center justify-center rounded-full border border-background bg-primary text-primary-foreground shadow-ds-1 transition-transform group-hover/bar:flex"
         >
           <Link2 className="h-2.5 w-2.5" />
         </button>

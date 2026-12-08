@@ -8,8 +8,14 @@ import { useProject } from "@/components/dashboard/project-context";
 import { createClient } from "@/lib/supabase/client";
 import { HUB_MODULES } from "@/lib/modules/registry";
 import { getProfileById } from "@/lib/dashboard/dashboard-queries";
+import type { ModuleManifest } from "@/lib/modules/types";
 
-export function ModuleHub() {
+/** Modules this user may open, in hub order, and the link for each. Shared by every hub view. */
+export function useHubModules(): {
+  loading: boolean;
+  modules: ModuleManifest[];
+  hrefFor: (manifest: ModuleManifest) => string;
+} {
   const { isModuleVisible, loading: modulesLoading } = useModuleSettings();
   const { selectedProject } = useProject();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -27,45 +33,52 @@ export function ModuleHub() {
 
   const isPrecontract = selectedProject?.project_type === "tender";
 
-  if (modulesLoading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  const visibleModules = HUB_MODULES.filter((manifest) => {
+  const modules = HUB_MODULES.filter((manifest) => {
     if (!isModuleVisible(manifest.key)) return false;
     if (manifest.hub.adminOnly && !isAdmin) return false;
     return true;
   });
+  const hrefFor = (manifest: ModuleManifest) =>
+    isPrecontract && manifest.hub.precontractHref ? manifest.hub.precontractHref : manifest.hub.href;
+
+  return { loading: modulesLoading, modules, hrefFor };
+}
+
+export function HubLoading() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+    </div>
+  );
+}
+
+export function ModuleHub() {
+  const { loading, modules: visibleModules, hrefFor } = useHubModules();
+  if (loading) return <HubLoading />;
 
   return (
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       {visibleModules.map((manifest) => {
         const card = manifest.hub;
-        const href = isPrecontract && card.precontractHref ? card.precontractHref : card.href;
+        const href = hrefFor(manifest);
         const Icon = card.icon;
         return (
           <Link
             key={manifest.key}
             href={href}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300"
+            className="group relative flex flex-col overflow-hidden rounded-lg border border-line-hairline bg-surface-card p-5 shadow-ds-1 transition-shadow duration-[90ms] hover:shadow-ds-2"
           >
-            <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${card.gradient}`} />
-            <div className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${card.gradient} transition-transform duration-300 group-hover:scale-105`}>
-              <Icon className="h-6 w-6 text-white" />
+            {/* Modules are categories, not status: one neutral tile, monochrome icon. */}
+            <div className={`mb-4 flex h-10 w-10 items-center justify-center rounded-md ${card.gradient}`}>
+              <Icon className="h-5 w-5 text-text-body" />
             </div>
-            <h3 className="text-base font-semibold text-slate-900">{card.title}</h3>
-            <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-500">
+            <h3 className="font-display text-base font-semibold text-text-strong">{card.title}</h3>
+            <p className="mt-1.5 flex-1 text-sm leading-relaxed text-text-muted">
               {card.description}
             </p>
-            <span
-              className={`mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r ${card.gradient} px-4 py-2.5 text-sm font-semibold text-white transition-all duration-300 group-hover:gap-2.5`}
-            >
-              Open Module
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-text-link group-hover:text-text-link-hover">
+              Open module
+              <ArrowRight className="h-4 w-4" />
             </span>
           </Link>
         );

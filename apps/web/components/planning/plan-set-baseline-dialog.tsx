@@ -143,13 +143,13 @@ export function PlanSetBaselineDialog({ projectId, selectedTaskIds, onClose, onS
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex w-full max-w-[440px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex w-full max-w-[440px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 bg-surface-inverse px-4 py-3 text-white">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
             <Flag className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold leading-tight">Set Baseline</h2>
+            <h2 className="text-sm font-bold leading-tight">Set baseline</h2>
             <p className="text-[11px] text-white/70">Snapshot the schedule; it takes effect once another planner approves it</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-md p-1 text-white/70 hover:bg-white/10">
@@ -159,7 +159,7 @@ export function PlanSetBaselineDialog({ projectId, selectedTaskIds, onClose, onS
 
         <div className="space-y-4 p-4 text-xs">
           {pending.length > 0 && (
-            <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+            <div className="space-y-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-status-atrisk-fg">
               <div className="font-semibold">Waiting for approval</div>
               {pending.map((b) => {
                 const own = !!me && b.set_by === me;
@@ -174,7 +174,7 @@ export function PlanSetBaselineDialog({ projectId, selectedTaskIds, onClose, onS
                         disabled={busy || own}
                         title={own ? "The person who set a baseline can't approve it" : undefined}
                         onClick={() => decide(b, true)}
-                        className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-md bg-status-ontrack-dot px-2 py-1 font-semibold text-white hover:bg-status-ontrack-dot disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Check className="h-3 w-3" /> Approve
                       </button>
@@ -199,7 +199,7 @@ export function PlanSetBaselineDialog({ projectId, selectedTaskIds, onClose, onS
                           type="button"
                           disabled={busy || rejectReason.trim().length < 5}
                           onClick={() => decide(b, false)}
-                          className="rounded-md bg-red-600 px-2 py-1 font-semibold text-white disabled:opacity-50"
+                          className="rounded-md bg-status-blocked-dot px-2 py-1 font-semibold text-white disabled:opacity-50"
                         >
                           Reject
                         </button>
@@ -245,7 +245,7 @@ export function PlanSetBaselineDialog({ projectId, selectedTaskIds, onClose, onS
           </label>
 
           {isLocked && (
-            <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-amber-800">
+            <div className="flex items-center gap-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-2.5 py-2 text-status-atrisk-fg">
               <Lock className="h-3.5 w-3.5 shrink-0" />
               {mode === "set"
                 ? "This baseline is approved and can't be changed — pick an empty number to set a new one."
@@ -253,7 +253,7 @@ export function PlanSetBaselineDialog({ projectId, selectedTaskIds, onClose, onS
             </div>
           )}
           {mode === "set" && selected?.status === "pending" && (
-            <p className="text-[11px] text-amber-700">
+            <p className="text-[11px] text-status-atrisk-fg">
               Submitting here replaces the baseline waiting for approval in this number{selected.set_by !== me ? ", which someone else set" : ""}.
             </p>
           )}
@@ -301,7 +301,7 @@ export function PlanSetBaselineDialog({ projectId, selectedTaskIds, onClose, onS
                 </label>
               )}
               {baselineType === "contract" && (
-                <p className={cn("text-[11px]", isLocked ? "text-muted-foreground" : "text-amber-700")}>
+                <p className={cn("text-[11px]", isLocked ? "text-muted-foreground" : "text-status-atrisk-fg")}>
                   Setting this as the contract baseline locks the slot — it can never be overwritten or deleted afterwards.
                 </p>
               )}

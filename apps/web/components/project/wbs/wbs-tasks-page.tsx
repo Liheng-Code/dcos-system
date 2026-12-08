@@ -16,10 +16,10 @@ import { toast } from "sonner";
 import { deleteWbsTaskByIdReturning, listProfilesOfIdAndFullName, listWbsAuditLogByProjectIdWithFieldNameOwnerName, listWbsNodesByProjectIdOrderedByFullPath, listWbsTasksByProjectIdOrderedBySortOrder } from "@/lib/project/wbs/wbs-queries";
 
 const TASK_TABS = [
-  { key: "my_tasks", label: "My Tasks", icon: User },
+  { key: "my_tasks", label: "My tasks", icon: User },
   { key: "overdue", label: "Overdue", icon: AlertTriangle },
-  { key: "pending_approval", label: "Pending Approval", icon: Clock },
-  { key: "execution", label: "All Tasks", icon: ClipboardCheck },
+  { key: "pending_approval", label: "Pending approval", icon: Clock },
+  { key: "execution", label: "All tasks", icon: ClipboardCheck },
   { key: "kanban", label: "Kanban", icon: Columns3 },
   { key: "kpi", label: "KPI", icon: BarChart2 },
 ] as const;
@@ -136,29 +136,29 @@ export function WbsTasksPage() {
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line-hairline bg-surface-card px-5 py-4 shadow-ds-1">
         <div>
-          <div className="text-xs font-medium text-slate-500">DCOS / Tasks</div>
+          <div className="text-xs font-medium text-text-muted">DCOS / tasks</div>
           <h1 className="text-xl font-bold tracking-tight">Tasks</h1>
-          <div className="mt-0.5 text-xs text-slate-500">
+          <div className="mt-0.5 text-xs text-text-muted">
             {selectedProject ? `${selectedProject.project_code} · ${selectedProject.project_name}` : "Selected project"}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
+          <Button variant="secondary"
             size="sm"
-            className="rounded-lg bg-slate-900 text-xs"
+            className="rounded-lg text-xs"
             disabled={nodes.length === 0}
             onClick={() => { setShowCreateTask(true); }}
           >
             <Plus className="mr-1 h-3.5 w-3.5" />
-            Add Task
+            Add task
           </Button>
         </div>
       </header>
 
-      <section className="rounded-xl border border-slate-200 bg-white shadow-sm flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-3">
+      <section className="rounded-xl border border-line-hairline bg-surface-card shadow-ds-1 flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-hairline p-3">
           <div className="flex flex-wrap gap-1">
             {TASK_TABS.map((tab) => {
               const count = activeTabCount[tab.key as keyof typeof activeTabCount];
@@ -170,15 +170,15 @@ export function WbsTasksPage() {
                   variant={mode === tab.key ? "default" : "outline"}
                   size="sm"
                   className={cn("rounded-lg text-xs h-7 gap-1",
-                    mode === tab.key ? "bg-slate-900" : "",
-                    isAlert && mode !== tab.key ? "border-amber-300 text-amber-700" : "",
+                    mode === tab.key ? "bg-surface-inverse" : "",
+                    isAlert && mode !== tab.key ? "border-status-atrisk-line text-status-atrisk-fg" : "",
                   )}
                 >
                   <tab.icon className="h-3.5 w-3.5" />
                   {tab.label}
                   {count > 0 && (
                     <span className={cn("rounded-full px-1.5 py-0.5 text-[9px] font-semibold",
-                      mode === tab.key ? "bg-white/20 text-white" : isAlert ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600",
+                      mode === tab.key ? "bg-white/20 text-white" : isAlert ? "bg-status-atrisk-bg text-status-atrisk-fg" : "bg-surface-sunken text-text-body",
                     )}>{count}</span>
                   )}
                 </Button>
@@ -188,19 +188,19 @@ export function WbsTasksPage() {
           <div className="flex flex-wrap items-center justify-end gap-2">
             {mode === "execution" && ( // filters only for All Tasks tab
               <>
-                <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-7 w-28 rounded-lg border border-slate-200 bg-white px-2 text-xs outline-none">
+                <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-7 w-28 rounded-lg border border-line-hairline bg-surface-card px-2 text-xs outline-none">
                   <option value="">Status</option>
                   {statusOptions.map((status) => <option key={status} value={status}>{status.replace(/_/g, " ")}</option>)}
                 </select>
-                <select value={receiverFilter} onChange={(event) => setReceiverFilter(event.target.value)} className="h-7 w-36 rounded-lg border border-slate-200 bg-white px-2 text-xs outline-none">
-                  <option value="">Receiver Task</option>
+                <select value={receiverFilter} onChange={(event) => setReceiverFilter(event.target.value)} className="h-7 w-36 rounded-lg border border-line-hairline bg-surface-card px-2 text-xs outline-none">
+                  <option value="">Receiver task</option>
                   {receiverOptions.map((receiver) => <option key={receiver} value={receiver}>{receiver}</option>)}
                 </select>
-                <select value={assignerFilter} onChange={(event) => setAssignerFilter(event.target.value)} className="h-7 w-36 rounded-lg border border-slate-200 bg-white px-2 text-xs outline-none">
-                  <option value="">Assignee Task</option>
+                <select value={assignerFilter} onChange={(event) => setAssignerFilter(event.target.value)} className="h-7 w-36 rounded-lg border border-line-hairline bg-surface-card px-2 text-xs outline-none">
+                  <option value="">Assignee task</option>
                   {assignerOptions.map((assigner) => <option key={assigner} value={assigner}>{assigner}</option>)}
                 </select>
-                <select value={progressFilter} onChange={(event) => setProgressFilter(event.target.value)} className="h-7 w-28 rounded-lg border border-slate-200 bg-white px-2 text-xs outline-none">
+                <select value={progressFilter} onChange={(event) => setProgressFilter(event.target.value)} className="h-7 w-28 rounded-lg border border-line-hairline bg-surface-card px-2 text-xs outline-none">
                   <option value="">Progress</option>
                   <option value="not_started">0%</option>
                   <option value="in_progress">1%-99%</option>
@@ -208,7 +208,7 @@ export function WbsTasksPage() {
                 </select>
               </>
             )}
-            <span className="text-xs text-slate-500">{activeTabCount[mode as keyof typeof activeTabCount] ?? 0} task{(activeTabCount[mode as keyof typeof activeTabCount] ?? 0) === 1 ? "" : "s"}</span>
+            <span className="text-xs text-text-muted">{activeTabCount[mode as keyof typeof activeTabCount] ?? 0} task{(activeTabCount[mode as keyof typeof activeTabCount] ?? 0) === 1 ? "" : "s"}</span>
           </div>
         </div>
 

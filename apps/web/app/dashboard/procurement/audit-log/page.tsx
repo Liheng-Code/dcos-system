@@ -22,7 +22,7 @@ export default function AuditLogPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Procurement Audit Log</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Procurement audit log</h1>
       <ProcurementAuditLog />
     </div>
   );

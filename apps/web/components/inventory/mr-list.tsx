@@ -86,11 +86,11 @@ export function MrList() {
           value={status}
           onChange={(e) => { setStatus(e.target.value); setPage(1) }}
         >
-          <option value="">All Statuses</option>
+          <option value="">All statuses</option>
           <option value="draft">Draft</option>
           <option value="submitted">Submitted</option>
           <option value="approved">Approved</option>
-          <option value="partially_issued">Partially Issued</option>
+          <option value="partially_issued">Partially issued</option>
           <option value="issued">Issued</option>
           <option value="rejected">Rejected</option>
           <option value="cancelled">Cancelled</option>
@@ -101,7 +101,7 @@ export function MrList() {
           value={storeId}
           onChange={(e) => { setStoreId(e.target.value); setPage(1) }}
         >
-          <option value="">All Stores</option>
+          <option value="">All stores</option>
           {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
 
@@ -138,10 +138,10 @@ export function MrList() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">MR Number</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">MR number</th>
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Cost Code</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Required Date</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Requested By</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Required date</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Requested by</th>
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Status</th>
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Created</th>
                 <th className="px-4 py-2.5" />
@@ -161,10 +161,10 @@ export function MrList() {
                     <td className="px-4 py-3 font-mono text-xs font-semibold">{row.mr_number}</td>
                     <td className="px-4 py-3 text-xs font-mono text-muted-foreground">{row.cost_code}</td>
                     <td className="px-4 py-3 text-sm">
-                      <span className={overdue ? "text-red-700 font-semibold" : ""}>
+                      <span className={overdue ? "text-status-blocked-fg font-semibold" : ""}>
                         {format(new Date(row.required_date), "dd MMM yyyy")}
                       </span>
-                      {overdue && <span className="ml-1 text-xs text-red-600">(overdue)</span>}
+                      {overdue && <span className="ml-1 text-xs text-status-blocked-fg">(overdue)</span>}
                     </td>
                     <td className="px-4 py-3 text-sm text-muted-foreground">
                       {requester?.full_name ?? requester?.email ?? "—"}

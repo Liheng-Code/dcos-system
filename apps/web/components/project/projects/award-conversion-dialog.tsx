@@ -235,7 +235,7 @@ export function AwardConversionDialog({ project, tenderId, stage, bidPrice, onCl
         const n = existing.length ? Math.max(...existing.map((b) => b.baseline_number)) + 1 : 0;
         if (n > 10) throw new Error("No free baseline slot (0–10)");
         // Baselines take effect only after a second planner approves them (doc 35 R3).
-        await setBaseline(project.id, n, null, { name: "Tender Programme", type: "contract", reason: "Tender programme at award" });
+        await setBaseline(project.id, n, null, { name: "Tender programme", type: "contract", reason: "Tender programme at award" });
         add(`Tender programme saved as contract baseline ${n}, waiting for approval in Planning > Set Baseline`);
       }],
     ];
@@ -273,10 +273,10 @@ export function AwardConversionDialog({ project, tenderId, stage, bidPrice, onCl
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-background shadow-xl max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-background shadow-ds-3 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b px-6 py-4 sticky top-0 bg-background z-10">
           <div>
-            <h2 className="text-lg font-semibold">Tender Awarded</h2>
+            <h2 className="text-lg font-semibold">Tender awarded</h2>
             <p className="text-sm text-muted-foreground">Convert {project.project_code} to post-contract, in place.</p>
           </div>
           <button type="button" onClick={() => (converted ? onConvert(converted) : onClose())} disabled={converting}
@@ -303,23 +303,23 @@ export function AwardConversionDialog({ project, tenderId, stage, bidPrice, onCl
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Carry forward</p>
-                {counts.boqItems > 0 && option(copyBoq, setCopyBoq, <Package className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" />,
+                <p className="text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Carry forward</p>
+                {counts.boqItems > 0 && option(copyBoq, setCopyBoq, <Package className="h-4 w-4 mt-0.5 shrink-0 text-status-ontrack-fg" />,
                   "Tender BOQ → locked BOQ baseline", `${counts.boqItems} items, read-only baseline for progress claims`)}
-                {counts.prelims > 0 && option(copyPrelims, setCopyPrelims, <FileText className="h-4 w-4 mt-0.5 shrink-0 text-cyan-600" />,
+                {counts.prelims > 0 && option(copyPrelims, setCopyPrelims, <FileText className="h-4 w-4 mt-0.5 shrink-0 text-text-link" />,
                   "Preliminaries → locked baseline", `${counts.prelims} items`)}
-                {counts.priceList > 0 && option(copyPriceList, setCopyPriceList, <Package className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />,
+                {counts.priceList > 0 && option(copyPriceList, setCopyPriceList, <Package className="h-4 w-4 mt-0.5 shrink-0 text-status-atrisk-fg" />,
                   "Price list", `${counts.priceList} rates`)}
-                {counts.risks > 0 && option(copyRisks, setCopyRisks, <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-red-600" />,
+                {counts.risks > 0 && option(copyRisks, setCopyRisks, <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-status-blocked-fg" />,
                   "Risk register", `${counts.risks} risks & opportunities`)}
-                {counts.boqMapped > 0 && copyBoq && option(refreshProgramme, setRefreshProgramme, <GanttChartSquare className="h-4 w-4 mt-0.5 shrink-0 text-indigo-600" />,
+                {counts.boqMapped > 0 && copyBoq && option(refreshProgramme, setRefreshProgramme, <GanttChartSquare className="h-4 w-4 mt-0.5 shrink-0 text-text-link" />,
                   "Refresh programme from contract BOQ",
                   outlook === null ? `${counts.boqMapped} mapped BOQ lines · checking what changes…`
                     : outlook === "error" ? `${counts.boqMapped} mapped BOQ lines · preview not available, open Planning › Generate from BOQ to check`
                     : `${outlook.create} activities added, ${outlook.update} updated${outlook.kept ? `, ${outlook.kept} started kept` : ""} · budget ${project.currency ?? "USD"} ${Math.round(outlook.value).toLocaleString()} · before the baseline`)}
-                {(counts.tasks > 0 || (refreshProgramme && copyBoq && counts.boqMapped > 0)) && option(baselineProgramme, setBaselineProgramme, <GanttChartSquare className="h-4 w-4 mt-0.5 shrink-0 text-blue-600" />,
+                {(counts.tasks > 0 || (refreshProgramme && copyBoq && counts.boqMapped > 0)) && option(baselineProgramme, setBaselineProgramme, <GanttChartSquare className="h-4 w-4 mt-0.5 shrink-0 text-text-link" />,
                   "Tender programme → contract baseline", `${counts.tasks} activities`)}
-                {option(createContract, setCreateContract, <FileSignature className="h-4 w-4 mt-0.5 shrink-0 text-purple-600" />,
+                {option(createContract, setCreateContract, <FileSignature className="h-4 w-4 mt-0.5 shrink-0 text-trade-finishes" />,
                   "Head contract in the contract register", "Draft, with the commercial review terms")}
                 {createContract && (
                   <input value={contractNo} onChange={(e) => setContractNo(e.target.value)} placeholder="Head contract no."
@@ -327,16 +327,16 @@ export function AwardConversionDialog({ project, tenderId, stage, bidPrice, onCl
                 )}
               </div>
 
-              <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300">
+              <div className="rounded-lg border border-status-complete-line bg-surface-info-soft p-3 text-xs text-tone-info-fg">
                 The project keeps its code and id. Tender documents, clarifications, addenda, technical and commercial
                 reviews and quotations stay attached as the tender record. The post-contract setup wizard opens next.
               </div>
 
               {failures.length > 0 && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-4 space-y-1 dark:border-red-900 dark:bg-red-950/40">
-                  <p className="text-xs font-medium text-red-800 dark:text-red-300">Not carried forward — redo these by hand or ask an administrator:</p>
+                <div className="rounded-lg border border-status-blocked-line bg-status-blocked-bg p-4 space-y-1">
+                  <p className="text-xs font-medium text-status-blocked-fg">Not carried forward — redo these by hand or ask an administrator:</p>
                   {failures.map((msg) => (
-                    <div key={msg} className="flex items-start gap-2 text-xs text-red-700 dark:text-red-300">
+                    <div key={msg} className="flex items-start gap-2 text-xs text-status-blocked-fg">
                       <AlertTriangle className="h-3 w-3 mt-0.5 shrink-0" /> {msg}
                     </div>
                   ))}
@@ -344,9 +344,9 @@ export function AwardConversionDialog({ project, tenderId, stage, bidPrice, onCl
               )}
 
               {log.length > 0 && (
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 space-y-1 dark:border-emerald-900 dark:bg-emerald-950/40">
+                <div className="rounded-lg border border-status-ontrack-line bg-status-ontrack-bg p-4 space-y-1">
                   {log.map((msg, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-emerald-700 dark:text-emerald-300">
+                    <div key={i} className="flex items-start gap-2 text-xs text-status-ontrack-fg">
                       <CheckCircle2 className="h-3 w-3 mt-0.5 shrink-0" /> {msg}
                     </div>
                   ))}

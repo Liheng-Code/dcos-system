@@ -69,7 +69,7 @@ export function BoqItemCostTab({ db, workItemId }: { db: SupabaseClient; workIte
                   <TableCell>{l.unit}</TableCell>
                   <TableCell className="text-right tabular-nums">{l.consumption}</TableCell>
                   <TableCell className="whitespace-nowrap text-right tabular-nums">
-                    {l.unitPrice === null ? <span className="text-amber-600">No price</span> : rateText(l.unitPrice)}
+                    {l.unitPrice === null ? <span className="text-status-atrisk-fg">No price</span> : rateText(l.unitPrice)}
                     {l.expired && <Badge variant="outline" className="ml-1.5">Expired</Badge>}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{rateText(l.lineCost)}</TableCell>

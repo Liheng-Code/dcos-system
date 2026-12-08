@@ -17,9 +17,9 @@ interface AuditEntry {
 }
 
 const ACTION_COLORS: Record<string, string> = {
-  INSERT: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  UPDATE: "bg-amber-500/10 text-amber-600 border-amber-200",
-  DELETE: "bg-red-500/10 text-red-600 border-red-200",
+  INSERT: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
+  UPDATE: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
+  DELETE: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
 };
 
 export function ProcurementAuditLog() {
@@ -48,11 +48,11 @@ export function ProcurementAuditLog() {
         <table className="w-full">
           <thead>
             <tr className="border-b bg-muted/50">
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Time</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Action</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Table</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Record ID</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Summary</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Time</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Action</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Table</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Record ID</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Summary</th>
             </tr>
           </thead>
           <tbody>

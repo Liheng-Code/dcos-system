@@ -22,7 +22,7 @@ export function CadLayersButton({ layers, hidden, onChange }: { layers: CadLayer
         <Layers className="h-3.5 w-3.5" /> Layers{hidden.size > 0 ? ` (${used.length - hidden.size}/${used.length})` : ""}
       </Button>
       {open && (
-        <div role="dialog" aria-label="Layers" className="absolute right-0 top-8 z-40 w-72 rounded-md border border-border bg-background p-2 text-xs shadow-lg">
+        <div role="dialog" aria-label="Layers" className="absolute right-0 top-8 z-40 w-72 rounded-md border border-border bg-background p-2 text-xs shadow-ds-3">
           <div className="mb-1 flex items-center justify-between gap-2 px-1">
             <span className="font-semibold">Layers ({used.length})</span>
             <button type="button" className="text-primary hover:underline" onClick={() => onChange(new Set())}>Show all</button>

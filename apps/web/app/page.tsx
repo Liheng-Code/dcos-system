@@ -28,8 +28,8 @@ export default function Home() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-900">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-400" />
+      <div className="flex min-h-screen items-center justify-center bg-surface-inverse">
+        <Loader2 className="h-8 w-8 animate-spin text-text-link" />
       </div>
     );
   }

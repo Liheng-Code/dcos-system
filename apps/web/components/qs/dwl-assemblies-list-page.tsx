@@ -274,10 +274,10 @@ export default function DwlAssembliesListPage() {
       <div className="flex items-center justify-between">
         <div>
           <div className="mb-1 flex flex-wrap items-center gap-3 text-xs">
-            <Link href="/dashboard/qs/dwl-cost-items" className="text-muted-foreground hover:text-foreground">← Cost Item Library</Link>
+            <Link href="/dashboard/qs/dwl-cost-items" className="text-muted-foreground hover:text-foreground">← cost item library</Link>
             <Link href="/dashboard/qs/dwl-work-items" className="text-primary hover:underline">Rate Build-Up (work items)</Link>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Direct Works Cost Library — Assembly Builder</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Direct works cost library — assembly builder</h1>
           <p className="text-sm text-muted-foreground">
             Level 3: complete building elements priced as recipes of Level 2 work items, using design ratios. Advanced editor — use it for assemblies built from several work items.
           </p>
@@ -310,7 +310,7 @@ export default function DwlAssembliesListPage() {
               onChange={(e) => setGroupFilter(e.target.value)}
               className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
             >
-              <option value="all">All Element Groups</option>
+              <option value="all">All element groups</option>
               {groupOptions.map((g) => (
                 <option key={g} value={g}>
                   {g}
@@ -392,7 +392,7 @@ export default function DwlAssembliesListPage() {
                             <button
                               onClick={(e) => { e.stopPropagation(); setConfirmDeleteAssemblyId(row.assembly.id); }}
                               disabled={deletingAssemblyId === row.assembly.id}
-                              className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                              className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-status-blocked-bg hover:text-status-blocked-fg disabled:opacity-50"
                               title="Delete assembly"
                             >
                               {deletingAssemblyId === row.assembly.id ? (
@@ -480,7 +480,7 @@ export default function DwlAssembliesListPage() {
               ) : (
                 <>
                   {detailNote && (
-                    <p className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800">
+                    <p className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-2.5 py-1.5 text-xs text-status-atrisk-fg">
                       {detailNote}
                     </p>
                   )}
@@ -489,9 +489,9 @@ export default function DwlAssembliesListPage() {
                       <TableHeader>
                         <TableRow>
                           <TableHead className="w-28">Work Item</TableHead>
-                          <TableHead>Description / Basis</TableHead>
-                          <TableHead className="w-24 text-right">Design Ratio</TableHead>
-                          <TableHead className="w-24 text-right">WI Rate</TableHead>
+                          <TableHead>Description / basis</TableHead>
+                          <TableHead className="w-24 text-right">Design ratio</TableHead>
+                          <TableHead className="w-24 text-right">WI rate</TableHead>
                           <TableHead className="w-24 text-right">Contribution</TableHead>
                           <TableHead className="w-24 text-center">Actions</TableHead>
                         </TableRow>
@@ -537,7 +537,7 @@ export default function DwlAssembliesListPage() {
                                   <button
                                     onClick={() => void handleDeleteItem(line)}
                                     disabled={deletingItemId === line.item.id}
-                                    className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                    className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-status-blocked-bg hover:text-status-blocked-fg disabled:opacity-50"
                                   >
                                     {deletingItemId === line.item.id ? (
                                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -560,8 +560,8 @@ export default function DwlAssembliesListPage() {
                       className={cn(
                         "rounded-full px-1.5 py-0.5 text-[10px] font-medium",
                         selectedRow.rate && Math.abs(lineSum - selectedRow.rate.net_direct_rate) < 0.01
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-amber-50 text-amber-700"
+                          ? "bg-status-ontrack-bg text-status-ontrack-fg"
+                          : "bg-status-atrisk-bg text-status-atrisk-fg"
                       )}
                     >
                       {selectedRow.rate && Math.abs(lineSum - selectedRow.rate.net_direct_rate) < 0.01
@@ -617,8 +617,8 @@ export default function DwlAssembliesListPage() {
 
       {confirmDeleteAssemblyId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="rounded-lg bg-background border border-border p-6 shadow-lg w-full max-w-sm">
-            <h3 className="text-lg font-semibold">Delete Assembly</h3>
+          <div className="rounded-lg bg-background border border-border p-6 shadow-ds-3 w-full max-w-sm">
+            <h3 className="text-lg font-semibold">Delete assembly</h3>
             <p className="text-sm text-muted-foreground mt-2">
               Are you sure you want to delete this assembly? All item lines will also be removed. This action cannot be undone.
             </p>

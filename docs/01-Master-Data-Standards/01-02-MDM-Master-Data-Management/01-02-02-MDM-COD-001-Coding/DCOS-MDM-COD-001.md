@@ -5,8 +5,8 @@
 | Document ID | DCOS-MDM-COD-001 |
 | Version | 1.0 Draft for Owner Review |
 | Status | Draft for Standardization |
-| Parent standard | [DCOS-MDM-STD-001](../DCOS-MDM-STD-001/DCOS-MDM-STD-001.md) |
-| Catalogue | [DCOS-MDM-CAT-001](../DCOS-MDM-CAT-001/DCOS-MDM-CAT-001.md) |
+| Parent standard | [DCOS-MDM-STD-001](../01-02-03-MDM-STD-001-Standard/DCOS-MDM-STD-001.md) |
+| Catalogue | [DCOS-MDM-CAT-001](../01-02-01-MDM-CAT-001-Catalogue/DCOS-MDM-CAT-001.md) |
 | Owner | DCOS Enterprise Architecture / Data Governance |
 
 > Patterns in this draft govern **new codes after approval**. Existing codes remain unchanged until their data is profiled, mapped, and a migration is approved. This document does not assert that a database allocator or hosted constraint already implements these rules.

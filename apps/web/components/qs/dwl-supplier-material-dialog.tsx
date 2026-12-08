@@ -135,7 +135,7 @@ export function DwlSupplierMaterialDialog({
               onChange={(e) => set("supplier_id", e.target.value)}
               className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
             >
-              <option value="">— Select —</option>
+              <option value="">— select —</option>
               {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               <option value={NEW_SUPPLIER_VALUE}>+ Add new supplier…</option>
             </select>
@@ -143,18 +143,18 @@ export function DwlSupplierMaterialDialog({
 
           {form.supplier_id === NEW_SUPPLIER_VALUE && (
             <div className="space-y-1">
-              <Label>New Supplier Name *</Label>
+              <Label>New supplier name *</Label>
               <Input value={form.new_supplier_name} onChange={(e) => set("new_supplier_name", e.target.value)} />
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label>Supplier Product Code</Label>
+              <Label>Supplier product code</Label>
               <Input value={form.supplier_product_code} onChange={(e) => set("supplier_product_code", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Supplier Product Name</Label>
+              <Label>Supplier product name</Label>
               <Input value={form.supplier_product_name} onChange={(e) => set("supplier_product_name", e.target.value)} />
             </div>
             <div className="space-y-1">
@@ -166,7 +166,7 @@ export function DwlSupplierMaterialDialog({
               <Input value={form.manufacturer} onChange={(e) => set("manufacturer", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Specification Ref</Label>
+              <Label>Specification ref</Label>
               <Input value={form.specification} onChange={(e) => set("specification", e.target.value)} />
             </div>
             <div className="space-y-1">
@@ -174,11 +174,11 @@ export function DwlSupplierMaterialDialog({
               <Input value={form.standard} onChange={(e) => set("standard", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Package Size</Label>
+              <Label>Package size</Label>
               <Input value={form.package_size} onChange={(e) => set("package_size", e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Min Order Qty</Label>
+              <Label>Min order qty</Label>
               <Input inputMode="decimal" value={form.moq} onChange={(e) => set("moq", e.target.value)} />
             </div>
             <div className="space-y-1">

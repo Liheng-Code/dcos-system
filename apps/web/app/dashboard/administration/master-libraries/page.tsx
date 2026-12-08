@@ -20,7 +20,7 @@ export default function MasterLibrariesRoute() {
   if (checking) {
     return (
       <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+        <Loader2 className="h-6 w-6 animate-spin text-text-faint" />
       </div>
     );
   }

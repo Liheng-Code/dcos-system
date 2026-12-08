@@ -53,24 +53,24 @@ const PAYROLL_ADMIN_GROUPS = [
   {
     label: "HR ADMIN",
     items: [
-      { href: "/dashboard/hr/payroll",          label: "Payroll Dashboard", icon: LayoutDashboard, description: "Manage salary runs, payslips and reports" },
-      { href: "/dashboard/hr/payroll/runs",     label: "Payroll Runs",      icon: ListChecks,      description: "View and manage all monthly payroll runs" },
-      { href: "/dashboard/hr/payroll/periods",  label: "Payroll Periods",   icon: CalendarDays,    description: "Manage monthly payroll periods and their status" },
-      { href: "/dashboard/hr/payroll/run",      label: "Run Payroll",       icon: Calculator,      description: "Calculate salary for a payroll period" },
-      { href: "/dashboard/hr/payroll/reports",  label: "Payroll Reports",   icon: BarChart2,       description: "Summary and export for each payroll period" },
+      { href: "/dashboard/hr/payroll",          label: "Payroll dashboard", icon: LayoutDashboard, description: "Manage salary runs, payslips and reports" },
+      { href: "/dashboard/hr/payroll/runs",     label: "Payroll runs",      icon: ListChecks,      description: "View and manage all monthly payroll runs" },
+      { href: "/dashboard/hr/payroll/periods",  label: "Payroll periods",   icon: CalendarDays,    description: "Manage monthly payroll periods and their status" },
+      { href: "/dashboard/hr/payroll/run",      label: "Run payroll",       icon: Calculator,      description: "Calculate salary for a payroll period" },
+      { href: "/dashboard/hr/payroll/reports",  label: "Payroll reports",   icon: BarChart2,       description: "Summary and export for each payroll period" },
       { href: "/dashboard/hr/payroll/audit",    label: "Audit Log",         icon: ClipboardList,   description: "Full payroll workflow audit trail" },
     ],
   },
   {
     label: "APPROVAL",
     items: [
-      { href: "/dashboard/hr/payroll/approvals", label: "Payroll Approvals", icon: CheckSquare, description: "Review payrolls awaiting HR, finance or director sign-off" },
+      { href: "/dashboard/hr/payroll/approvals", label: "Payroll approvals", icon: CheckSquare, description: "Review payrolls awaiting HR, finance or director sign-off" },
     ],
   },
   {
     label: "CONFIGURATION",
     items: [
-      { href: "/dashboard/hr/payroll/config", label: "Payroll Config", icon: Settings2, description: "Salary, tax, NSSF, seniority and cost-allocation setup" },
+      { href: "/dashboard/hr/payroll/config", label: "Payroll config", icon: Settings2, description: "Salary, tax, NSSF, seniority and cost-allocation setup" },
     ],
   },
 ];
@@ -80,11 +80,11 @@ const OT_GROUPS = [
   {
     label: null,
     items: [
-      { href: "/dashboard/hr/overtime",             label: "OT Dashboard",      icon: LayoutDashboard },
+      { href: "/dashboard/hr/overtime",             label: "OT dashboard",      icon: LayoutDashboard },
       { href: "/dashboard/hr/overtime/apply",        label: "Apply for OT",     icon: Clock },
       { href: "/dashboard/hr/overtime/my-requests",  label: "My Requests",      icon: FileText },
       { href: "/dashboard/hr/overtime/notifications",label: "Notifications",    icon: Bell },
-      { href: "/dashboard/hr/overtime/approval-chain",label: "My Approval Chain", icon: GitBranch },
+      { href: "/dashboard/hr/overtime/approval-chain",label: "My approval chain", icon: GitBranch },
     ],
   },
   {
@@ -98,10 +98,10 @@ const OT_GROUPS = [
     items: [
       { href: "/dashboard/hr/overtime/analytics",    label: "Analytics",       icon: BarChart2 },
       { href: "/dashboard/hr/overtime/audit",         label: "Audit Log",      icon: ClipboardList },
-      { href: "/dashboard/hr/overtime/approval-chains",label: "All Chains",    icon: GitBranch },
-      { href: "/dashboard/hr/overtime/rates",        label: "OT Rates",        icon: DollarSign },
-      { href: "/dashboard/hr/overtime/limits",       label: "OT Limits",       icon: Shield },
-      { href: "/dashboard/hr/overtime/level-config", label: "Level Eligibility", icon: Users2 },
+      { href: "/dashboard/hr/overtime/approval-chains",label: "All chains",    icon: GitBranch },
+      { href: "/dashboard/hr/overtime/rates",        label: "OT rates",        icon: DollarSign },
+      { href: "/dashboard/hr/overtime/limits",       label: "OT limits",       icon: Shield },
+      { href: "/dashboard/hr/overtime/level-config", label: "Level eligibility", icon: Users2 },
     ],
   },
 ];
@@ -113,7 +113,7 @@ const ATTENDANCE_GROUPS = [
     items: [
       { href: "/dashboard/hr/attendance",           label: "Overview",      icon: LayoutDashboard },
       { href: "/dashboard/hr/attendance/checkin",    label: "Check-in",      icon: LogIn },
-      { href: "/dashboard/hr/attendance/my",         label: "My Attendance", icon: CalendarDays },
+      { href: "/dashboard/hr/attendance/my",         label: "My attendance", icon: CalendarDays },
       { href: "/dashboard/hr/attendance/supervisor", label: "Supervisor",    icon: Users },
     ],
   },
@@ -133,16 +133,16 @@ const LEAVE_GROUPS = [
   {
     label: null,
     items: [
-      { href: "/dashboard/hr/leave",               label: "Leave Dashboard",    icon: LayoutDashboard },
-      { href: "/dashboard/hr/leave/apply",          label: "Apply for Leave",   icon: LogOut },
+      { href: "/dashboard/hr/leave",               label: "Leave dashboard",    icon: LayoutDashboard },
+      { href: "/dashboard/hr/leave/apply",          label: "Apply for leave",   icon: LogOut },
       { href: "/dashboard/hr/leave/my-requests",    label: "My Requests",       icon: FileText },
-      { href: "/dashboard/hr/leave/history",        label: "Leave History",     icon: History },
-      { href: "/dashboard/hr/leave/team-calendar",  label: "Team Calendar",     icon: CalendarDays },
-      { href: "/dashboard/hr/leave/public-holidays",label: "Public Holidays",   icon: Globe },
+      { href: "/dashboard/hr/leave/history",        label: "Leave history",     icon: History },
+      { href: "/dashboard/hr/leave/team-calendar",  label: "Team calendar",     icon: CalendarDays },
+      { href: "/dashboard/hr/leave/public-holidays",label: "Public holidays",   icon: Globe },
       { href: "/dashboard/hr/leave/who-is-on-leave",label: "Who's on Leave",    icon: Users2 },
-      { href: "/dashboard/hr/leave/replacement",    label: "Replacement Leave", icon: RefreshCw },
+      { href: "/dashboard/hr/leave/replacement",    label: "Replacement leave", icon: RefreshCw },
       { href: "/dashboard/hr/leave/notifications",  label: "Notifications",     icon: Bell },
-      { href: "/dashboard/hr/leave/approval-chain", label: "My Approval Chain", icon: GitBranch },
+      { href: "/dashboard/hr/leave/approval-chain", label: "My approval chain", icon: GitBranch },
     ],
   },
   {
@@ -154,11 +154,11 @@ const LEAVE_GROUPS = [
   {
     label: "ADMIN",
     items: [
-      { href: "/dashboard/hr/leave/admin",          label: "HR Config",         icon: Settings },
-      { href: "/dashboard/hr/leave/approval-chains",label: "Approval Chains",   icon: GitBranch },
-      { href: "/dashboard/hr/leave/probation-policy",label: "Probation Policy", icon: Shield },
-      { href: "/dashboard/hr/leave/reports",        label: "Leave Reports",     icon: BarChart2 },
-      { href: "/dashboard/administration/year-end", label: "Year-end Run",      icon: RefreshCw },
+      { href: "/dashboard/hr/leave/admin",          label: "HR config",         icon: Settings },
+      { href: "/dashboard/hr/leave/approval-chains",label: "Approval chains",   icon: GitBranch },
+      { href: "/dashboard/hr/leave/probation-policy",label: "Probation policy", icon: Shield },
+      { href: "/dashboard/hr/leave/reports",        label: "Leave reports",     icon: BarChart2 },
+      { href: "/dashboard/administration/year-end", label: "Year-end run",      icon: RefreshCw },
     ],
   },
 ];
@@ -244,8 +244,8 @@ export default function HRLayout({ children }: { children: ReactNode }) {
         <div className="flex items-start gap-4 p-0">
           <aside className="w-52 flex-shrink-0">
             <div className="sticky mt-[5rem] top-[calc(1.5rem+5rem)]">
-              <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-sm">
-                <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+              <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-ds-1">
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
                 <div className="mb-1 flex items-center gap-2">
                   <Link href="/dashboard/hr/dashboard" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
                     <ArrowLeft className="h-4 w-4" />
@@ -260,7 +260,7 @@ export default function HRLayout({ children }: { children: ReactNode }) {
                   {ATTENDANCE_GROUPS.map((group, gi) => (
                     <div key={gi} className={gi > 0 ? "mt-4" : ""}>
                       {group.label && (
-                        <p className="px-3 pb-1 pt-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                        <p className="px-3 pb-1 pt-0.5 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground/60">
                           {group.label}
                         </p>
                       )}
@@ -314,8 +314,8 @@ export default function HRLayout({ children }: { children: ReactNode }) {
           <aside className="w-52 flex-shrink-0">
             <div className="sticky mt-[4.75rem] top-[calc(1.5rem+4.75rem)]">
               {/* Nav card — starts flush with the right panel */}
-              <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-sm">
-                <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+              <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-ds-1">
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
                 {/* Back link + current page title */}
                 <div className="mb-1 flex items-center gap-2">
                   <Link href="/dashboard/hr/attendance" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
@@ -331,7 +331,7 @@ export default function HRLayout({ children }: { children: ReactNode }) {
                 {payrollGroups.map((group, gi) => (
                   <div key={gi} className={gi > 0 ? "mt-4" : ""}>
                     {group.label && (
-                      <p className="px-3 pb-1 pt-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                      <p className="px-3 pb-1 pt-0.5 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground/60">
                         {group.label}
                       </p>
                     )}
@@ -353,7 +353,7 @@ export default function HRLayout({ children }: { children: ReactNode }) {
                           <Icon className="h-4 w-4 shrink-0" />
                           <span className="truncate">{item.label}</span>
                           {count > 0 && (
-                            <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white leading-none">
+                            <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-sm bg-status-blocked-dot px-1 text-[9px] font-bold text-white leading-none">
                               {count}
                             </span>
                           )}
@@ -390,8 +390,8 @@ export default function HRLayout({ children }: { children: ReactNode }) {
         <div className="flex items-start gap-4 p-0">
           <aside className="w-52 flex-shrink-0">
             <div className="sticky mt-[5rem] top-[calc(1.5rem+5rem)]">
-              <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-sm">
-                <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+              <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-ds-1">
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
                 <div className="mb-1 flex items-center gap-2">
                   <Link href="/dashboard/hr/attendance" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
                     <ArrowLeft className="h-4 w-4" />
@@ -406,7 +406,7 @@ export default function HRLayout({ children }: { children: ReactNode }) {
                   {visibleOtGroups.map((group, gi) => (
                     <div key={gi} className={gi > 0 ? "mt-4" : ""}>
                       {group.label && (
-                        <p className="px-3 pb-1 pt-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                        <p className="px-3 pb-1 pt-0.5 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground/60">
                           {group.label}
                         </p>
                       )}
@@ -428,7 +428,7 @@ export default function HRLayout({ children }: { children: ReactNode }) {
                             <Icon className="h-4 w-4 shrink-0" />
                             <span className="truncate">{item.label}</span>
                             {count > 0 && (
-                              <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white leading-none">
+                              <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-sm bg-status-blocked-dot px-1 text-[9px] font-bold text-white leading-none">
                                 {count}
                               </span>
                             )}
@@ -466,8 +466,8 @@ export default function HRLayout({ children }: { children: ReactNode }) {
       <div className="flex items-start gap-4 p-0">
         {/* Leave sub-nav sidebar */}
         <aside className="w-52 flex-shrink-0">
-          <div className="sticky mt-[5rem] top-[calc(1.5rem+5rem)] relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-sm">
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+          <div className="sticky mt-[5rem] top-[calc(1.5rem+5rem)] relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-ds-1">
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
             <div className="mb-4 flex items-center gap-2">
               <Link
                 href="/dashboard/hr/attendance"
@@ -482,7 +482,7 @@ export default function HRLayout({ children }: { children: ReactNode }) {
               {visibleGroups.map((group, gi) => (
                 <div key={gi} className={gi > 0 ? "mt-4" : ""}>
                   {group.label && (
-                    <p className="px-3 pb-1 pt-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                    <p className="px-3 pb-1 pt-0.5 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground/60">
                       {group.label}
                     </p>
                   )}
@@ -503,12 +503,12 @@ export default function HRLayout({ children }: { children: ReactNode }) {
                         <Icon className="h-4 w-4 shrink-0" />
                         <span className="truncate">{section.label}</span>
                         {section.label === "Approvals" && approvalCount > 0 && (
-                          <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white leading-none">
+                          <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-sm bg-status-blocked-dot px-1 text-[9px] font-bold text-white leading-none">
                             {approvalCount}
                           </span>
                         )}
                         {section.label === "My Requests" && myPendingCount > 0 && (
-                          <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-500 px-1 text-[9px] font-bold text-white leading-none">
+                          <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-sm bg-status-atrisk-dot px-1 text-[9px] font-bold text-white leading-none">
                             {myPendingCount}
                           </span>
                         )}

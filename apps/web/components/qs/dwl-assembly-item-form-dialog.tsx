@@ -182,7 +182,7 @@ export function DwlAssemblyItemFormDialog({
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <div className="space-y-1">
-            <Label>Work Item *</Label>
+            <Label>Work item *</Label>
             {isEditing ? (
               <div className="flex items-center gap-2 rounded-lg border border-input bg-muted/30 px-2.5 py-1.5 text-xs">
                 <span className="font-mono font-medium">{editingItemWorkItem?.code}</span>
@@ -254,7 +254,7 @@ export function DwlAssemblyItemFormDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="qty_per_unit">Design Ratio *</Label>
+              <Label htmlFor="qty_per_unit">Design ratio *</Label>
               <Input id="qty_per_unit" inputMode="decimal" placeholder="e.g. 2.00" {...register("qty_per_unit")} />
               <p className="text-[11px] text-muted-foreground">
                 Qty per {assembly ? assembly.unit : "unit"} of this assembly
@@ -264,7 +264,7 @@ export function DwlAssemblyItemFormDialog({
               )}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="sort_order">Sort Order</Label>
+              <Label htmlFor="sort_order">Sort order</Label>
               <Input id="sort_order" inputMode="numeric" {...register("sort_order")} />
               {errors.sort_order && (
                 <p className="text-xs text-destructive">{errors.sort_order.message}</p>
@@ -273,7 +273,7 @@ export function DwlAssemblyItemFormDialog({
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="basis_note">Basis Note *</Label>
+            <Label htmlFor="basis_note">Basis note *</Label>
             <Input
               id="basis_note"
               placeholder="e.g. Two faces plastered per m2 of wall"

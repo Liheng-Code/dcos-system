@@ -65,7 +65,7 @@ export default function CurrenciesPage() {
 
       {/* Currencies */}
       <div>
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Supported Currencies</h2>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Supported currencies</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
           {currencies.map((c) => (
             <Card key={c.id}>
@@ -118,13 +118,13 @@ export default function CurrenciesPage() {
                   <option value="manual">Manual</option>
                   <option value="api">API</option>
                   <option value="bank">Bank</option>
-                  <option value="central_bank">Central Bank</option>
+                  <option value="central_bank">Central bank</option>
                 </select>
               </div>
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" size="sm" onClick={() => setShowRateForm(false)}>Cancel</Button>
-              <Button size="sm" onClick={handleAddRate} disabled={saving || !rateForm.rate}>Add Rate</Button>
+              <Button size="sm" onClick={handleAddRate} disabled={saving || !rateForm.rate}>Add rate</Button>
             </div>
           </CardContent>
         </Card>
@@ -132,7 +132,7 @@ export default function CurrenciesPage() {
 
       {/* Exchange Rates */}
       <div>
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Recent Exchange Rates</h2>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Recent exchange rates</h2>
         {rates.length === 0 ? (
           <div className="rounded-lg border border-border px-6 py-8 text-center text-sm text-muted-foreground">
             No exchange rates recorded

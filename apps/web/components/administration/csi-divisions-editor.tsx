@@ -150,7 +150,7 @@ export function CsiDivisionsEditor() {
               {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
             </button>
           ) : <span className="w-[18px]" />}
-          <span className="rounded bg-sky-50 px-1.5 font-mono text-xs font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-200">{node.code}</span>
+          <span className="rounded bg-surface-info-soft px-1.5 font-mono text-xs font-semibold text-tone-info-fg">{node.code}</span>
           <span className="min-w-0 flex-1 truncate text-xs">{node.name}</span>
           <Chips u={u} />
           {!node.is_active && <Badge variant="secondary" className="text-[10px]">Inactive</Badge>}
@@ -223,13 +223,13 @@ export function CsiDivisionsEditor() {
       {groups.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border py-14 text-center">
           <p className="text-sm text-muted-foreground">{searching ? "No divisions or sections match your search." : "No CSI divisions yet."}</p>
-          {canManage && !searching && <Button size="sm" onClick={() => setDivisionDialog({ edit: null })}><Plus className="h-3.5 w-3.5" /> Add Division</Button>}
+          {canManage && !searching && <Button size="sm" onClick={() => setDivisionDialog({ edit: null })}><Plus className="h-3.5 w-3.5" /> Add division</Button>}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
           {groups.map((group) => (
             <section key={group.name} className="flex flex-col gap-1">
-              <div className="flex items-center justify-between rounded-md bg-muted px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <div className="flex items-center justify-between rounded-md bg-muted px-2 py-1 text-[11px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                 <span>{group.name}</span>
                 <span className="font-mono text-[10px]">{group.divisions.length} divisions</span>
               </div>
@@ -244,7 +244,7 @@ export function CsiDivisionsEditor() {
                           {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                         </button>
                       ) : <span className="w-[18px]" />}
-                      <span className="rounded bg-amber-50 px-1.5 font-mono text-xs font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200">{div.code}</span>
+                      <span className="rounded bg-status-atrisk-bg px-1.5 font-mono text-xs font-bold text-status-atrisk-fg">{div.code}</span>
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{div.name}</span>
                       {secCount > 0 && <span className="font-mono text-[10px] text-muted-foreground">{secCount} sec</span>}
                       <Chips u={usage.divisions[div.code]} />
@@ -306,7 +306,7 @@ export function CsiDivisionsEditor() {
                   </DialogDescription>
                 </DialogHeader>
                 {!activate && inUse && (
-                  <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                  <div className="flex items-start gap-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-3 text-xs text-status-atrisk-fg">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>This code is in use by {usageText(u)}. Deactivating is allowed, but those records will still reference it.</span>
                   </div>

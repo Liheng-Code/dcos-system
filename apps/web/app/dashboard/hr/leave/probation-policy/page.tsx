@@ -193,13 +193,13 @@ export default function ProbationPolicyPage() {
     <div className="space-y-6">
       <div className="leave-page-header flex items-center justify-between">
         <div className="-ml-56">
-          <h1 className="text-2xl font-bold tracking-tight">Probation Leave Policy</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Probation leave policy</h1>
           <p className="text-muted-foreground">Configure which leave types are available per employment status during probation</p>
         </div>
         <div className="flex items-center gap-3">
-          {saveSuccess && <span className="text-xs text-green-600 font-medium">Saved successfully</span>}
+          {saveSuccess && <span className="text-xs text-status-ontrack-fg font-medium">Saved successfully</span>}
           {saveError && (
-            <span className="flex items-center gap-1 text-xs text-red-600">
+            <span className="flex items-center gap-1 text-xs text-status-blocked-fg">
               <AlertTriangle className="h-3 w-3" /> {saveError}
             </span>
           )}
@@ -210,14 +210,14 @@ export default function ProbationPolicyPage() {
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-ds-1">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
         <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-border bg-muted/50">
               <th className="sticky left-0 bg-muted/50 text-left px-3 py-2.5 font-semibold text-muted-foreground min-w-[140px]">
-                Employment Status
+                Employment status
               </th>
               {leaveTypes.map((lt) => (
                 <th key={lt.id} className="text-center px-2 py-2.5 font-semibold text-muted-foreground min-w-[110px] max-w-[140px]">
@@ -249,7 +249,7 @@ export default function ProbationPolicyPage() {
                             className={cellCls}
                           >
                             <option value="allowed">Allow</option>
-                            <option value="not_allowed">Not Allowed</option>
+                            <option value="not_allowed">Not allowed</option>
                             <option value="requires_hr">Requires HR</option>
                           </select>
                         </td>
@@ -264,11 +264,11 @@ export default function ProbationPolicyPage() {
         </div>
       </div>
 
-      <div className="flex items-start gap-2 rounded-lg bg-blue-50 border border-blue-200 px-3 py-2.5 text-xs text-blue-700">
+      <div className="flex items-start gap-2 rounded-lg bg-surface-info-soft border border-status-complete-line px-3 py-2.5 text-xs text-tone-info-fg">
         <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
         <p>
           <strong>Allow</strong> — leave type can be used normally.{" "}
-          <strong>Not Allowed</strong> — leave type is blocked during this status.{" "}
+          <strong>Not allowed</strong> — leave type is blocked during this status.{" "}
           <strong>Requires HR</strong> — leave can be applied but requires HR approval. <br />
           Changes take effect immediately for new leave applications.
         </p>

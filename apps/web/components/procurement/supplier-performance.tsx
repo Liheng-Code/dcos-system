@@ -99,9 +99,9 @@ export function SupplierPerformance() {
             const rfqRate = s.rfq_invited > 0 ? Math.round((s.rfq_responses / s.rfq_invited) * 100) : null;
 
             const scoreItems = [
-              onTimeRate != null ? { label: "On-Time", value: onTimeRate, color: onTimeRate >= 80 ? "text-emerald-600" : onTimeRate >= 50 ? "text-amber-600" : "text-red-600" } : null,
-              acceptRate != null ? { label: "Quality", value: acceptRate, color: acceptRate >= 95 ? "text-emerald-600" : acceptRate >= 80 ? "text-amber-600" : "text-red-600" } : null,
-              rfqRate != null ? { label: "Responsiveness", value: rfqRate, color: rfqRate >= 80 ? "text-emerald-600" : rfqRate >= 50 ? "text-amber-600" : "text-red-600" } : null,
+              onTimeRate != null ? { label: "On-Time", value: onTimeRate, color: onTimeRate >= 80 ? "text-status-ontrack-fg" : onTimeRate >= 50 ? "text-status-atrisk-fg" : "text-status-blocked-fg" } : null,
+              acceptRate != null ? { label: "Quality", value: acceptRate, color: acceptRate >= 95 ? "text-status-ontrack-fg" : acceptRate >= 80 ? "text-status-atrisk-fg" : "text-status-blocked-fg" } : null,
+              rfqRate != null ? { label: "Responsiveness", value: rfqRate, color: rfqRate >= 80 ? "text-status-ontrack-fg" : rfqRate >= 50 ? "text-status-atrisk-fg" : "text-status-blocked-fg" } : null,
             ].filter(Boolean) as { label: string; value: number; color: string }[];
 
             return (
@@ -115,7 +115,7 @@ export function SupplierPerformance() {
                       </p>
                     </div>
                     {s.performance_score != null && (
-                      <Badge variant="outline" className="text-emerald-600 border-emerald-200 bg-emerald-500/10">
+                      <Badge variant="outline" className="text-status-ontrack-fg border-status-ontrack-line bg-status-ontrack-dot/10">
                         <Star className="h-3 w-3 mr-1" />
                         {s.performance_score}/100
                       </Badge>
@@ -135,11 +135,11 @@ export function SupplierPerformance() {
                     </div>
                     <div className="rounded-lg border p-3 text-center">
                       <p className="text-lg font-bold">{s.accepted_qty}</p>
-                      <p className="text-xs text-muted-foreground">Accepted Qty</p>
+                      <p className="text-xs text-muted-foreground">Accepted qty</p>
                     </div>
                     <div className="rounded-lg border p-3 text-center">
-                      <p className="text-lg font-bold text-red-600">{s.rejected_qty}</p>
-                      <p className="text-xs text-muted-foreground">Rejected Qty</p>
+                      <p className="text-lg font-bold text-status-blocked-fg">{s.rejected_qty}</p>
+                      <p className="text-xs text-muted-foreground">Rejected qty</p>
                     </div>
                   </div>
                 </CardContent>

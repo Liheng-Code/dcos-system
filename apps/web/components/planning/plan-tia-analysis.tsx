@@ -200,7 +200,7 @@ export function PlanTiaAnalysis() {
                   variant="ghost" size="sm"
                   onClick={() => setFragRows((prev) => (prev.length > 1 ? prev.filter((x) => x.localId !== r.localId) : prev))}
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                  <Trash2 className="h-3.5 w-3.5 text-status-blocked-fg" />
                 </Button>
               </div>
             ))}
@@ -243,17 +243,17 @@ export function PlanTiaAnalysis() {
               <span className="text-sm font-semibold">Result</span>
             </div>
             {!result.ok ? (
-              <p className="text-sm text-red-600">Circular dependency: {result.cycle.join(" -> ")}</p>
+              <p className="text-sm text-status-blocked-fg">Circular dependency: {result.cycle.join(" -> ")}</p>
             ) : (
               <>
                 <div className="flex flex-wrap items-center gap-4 text-sm">
                   <span>Base finish: <strong>{result.baseFinish ?? "—"}</strong></span>
                   <span>Impacted finish: <strong>{result.impactedFinish ?? "—"}</strong></span>
-                  <span className={cn("font-semibold", result.slipWd > 0 ? "text-red-600" : "text-emerald-600")}>
+                  <span className={cn("font-semibold", result.slipWd > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
                     EOT: {result.slipWd} working day{result.slipWd === 1 ? "" : "s"}
                   </span>
                   {result.criticalPathChanged && (
-                    <span className="inline-flex items-center gap-1 text-xs text-amber-700">
+                    <span className="inline-flex items-center gap-1 text-xs text-status-atrisk-fg">
                       <TriangleAlert className="h-3.5 w-3.5" /> Critical path changed
                     </span>
                   )}
@@ -263,7 +263,7 @@ export function PlanTiaAnalysis() {
                   <div className="overflow-x-auto rounded-md border border-border">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="border-b border-border bg-muted/30 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                        <tr className="border-b border-border bg-muted/30 text-left text-[10px] font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                           <th className="px-2 py-1.5">Milestone</th>
                           <th className="px-2 py-1.5">Base</th>
                           <th className="px-2 py-1.5">Impacted</th>
@@ -329,7 +329,7 @@ export function PlanTiaAnalysis() {
                     </span>
                   </div>
                   <Button variant="ghost" size="sm" onClick={() => void removeScenario(s.id)}>
-                    <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                    <Trash2 className="h-3.5 w-3.5 text-status-blocked-fg" />
                   </Button>
                 </div>
               ))}

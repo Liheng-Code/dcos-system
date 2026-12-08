@@ -64,13 +64,13 @@ export default function BoqDetailPage() {
   return (
     <div className="flex h-full flex-col">
       {/* Page header with breadcrumb */}
-      <div className="shrink-0 border-b border-border bg-white px-6 py-4">
-        <div className="flex items-center gap-2 text-sm text-slate-500">
+      <div className="shrink-0 border-b border-border bg-surface-card px-6 py-4">
+        <div className="flex items-center gap-2 text-sm text-text-muted">
           <Link href="/dashboard/qs" className="hover:text-primary">QS & Cost</Link>
           <span>/</span>
-          <Link href="/dashboard/qs/boq" className="hover:text-primary">Bill of Quantities</Link>
+          <Link href="/dashboard/qs/boq" className="hover:text-primary">Bill of quantities</Link>
           <span>/</span>
-          <span className="font-medium text-slate-800">{boq.boq_number}</span>
+          <span className="font-medium text-text-body">{boq.boq_number}</span>
         </div>
 
         <div className="mt-3 flex items-center justify-between">
@@ -81,7 +81,7 @@ export default function BoqDetailPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-semibold">{boq.title}</h1>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-medium text-slate-500">
+                <span className="rounded-sm bg-surface-sunken px-2.5 py-0.5 text-[10px] font-medium text-text-muted">
                   v{boq.version}
                 </span>
               </div>

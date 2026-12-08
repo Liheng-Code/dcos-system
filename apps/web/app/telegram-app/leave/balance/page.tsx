@@ -50,7 +50,7 @@ export default function LeaveBalancePage() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-3 p-4">
-      <h1 className="px-1 text-lg font-semibold">Leave Balance</h1>
+      <h1 className="px-1 text-lg font-semibold">Leave balance</h1>
 
       {loading && (
         <div className="flex flex-col gap-3">
@@ -90,15 +90,15 @@ export default function LeaveBalancePage() {
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div>
                     <p className="text-base font-semibold">{b.remaining_days}</p>
-                    <p className="text-[10px] uppercase tracking-wide text-[var(--tg-hint-color)]">Remaining</p>
+                    <p className="text-[10px] font-mono uppercase tracking-[0.09em] text-[var(--tg-hint-color)]">Remaining</p>
                   </div>
                   <div>
                     <p className="text-base font-semibold">{b.used_days}</p>
-                    <p className="text-[10px] uppercase tracking-wide text-[var(--tg-hint-color)]">Used</p>
+                    <p className="text-[10px] font-mono uppercase tracking-[0.09em] text-[var(--tg-hint-color)]">Used</p>
                   </div>
                   <div>
                     <p className="text-base font-semibold">{b.allocated_days}</p>
-                    <p className="text-[10px] uppercase tracking-wide text-[var(--tg-hint-color)]">Allocated</p>
+                    <p className="text-[10px] font-mono uppercase tracking-[0.09em] text-[var(--tg-hint-color)]">Allocated</p>
                   </div>
                 </div>
                 {b.carried_over_days > 0 && (

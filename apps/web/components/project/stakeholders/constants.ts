@@ -21,51 +21,51 @@ export const ALL_TYPE_LABELS: Record<string, string> = {
 };
 
 export const TYPE_COLORS: Record<string, string> = {
-  CLI: "bg-blue-500/10 text-blue-700 border-blue-200",
-  CON: "bg-violet-500/10 text-violet-700 border-violet-200",
-  MC: "bg-orange-500/10 text-orange-700 border-orange-200",
-  SUB: "bg-amber-500/10 text-amber-700 border-amber-200",
-  SUP: "bg-teal-500/10 text-teal-700 border-teal-200",
-  AUT: "bg-red-500/10 text-red-700 border-red-200",
-  TST: "bg-cyan-500/10 text-cyan-700 border-cyan-200",
-  FM: "bg-emerald-500/10 text-emerald-700 border-emerald-200",
-  INT: "bg-indigo-500/10 text-indigo-700 border-indigo-200",
+  CLI: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
+  CON: "bg-tone-neutral-bg text-tone-neutral-fg border-line-hairline",
+  MC: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
+  SUB: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
+  SUP: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
+  AUT: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
+  TST: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
+  FM: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
+  INT: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
 };
 
 // Top accent bar per type (solid tints).
 export const TYPE_ACCENTS: Record<string, string> = {
-  CLI: "bg-blue-500",
-  CON: "bg-violet-500",
-  MC: "bg-orange-500",
-  SUB: "bg-amber-500",
-  SUP: "bg-teal-500",
-  AUT: "bg-red-500",
-  TST: "bg-cyan-500",
-  FM: "bg-emerald-500",
-  INT: "bg-indigo-500",
+  CLI: "bg-graphite-40",
+  CON: "bg-graphite-40",
+  MC: "bg-graphite-40",
+  SUB: "bg-graphite-40",
+  SUP: "bg-graphite-40",
+  AUT: "bg-graphite-40",
+  TST: "bg-graphite-40",
+  FM: "bg-graphite-40",
+  INT: "bg-graphite-40",
 };
 
 // Initials-avatar tint rotation.
 export const AVATAR_COLORS = [
-  "bg-blue-500/10 text-blue-600",
-  "bg-emerald-500/10 text-emerald-600",
-  "bg-amber-500/10 text-amber-600",
-  "bg-violet-500/10 text-violet-600",
-  "bg-rose-500/10 text-rose-600",
+  "bg-blueprint-50/10 text-text-link",
+  "bg-status-ontrack-dot/10 text-status-ontrack-fg",
+  "bg-status-atrisk-dot/10 text-status-atrisk-fg",
+  "bg-trade-finishes/10 text-trade-finishes",
+  "bg-status-blocked-dot/10 text-status-blocked-fg",
 ];
 
 export const STATUS_COLORS: Record<string, string> = {
-  active: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  inactive: "bg-gray-500/10 text-gray-500 border-gray-200",
-  blacklisted: "bg-red-500/10 text-red-600 border-red-200",
-  preferred: "bg-blue-500/10 text-blue-600 border-blue-200",
+  active: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line",
+  inactive: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  blacklisted: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  preferred: "bg-graphite-40 text-tone-neutral-fg border-line-hairline",
 };
 
 export const APPROVAL_COLORS: Record<string, string> = {
-  draft: "bg-gray-500/10 text-gray-500",
-  pending_review: "bg-amber-500/10 text-amber-600",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  pending_review: "bg-status-live-dot/10 text-status-live-fg",
   approved: "",
-  rejected: "bg-red-500/10 text-red-600",
+  rejected: "bg-status-blocked-dot/10 text-status-blocked-fg",
 };
 
 export const EXTERNAL_TYPE_OPTIONS = Object.entries(EXTERNAL_TYPE_LABELS);

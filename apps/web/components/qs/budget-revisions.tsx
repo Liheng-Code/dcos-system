@@ -44,7 +44,7 @@ export function BudgetRevisions({ projectId }: Props) {
   }
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
 
   const pending  = revisions.filter((r) => !r.approved_at);
@@ -58,20 +58,20 @@ export function BudgetRevisions({ projectId }: Props) {
     <div className="space-y-4">
       {/* Header + KPIs */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-[10px] uppercase tracking-wider text-slate-400">Total Revisions</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-800">{revisions.length}</p>
-          <p className="mt-1 text-xs text-slate-400">All BOQ item revisions</p>
+        <div className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+          <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Total revisions</p>
+          <p className="mt-1 text-2xl font-semibold text-text-body">{revisions.length}</p>
+          <p className="mt-1 text-xs text-text-faint">All BOQ item revisions</p>
         </div>
-        <div className="rounded-xl border border-amber-100 bg-amber-50 p-4 shadow-sm">
-          <p className="text-[10px] uppercase tracking-wider text-amber-500">Pending Approval</p>
-          <p className="mt-1 text-2xl font-semibold text-amber-700">{pending.length}</p>
-          <p className="mt-1 text-xs text-amber-400">Awaiting QS Manager sign-off</p>
+        <div className="rounded-xl border border-status-atrisk-bg bg-status-atrisk-bg p-4 shadow-ds-1">
+          <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-status-atrisk-fg">Pending approval</p>
+          <p className="mt-1 text-2xl font-semibold text-status-atrisk-fg">{pending.length}</p>
+          <p className="mt-1 text-xs text-status-atrisk-dot">Awaiting QS Manager sign-off</p>
         </div>
-        <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4 shadow-sm">
-          <p className="text-[10px] uppercase tracking-wider text-emerald-500">Approved</p>
-          <p className="mt-1 text-2xl font-semibold text-emerald-700">{approved.length}</p>
-          <p className="mt-1 text-xs text-emerald-400">Effective budget amendments</p>
+        <div className="rounded-xl border border-status-ontrack-bg bg-status-ontrack-bg p-4 shadow-ds-1">
+          <p className="font-mono text-[10px] uppercase tracking-[0.09em] text-status-ontrack-fg">Approved</p>
+          <p className="mt-1 text-2xl font-semibold text-status-ontrack-fg">{approved.length}</p>
+          <p className="mt-1 text-xs text-status-ontrack-dot">Effective budget amendments</p>
         </div>
       </div>
 
@@ -84,8 +84,8 @@ export function BudgetRevisions({ projectId }: Props) {
             className={cn(
               "rounded-full px-3 py-1 text-xs font-medium capitalize transition-colors",
               filter === f
-                ? "bg-slate-800 text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+                ? "bg-surface-inverse-2 text-white"
+                : "bg-surface-sunken text-text-muted hover:bg-line-hairline",
             )}
           >
             {f}
@@ -95,25 +95,25 @@ export function BudgetRevisions({ projectId }: Props) {
 
       {/* Table */}
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-20 text-center">
-          <GitCompare className="mb-3 h-9 w-9 text-slate-300" />
-          <p className="text-sm font-medium text-slate-500">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-20 text-center">
+          <GitCompare className="mb-3 h-9 w-9 text-text-faint" />
+          <p className="text-sm font-medium text-text-muted">
             {filter === "pending" ? "No pending budget revisions" : "No revisions found"}
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-text-faint">
             Budget revisions are created when a locked BOQ item is amended.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
-                <th className="px-3 py-2 text-left">BOQ Item</th>
-                <th className="px-3 py-2 text-center">Prev Qty</th>
-                <th className="px-3 py-2 text-center">New Qty</th>
-                <th className="px-3 py-2 text-right">Prev Total</th>
-                <th className="px-3 py-2 text-right">New Total</th>
+              <tr className="font-mono bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-faint">
+                <th className="px-3 py-2 text-left">BOQ item</th>
+                <th className="px-3 py-2 text-center">Prev qty</th>
+                <th className="px-3 py-2 text-center">New qty</th>
+                <th className="px-3 py-2 text-right">Prev total</th>
+                <th className="px-3 py-2 text-right">New total</th>
                 <th className="px-3 py-2 text-right">Impact</th>
                 <th className="px-3 py-2 text-left">Reason</th>
                 <th className="px-3 py-2 text-left">Revised</th>
@@ -125,32 +125,32 @@ export function BudgetRevisions({ projectId }: Props) {
               {filtered.map((rev) => {
                 const impact = (Number(rev.new_total ?? 0)) - (Number(rev.prev_total ?? 0));
                 return (
-                  <tr key={rev.id} className="border-t border-slate-100 hover:bg-slate-50/60">
-                    <td className="max-w-[180px] truncate px-3 py-2 font-medium text-slate-700">
+                  <tr key={rev.id} className="border-t border-line-hairline hover:bg-surface-hover/60">
+                    <td className="max-w-[180px] truncate px-3 py-2 font-medium text-text-body">
                       {(rev.qs_boq_items as any)?.description ?? "—"}
-                      <span className="ml-1 text-[10px] text-slate-400">
+                      <span className="ml-1 text-[10px] text-text-faint">
                         {(rev.qs_boq_items as any)?.unit}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-center text-slate-500">{fmt(Number(rev.prev_quantity))}</td>
-                    <td className="px-3 py-2 text-center font-medium text-slate-700">{fmt(Number(rev.new_quantity))}</td>
-                    <td className="px-3 py-2 text-right text-slate-500">${fmt(Number(rev.prev_total))}</td>
-                    <td className="px-3 py-2 text-right font-semibold text-slate-700">${fmt(Number(rev.new_total))}</td>
+                    <td className="px-3 py-2 text-center text-text-muted">{fmt(Number(rev.prev_quantity))}</td>
+                    <td className="px-3 py-2 text-center font-medium text-text-body">{fmt(Number(rev.new_quantity))}</td>
+                    <td className="px-3 py-2 text-right text-text-muted">${fmt(Number(rev.prev_total))}</td>
+                    <td className="px-3 py-2 text-right font-semibold text-text-body">${fmt(Number(rev.new_total))}</td>
                     <td className={cn(
                       "px-3 py-2 text-right font-semibold",
-                      impact >= 0 ? "text-emerald-600" : "text-red-600",
+                      impact >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg",
                     )}>
                       {impact >= 0 ? "+" : ""}${fmt(impact)}
                     </td>
-                    <td className="max-w-[180px] truncate px-3 py-2 text-slate-500">{rev.reason ?? "—"}</td>
-                    <td className="px-3 py-2 text-slate-400">{rev.revised_at.slice(0, 10)}</td>
+                    <td className="max-w-[180px] truncate px-3 py-2 text-text-muted">{rev.reason ?? "—"}</td>
+                    <td className="px-3 py-2 text-text-faint">{rev.revised_at.slice(0, 10)}</td>
                     <td className="px-3 py-2 text-center">
                       {rev.approved_at ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                        <span className="inline-flex items-center gap-1 rounded-sm bg-status-ontrack-bg px-2 py-0.5 text-[10px] font-medium text-status-ontrack-fg">
                           <CheckCircle2 className="h-3 w-3" /> Approved
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">
+                        <span className="inline-flex items-center gap-1 rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-[10px] font-medium text-status-atrisk-fg">
                           <Clock className="h-3 w-3" /> Pending
                         </span>
                       )}

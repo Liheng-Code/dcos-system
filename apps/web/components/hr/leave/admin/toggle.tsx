@@ -17,7 +17,7 @@ export function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: 
     >
       <span
         className={cn(
-          "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition-transform",
+          "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-card shadow-ds-1 ring-0 transition-transform",
           checked ? "translate-x-5" : "translate-x-0",
         )}
       />

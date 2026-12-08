@@ -4,42 +4,42 @@ import { useEffect, useState } from "react";
 
 const projects = [
   {
-    name: "Burj Khalifa",
+    name: "Burj khalifa",
     location: "Dubai, UAE",
     src: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=1200&q=80",
   },
   {
-    name: "Millau Viaduct",
+    name: "Millau viaduct",
     location: "Millau, France",
     src: "https://images.unsplash.com/photo-1541888946425-d81bb8b5e547?w=1200&q=80",
   },
   {
-    name: "Panama Canal Expansion",
+    name: "Panama canal expansion",
     location: "Panama",
     src: "https://images.unsplash.com/photo-1592670121372-97a31621c24a?w=1200&q=80",
   },
   {
-    name: "Tokyo Skytree",
+    name: "Tokyo skytree",
     location: "Tokyo, Japan",
     src: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1200&q=80",
   },
   {
-    name: "Sydney Opera House",
+    name: "Sydney opera house",
     location: "Sydney, Australia",
     src: "https://images.unsplash.com/photo-1578922746465-3a80a228f223?w=1200&q=80",
   },
   {
-    name: "Palm Jumeirah",
+    name: "Palm jumeirah",
     location: "Dubai, UAE",
     src: "https://images.unsplash.com/photo-1582672060467-37bb9700c6d5?w=1200&q=80",
   },
   {
-    name: "Channel Tunnel",
+    name: "Channel tunnel",
     location: "UK-France",
     src: "https://images.unsplash.com/photo-1566254976995-2756870d5eaa?w=1200&q=80",
   },
   {
-    name: "Three Gorges Dam",
+    name: "Three gorges dam",
     location: "China",
     src: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=80",
   },
@@ -83,7 +83,7 @@ export function ProjectCarousel() {
         </div>
       ))}
       {!loaded && (
-        <div className="absolute inset-0 bg-zinc-900 animate-pulse" />
+        <div className="absolute inset-0 bg-surface-inverse animate-pulse" />
       )}
     </div>
   );

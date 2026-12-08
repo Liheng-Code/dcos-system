@@ -14,7 +14,7 @@ export function GfaRollup({ totalGfa, childCount }: GfaRollupProps) {
     <div
       className={cn(
         "flex items-center gap-1 font-mono text-[11px] tabular-nums",
-        "text-blue-600",
+        "text-text-link",
       )}
       title={`Roll-up from ${childCount} floor${childCount !== 1 ? "s" : ""}`}
     >

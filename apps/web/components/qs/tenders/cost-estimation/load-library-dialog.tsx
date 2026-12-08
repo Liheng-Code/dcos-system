@@ -262,7 +262,7 @@ export default function LoadLibraryDialog({ tenderId, onClose, onLoaded }: LoadL
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
       <div
-        className="w-full max-w-6xl rounded-lg border bg-background shadow-lg max-h-[85vh] flex flex-col mx-4"
+        className="w-full max-w-6xl rounded-lg border bg-background shadow-ds-3 max-h-[85vh] flex flex-col mx-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b px-5 py-3.5">
@@ -279,7 +279,7 @@ export default function LoadLibraryDialog({ tenderId, onClose, onLoaded }: LoadL
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">Choose a saved Site Data template to load preliminaries from.</p>
               {projectProfile && (
-                <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-100">
+                <div className="rounded-md border border-status-complete-line bg-surface-info-soft px-3 py-2 text-xs text-tone-info-fg">
                   This tender&apos;s project category{projectCategoryLabel ? ` (${buildingTypeLabel(projectCategoryLabel)})` : ""} suggests {PRELIM_PROFILES.find((p) => p.code === projectProfile)?.name}. Matching templates are recommended; confirm any profile override before loading.
                 </div>
               )}
@@ -301,7 +301,7 @@ export default function LoadLibraryDialog({ tenderId, onClose, onLoaded }: LoadL
                 </select>
               </div>
               {projectProfile && caseList.find((c) => c.id === selectedCaseId)?.profile_code !== projectProfile && (
-                <div className="flex gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+                <div className="flex gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-xs text-status-atrisk-fg">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <span>The selected template uses a different profile. Its item set may not match this project category.</span>
                 </div>
@@ -317,7 +317,7 @@ export default function LoadLibraryDialog({ tenderId, onClose, onLoaded }: LoadL
                 </div>
               ) : tree ? (
                 <>
-                  <div className="flex items-center gap-3 px-1 pb-1 text-[10px] text-muted-foreground font-medium uppercase tracking-wider"
+                  <div className="font-mono flex items-center gap-3 px-1 pb-1 text-[10px] text-muted-foreground font-medium uppercase tracking-[0.09em]"
                     style={{ paddingLeft: "28px" }}
                   >
                     <span className="w-3.5 shrink-0" />

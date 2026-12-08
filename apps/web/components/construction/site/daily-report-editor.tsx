@@ -83,21 +83,21 @@ interface LocalActivityItem extends DailyReportActivityInput {
 }
 
 const EXEC_STATUS_OPTIONS: { value: ActivityExecutionStatus; label: string; color: string }[] = [
-  { value: "in_progress", label: "In Progress", color: "bg-blue-500/10 text-blue-600 border-blue-200" },
-  { value: "completed", label: "Completed", color: "bg-emerald-500/10 text-emerald-600 border-emerald-200" },
-  { value: "hindered", label: "Hindered / Impeded", color: "bg-amber-500/10 text-amber-600 border-amber-200" },
-  { value: "stopped", label: "Work Stopped", color: "bg-red-500/10 text-red-600 border-red-200" },
-  { value: "not_started", label: "Not Started", color: "bg-slate-500/10 text-slate-600 border-slate-200" },
+  { value: "in_progress", label: "In Progress", color: "bg-blueprint-50/10 text-text-link border-status-complete-line" },
+  { value: "completed", label: "Completed", color: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line" },
+  { value: "hindered", label: "Hindered / impeded", color: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line" },
+  { value: "stopped", label: "Work stopped", color: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line" },
+  { value: "not_started", label: "Not Started", color: "bg-graphite-50/10 text-text-body border-line-hairline" },
 ];
 
 const DELAY_CATEGORIES: { value: DelayCategory; label: string }[] = [
-  { value: "weather", label: "Weather (Rain / Wind / Heat)" },
-  { value: "material", label: "Material Shortage / Delay" },
-  { value: "labor", label: "Labor / Crew Shortage" },
-  { value: "subcontractor", label: "Subcontractor Delay" },
-  { value: "rfi_design", label: "RFI / Design Clarification Pending" },
-  { value: "client", label: "Client / Engineer Instruction" },
-  { value: "safety", label: "HSE / Safety Stoppage" },
+  { value: "weather", label: "Weather (rain / wind / heat)" },
+  { value: "material", label: "Material shortage / delay" },
+  { value: "labor", label: "Labor / crew shortage" },
+  { value: "subcontractor", label: "Subcontractor delay" },
+  { value: "rfi_design", label: "RFI / design clarification pending" },
+  { value: "client", label: "Client / engineer instruction" },
+  { value: "safety", label: "HSE / safety stoppage" },
   { value: "other", label: "Other" },
 ];
 
@@ -519,7 +519,7 @@ export function DailyReportEditor({
               variant={isSubmitted ? "default" : "outline"}
               className={cn(
                 "capitalize",
-                isSubmitted ? "bg-blue-600 text-white" : "border-amber-400 bg-amber-50 text-amber-700"
+                isSubmitted ? "bg-blueprint-50 text-white" : "border-status-atrisk-dot bg-status-atrisk-bg text-status-atrisk-fg"
               )}
             >
               {status}
@@ -539,7 +539,7 @@ export function DailyReportEditor({
             size="sm"
             onClick={handleSaveDraft}
             disabled={saving || syncing}
-            className="border-slate-300"
+            className="border-line-strong"
           >
             {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1.5 h-3.5 w-3.5" />}
             Save Draft
@@ -564,13 +564,13 @@ export function DailyReportEditor({
       <Card>
         <CardContent className="pt-5 space-y-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground border-b pb-2">
-            <Sun className="h-4 w-4 text-amber-500" />
+            <Sun className="h-4 w-4 text-status-atrisk-fg" />
             <span>Site Conditions & Weather</span>
           </div>
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div className="space-y-1.5">
-              <Label className="text-xs">Report Date *</Label>
+              <Label className="text-xs">Report date *</Label>
               <Input
                 type="date"
                 value={reportDate}
@@ -628,7 +628,7 @@ export function DailyReportEditor({
             <div className="flex items-center gap-2">
               <CalendarCheck className="h-5 w-5 text-primary" />
               <div>
-                <h3 className="text-sm font-bold text-foreground">Activities Performed Today</h3>
+                <h3 className="text-sm font-bold text-foreground">Activities performed today</h3>
                 <p className="text-xs text-muted-foreground">
                   Synchronize physical progress, activity steps, quantities, and hours into the Planning module.
                 </p>
@@ -651,7 +651,7 @@ export function DailyReportEditor({
 
               {/* Task Picker Dropdown */}
               {showTaskPicker && (
-                <div className="absolute right-0 top-10 z-50 w-96 max-h-80 overflow-hidden rounded-xl border border-border bg-popover shadow-2xl flex flex-col">
+                <div className="absolute right-0 top-10 z-50 w-96 max-h-80 overflow-hidden rounded-xl border border-border bg-popover shadow-ds-overlay flex flex-col">
                   <div className="p-2 border-b bg-muted/40">
                     <Input
                       autoFocus
@@ -689,7 +689,7 @@ export function DailyReportEditor({
                           <div className="flex items-center justify-between text-[10px] text-muted-foreground">
                             <span>Current progress: {t.current_progress}%</span>
                             {t.steps_count > 0 && (
-                              <span className="text-indigo-500 font-medium">
+                              <span className="text-text-link font-medium">
                                 {t.steps_count} steps
                               </span>
                             )}
@@ -717,7 +717,7 @@ export function DailyReportEditor({
               {activities.map((act, idx) => (
                 <div
                   key={act.task_id}
-                  className="rounded-xl border border-border bg-card shadow-sm overflow-hidden"
+                  className="rounded-xl border border-border bg-card shadow-ds-1 overflow-hidden"
                 >
                   {/* Activity Top Bar */}
                   <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/40 px-4 py-2.5 border-b">
@@ -737,10 +737,10 @@ export function DailyReportEditor({
                         if (hp.has_blocking_holdpoint) {
                           return (
                             <span
-                              className="inline-flex items-center gap-1 rounded bg-rose-50 border border-rose-200 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700"
+                              className="inline-flex items-center gap-1 rounded bg-status-blocked-bg border border-status-blocked-line px-1.5 py-0.5 text-[10px] font-semibold text-status-blocked-fg"
                               title={hp.holdpoint_message || "Quality Hold-point Active"}
                             >
-                              <ShieldAlert className="h-3 w-3 text-rose-600" />
+                              <ShieldAlert className="h-3 w-3 text-status-blocked-fg" />
                               {hp.failed_inspections > 0 ? "WIR Failed" : `${hp.open_ncrs} Open NCR`}
                             </span>
                           );
@@ -748,19 +748,19 @@ export function DailyReportEditor({
                         if (hp.pending_inspections > 0) {
                           return (
                             <span
-                              className="inline-flex items-center gap-1 rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700"
+                              className="inline-flex items-center gap-1 rounded bg-status-atrisk-bg border border-status-atrisk-line px-1.5 py-0.5 text-[10px] font-semibold text-status-atrisk-fg"
                               title="WIR inspection pending sign-off"
                             >
-                              <Clock className="h-3 w-3 text-amber-600" />
-                              WIR Pending
+                              <Clock className="h-3 w-3 text-status-atrisk-fg" />
+                              WIR pending
                             </span>
                           );
                         }
                         if (hp.passed_inspections > 0) {
                           return (
-                            <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
-                              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                              QA Approved
+                            <span className="inline-flex items-center gap-1 rounded bg-status-ontrack-bg border border-status-ontrack-line px-1.5 py-0.5 text-[10px] font-semibold text-status-ontrack-fg">
+                              <CheckCircle2 className="h-3 w-3 text-status-ontrack-fg" />
+                              QA approved
                             </span>
                           );
                         }
@@ -805,7 +805,7 @@ export function DailyReportEditor({
                         variant="ghost"
                         size="sm"
                         onClick={() => removeActivity(idx)}
-                        className="h-7 w-7 p-0 text-red-500 hover:text-red-600 hover:bg-red-50"
+                        className="h-7 w-7 p-0 text-status-blocked-fg hover:text-status-blocked-fg hover:bg-status-blocked-bg"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -817,7 +817,7 @@ export function DailyReportEditor({
                       {/* Progress & Dates Row */}
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 bg-muted/20 p-3 rounded-lg border border-border/50">
                         <div>
-                          <Label className="text-[11px] text-muted-foreground">Previous Progress</Label>
+                          <Label className="text-[11px] text-muted-foreground">Previous progress</Label>
                           <p className="mt-1 font-semibold text-sm text-foreground tabular-nums">
                             {act.progress_before}%
                           </p>
@@ -850,7 +850,7 @@ export function DailyReportEditor({
                               className="h-8 text-xs font-bold tabular-nums"
                             />
                             {act.progress_today > (act.progress_before ?? 0) && (
-                              <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-300 text-[10px] px-1 py-0">
+                              <Badge className="bg-status-ontrack-dot/15 text-status-ontrack-fg border-status-ontrack-line text-[10px] px-1 py-0">
                                 +{(act.progress_today - (act.progress_before ?? 0)).toFixed(1)}%
                               </Badge>
                             )}
@@ -858,7 +858,7 @@ export function DailyReportEditor({
                         </div>
 
                         <div>
-                          <Label className="text-[11px] text-muted-foreground">Actual Start Date</Label>
+                          <Label className="text-[11px] text-muted-foreground">Actual start date</Label>
                           <Input
                             type="date"
                             value={act.actual_start_date || ""}
@@ -868,7 +868,7 @@ export function DailyReportEditor({
                         </div>
 
                         <div>
-                          <Label className="text-[11px] text-muted-foreground">Actual Finish Date</Label>
+                          <Label className="text-[11px] text-muted-foreground">Actual finish date</Label>
                           <Input
                             type="date"
                             value={act.actual_finish_date || ""}
@@ -880,8 +880,8 @@ export function DailyReportEditor({
 
                       {/* ACTIVITY STEPS ACCORDION (If steps exist) */}
                       {act.step_progress && act.step_progress.length > 0 && (
-                        <div className="rounded-lg border border-indigo-200 bg-indigo-50/20 p-3 space-y-2">
-                          <div className="flex items-center justify-between text-indigo-700 font-semibold text-xs">
+                        <div className="rounded-lg border border-status-complete-line bg-surface-info-soft/20 p-3 space-y-2">
+                          <div className="flex items-center justify-between text-tone-info-fg font-semibold text-xs">
                             <span className="flex items-center gap-1.5">
                               <ListChecks className="h-4 w-4" />
                               Activity Steps Checklist ({act.step_progress.length} steps)
@@ -891,7 +891,7 @@ export function DailyReportEditor({
                             </span>
                           </div>
 
-                          <div className="space-y-1.5 divide-y divide-indigo-100">
+                          <div className="space-y-1.5 divide-y divide-status-complete-line">
                             {act.step_progress.map((step, sIdx) => (
                               <div
                                 key={step.step_id}
@@ -937,7 +937,7 @@ export function DailyReportEditor({
                                   >
                                     {step.progress === 100 ? (
                                       <>
-                                        <CheckCircle2 className="h-3 w-3 mr-1 text-emerald-300" /> Done
+                                        <CheckCircle2 className="h-3 w-3 mr-1 text-status-ontrack-dot" /> Done
                                       </>
                                     ) : (
                                       "100%"
@@ -990,7 +990,7 @@ export function DailyReportEditor({
                           </div>
 
                           <div className="space-y-1">
-                            <Label className="text-[11px]">Normal Hours</Label>
+                            <Label className="text-[11px]">Normal hours</Label>
                             <Input
                               type="number"
                               min={0}
@@ -1002,7 +1002,7 @@ export function DailyReportEditor({
                           </div>
 
                           <div className="space-y-1">
-                            <Label className="text-[11px]">OT Hours</Label>
+                            <Label className="text-[11px]">OT hours</Label>
                             <Input
                               type="number"
                               min={0}
@@ -1014,7 +1014,7 @@ export function DailyReportEditor({
                           </div>
 
                           <div className="col-span-2 sm:col-span-1 space-y-1">
-                            <Label className="text-[11px]">Quantity Done</Label>
+                            <Label className="text-[11px]">Quantity done</Label>
                             <div className="flex items-center gap-1">
                               <Input
                                 type="number"
@@ -1049,7 +1049,7 @@ export function DailyReportEditor({
                                 man-hours
                               </strong>
                             </span>
-                            <span className="text-[10px] text-emerald-600">
+                            <span className="text-[10px] text-status-ontrack-fg">
                               ✓ Automatically feeds Productivity Index on submission
                             </span>
                           </div>
@@ -1066,7 +1066,7 @@ export function DailyReportEditor({
                             className="rounded border-border text-primary focus:ring-primary"
                           />
                           <span className="font-semibold text-xs text-foreground flex items-center gap-1.5">
-                            <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                            <AlertTriangle className="h-3.5 w-3.5 text-status-atrisk-fg" />
                             Delay / Site Impediment encountered on this activity today
                           </span>
                         </label>
@@ -1082,7 +1082,7 @@ export function DailyReportEditor({
                                   updateActivity(idx, { delay_category: (e.target.value || null) as DelayCategory })
                                 }
                               >
-                                <option value="">— Select Category —</option>
+                                <option value="">— select category —</option>
                                 {DELAY_CATEGORIES.map((c) => (
                                   <option key={c.value} value={c.value}>
                                     {c.label}
@@ -1092,7 +1092,7 @@ export function DailyReportEditor({
                             </div>
 
                             <div className="space-y-1">
-                              <Label className="text-[11px]">Hours Lost</Label>
+                              <Label className="text-[11px]">Hours lost</Label>
                               <Input
                                 type="number"
                                 min={0}
@@ -1107,7 +1107,7 @@ export function DailyReportEditor({
                             </div>
 
                             <div className="col-span-1 sm:col-span-3 space-y-1">
-                              <Label className="text-[11px]">Delay Reason / Impact Description</Label>
+                              <Label className="text-[11px]">Delay reason / impact description</Label>
                               <Input
                                 value={act.delay_reason || ""}
                                 onChange={(e) => updateActivity(idx, { delay_reason: e.target.value })}
@@ -1143,12 +1143,12 @@ export function DailyReportEditor({
       <Card>
         <CardContent className="pt-5 space-y-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground border-b pb-2">
-            <span>Overall Site Notes</span>
+            <span>Overall site notes</span>
           </div>
 
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">General Work Summary</Label>
+              <Label className="text-xs">General work summary</Label>
               <textarea
                 rows={3}
                 className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-xs outline-none focus:border-primary"
@@ -1160,7 +1160,7 @@ export function DailyReportEditor({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs">General Site Issues Encountered</Label>
+                <Label className="text-xs">General site issues encountered</Label>
                 <textarea
                   rows={2}
                   className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-xs outline-none focus:border-primary"
@@ -1171,7 +1171,7 @@ export function DailyReportEditor({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Planned Next Day</Label>
+                <Label className="text-xs">Planned next day</Label>
                 <textarea
                   rows={2}
                   className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-xs outline-none focus:border-primary"

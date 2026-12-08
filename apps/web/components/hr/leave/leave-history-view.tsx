@@ -8,13 +8,13 @@ import { COLOR_HEX } from "@/components/hr/leave/admin/constants";
 import type { EmployeeLeaveHistory } from "@/lib/hr/employee-leave-history";
 
 const LEAVE_STATUS: Record<string, string> = {
-  draft: "border-gray-200 bg-gray-50 text-gray-600",
-  submitted: "border-blue-200 bg-blue-50 text-blue-700",
-  approved: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  rejected: "border-red-200 bg-red-50 text-red-700",
-  cancelled: "border-slate-200 bg-slate-100 text-slate-600",
-  withdrawn: "border-slate-200 bg-slate-100 text-slate-600",
-  pending_cancellation: "border-amber-200 bg-amber-50 text-amber-700",
+  draft: "border-line-hairline bg-surface-page text-text-body",
+  submitted: "border-status-live-line bg-status-live-bg text-status-live-fg",
+  approved: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  rejected: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
+  cancelled: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
+  withdrawn: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
+  pending_cancellation: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",
 };
 
 function labelize(v: string | null | undefined) {
@@ -45,7 +45,7 @@ export function LeaveHistoryView({ history, year }: { history: EmployeeLeaveHist
     <div className="space-y-4">
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold">Leave Balances</CardTitle>
+          <CardTitle className="text-sm font-semibold">Leave balances</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {balances.length === 0 ? (
@@ -56,9 +56,9 @@ export function LeaveHistoryView({ history, year }: { history: EmployeeLeaveHist
                 <thead>
                   <tr className="border-b bg-muted/30 text-xs text-muted-foreground">
                     <th className="px-4 py-2.5 text-left font-medium">Year</th>
-                    <th className="px-4 py-2.5 text-left font-medium">Leave Type</th>
+                    <th className="px-4 py-2.5 text-left font-medium">Leave type</th>
                     <th className="px-4 py-2.5 text-right font-medium">Allocated</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Carried Over</th>
+                    <th className="px-4 py-2.5 text-right font-medium">Carried over</th>
                     <th className="px-4 py-2.5 text-right font-medium">Used</th>
                     <th className="px-4 py-2.5 text-right font-medium">Remaining</th>
                   </tr>
@@ -71,7 +71,7 @@ export function LeaveHistoryView({ history, year }: { history: EmployeeLeaveHist
                       <td className="px-4 py-3 text-right tabular-nums">{fmtDays(b.allocated_days)}</td>
                       <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
                         {fmtDays(b.carried_over_days)}
-                        {b.carryover_forfeited && <span className="ml-1 text-xs text-red-600">(forfeited)</span>}
+                        {b.carryover_forfeited && <span className="ml-1 text-xs text-status-blocked-fg">(forfeited)</span>}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">{fmtDays(b.used_days)}</td>
                       <td className="px-4 py-3 text-right font-semibold tabular-nums">{fmtDays(b.remaining_days)}</td>
@@ -86,7 +86,7 @@ export function LeaveHistoryView({ history, year }: { history: EmployeeLeaveHist
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold">Leave Requests</CardTitle>
+          <CardTitle className="text-sm font-semibold">Leave requests</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {requests.length === 0 ? (
@@ -99,7 +99,7 @@ export function LeaveHistoryView({ history, year }: { history: EmployeeLeaveHist
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-muted/30 text-xs text-muted-foreground">
-                    <th className="px-4 py-2.5 text-left font-medium">Leave Type</th>
+                    <th className="px-4 py-2.5 text-left font-medium">Leave type</th>
                     <th className="px-4 py-2.5 text-left font-medium">Dates</th>
                     <th className="px-4 py-2.5 text-right font-medium">Days</th>
                     <th className="px-4 py-2.5 text-left font-medium">Status</th>
@@ -135,7 +135,7 @@ export function LeaveHistoryView({ history, year }: { history: EmployeeLeaveHist
                         </td>
                         <td className="px-4 py-3 max-w-xs text-muted-foreground">
                           <span className="line-clamp-2">{r.reason || "—"}</span>
-                          {r.cancellation_reason && <span className="block text-xs text-red-600">Cancelled: {r.cancellation_reason}</span>}
+                          {r.cancellation_reason && <span className="block text-xs text-status-blocked-fg">Cancelled: {r.cancellation_reason}</span>}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{fmtDate(r.submission_date ?? r.created_at)}</td>
                       </tr>

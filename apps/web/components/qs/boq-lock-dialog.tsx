@@ -66,14 +66,14 @@ export function BoqLockDialog({ projectId, boqId, canApprove, onClose, onLocked 
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="flex max-h-[88vh] flex-col overflow-hidden sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Lock BOQ Baseline</DialogTitle>
+          <DialogTitle>Lock BOQ baseline</DialogTitle>
           <DialogDescription>
             Locking freezes every section and item in this BOQ. Errors must be fixed first; warnings can be reviewed and accepted.
           </DialogDescription>
         </DialogHeader>
 
         {loadError ? (
-          <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</p>
+          <p className="rounded-md border border-status-blocked-line bg-status-blocked-bg px-3 py-2 text-sm text-status-blocked-fg">{loadError}</p>
         ) : issues === null ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -82,15 +82,15 @@ export function BoqLockDialog({ projectId, boqId, canApprove, onClose, onLocked 
           <div className="flex min-h-0 flex-1 flex-col gap-3">
             <div className="flex items-center gap-4 text-sm">
               {issues.length === 0 ? (
-                <span className="flex items-center gap-1.5 font-medium text-emerald-700">
+                <span className="flex items-center gap-1.5 font-medium text-status-ontrack-fg">
                   <CheckCircle2 className="h-4 w-4" /> No issues found — ready to lock.
                 </span>
               ) : (
                 <>
-                  <span className={cn("font-medium", errors > 0 ? "text-red-600" : "text-muted-foreground")}>
+                  <span className={cn("font-medium", errors > 0 ? "text-status-blocked-fg" : "text-muted-foreground")}>
                     {errors} error{errors !== 1 ? "s" : ""}
                   </span>
-                  <span className={cn("font-medium", warnings > 0 ? "text-amber-600" : "text-muted-foreground")}>
+                  <span className={cn("font-medium", warnings > 0 ? "text-status-atrisk-fg" : "text-muted-foreground")}>
                     {warnings} warning{warnings !== 1 ? "s" : ""}
                   </span>
                 </>
@@ -114,7 +114,7 @@ export function BoqLockDialog({ projectId, boqId, canApprove, onClose, onLocked 
                         <TableCell>
                           <span className={cn(
                             "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium",
-                            issue.level === "error" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700",
+                            issue.level === "error" ? "bg-status-blocked-bg text-status-blocked-fg" : "bg-status-atrisk-bg text-status-atrisk-fg",
                           )}>
                             {issue.level === "error" && <AlertTriangle className="h-3 w-3" />}
                             {issue.level === "error" ? "Error" : "Warning"}

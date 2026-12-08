@@ -212,7 +212,7 @@ function CreateSessionDialog({ tenderId, onClose, onCreated }: { tenderId: strin
         {loading ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : step === "form" ? (
           <div className="grid gap-4 overflow-y-auto text-sm">
             <section className="grid gap-2">
-              <p className="text-xs font-semibold">1 · Purpose</p>
+              <p className="text-xs font-semibold">1 · purpose</p>
               <p className="rounded-md bg-muted px-2 py-1 text-xs">Tender take-off (construction remeasurement comes in a later release).</p>
               <div className="grid grid-cols-2 gap-2">
                 <label className="grid gap-1 text-xs">Trade / discipline<Input value={f.trade} placeholder={drawing?.discipline ?? "e.g. STR"} onChange={(e) => setF({ ...f, trade: e.target.value })} /></label>
@@ -220,9 +220,9 @@ function CreateSessionDialog({ tenderId, onClose, onCreated }: { tenderId: strin
               </div>
             </section>
             <section className="grid gap-2">
-              <p className="text-xs font-semibold">2 · Source</p>
+              <p className="text-xs font-semibold">2 · source</p>
               {drawings.length === 0 ? (
-                <p className="text-xs text-amber-700 dark:text-amber-300">This tender has no drawings yet. Register one on the Drawings tab first.</p>
+                <p className="text-xs text-status-atrisk-fg dark:text-status-atrisk-line">This tender has no drawings yet. Register one on the Drawings tab first.</p>
               ) : (
                 <div className="grid grid-cols-[1fr_160px] gap-2">
                   <select className={fieldCls} value={f.drawingId} onChange={(e) => setF({ ...f, drawingId: e.target.value, revisionId: "" })} aria-label="Drawing">
@@ -235,19 +235,19 @@ function CreateSessionDialog({ tenderId, onClose, onCreated }: { tenderId: strin
                   </select>
                 </div>
               )}
-              {rev && rev.status !== "current" && <p className="text-xs text-amber-700 dark:text-amber-300">Rev {rev.revision} is {rev.status}; the latest revision is not substituted automatically.</p>}
-              {rev && !rev.pdf_path && !rev.file_path?.toLowerCase().endsWith(".pdf") && !(rev.cad_path || rev.file_path?.toLowerCase().endsWith(".dxf")) && <p className="text-xs text-amber-700 dark:text-amber-300">This revision has no PDF or DXF; on-screen measurement needs one{rev.source_format === "dwg" ? " (save the DWG as DXF and upload it)" : ""}.</p>}
+              {rev && rev.status !== "current" && <p className="text-xs text-status-atrisk-fg dark:text-status-atrisk-line">Rev {rev.revision} is {rev.status}; the latest revision is not substituted automatically.</p>}
+              {rev && !rev.pdf_path && !rev.file_path?.toLowerCase().endsWith(".pdf") && !(rev.cad_path || rev.file_path?.toLowerCase().endsWith(".dxf")) && <p className="text-xs text-status-atrisk-fg dark:text-status-atrisk-line">This revision has no PDF or DXF; on-screen measurement needs one{rev.source_format === "dwg" ? " (save the DWG as DXF and upload it)" : ""}.</p>}
               {rev && (rev.cad_path || rev.file_path?.toLowerCase().endsWith(".dxf")) && !rev.pdf_path && <p className="text-xs text-muted-foreground">CAD drawing (DXF): measured at true scale from its units.</p>}
             </section>
             <section className="grid gap-2">
-              <p className="text-xs font-semibold">3 · Ruleset</p>
+              <p className="text-xs font-semibold">3 · ruleset</p>
               <select className={fieldCls} value={f.rulesetVersionId} onChange={(e) => setF({ ...f, rulesetVersionId: e.target.value })} aria-label="Ruleset">
                 <option value="">Approved ruleset version…</option>
                 {ruleOptions.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
               </select>
             </section>
             <section className="grid gap-2">
-              <p className="text-xs font-semibold">4 · Details</p>
+              <p className="text-xs font-semibold">4 · details</p>
               <label className="grid gap-1 text-xs">Session name<Input value={f.name} placeholder={suggestedName || "[Trade] – [Drawing No] – Rev [X]"} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
               <label className="grid gap-1 text-xs">Measurement scope<Input value={f.scope} placeholder="e.g. Ground floor slab and beams" onChange={(e) => setF({ ...f, scope: e.target.value })} /></label>
               <label className="grid gap-1 text-xs">Description<Input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>

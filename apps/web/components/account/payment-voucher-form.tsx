@@ -90,7 +90,7 @@ export function PaymentVoucherForm({ voucher: raw, onSaved, onCancel }: { vouche
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>Payee Type</Label>
+                <Label>Payee type</Label>
                 <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={payeeType} onChange={e => setPayeeType(e.target.value)}>
                   <option value="supplier">Supplier</option>
                   <option value="client">Client</option>
@@ -99,7 +99,7 @@ export function PaymentVoucherForm({ voucher: raw, onSaved, onCancel }: { vouche
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label>Payee Name *</Label>
+                <Label>Payee name *</Label>
                 <Input value={payeeName} onChange={e => setPayeeName(e.target.value)} placeholder="Payee name" required />
               </div>
             </div>
@@ -116,12 +116,12 @@ export function PaymentVoucherForm({ voucher: raw, onSaved, onCancel }: { vouche
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label>Payment Method</Label>
+                <Label>Payment method</Label>
                 <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}>
-                  <option value="bank_transfer">Bank Transfer</option>
+                  <option value="bank_transfer">Bank transfer</option>
                   <option value="cheque">Cheque</option>
                   <option value="cash">Cash</option>
-                  <option value="credit_card">Credit Card</option>
+                  <option value="credit_card">Credit card</option>
                 </select>
               </div>
             </div>

@@ -206,7 +206,7 @@ export default function BidEvaluationPage() {
       </div>
 
       <div className="flex items-center gap-3">
-        <label className="text-xs font-medium shrink-0">Select Tender:</label>
+        <label className="text-xs font-medium shrink-0">Select tender:</label>
         <select value={selectedTenderId} onChange={(e) => loadData(e.target.value)}
           className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm max-w-md">
           <option value="">Choose a tender...</option>
@@ -255,14 +255,14 @@ export default function BidEvaluationPage() {
                           <div className="flex items-center gap-2 cursor-pointer">
                             <p className="text-sm font-semibold">{ev.evaluation_no} — {ev.method.replace(/_/g, " ")}</p>
                             <span className={cn("text-[10px] rounded-full px-2 py-0.5 font-medium",
-                              ev.status === "completed" ? "bg-emerald-50 text-emerald-600" :
-                              ev.status === "approved" ? "bg-blue-50 text-blue-600" : "bg-amber-50 text-amber-600"
+                              ev.status === "completed" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                              ev.status === "approved" ? "bg-surface-info-soft text-text-link" : "bg-status-atrisk-bg text-status-atrisk-fg"
                             )}>{ev.status}</span>
                           </div>
                           <div className="flex gap-2">
                             {ev.status === "draft" && (
                               <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); updateBidEvaluationById({ status: "in_progress", updated_at: new Date().toISOString() }, ev.id).then(() => loadData(selectedTenderId)); }}>
-                                Start Review
+                                Start review
                               </Button>
                             )}
                             {ev.status === "in_progress" && (
@@ -342,7 +342,7 @@ export default function BidEvaluationPage() {
                         <span className="flex-1">{s.bidder_name}</span>
                         <span className="font-semibold">${Number(s.bid_amount).toLocaleString()}</span>
                         <span className={cn("text-[10px] rounded-full px-2 py-0.5",
-                          s.submission_status === "responsive" ? "bg-emerald-50 text-emerald-600" : "bg-gray-50 text-gray-600"
+                          s.submission_status === "responsive" ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-surface-page text-text-muted"
                         )}>{s.submission_status}</span>
                       </div>
                     ))}
@@ -367,7 +367,7 @@ export default function BidEvaluationPage() {
                   <CardContent className="p-4 space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div className="col-span-2 space-y-1">
-                        <label className="text-xs font-medium">Submitting Bidder *</label>
+                        <label className="text-xs font-medium">Submitting bidder *</label>
                         <select value={awardForm.submission_id} onChange={e => {
                           const sub = submissions.find((s: any) => s.id === e.target.value);
                           setAwardForm({...awardForm, submission_id: e.target.value, awardee_name: sub?.bidder_name || ""});
@@ -379,9 +379,9 @@ export default function BidEvaluationPage() {
                         </select>
                       </div>
                       <div className="space-y-1"><label className="text-xs font-medium">Award No *</label><input value={awardForm.award_no} onChange={e => setAwardForm({...awardForm, award_no: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-                      <div className="space-y-1"><label className="text-xs font-medium">Award Date</label><input type="date" value={awardForm.award_date} onChange={e => setAwardForm({...awardForm, award_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-                      <div className="space-y-1"><label className="text-xs font-medium">Award Amount *</label><input type="number" value={awardForm.award_amount} onChange={e => setAwardForm({...awardForm, award_amount: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-                      <div className="space-y-1"><label className="text-xs font-medium">Awardee Name</label><input value={awardForm.awardee_name} onChange={e => setAwardForm({...awardForm, awardee_name: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+                      <div className="space-y-1"><label className="text-xs font-medium">Award date</label><input type="date" value={awardForm.award_date} onChange={e => setAwardForm({...awardForm, award_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+                      <div className="space-y-1"><label className="text-xs font-medium">Award amount *</label><input type="number" value={awardForm.award_amount} onChange={e => setAwardForm({...awardForm, award_amount: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+                      <div className="space-y-1"><label className="text-xs font-medium">Awardee name</label><input value={awardForm.awardee_name} onChange={e => setAwardForm({...awardForm, awardee_name: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
                       <div className="space-y-1"><label className="text-xs font-medium">Justification</label><textarea value={awardForm.justification} onChange={e => setAwardForm({...awardForm, justification: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
                       <div className="space-y-1"><label className="text-xs font-medium">Conditions</label><textarea value={awardForm.conditions} onChange={e => setAwardForm({...awardForm, conditions: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
                     </div>
@@ -401,7 +401,7 @@ export default function BidEvaluationPage() {
                 awards.map((a) => (
                   <Card key={a.id}>
                     <CardContent className="flex items-center gap-4 p-3">
-                      <Star className="h-5 w-5 text-amber-500" />
+                      <Star className="h-5 w-5 text-status-atrisk-fg" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold">{a.award_no} — {a.awardee_name}</p>
                         <p className="text-xs text-muted-foreground">{a.award_date} · {a.status.replace(/_/g, " ")}</p>
@@ -409,15 +409,15 @@ export default function BidEvaluationPage() {
                       <div className="flex items-center gap-2">
                         <select value={a.status} onChange={(e) => handleUpdateAwardStatus(a.id, e.target.value)}
                           className="rounded border border-border bg-background px-2 py-1 text-xs">
-                          <option value="pending_acceptance">Pending Acceptance</option>
+                          <option value="pending_acceptance">Pending acceptance</option>
                           <option value="accepted">Accepted</option>
                           <option value="rejected">Rejected</option>
                           <option value="awarded">Awarded</option>
-                          <option value="contract_signed">Contract Signed</option>
+                          <option value="contract_signed">Contract signed</option>
                           <option value="cancelled">Cancelled</option>
                         </select>
                         <p className="text-sm font-semibold">${Number(a.award_amount).toLocaleString()}</p>
-                        <button onClick={() => handleDeleteAward(a.id)} className="text-muted-foreground hover:text-red-600" disabled={deletingId === a.id}>
+                        <button onClick={() => handleDeleteAward(a.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === a.id}>
                           {deletingId === a.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                         </button>
                       </div>
@@ -432,7 +432,7 @@ export default function BidEvaluationPage() {
           {activeTab === "winloss" && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-muted-foreground">Win / Loss Analysis</p>
+                <p className="text-sm font-semibold text-muted-foreground">Win / loss analysis</p>
                 <Button size="sm" variant="outline" onClick={() => setShowWinLossForm(!showWinLossForm)}>
                   <Plus className="mr-1 h-4 w-4" /> {winLoss ? "Edit" : "Add Analysis"}
                 </Button>
@@ -442,13 +442,13 @@ export default function BidEvaluationPage() {
                 <Card>
                   <CardContent className="p-4 space-y-3">
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1"><label className="text-xs font-medium">Our Bid Amount *</label><input type="number" value={wlForm.our_bid_amount} onChange={e => setWlForm({...wlForm, our_bid_amount: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-                      <div className="space-y-1"><label className="text-xs font-medium">Winning Bid Amount</label><input type="number" value={wlForm.winning_bid_amount} onChange={e => setWlForm({...wlForm, winning_bid_amount: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-                      <div className="space-y-1"><label className="text-xs font-medium">Awardee Name</label><input value={wlForm.awardee_name} onChange={e => setWlForm({...wlForm, awardee_name: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-                      <div className="space-y-1"><label className="text-xs font-medium">Competitor Count</label><input type="number" value={wlForm.competitor_count} onChange={e => setWlForm({...wlForm, competitor_count: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-                      <div className="space-y-1"><label className="text-xs font-medium">Reason Won</label><textarea value={wlForm.reason_won} onChange={e => setWlForm({...wlForm, reason_won: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-                      <div className="space-y-1"><label className="text-xs font-medium">Reason Lost</label><textarea value={wlForm.reason_lost} onChange={e => setWlForm({...wlForm, reason_lost: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-                      <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Lesson Learned</label><textarea value={wlForm.lesson_learned} onChange={e => setWlForm({...wlForm, lesson_learned: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+                      <div className="space-y-1"><label className="text-xs font-medium">Our bid amount *</label><input type="number" value={wlForm.our_bid_amount} onChange={e => setWlForm({...wlForm, our_bid_amount: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+                      <div className="space-y-1"><label className="text-xs font-medium">Winning bid amount</label><input type="number" value={wlForm.winning_bid_amount} onChange={e => setWlForm({...wlForm, winning_bid_amount: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+                      <div className="space-y-1"><label className="text-xs font-medium">Awardee name</label><input value={wlForm.awardee_name} onChange={e => setWlForm({...wlForm, awardee_name: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+                      <div className="space-y-1"><label className="text-xs font-medium">Competitor count</label><input type="number" value={wlForm.competitor_count} onChange={e => setWlForm({...wlForm, competitor_count: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+                      <div className="space-y-1"><label className="text-xs font-medium">Reason won</label><textarea value={wlForm.reason_won} onChange={e => setWlForm({...wlForm, reason_won: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+                      <div className="space-y-1"><label className="text-xs font-medium">Reason lost</label><textarea value={wlForm.reason_lost} onChange={e => setWlForm({...wlForm, reason_lost: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+                      <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Lesson learned</label><textarea value={wlForm.lesson_learned} onChange={e => setWlForm({...wlForm, lesson_learned: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
                     </div>
                     <div className="flex justify-end gap-2 pt-2">
                       <Button variant="outline" size="sm" onClick={() => setShowWinLossForm(false)}>Cancel</Button>
@@ -468,13 +468,13 @@ export default function BidEvaluationPage() {
                 <Card>
                   <CardContent className="p-4">
                     <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
-                      <div><dt className="text-muted-foreground">Our Bid</dt><dd className="font-medium">${Number(winLoss.our_bid_amount).toLocaleString()}</dd></div>
-                      <div><dt className="text-muted-foreground">Winner Bid</dt><dd className="font-medium">{winLoss.winning_bid_amount ? `$${Number(winLoss.winning_bid_amount).toLocaleString()}` : "—"}</dd></div>
+                      <div><dt className="text-muted-foreground">Our bid</dt><dd className="font-medium">${Number(winLoss.our_bid_amount).toLocaleString()}</dd></div>
+                      <div><dt className="text-muted-foreground">Winner bid</dt><dd className="font-medium">{winLoss.winning_bid_amount ? `$${Number(winLoss.winning_bid_amount).toLocaleString()}` : "—"}</dd></div>
                       <div><dt className="text-muted-foreground">Awardee</dt><dd className="font-medium">{winLoss.awardee_name || "—"}</dd></div>
                       <div><dt className="text-muted-foreground">Competitors</dt><dd className="font-medium">{winLoss.competitor_count ?? "—"}</dd></div>
-                      {winLoss.reason_won && <div className="col-span-2"><dt className="text-muted-foreground">Why We Won</dt><dd className="font-medium">{winLoss.reason_won}</dd></div>}
-                      {winLoss.reason_lost && <div className="col-span-2"><dt className="text-muted-foreground">Why We Lost</dt><dd className="font-medium">{winLoss.reason_lost}</dd></div>}
-                      {winLoss.lesson_learned && <div className="col-span-2"><dt className="text-muted-foreground">Lesson Learned</dt><dd className="font-medium">{winLoss.lesson_learned}</dd></div>}
+                      {winLoss.reason_won && <div className="col-span-2"><dt className="text-muted-foreground">Why we won</dt><dd className="font-medium">{winLoss.reason_won}</dd></div>}
+                      {winLoss.reason_lost && <div className="col-span-2"><dt className="text-muted-foreground">Why we lost</dt><dd className="font-medium">{winLoss.reason_lost}</dd></div>}
+                      {winLoss.lesson_learned && <div className="col-span-2"><dt className="text-muted-foreground">Lesson learned</dt><dd className="font-medium">{winLoss.lesson_learned}</dd></div>}
                     </dl>
                   </CardContent>
                 </Card>

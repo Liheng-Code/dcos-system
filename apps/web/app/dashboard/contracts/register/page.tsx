@@ -99,7 +99,7 @@ export default function ContractRegisterPage() {
                 <label className="text-xs font-medium">Type</label>
                 <select value={form.contract_type} onChange={(e) => setForm({ ...form, contract_type: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                  <option value="head_contract">Head Contract</option>
+                  <option value="head_contract">Head contract</option>
                   <option value="subcontract">Subcontract</option>
                   <option value="consultant">Consultant</option>
                   <option value="supplier">Supplier</option>
@@ -111,7 +111,7 @@ export default function ContractRegisterPage() {
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="col-span-2 space-y-1">
-                <label className="text-xs font-medium">Party Name *</label>
+                <label className="text-xs font-medium">Party name *</label>
                 <input value={form.party_name} onChange={(e) => setForm({ ...form, party_name: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
@@ -126,12 +126,12 @@ export default function ContractRegisterPage() {
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Start Date</label>
+                <label className="text-xs font-medium">Start date</label>
                 <input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">End Date</label>
+                <label className="text-xs font-medium">End date</label>
                 <input type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
@@ -156,8 +156,8 @@ export default function ContractRegisterPage() {
                 <Link href={`/dashboard/contracts/register/${c.id}`} className="flex items-center gap-4 flex-1 min-w-0">
                   <div className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                    c.status === "active" ? "bg-emerald-50 text-emerald-600" :
-                    c.status === "completed" ? "bg-gray-50 text-gray-600" : "bg-amber-50 text-amber-600"
+                    c.status === "active" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                    c.status === "completed" ? "bg-surface-page text-text-body" : "bg-status-atrisk-bg text-status-atrisk-fg"
                   )}>{c.status.charAt(0).toUpperCase()}</div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold">{c.contract_no} — {c.title}</p>
@@ -174,7 +174,7 @@ export default function ContractRegisterPage() {
                   toast.success("Contract deleted");
                   setItems(items.filter((i: any) => i.id !== c.id));
                   setDeletingId(null);
-                }} className="text-muted-foreground hover:text-red-600" disabled={deletingId === c.id}>
+                }} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === c.id}>
                   {deletingId === c.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                 </button>
               </CardContent>

@@ -6,7 +6,7 @@ import { Camera } from "lucide-react";
 
 export default function ProgressPhotosPage() {
   return (
-    <SitePageShell title="Progress Photos" description="Site photo documentation" icon={Camera} iconColor="text-purple-600" iconBg="bg-purple-50">
+    <SitePageShell title="Progress Photos" description="Site photo documentation" icon={Camera} iconColor="text-trade-finishes" iconBg="bg-trade-finishes/10">
       <SiteProgressPhotos />
     </SitePageShell>
   );

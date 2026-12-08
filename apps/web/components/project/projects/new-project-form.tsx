@@ -100,7 +100,7 @@ export function NewProjectForm({ initialKind, onCancel, onCreated }: NewProjectF
   ];
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="mx-auto w-full max-w-2xl rounded-xl border border-border bg-card shadow-sm">
+    <form onSubmit={handleSubmit(onSubmit)} className="mx-auto w-full max-w-2xl rounded-xl border border-border bg-card shadow-ds-1">
       <div className="flex items-start justify-between gap-3 border-b px-6 py-4">
         <div>
           <h2 className="text-lg font-semibold">New project</h2>

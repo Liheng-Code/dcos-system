@@ -150,7 +150,7 @@ export function BudgetCodeExternalRefs({ budgetCodeId, refs, canCreate, canEdit,
             {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : "Save"}
           </button>
           {editing !== "new" && canDelete && (
-            <button type="button" onClick={() => void remove()} disabled={saving} className="text-muted-foreground hover:text-red-600" title="Delete reference">
+            <button type="button" onClick={() => void remove()} disabled={saving} className="text-muted-foreground hover:text-status-blocked-fg" title="Delete reference">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           )}

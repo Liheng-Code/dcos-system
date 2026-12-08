@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { nativeSelectClass } from "@/components/ui/native-select";
 import {
   DWL_CATEGORY_COLORS,
   DWL_DISCIPLINES,
@@ -49,17 +50,17 @@ interface MaterialLite {
 }
 
 const COLOR_CLASSES: Record<DwlCategoryColor, { dot: string; badge: string; ring: string }> = {
-  emerald:  { dot: "bg-emerald-400",  badge: "border-emerald-200 bg-emerald-50 text-emerald-700",   ring: "ring-emerald-500" },
-  sky:      { dot: "bg-sky-400",      badge: "border-sky-200 bg-sky-50 text-sky-700",               ring: "ring-sky-500" },
-  indigo:   { dot: "bg-indigo-400",   badge: "border-indigo-200 bg-indigo-50 text-indigo-700",       ring: "ring-indigo-500" },
-  violet:   { dot: "bg-violet-400",   badge: "border-violet-200 bg-violet-50 text-violet-700",       ring: "ring-violet-500" },
-  amber:    { dot: "bg-amber-400",    badge: "border-amber-200 bg-amber-50 text-amber-700",          ring: "ring-amber-500" },
-  orange:   { dot: "bg-orange-400",   badge: "border-orange-200 bg-orange-50 text-orange-700",       ring: "ring-orange-500" },
-  rose:     { dot: "bg-rose-400",     badge: "border-rose-200 bg-rose-50 text-rose-700",             ring: "ring-rose-500" },
-  teal:     { dot: "bg-teal-400",     badge: "border-teal-200 bg-teal-50 text-teal-700",             ring: "ring-teal-500" },
-  mint:     { dot: "bg-green-300",    badge: "border-green-200 bg-green-50 text-green-700",          ring: "ring-green-500" },
-  lavender: { dot: "bg-purple-300",   badge: "border-purple-200 bg-purple-50 text-purple-700",       ring: "ring-purple-500" },
-  slate:    { dot: "bg-slate-400",    badge: "border-slate-200 bg-slate-50 text-slate-700",          ring: "ring-slate-500" },
+  emerald:  { dot: "bg-status-ontrack-dot",  badge: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",   ring: "ring-status-ontrack-dot" },
+  sky:      { dot: "bg-blueprint-40",      badge: "border-status-complete-line bg-surface-info-soft text-tone-info-fg",               ring: "ring-blueprint-50" },
+  indigo:   { dot: "bg-blueprint-40",   badge: "border-status-complete-line bg-surface-info-soft text-tone-info-fg",       ring: "ring-blueprint-50" },
+  violet:   { dot: "bg-trade-finishes",   badge: "border-trade-finishes/40 bg-trade-finishes/10 text-trade-finishes",       ring: "ring-trade-finishes" },
+  amber:    { dot: "bg-status-atrisk-dot",    badge: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",          ring: "ring-status-atrisk-dot" },
+  orange:   { dot: "bg-status-atrisk-dot",   badge: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",       ring: "ring-status-atrisk-dot" },
+  rose:     { dot: "bg-status-blocked-dot",     badge: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",             ring: "ring-status-blocked-dot" },
+  teal:     { dot: "bg-status-ontrack-dot",     badge: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",             ring: "ring-status-ontrack-dot" },
+  mint:     { dot: "bg-status-ontrack-line",    badge: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",          ring: "ring-status-ontrack-dot" },
+  lavender: { dot: "bg-trade-finishes/25",   badge: "border-trade-finishes/40 bg-trade-finishes/10 text-trade-finishes",       ring: "ring-trade-finishes" },
+  slate:    { dot: "bg-graphite-40",    badge: "border-line-hairline bg-surface-page text-text-body",          ring: "ring-graphite-50" },
 };
 
 function colorClasses(tag: string | null | undefined) {
@@ -79,7 +80,7 @@ function cleanLabel(text: string | null | undefined): string {
     .trim();
 }
 
-const SELECT_CLASS = "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm";
+const SELECT_CLASS = nativeSelectClass;
 const TEXTAREA_CLASS =
   "w-full min-h-16 rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
@@ -268,28 +269,28 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
     // admin has already created or edited. Mirrors the seed rows in
     // migrations 20260910000026 and 20260910000027.
     const defaults: { name: string; code: string; specific_element: string; discipline: string; cost_code_prefix: string; color_tag: DwlCategoryColor }[] = [
-      { name: "Finishes - Ceiling", code: "CAT-CEIL", specific_element: "Ceiling", discipline: "Architectural", cost_code_prefix: "09-5100", color_tag: "emerald" },
-      { name: "Finishes - Painting", code: "CAT-PNT", specific_element: "Painting", discipline: "Architectural", cost_code_prefix: "09-9100", color_tag: "sky" },
-      { name: "Finishes - Tiling", code: "CAT-TILE", specific_element: "Tiling", discipline: "Architectural", cost_code_prefix: "09-3000", color_tag: "teal" },
-      { name: "Finishes - Marble & Stone", code: "CAT-MRBL", specific_element: "Marble & Stone", discipline: "Architectural", cost_code_prefix: "09-3800", color_tag: "amber" },
-      { name: "Openings - Door", code: "CAT-DOOR", specific_element: "Door", discipline: "Architectural", cost_code_prefix: "08-1100", color_tag: "orange" },
-      { name: "Openings - Window", code: "CAT-WNDW", specific_element: "Window", discipline: "Architectural", cost_code_prefix: "08-5100", color_tag: "sky" },
-      { name: "Thermal & Waterproofing", code: "CAT-WPRF", specific_element: "Waterproofing", discipline: "Architectural", cost_code_prefix: "07-1000", color_tag: "indigo" },
-      { name: "Site - Anti-Mite / Termite", code: "CAT-MITE", specific_element: "Anti-Mite / Termite", discipline: "Civil/Structural", cost_code_prefix: "02-3100", color_tag: "rose" },
-      { name: "Finishes - Carpet", code: "CAT-CRPT", specific_element: "Carpet", discipline: "Architectural", cost_code_prefix: "09-6800", color_tag: "mint" },
-      { name: "Finishes - Raised Floor", code: "CAT-RFLR", specific_element: "Raised Floor", discipline: "Architectural", cost_code_prefix: "09-6900", color_tag: "lavender" },
-      { name: "Structural - Concrete & Cement", code: "CAT-CONC", specific_element: "Structural Framing", discipline: "Civil/Structural", cost_code_prefix: "03-3000", color_tag: "slate" },
-      { name: "Structural - Metals & Rebar", code: "CAT-METL", specific_element: "Structural Framing", discipline: "Civil/Structural", cost_code_prefix: "03-2100", color_tag: "slate" },
+      { name: "Finishes - ceiling", code: "CAT-CEIL", specific_element: "Ceiling", discipline: "Architectural", cost_code_prefix: "09-5100", color_tag: "emerald" },
+      { name: "Finishes - painting", code: "CAT-PNT", specific_element: "Painting", discipline: "Architectural", cost_code_prefix: "09-9100", color_tag: "sky" },
+      { name: "Finishes - tiling", code: "CAT-TILE", specific_element: "Tiling", discipline: "Architectural", cost_code_prefix: "09-3000", color_tag: "teal" },
+      { name: "Finishes - marble & stone", code: "CAT-MRBL", specific_element: "Marble & Stone", discipline: "Architectural", cost_code_prefix: "09-3800", color_tag: "amber" },
+      { name: "Openings - door", code: "CAT-DOOR", specific_element: "Door", discipline: "Architectural", cost_code_prefix: "08-1100", color_tag: "orange" },
+      { name: "Openings - window", code: "CAT-WNDW", specific_element: "Window", discipline: "Architectural", cost_code_prefix: "08-5100", color_tag: "sky" },
+      { name: "Thermal & waterproofing", code: "CAT-WPRF", specific_element: "Waterproofing", discipline: "Architectural", cost_code_prefix: "07-1000", color_tag: "indigo" },
+      { name: "Site - anti-mite / termite", code: "CAT-MITE", specific_element: "Anti-Mite / Termite", discipline: "Civil/Structural", cost_code_prefix: "02-3100", color_tag: "rose" },
+      { name: "Finishes - carpet", code: "CAT-CRPT", specific_element: "Carpet", discipline: "Architectural", cost_code_prefix: "09-6800", color_tag: "mint" },
+      { name: "Finishes - raised floor", code: "CAT-RFLR", specific_element: "Raised Floor", discipline: "Architectural", cost_code_prefix: "09-6900", color_tag: "lavender" },
+      { name: "Structural - concrete & cement", code: "CAT-CONC", specific_element: "Structural Framing", discipline: "Civil/Structural", cost_code_prefix: "03-3000", color_tag: "slate" },
+      { name: "Structural - metals & rebar", code: "CAT-METL", specific_element: "Structural Framing", discipline: "Civil/Structural", cost_code_prefix: "03-2100", color_tag: "slate" },
       { name: "Masonry & Plaster", code: "CAT-MASN", specific_element: "Masonry & Plaster", discipline: "Civil/Structural", cost_code_prefix: "04-2000", color_tag: "amber" },
-      { name: "MEP - Plumbing & Drainage", code: "CAT-PLMB", specific_element: "Plumbing & Drainage", discipline: "MEP", cost_code_prefix: "22-1000", color_tag: "amber" },
-      { name: "MEP - Electrical & Lighting", code: "CAT-ELEC", specific_element: "Electrical & Lighting", discipline: "MEP", cost_code_prefix: "26-0500", color_tag: "amber" },
-      { name: "Finishes - Glass & Glazing", code: "CAT-GLZ", specific_element: "Glass & Glazing", discipline: "Architectural", cost_code_prefix: "08-8000", color_tag: "teal" },
-      { name: "Thermal & Acoustic Insulation", code: "CAT-INS", specific_element: "Thermal & Acoustic Insulation", discipline: "Architectural", cost_code_prefix: "07-2100", color_tag: "amber" },
-      { name: "Openings - Ironmongery & Hardware", code: "CAT-HRD", specific_element: "Ironmongery & Hardware", discipline: "Architectural", cost_code_prefix: "08-7100", color_tag: "slate" },
-      { name: "Finishes - Resilient & Timber Flooring", code: "CAT-FLR", specific_element: "Flooring", discipline: "Architectural", cost_code_prefix: "09-6500", color_tag: "teal" },
-      { name: "Building Envelope - Facade & Cladding", code: "CAT-FAC", specific_element: "Facade & Cladding", discipline: "Architectural", cost_code_prefix: "07-4000", color_tag: "sky" },
-      { name: "MEP - Sanitary & Plumbing", code: "CAT-SAN", specific_element: "Sanitary & Plumbing", discipline: "MEP", cost_code_prefix: "22-4000", color_tag: "slate" },
-      { name: "Building Envelope - Roofing Systems", code: "CAT-ROOF", specific_element: "Roofing", discipline: "Architectural", cost_code_prefix: "07-3100", color_tag: "orange" },
+      { name: "MEP - plumbing & drainage", code: "CAT-PLMB", specific_element: "Plumbing & Drainage", discipline: "MEP", cost_code_prefix: "22-1000", color_tag: "amber" },
+      { name: "MEP - electrical & lighting", code: "CAT-ELEC", specific_element: "Electrical & Lighting", discipline: "MEP", cost_code_prefix: "26-0500", color_tag: "amber" },
+      { name: "Finishes - glass & glazing", code: "CAT-GLZ", specific_element: "Glass & Glazing", discipline: "Architectural", cost_code_prefix: "08-8000", color_tag: "teal" },
+      { name: "Thermal & acoustic insulation", code: "CAT-INS", specific_element: "Thermal & Acoustic Insulation", discipline: "Architectural", cost_code_prefix: "07-2100", color_tag: "amber" },
+      { name: "Openings - ironmongery & hardware", code: "CAT-HRD", specific_element: "Ironmongery & Hardware", discipline: "Architectural", cost_code_prefix: "08-7100", color_tag: "slate" },
+      { name: "Finishes - resilient & timber flooring", code: "CAT-FLR", specific_element: "Flooring", discipline: "Architectural", cost_code_prefix: "09-6500", color_tag: "teal" },
+      { name: "Building envelope - facade & cladding", code: "CAT-FAC", specific_element: "Facade & Cladding", discipline: "Architectural", cost_code_prefix: "07-4000", color_tag: "sky" },
+      { name: "MEP - sanitary & plumbing", code: "CAT-SAN", specific_element: "Sanitary & Plumbing", discipline: "MEP", cost_code_prefix: "22-4000", color_tag: "slate" },
+      { name: "Building envelope - roofing systems", code: "CAT-ROOF", specific_element: "Roofing", discipline: "Architectural", cost_code_prefix: "07-3100", color_tag: "orange" },
     ];
     const existingCodes = new Set(categories.map((c) => c.code).filter(Boolean));
     const missing = defaults.filter((d) => !existingCodes.has(d.code));
@@ -381,13 +382,13 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
       <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-4xl">
         <DialogHeader>
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-600 text-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-trade-finishes text-white">
               <Layers className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
               <DialogTitle className="flex items-center gap-2">
                 Category &amp; Specific Element Management
-                <Badge variant="secondary" className="bg-violet-100 text-violet-700">{activeCount} Defined</Badge>
+                <Badge variant="secondary" className="bg-trade-finishes/10 text-trade-finishes">{activeCount} Defined</Badge>
               </DialogTitle>
               <DialogDescription>
                 Organize finishing &amp; structural materials by specific elements (Ceiling, Painting, Tiling, Waterproofing, etc.)
@@ -403,7 +404,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
               onClick={() => setTab("list")}
               className={cn(
                 "flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium",
-                tab === "list" ? "border-violet-600 text-violet-700" : "border-transparent text-muted-foreground hover:text-foreground"
+                tab === "list" ? "border-trade-finishes text-trade-finishes" : "border-transparent text-muted-foreground hover:text-foreground"
               )}
             >
               <Boxes className="h-3.5 w-3.5" /> All Categories ({categories.length})
@@ -413,7 +414,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
               onClick={startCreate}
               className={cn(
                 "flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium",
-                tab === "create" ? "border-violet-600 text-violet-700" : "border-transparent text-muted-foreground hover:text-foreground"
+                tab === "create" ? "border-trade-finishes text-trade-finishes" : "border-transparent text-muted-foreground hover:text-foreground"
               )}
             >
               <Plus className="h-3.5 w-3.5" /> {editingId ? "Edit Category" : "Create Custom Category"}
@@ -423,7 +424,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
               onClick={() => setTab("batch")}
               className={cn(
                 "flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium",
-                tab === "batch" ? "border-violet-600 text-violet-700" : "border-transparent text-muted-foreground hover:text-foreground"
+                tab === "batch" ? "border-trade-finishes text-trade-finishes" : "border-transparent text-muted-foreground hover:text-foreground"
               )}
             >
               <CheckSquare className="h-3.5 w-3.5" /> Batch Assign to Materials
@@ -451,13 +452,13 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
                   className="max-w-sm"
                 />
                 <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <span>Specific Element:</span>
+                  <span>Specific element:</span>
                   <select value={listElementFilter} onChange={(e) => setListElementFilter(e.target.value)} className={cn(SELECT_CLASS, "w-auto")}>
-                    <option value="all">All Elements</option>
+                    <option value="all">All elements</option>
                     {listElements.map((el) => <option key={el} value={el}>{el}</option>)}
                   </select>
                 </div>
-                <Button type="button" size="sm" className="ml-auto bg-violet-600 hover:bg-violet-700" onClick={startCreate}>
+                <Button type="button" size="sm" className="ml-auto" onClick={startCreate}>
                   <Plus className="h-3.5 w-3.5" /> Add Custom
                 </Button>
               </div>
@@ -470,12 +471,12 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
                 <div className="overflow-x-auto rounded-lg border border-border">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-border bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+                      <tr className="font-mono border-b border-border bg-muted/40 text-xs uppercase tracking-[0.09em] text-muted-foreground">
                         <th className="px-3 py-2 text-left font-medium">Category Name &amp; Code</th>
-                        <th className="px-3 py-2 text-left font-medium">Specific Element</th>
+                        <th className="px-3 py-2 text-left font-medium">Specific element</th>
                         <th className="px-3 py-2 text-left font-medium">Discipline</th>
-                        <th className="px-3 py-2 text-left font-medium">Cost Code Prefix</th>
-                        <th className="px-3 py-2 text-left font-medium">Assigned Items</th>
+                        <th className="px-3 py-2 text-left font-medium">Cost code prefix</th>
+                        <th className="px-3 py-2 text-left font-medium">Assigned items</th>
                         <th className="px-3 py-2 text-left font-medium">Actions</th>
                       </tr>
                     </thead>
@@ -532,18 +533,18 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
 
           {tab === "create" && (
             <div className="space-y-4">
-              <div className="rounded-lg border border-violet-100 bg-violet-50/60 p-3">
-                <p className="flex items-center gap-1.5 text-sm font-medium text-violet-800">
+              <div className="rounded-lg border border-trade-finishes/40 bg-trade-finishes/60 p-3">
+                <p className="flex items-center gap-1.5 text-sm font-medium text-trade-finishes">
                   <Sparkles className="h-3.5 w-3.5" /> {editingId ? "Edit Category" : "Define New Custom Category"}
                 </p>
-                <p className="mt-0.5 text-xs text-violet-700/80">
+                <p className="mt-0.5 text-xs text-trade-finishes/80">
                   Define high-level classification and link it to construction elements like Ceiling, Painting, Tiling, Waterproofing, etc.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label htmlFor="cat_name">Category Name *</Label>
+                  <Label htmlFor="cat_name">Category name *</Label>
                   <Input
                     id="cat_name"
                     placeholder="e.g. Finishes - Ceiling or Specialized Waterproofing"
@@ -552,7 +553,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="cat_code">Category Code</Label>
+                  <Label htmlFor="cat_code">Category code</Label>
                   <Input
                     id="cat_code"
                     placeholder="e.g. CAT-CEIL"
@@ -564,7 +565,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label htmlFor="cat_element">Specific Element *</Label>
+                  <Label htmlFor="cat_element">Specific element *</Label>
                   <Input
                     id="cat_element"
                     list="dwl-category-element-options"
@@ -592,7 +593,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label htmlFor="cat_cost_code">Default Cost Code Prefix</Label>
+                  <Label htmlFor="cat_cost_code">Default cost code prefix</Label>
                   <Input
                     id="cat_cost_code"
                     placeholder="e.g. 09-5100"
@@ -601,7 +602,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label>Color Palette Tag</Label>
+                  <Label>Color palette tag</Label>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {DWL_CATEGORY_COLORS.map((c) => {
                       const cc = colorClasses(c);
@@ -638,7 +639,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
               </div>
 
               <div className="flex items-center justify-between rounded-lg border border-dashed border-border p-3">
-                <span className="text-xs text-muted-foreground">Live Badge Preview:</span>
+                <span className="text-xs text-muted-foreground">Live badge preview:</span>
                 <Badge variant="outline" className={previewColors.badge}>
                   {form.name.trim() || "Category Preview"} • {form.specific_element.trim() || "Element"}
                 </Badge>
@@ -648,7 +649,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
                 <Button type="button" variant="outline" onClick={() => { setEditingId(null); setForm(EMPTY_FORM); setTab("list"); }}>
                   Cancel
                 </Button>
-                <Button type="button" className="bg-violet-600 hover:bg-violet-700" disabled={saving} onClick={() => void handleSave()}>
+                <Button type="button"  disabled={saving} onClick={() => void handleSave()}>
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   {editingId ? "Save Changes" : "Create Category"}
                 </Button>
@@ -659,10 +660,10 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
           {tab === "batch" && (
             <div className="space-y-3">
               <div className="rounded-lg border border-border p-3">
-                <p className="mb-2 text-sm font-medium">Step 1: Select Target Category to Assign</p>
+                <p className="mb-2 text-sm font-medium">Step 1: select target category to assign</p>
                 <div className="flex items-center gap-2">
                   <select value={batchCategoryId} onChange={(e) => setBatchCategoryId(e.target.value)} className={cn(SELECT_CLASS, "max-w-xs")}>
-                    <option value="">-- Choose Category --</option>
+                    <option value="">-- choose category --</option>
                     {categories.filter((c) => c.is_active).map((c) => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
@@ -670,7 +671,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
                   <Button
                     type="button"
                     size="sm"
-                    className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50"
+                    className="disabled:opacity-50"
                     disabled={applying || !batchCategoryId || selected.size === 0}
                     onClick={() => void handleApplyBatch()}
                   >
@@ -696,7 +697,7 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
                   Select All Filtered ({filteredMaterials.length})
                 </Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => setSelected(new Set())}>
-                  Deselect All
+                  Deselect all
                 </Button>
               </div>
 
@@ -706,12 +707,12 @@ export function DwlMaterialCategoryDialog({ open, onOpenChange, onChanged }: Dwl
                 <div className="max-h-80 overflow-y-auto rounded-lg border border-border">
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-background">
-                      <tr className="border-b border-border bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+                      <tr className="font-mono border-b border-border bg-muted/40 text-xs uppercase tracking-[0.09em] text-muted-foreground">
                         <th className="w-8 px-3 py-2"></th>
                         <th className="px-3 py-2 text-left font-medium">Code</th>
-                        <th className="px-3 py-2 text-left font-medium">Material Name</th>
-                        <th className="px-3 py-2 text-left font-medium">Current Category</th>
-                        <th className="px-3 py-2 text-left font-medium">Specific Element</th>
+                        <th className="px-3 py-2 text-left font-medium">Material name</th>
+                        <th className="px-3 py-2 text-left font-medium">Current category</th>
+                        <th className="px-3 py-2 text-left font-medium">Specific element</th>
                         <th className="px-3 py-2 text-left font-medium">Discipline</th>
                       </tr>
                     </thead>

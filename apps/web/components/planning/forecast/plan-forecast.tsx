@@ -46,7 +46,7 @@ export function PlanForecast() {
   useEffect(load, [load]);
 
   if (!projectId) return <p className="text-sm text-muted-foreground">Select a project in the header.</p>;
-  if (error) return <p className="text-sm text-red-600">{error}</p>;
+  if (error) return <p className="text-sm text-status-blocked-fg">{error}</p>;
   if (!loaded || loaded.projectId !== projectId) return <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>;
 
   const { snaps, live } = loaded;
@@ -100,7 +100,7 @@ function Tile({ label, value, hint, tone }: { label: string; value: string; hint
   return (
     <div className="rounded-lg border border-border bg-card p-3">
       <p className="text-[11px] uppercase text-muted-foreground">{label}</p>
-      <p className={cn("mt-1 text-lg font-semibold tabular-nums", tone === "warn" && "text-amber-600", tone === "bad" && "text-red-600")}>{value}</p>
+      <p className={cn("mt-1 text-lg font-semibold tabular-nums", tone === "warn" && "text-status-atrisk-fg", tone === "bad" && "text-status-blocked-fg")}>{value}</p>
       {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );
@@ -120,9 +120,9 @@ function TrendChart({ rows }: { rows: ReturnType<typeof forecastTrend> }) {
           <YAxis tick={TICK} tickLine={false} axisLine={false} domain={["dataMin - 1209600000", "dataMax + 1209600000"]} tickFormatter={tick} width={56} type="number" />
           <Tooltip {...TOOLTIP_STYLE} formatter={(v, name) => [v == null ? "—" : fmtDate(new Date(Number(v)).toISOString()), name]} />
           <Legend wrapperStyle={LEGEND_STYLE} />
-          <Line dataKey="forecast" name="Forecast finish" stroke="#2563eb" strokeWidth={2} dot connectNulls />
+          <Line dataKey="forecast" name="Forecast finish" stroke="var(--chart-1)" strokeWidth={2} dot connectNulls />
           <Line dataKey="baseline" name="Baseline finish" stroke="var(--muted-foreground)" strokeDasharray="5 4" dot={false} connectNulls />
-          <Line dataKey="contract" name="Contract completion" stroke="#e11d48" strokeDasharray="2 3" dot={false} connectNulls />
+          <Line dataKey="contract" name="Contract completion" stroke="var(--chart-4)" strokeDasharray="2 3" dot={false} connectNulls />
         </LineChart>
       </ResponsiveContainer>
     </section>
@@ -151,7 +151,7 @@ function RecordsTable({ snaps }: { snaps: ForecastSnapshot[] }) {
               <tr key={s.id} className="border-t border-border align-top">
                 <td className="px-3 py-1.5"><b>{s.label ?? s.period}</b><div className="text-muted-foreground">{fmtDate(s.captured_at)}{s.data_date ? ` · data date ${fmtDate(s.data_date)}` : ""}</div></td>
                 <td className="px-3 py-1.5 font-mono">{fmtDate(s.forecast_finish)}</td>
-                <td className={cn("px-3 py-1.5 tabular-nums", (t?.driftDays ?? 0) > 0 ? "text-red-600" : (t?.driftDays ?? 0) < 0 ? "text-emerald-600" : "")}>{signed(t?.driftDays ?? null)}</td>
+                <td className={cn("px-3 py-1.5 tabular-nums", (t?.driftDays ?? 0) > 0 ? "text-status-blocked-fg" : (t?.driftDays ?? 0) < 0 ? "text-status-ontrack-fg" : "")}>{signed(t?.driftDays ?? null)}</td>
                 <td className="px-3 py-1.5 tabular-nums">{signed(s.variance_wd, "wd")}</td>
                 <td className="px-3 py-1.5 tabular-nums">{s.progress_pct ?? "—"}% / {s.planned_pct ?? "—"}%</td>
                 <td className="px-3 py-1.5 tabular-nums">{s.critical_count ?? "—"} · {s.open_delays ?? 0}{s.open_delay_days ? ` (${s.open_delay_days} d)` : ""}</td>
@@ -160,8 +160,8 @@ function RecordsTable({ snaps }: { snaps: ForecastSnapshot[] }) {
                 </td>
                 <td className="px-3 py-1.5">
                   {s.basis.calculation_current
-                    ? <span className="flex items-center gap-1 text-emerald-600" title={`engine ${s.basis.engine_version ?? "?"} · ${s.basis.input_hash?.slice(0, 10) ?? ""}`}><CheckCircle2 className="h-3.5 w-3.5" /> current</span>
-                    : <span className="flex items-center gap-1 text-amber-600" title="Activities changed after the last calculation"><AlertTriangle className="h-3.5 w-3.5" /> {s.basis.calculation_id ? "changed after calculation" : "never calculated"}</span>}
+                    ? <span className="flex items-center gap-1 text-status-ontrack-fg" title={`engine ${s.basis.engine_version ?? "?"} · ${s.basis.input_hash?.slice(0, 10) ?? ""}`}><CheckCircle2 className="h-3.5 w-3.5" /> current</span>
+                    : <span className="flex items-center gap-1 text-status-atrisk-fg" title="Activities changed after the last calculation"><AlertTriangle className="h-3.5 w-3.5" /> {s.basis.calculation_id ? "changed after calculation" : "never calculated"}</span>}
                   {s.basis.calculated_at && <div className="text-muted-foreground">{fmtDate(s.basis.calculated_at)} · v{s.basis.engine_version}</div>}
                 </td>
               </tr>
@@ -218,7 +218,7 @@ function Compare({ db, snaps }: { db: ReturnType<typeof createClient>; snaps: Fo
                     <tr key={m.id} className="border-t border-border">
                       <td className="py-1"><span className="font-mono text-primary">{n?.code ?? "—"}</span> {n?.name ?? "(deleted activity)"}</td>
                       <td>{fmtDate(m.fromFinish)}</td><td>{fmtDate(m.toFinish)}</td>
-                      <td className={cn("text-right tabular-nums", (m.days ?? 0) > 0 ? "text-red-600" : "text-emerald-600")}>{m.change === "moved" ? signed(m.days) : m.change}</td>
+                      <td className={cn("text-right tabular-nums", (m.days ?? 0) > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>{m.change === "moved" ? signed(m.days) : m.change}</td>
                     </tr>
                   );
                 })}

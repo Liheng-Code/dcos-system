@@ -88,7 +88,7 @@ export default function AttendancePage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Attendance Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Attendance management</h2>
           <p className="text-muted-foreground">Track employee attendance and absences</p>
         </div>
         <Button className="gap-2" onClick={() => router.push("/dashboard/hr/attendance/checkin")}>
@@ -104,7 +104,7 @@ export default function AttendancePage() {
               <div className="flex items-center gap-3">
                 <Clock className="h-5 w-5 text-primary" />
                 <div>
-                  <p className="text-sm font-medium">My Status Today</p>
+                  <p className="text-sm font-medium">My status today</p>
                   <p className="text-xs text-muted-foreground">
                     {myStatus.shift ? myStatus.shift.name : "No shift assigned"}
                     {myStatus.check_in_time ? ` · Checked in ${formatTime(myStatus.check_in_time)}` : " · Not checked in"}
@@ -129,33 +129,33 @@ export default function AttendancePage() {
       )}
 
       <div className="grid gap-4 md:grid-cols-4">
-        <Card gradient="from-emerald-500 to-teal-600">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Present Today</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Present today</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{todayStats.present}</p>
           </CardContent>
         </Card>
-        <Card gradient="from-rose-500 to-red-600">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Absent Today</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Absent today</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{todayStats.absent}</p>
           </CardContent>
         </Card>
-        <Card gradient="from-amber-500 to-orange-600">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Late Arrivals</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Late arrivals</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{todayStats.late}</p>
           </CardContent>
         </Card>
-        <Card gradient="from-sky-500 to-blue-600">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">On Leave</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">On leave</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{todayStats.leave}</p>
@@ -163,9 +163,9 @@ export default function AttendancePage() {
         </Card>
       </div>
 
-      <Card gradient="from-indigo-500 to-violet-600">
+      <Card>
         <CardHeader>
-          <CardTitle>Attendance Records</CardTitle>
+          <CardTitle>Attendance records</CardTitle>
           <CardDescription>View recent attendance logs</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -214,7 +214,7 @@ export default function AttendancePage() {
                       </td>
                       <td className="py-3 px-4">{format(new Date(record.attendance_date), "dd MMM yyyy")}</td>
                       <td className="py-3 px-4">
-                        <span className="inline-block px-2 py-1 text-xs font-medium rounded bg-blue-50 text-blue-700">
+                        <span className="inline-block px-2 py-1 text-xs font-medium rounded bg-surface-info-soft text-tone-info-fg">
                           {record.attendance_type}
                         </span>
                       </td>
@@ -222,9 +222,9 @@ export default function AttendancePage() {
                       <td className="py-3 px-4">{record.check_out_time || "—"}</td>
                       <td className="py-3 px-4">
                         {record.verified ? (
-                          <span className="text-xs font-medium text-green-600">✓ Verified</span>
+                          <span className="text-xs font-medium text-status-ontrack-fg"> Verified</span>
                         ) : (
-                          <span className="text-xs font-medium text-amber-600">Pending</span>
+                          <span className="text-xs font-medium text-status-atrisk-fg">Pending</span>
                         )}
                       </td>
                     </tr>

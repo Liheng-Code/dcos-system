@@ -26,10 +26,10 @@ import { SELECT_CLS } from "@/components/work-library/work-library-shared";
 import { cn } from "@/lib/utils";
 
 const KIND_CLS: Record<RowKind, string> = {
-  create: "bg-green-500/15 text-green-700 dark:text-green-400",
-  update: "bg-blue-500/15 text-blue-700 dark:text-blue-400",
+  create: "bg-graphite-40 text-tone-neutral-fg",
+  update: "bg-graphite-40 text-tone-neutral-fg",
   unchanged: "bg-muted text-muted-foreground",
-  skipped: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
+  skipped: "bg-status-draft-dot/15 text-status-draft-fg",
 };
 
 const num = (n: number, d = 1) => n.toLocaleString(undefined, { maximumFractionDigits: d });
@@ -61,7 +61,7 @@ function RowDetail({
   return (
     <div className="grid gap-4 p-3 text-sm lg:grid-cols-2">
       <div className="space-y-1 lg:col-span-2">
-        <div className="text-xs font-semibold uppercase tracking-wide text-primary">BOQ lines</div>
+        <div className="text-xs font-medium font-mono uppercase tracking-[0.09em] text-primary">BOQ lines</div>
         <table className="w-full text-xs">
           <thead><tr className="text-left text-muted-foreground"><th className="py-1 pr-2">Item</th><th className="pr-2">Description</th><th className="pr-2 text-right">Share %</th><th className="pr-2 text-right">Qty</th><th className="text-right">Amount</th></tr></thead>
           <tbody>
@@ -78,7 +78,7 @@ function RowDetail({
         </table>
       </div>
       <div className="space-y-1">
-        <div className="text-xs font-semibold uppercase tracking-wide text-primary">Resource hours</div>
+        <div className="text-xs font-medium font-mono uppercase tracking-[0.09em] text-primary">Resource hours</div>
         {task.resourceHours.length === 0 ? <p className="text-xs text-muted-foreground">None.</p> : task.resourceHours.map((h) => (
           <div key={h.resourceId} className="flex justify-between gap-2 text-xs"><span>{h.kind === "labor" ? "M" : "E"} {cleanResourceName(h.name)}</span><span className="tabular-nums">{num(h.hours)} h</span></div>
         ))}
@@ -86,20 +86,20 @@ function RowDetail({
       <div className="space-y-1">
         {kind === "update" || kind === "unchanged" ? (
           <>
-            <div className="text-xs font-semibold uppercase tracking-wide text-primary">Current vs new</div>
+            <div className="text-xs font-medium font-mono uppercase tracking-[0.09em] text-primary">Current vs new</div>
             <div className="text-xs">Duration: {current?.durationDays != null ? `${num(current.durationDays)} d` : "-"} to <span className="font-medium">{num(task.durationDays)} d</span></div>
             <div className="text-xs">Budget: {current?.budget != null ? money(current.budget) : "-"} to <span className="font-medium">{money(task.budget)}</span></div>
             {task.alsoMapped.length > 0 && <div className="text-xs text-muted-foreground">Also mapped by {task.alsoMapped.length} other task{task.alsoMapped.length === 1 ? "" : "s"} (not touched).</div>}
           </>
         ) : (
           <>
-            <div className="text-xs font-semibold uppercase tracking-wide text-primary">Predecessors</div>
+            <div className="text-xs font-medium font-mono uppercase tracking-[0.09em] text-primary">Predecessors</div>
             {task.predecessors.length === 0 ? <p className="text-xs text-muted-foreground">{task.action === "create" ? "None." : SKIP_REASON[task.action as "skip_started" | "skip_locked"]}</p> : task.predecessors.map((p, i) => (
               <div key={i} className="text-xs">{(p.key && byKey.get(p.key)?.name) || "Existing task"} <span className="text-muted-foreground">({p.type.toUpperCase()}{p.lagDays ? ` ${p.lagDays > 0 ? "+" : ""}${p.lagDays}d` : ""})</span></div>
             ))}
           </>
         )}
-        {task.warnings.length > 0 && <div className="pt-1 text-xs text-amber-700 dark:text-amber-400">{task.warnings.map((w) => WARNING_LABEL[w]).join("; ")}</div>}
+        {task.warnings.length > 0 && <div className="pt-1 text-xs text-status-atrisk-fg">{task.warnings.map((w) => WARNING_LABEL[w]).join("; ")}</div>}
       </div>
     </div>
   );
@@ -172,14 +172,14 @@ export function BoqProgrammePreview({
             {s.projectStartUpdated ? "; the project start date was updated." : "."}
           </p>
         ) : (
-          <div className={s.reason === "cycle" || s.reason === "error" ? "text-sm text-destructive" : "text-sm text-amber-700 dark:text-amber-400"}>
+          <div className={s.reason === "cycle" || s.reason === "error" ? "text-sm text-destructive" : "text-sm text-status-atrisk-fg"}>
             <p>{s.note}</p>
             {s.cycle && s.cycle.length > 0 && <p className="mt-1 text-xs">Tasks in the loop: {s.cycle.map((id) => byKey.get(id)?.name ?? id).join(" > ")}</p>}
           </div>
         )}
         <div className="flex gap-2">
           <Button size="sm" render={<Link href="/dashboard/planning/gantt" />}>Open Gantt</Button>
-          <Button size="sm" variant="outline" render={<Link href="/dashboard/planning/sheet" />}>Open Sheet</Button>
+          <Button size="sm" variant="outline" render={<Link href="/dashboard/planning/sheet" />}>Open sheet</Button>
         </div>
       </section>
     );
@@ -192,13 +192,13 @@ export function BoqProgrammePreview({
         <Stat label="Skipped" value={kinds.skipped} sub={`${t.counts.skip_started} started, ${t.counts.skip_locked} locked · ${preview.clear.length} cleared`} />
         <Stat
           label="Value driven" value={money(t.valueDriven)} sub={`+ ${money(t.valueSkipped)} skipped = ${money(t.valueDriven + t.valueSkipped)} of ${money(t.valueTotal)} BOQ total`}
-          icon={matches ? <CheckCircle2 className="h-4 w-4 text-green-600" aria-label="Matches the BOQ total" /> : <AlertTriangle className="h-4 w-4 text-amber-600" aria-label="Does not match the BOQ total" />}
+          icon={matches ? <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg" aria-label="Matches the BOQ total" /> : <AlertTriangle className="h-4 w-4 text-status-atrisk-fg" aria-label="Does not match the BOQ total" />}
         />
         <Stat label="Labour man-hours" value={num(t.laborHours, 0)} sub={`${num(t.equipmentHours, 0)} equipment hours · ${num(t.hoursSkipped, 0)} h skipped`} />
       </div>
       {topResources.length > 0 && (
         <div className="rounded-lg border border-border bg-card p-4">
-          <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-primary">Top resources by hours</div>
+          <div className="mb-2 text-xs font-medium font-mono uppercase tracking-[0.09em] text-primary">Top resources by hours</div>
           <div className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
             {topResources.map((r) => <div key={r.resourceId} className="flex justify-between gap-2"><span className="truncate">{r.kind === "labor" ? "M" : "E"} {cleanResourceName(r.name)}</span><span className="tabular-nums text-muted-foreground">{num(r.hours, 0)} h</span></div>)}
           </div>
@@ -207,7 +207,7 @@ export function BoqProgrammePreview({
 
       {warnGroups.length > 0 && (
         <section className="space-y-2 rounded-lg border border-border bg-card p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary"><AlertTriangle className="h-3.5 w-3.5" /> Warnings ({preview.warnings.length})</div>
+          <div className="flex items-center gap-2 text-xs font-medium font-mono uppercase tracking-[0.09em] text-primary"><AlertTriangle className="h-3.5 w-3.5" /> Warnings ({preview.warnings.length})</div>
           {warnGroups.map((g) => (
             <div key={g.code}>
               <button type="button" className="flex w-full items-center gap-2 text-left text-sm" aria-expanded={warnOpen === g.code} onClick={() => setWarnOpen(warnOpen === g.code ? null : g.code)}>
@@ -241,7 +241,7 @@ export function BoqProgrammePreview({
           Commit programme
         </Button>
       </div>
-      {stale && <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">Out of date, preview again. The source, crew, start date or BOQ readiness changed after this preview was built.</p>}
+      {stale && <p className="rounded-md border border-status-atrisk-dot/40 bg-status-atrisk-dot/10 p-3 text-sm text-status-atrisk-fg">Out of date, preview again. The source, crew, start date or BOQ readiness changed after this preview was built.</p>}
       {error && <p className="rounded-md border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
 
       {groups.length === 0 ? (
@@ -285,7 +285,7 @@ export function BoqProgrammePreview({
                               <TableCell className="text-right tabular-nums">{num(task.labourHours, 0)}</TableCell>
                               <TableCell className="text-right tabular-nums">{money(task.budget)}</TableCell>
                               <TableCell><Badge variant={task.confidence === "high" ? "default" : "secondary"}>{CONFIDENCE_LABEL[task.confidence]}</Badge></TableCell>
-                              <TableCell>{task.warnings.length > 0 && <AlertTriangle className="h-4 w-4 text-amber-600" aria-label={task.warnings.map((w) => WARNING_LABEL[w]).join("; ")} />}</TableCell>
+                              <TableCell>{task.warnings.length > 0 && <AlertTriangle className="h-4 w-4 text-status-atrisk-fg" aria-label={task.warnings.map((w) => WARNING_LABEL[w]).join("; ")} />}</TableCell>
                             </TableRow>
                             {isOpen && <TableRow className="bg-muted/30 hover:bg-muted/30"><TableCell colSpan={10} className="p-0"><RowDetail db={db} preview={preview} task={task} ctx={ctx} byKey={byKey} money={money} /></TableCell></TableRow>}
                           </Fragment>

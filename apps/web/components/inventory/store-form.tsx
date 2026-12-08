@@ -129,7 +129,7 @@ export function StoreForm({ store, open, onOpenChange, onSaved }: StoreFormProps
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Store Code <span className="text-destructive">*</span></Label>
+              <Label>Store code <span className="text-destructive">*</span></Label>
               <Input value={form.store_code} onChange={e => update("store_code", e.target.value)} placeholder="e.g. STR-MAIN" />
             </div>
             <div className="space-y-1.5">
@@ -140,7 +140,7 @@ export function StoreForm({ store, open, onOpenChange, onSaved }: StoreFormProps
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Store Type <span className="text-destructive">*</span></Label>
+              <Label>Store type <span className="text-destructive">*</span></Label>
               <select
                 className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
                 value={form.store_type}
@@ -150,7 +150,7 @@ export function StoreForm({ store, open, onOpenChange, onSaved }: StoreFormProps
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label>Responsible User</Label>
+              <Label>Responsible user</Label>
               <select
                 className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
                 value={form.responsible_user_id}
@@ -163,7 +163,7 @@ export function StoreForm({ store, open, onOpenChange, onSaved }: StoreFormProps
           </div>
 
           <div className="space-y-1.5">
-            <Label>Location Description</Label>
+            <Label>Location description</Label>
             <Input
               value={form.location_description}
               onChange={e => update("location_description", e.target.value)}
@@ -173,7 +173,7 @@ export function StoreForm({ store, open, onOpenChange, onSaved }: StoreFormProps
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Capacity Qty</Label>
+              <Label>Capacity qty</Label>
               <Input type="number" min="0" step="any" value={form.capacity_qty} onChange={e => update("capacity_qty", e.target.value)} />
             </div>
             <div className="space-y-1.5">

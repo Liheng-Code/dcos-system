@@ -131,7 +131,7 @@ export default function ShiftsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h1 className="text-2xl font-semibold">Shift Management</h1>
+          <h1 className="text-2xl font-semibold">Shift management</h1>
           <p className="text-sm text-muted-foreground mt-1">Define work schedules and assign them to employees</p>
         </div>
         <Button onClick={() => setShowCreate(true)}>
@@ -201,7 +201,7 @@ export default function ShiftsPage() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label>Shift Name</Label>
+              <Label>Shift name</Label>
               <Input placeholder="e.g. Night Shift" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
             </div>
             <div className="space-y-1.5">
@@ -218,11 +218,11 @@ export default function ShiftsPage() {
             {form.shift_type !== "flexible" && (
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>Start Time</Label>
+                  <Label>Start time</Label>
                   <Input type="time" value={form.start_time ?? ""} onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>End Time</Label>
+                  <Label>End time</Label>
                   <Input type="time" value={form.end_time ?? ""} onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))} />
                 </div>
               </div>
@@ -238,7 +238,7 @@ export default function ShiftsPage() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Work Days</Label>
+              <Label>Work days</Label>
               <div className="flex flex-wrap gap-2">
                 {DAYS.map(d => (
                   <button key={d} type="button" onClick={() => toggleDay(d)}
@@ -268,7 +268,7 @@ export default function ShiftsPage() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label>Effective From</Label>
+              <Label>Effective from</Label>
               <Input type="date" value={effectiveFrom} onChange={e => setEffectiveFrom(e.target.value)} />
             </div>
             <div className="space-y-1.5">

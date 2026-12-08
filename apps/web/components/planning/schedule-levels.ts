@@ -15,7 +15,7 @@ export interface ScheduleLevelConfig {
 export const SCHEDULE_LEVELS: ScheduleLevelConfig[] = [
   {
     level: 1,
-    label: "Executive Schedule",
+    label: "Executive schedule",
     shortLabel: "Executive",
     description: "Portfolio reporting and high-level oversight",
     defaultZoom: "month",
@@ -24,7 +24,7 @@ export const SCHEDULE_LEVELS: ScheduleLevelConfig[] = [
   },
   {
     level: 2,
-    label: "Master Schedule",
+    label: "Master schedule",
     shortLabel: "Master",
     description: "Complete project overview with phases and milestones",
     defaultZoom: "month",
@@ -33,7 +33,7 @@ export const SCHEDULE_LEVELS: ScheduleLevelConfig[] = [
   },
   {
     level: 3,
-    label: "Control Schedule",
+    label: "Control schedule",
     shortLabel: "Control",
     description: "Granular project control and tracking with CPM",
     defaultZoom: "week",
@@ -42,7 +42,7 @@ export const SCHEDULE_LEVELS: ScheduleLevelConfig[] = [
   },
   {
     level: 4,
-    label: "Execution Schedule",
+    label: "Execution schedule",
     shortLabel: "Execution",
     description: "Comprehensive execution planning (work packages)",
     defaultZoom: "day",
@@ -51,7 +51,7 @@ export const SCHEDULE_LEVELS: ScheduleLevelConfig[] = [
   },
   {
     level: 5,
-    label: "Look-ahead Schedule",
+    label: "Look-ahead schedule",
     shortLabel: "Look-ahead",
     description: "Daily and weekly tactical planning",
     defaultZoom: "day",

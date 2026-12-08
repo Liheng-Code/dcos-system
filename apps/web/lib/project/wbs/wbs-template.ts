@@ -5,16 +5,20 @@
 // A template has fixed `sections` (Design, Procurement, ...) and per-floor `floor_blocks`, one per
 // level type. When applied, every level of every building gets the block for its level type
 // (fallback: typical). Keys are dotted chains of wbs_codes, the same keys import_master_wbs uses.
+// Podium and mezzanine blocks are optional (2026-11-05, matching the Work Library kit parts); penthouse and other
+// level types use the typical block.
 
 import { z } from "zod";
 import { inferLevelType, type LevelItem, type LevelType } from "@/lib/level-library";
 
-export const FLOOR_BLOCK_TYPES = ["basement", "ground", "typical", "roof"] as const;
+export const FLOOR_BLOCK_TYPES = ["basement", "ground", "mezzanine", "podium", "typical", "roof"] as const;
 export type FloorBlockType = (typeof FLOOR_BLOCK_TYPES)[number];
 
 export const FLOOR_BLOCK_LABELS: Record<FloorBlockType, string> = {
   basement: "Basement floors",
   ground: "Ground floor",
+  mezzanine: "Mezzanine floors",
+  podium: "Podium floors",
   typical: "Typical floors",
   roof: "Roof",
 };
@@ -68,6 +72,8 @@ export const wbsTemplateDocSchema = z.object({
   floor_blocks: z.object({
     basement: partSchema.optional(),
     ground: partSchema.optional(),
+    mezzanine: partSchema.optional(),
+    podium: partSchema.optional(),
     typical: partSchema.optional(),
     roof: partSchema.optional(),
   }),
@@ -93,12 +99,13 @@ export function parseWbsTemplateDoc(content: unknown): WbsTemplateDoc {
 export const joinKey = (a: string | null | undefined, b: string | null | undefined) =>
   a ? (b ? `${a}.${b}` : a) : (b ?? "");
 
-/** Which block a level gets: its own type's block, else the typical block. */
+/** The block type of a level type: its own (basement, ground, mezzanine, podium, roof), else typical (penthouse, typical...). */
 export function floorBlockTypeFor(levelType: LevelType): FloorBlockType {
-  if (levelType === "basement" || levelType === "ground" || levelType === "roof") return levelType;
-  return "typical";
+  return (FLOOR_BLOCK_TYPES as readonly string[]).includes(levelType) ? (levelType as FloorBlockType) : "typical";
 }
 
+/** The block a level gets: its type's block, else the typical block (a template without a podium block treats podium
+ * levels as typical, as before). */
 export function blockForLevel(doc: WbsTemplateDoc, levelType: LevelType): TplPart | null {
   return doc.floor_blocks[floorBlockTypeFor(levelType)] ?? doc.floor_blocks.typical ?? null;
 }

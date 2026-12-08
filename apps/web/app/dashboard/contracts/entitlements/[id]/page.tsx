@@ -76,7 +76,7 @@ export default function EntitlementDetailPage() {
           <Button variant={editMode ? "default" : "outline"} size="sm" onClick={() => setEditMode(!editMode)}>
             <Save className="mr-1 h-4 w-4" /> {editMode ? "Cancel" : "Edit"}
           </Button>
-          <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700" onClick={handleDelete} disabled={deleting}>
+          <Button variant="outline" size="sm" className="text-status-blocked-fg hover:text-status-blocked-fg" onClick={handleDelete} disabled={deleting}>
             {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
           </Button>
         </div>
@@ -111,21 +111,21 @@ export default function EntitlementDetailPage() {
               <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Contract</label><p className="text-sm pt-1">{e.contract_register?.contract_no} — {e.contract_register?.title}</p></div>
               <div className="space-y-1"><label className="text-xs font-medium">Entitlement No</label><input value={form.entitlement_no} onChange={e => setForm({...form, entitlement_no: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Category</label><select value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                <option value="time">Time Only</option><option value="cost">Cost Only</option><option value="both">Time & Cost</option>
+                <option value="time">Time only</option><option value="cost">Cost only</option><option value="both">Time & Cost</option>
               </select></div>
               <div className="space-y-1"><label className="text-xs font-medium">Status</label><select value={form.status} onChange={e => setForm({...form, status: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
                 <option value="identified">Identified</option><option value="assessed">Assessed</option><option value="submitted">Submitted</option>
                 <option value="approved">Approved</option><option value="rejected">Rejected</option>
-                <option value="partially_approved">Partially Approved</option><option value="closed">Closed</option>
+                <option value="partially_approved">Partially approved</option><option value="closed">Closed</option>
               </select></div>
               <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Title</label><input value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Description</label><textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Trigger Event</label><input value={form.trigger_event} onChange={e => setForm({...form, trigger_event: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Contract Clause</label><input value={form.contract_clause} onChange={e => setForm({...form, contract_clause: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Trigger event</label><input value={form.trigger_event} onChange={e => setForm({...form, trigger_event: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Contract clause</label><input value={form.contract_clause} onChange={e => setForm({...form, contract_clause: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Est. Time (days)</label><input type="number" value={form.estimated_time_days} onChange={e => setForm({...form, estimated_time_days: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Est. Cost</label><input type="number" value={form.estimated_cost} onChange={e => setForm({...form, estimated_cost: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Est. cost</label><input type="number" value={form.estimated_cost} onChange={e => setForm({...form, estimated_cost: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Approved Time (days)</label><input type="number" value={form.approved_time_days} onChange={e => setForm({...form, approved_time_days: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Approved Cost</label><input type="number" value={form.approved_cost} onChange={e => setForm({...form, approved_cost: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Approved cost</label><input type="number" value={form.approved_cost} onChange={e => setForm({...form, approved_cost: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" size="sm" onClick={() => setEditMode(false)}>Cancel</Button>
@@ -141,13 +141,13 @@ export default function EntitlementDetailPage() {
               <div><dt className="text-muted-foreground">Category</dt><dd className="font-medium capitalize">{e.category === "both" ? "Time & Cost" : e.category}</dd></div>
               <div><dt className="text-muted-foreground">Title</dt><dd className="font-medium">{e.title}</dd></div>
               <div><dt className="text-muted-foreground">Status</dt><dd className="font-medium capitalize">{e.status.replace(/_/g, " ")}</dd></div>
-              {e.trigger_event && <div><dt className="text-muted-foreground">Trigger Event</dt><dd className="font-medium">{e.trigger_event}</dd></div>}
-              {e.contract_clause && <div><dt className="text-muted-foreground">Contract Clause</dt><dd className="font-medium">{e.contract_clause}</dd></div>}
-              <div><dt className="text-muted-foreground">Est. Time</dt><dd className="font-medium">{e.estimated_time_days}d</dd></div>
-              <div><dt className="text-muted-foreground">Est. Cost</dt><dd className="font-medium">{Number(e.estimated_cost).toLocaleString()}</dd></div>
-              <div><dt className="text-muted-foreground">Approved Time</dt><dd className="font-medium">{e.approved_time_days > 0 ? `${e.approved_time_days}d` : "—"}</dd></div>
-              <div><dt className="text-muted-foreground">Approved Cost</dt><dd className="font-medium">{e.approved_cost > 0 ? Number(e.approved_cost).toLocaleString() : "—"}</dd></div>
-              {e.contractual_notices && <div className="col-span-2"><dt className="text-muted-foreground">Linked Notice</dt><dd className="font-medium">{e.contractual_notices.notice_no} — {e.contractual_notices.title}</dd></div>}
+              {e.trigger_event && <div><dt className="text-muted-foreground">Trigger event</dt><dd className="font-medium">{e.trigger_event}</dd></div>}
+              {e.contract_clause && <div><dt className="text-muted-foreground">Contract clause</dt><dd className="font-medium">{e.contract_clause}</dd></div>}
+              <div><dt className="text-muted-foreground">Est. time</dt><dd className="font-medium">{e.estimated_time_days}d</dd></div>
+              <div><dt className="text-muted-foreground">Est. cost</dt><dd className="font-medium">{Number(e.estimated_cost).toLocaleString()}</dd></div>
+              <div><dt className="text-muted-foreground">Approved time</dt><dd className="font-medium">{e.approved_time_days > 0 ? `${e.approved_time_days}d` : "—"}</dd></div>
+              <div><dt className="text-muted-foreground">Approved cost</dt><dd className="font-medium">{e.approved_cost > 0 ? Number(e.approved_cost).toLocaleString() : "—"}</dd></div>
+              {e.contractual_notices && <div className="col-span-2"><dt className="text-muted-foreground">Linked notice</dt><dd className="font-medium">{e.contractual_notices.notice_no} — {e.contractual_notices.title}</dd></div>}
               <div className="col-span-2"><dt className="text-muted-foreground">Description</dt><dd className="font-medium">{e.description}</dd></div>
             </dl>
           </CardContent>

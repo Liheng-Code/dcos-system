@@ -178,7 +178,7 @@ export function SubmissionFormDialog({ tenderId, tenderNo, onClose, onSaved, edi
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-2xl rounded-2xl border border-border bg-background shadow-xl max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-2xl rounded-2xl border border-border bg-background shadow-ds-3 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b px-6 py-4 sticky top-0 bg-background z-10">
           <div>
@@ -221,7 +221,7 @@ export function SubmissionFormDialog({ tenderId, tenderNo, onClose, onSaved, edi
 
           {/* Bidder Name */}
           <div className="space-y-1.5">
-            <Label>Bidder / Company Name *</Label>
+            <Label>Bidder / company name *</Label>
             <input
               value={form.bidder_name}
               onChange={(e) => setForm((prev) => ({ ...prev, bidder_name: e.target.value }))}
@@ -233,7 +233,7 @@ export function SubmissionFormDialog({ tenderId, tenderNo, onClose, onSaved, edi
           {/* Bid Amount + Currency */}
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2 space-y-1.5">
-              <Label>Bid Amount</Label>
+              <Label>Bid amount</Label>
               <input
                 type="number"
                 value={form.bid_amount}
@@ -286,7 +286,7 @@ export function SubmissionFormDialog({ tenderId, tenderNo, onClose, onSaved, edi
 
           {form.is_alternative && (
             <div className="space-y-1.5">
-              <Label>Alternative Details</Label>
+              <Label>Alternative details</Label>
               <textarea
                 value={form.alternative_details}
                 onChange={(e) => setForm((prev) => ({ ...prev, alternative_details: e.target.value }))}
@@ -360,7 +360,7 @@ export function SubmissionFormDialog({ tenderId, tenderNo, onClose, onSaved, edi
                           ${(item.quantity * item.unit_rate).toLocaleString()}
                         </td>
                         <td className="px-1 py-1">
-                          <button type="button" onClick={() => removeItem(i)} className="p-1 text-muted-foreground hover:text-red-600">
+                          <button type="button" onClick={() => removeItem(i)} className="p-1 text-muted-foreground hover:text-status-blocked-fg">
                             <Trash2 className="h-3 w-3" />
                           </button>
                         </td>
@@ -369,7 +369,7 @@ export function SubmissionFormDialog({ tenderId, tenderNo, onClose, onSaved, edi
                   </tbody>
                   <tfoot>
                     <tr className="border-t border-border bg-muted/30">
-                      <td colSpan={4} className="px-3 py-2 text-xs font-medium text-muted-foreground text-right">Total from Items:</td>
+                      <td colSpan={4} className="px-3 py-2 text-xs font-medium text-muted-foreground text-right">Total from items:</td>
                       <td className="px-3 py-2 text-xs font-bold text-right font-mono">${totalItems.toLocaleString()}</td>
                       <td></td>
                     </tr>

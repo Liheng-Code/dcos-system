@@ -192,7 +192,7 @@ export function ElementLibraryPickerDialog({ open, onClose, onConfirm }: Props) 
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-2xl max-h-[80vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>Pull from Element Library</DialogTitle>
+          <DialogTitle>Pull from element library</DialogTitle>
           <DialogDescription>Select elements and descriptions to pull into the Price List.</DialogDescription>
         </DialogHeader>
 
@@ -310,11 +310,11 @@ export function ElementLibraryPickerDialog({ open, onClose, onConfirm }: Props) 
                                           <span className="text-xs truncate">{d.description}</span>
                                           <span className="text-xs text-muted-foreground shrink-0">
                                             {d.material_rate != null && d.material_rate > 0 && (
-                                              <span className="text-amber-600">M${d.material_rate}</span>
+                                              <span className="text-status-atrisk-fg">M${d.material_rate}</span>
                                             )}
                                             {d.material_rate != null && d.material_rate > 0 && d.labor_rate != null && d.labor_rate > 0 && " / "}
                                             {d.labor_rate != null && d.labor_rate > 0 && (
-                                              <span className="text-blue-600">L${d.labor_rate}</span>
+                                              <span className="text-text-link">L${d.labor_rate}</span>
                                             )}
                                           </span>
                                         </label>

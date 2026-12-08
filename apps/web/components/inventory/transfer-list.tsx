@@ -71,10 +71,10 @@ export function TransferList() {
           value={status}
           onChange={(e) => { setStatus(e.target.value); setPage(1) }}
         >
-          <option value="">All Statuses</option>
+          <option value="">All statuses</option>
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
-          <option value="in_transit">In Transit</option>
+          <option value="in_transit">In transit</option>
           <option value="received">Received</option>
           <option value="discrepancy">Discrepancy</option>
           <option value="rejected">Rejected</option>

@@ -92,14 +92,14 @@ function ChipSection({
 }: { title: string; chips: Chip[]; canEdit: boolean; onRemove: (c: Chip) => void; picker: React.ReactNode }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-primary">{title}</h3>
+      <h3 className="text-xs font-medium font-mono uppercase tracking-[0.09em] text-primary">{title}</h3>
       <div className="flex flex-wrap items-center gap-2">
         {chips.length === 0 && <span className="text-sm text-muted-foreground">None linked</span>}
         {chips.map((c) => (
           <span key={c.linkId} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-muted/40 pl-3 pr-1.5 text-sm" title={c.code}>
             {c.name}
-            {c.tcType && <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-primary">{TC_TYPE_LABEL[c.tcType]}</span>}
-            {c.packageType && <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-primary">{PACKAGE_TYPE_LABEL[c.packageType]}</span>}
+            {c.tcType && <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium font-mono uppercase tracking-[0.09em] text-primary">{TC_TYPE_LABEL[c.tcType]}</span>}
+            {c.packageType && <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium font-mono uppercase tracking-[0.09em] text-primary">{PACKAGE_TYPE_LABEL[c.packageType]}</span>}
             {canEdit && (
               <button
                 type="button" aria-label={`Remove ${c.name}`} onClick={() => onRemove(c)}

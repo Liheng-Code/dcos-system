@@ -16,18 +16,18 @@ export function fmtMoney(n: number) {
 }
 
 export const STATUS_BADGE: Record<string, string> = {
-  pending: "border-blue-200 bg-blue-50 text-blue-700",
-  active: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  inactive: "border-amber-200 bg-amber-50 text-amber-700",
-  suspended: "border-orange-200 bg-orange-50 text-orange-700",
-  disabled: "border-red-200 bg-red-50 text-red-700",
-  resigned: "border-slate-200 bg-slate-100 text-slate-600",
-  terminated: "border-red-200 bg-red-50 text-red-700",
-  archived: "border-gray-200 bg-gray-50 text-gray-500",
+  pending: "border-status-live-line bg-status-live-bg text-status-live-fg",
+  active: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  inactive: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
+  suspended: "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg",
+  disabled: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
+  resigned: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
+  terminated: "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
+  archived: "border-line-hairline bg-surface-page text-text-muted",
 };
 export const PAYROLL_STATUS: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-600",
-  reviewed: "bg-blue-100 text-blue-700",
-  approved: "bg-emerald-100 text-emerald-700",
-  paid: "bg-green-100 text-green-800",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  reviewed: "bg-status-complete-bg text-status-complete-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg",
+  paid: "bg-status-complete-bg text-status-complete-fg",
 };

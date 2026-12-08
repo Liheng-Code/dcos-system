@@ -57,7 +57,7 @@ export function DisciplineFilter() {
     <div>
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-2 w-full text-sm font-semibold text-gray-200 hover:text-white"
+        className="flex items-center gap-2 w-full text-sm font-semibold text-graphite-20 hover:text-white"
       >
         {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
         <Layers className="h-4 w-4" />
@@ -71,7 +71,7 @@ export function DisciplineFilter() {
             return (
               <div
                 key={disc.name}
-                className="flex items-center gap-2 py-1 px-2 rounded hover:bg-gray-700 cursor-pointer"
+                className="flex items-center gap-2 py-1 px-2 rounded hover:bg-surface-inverse-2 cursor-pointer"
                 onClick={() => handleToggle(disc)}
               >
                 <input
@@ -79,16 +79,16 @@ export function DisciplineFilter() {
                   checked={!isHidden}
                   onClick={(e) => e.stopPropagation()}
                   onChange={() => handleToggle(disc)}
-                  className="h-3 w-3 rounded border-gray-600"
+                  className="h-3 w-3 rounded border-graphite-60"
                 />
                 <span
                   className="h-2 w-2 rounded-full shrink-0"
                   style={{ backgroundColor: color }}
                 />
-                <span className={cn("truncate", isHidden ? "text-gray-500" : "text-gray-300")}>
+                <span className={cn("truncate", isHidden ? "text-text-muted" : "text-text-faint")}>
                   {disc.label}
                 </span>
-                <span className="ml-auto text-gray-600">
+                <span className="ml-auto text-text-body">
                   {disc.elementCount.toLocaleString()}
                 </span>
               </div>

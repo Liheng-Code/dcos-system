@@ -145,7 +145,7 @@ export function TransmittalDetail({ transmittalId, projectId, onClose }: Transmi
 
       if (error) throw error;
 
-      toast.success("Acknowledgement of Receipt (AOR) recorded!");
+      toast.success("Acknowledgement of Receipt (AOR) recorded");
       setShowAorModal(false);
       fetchTransmittalData();
     } catch (err: unknown) {
@@ -189,15 +189,15 @@ export function TransmittalDetail({ transmittalId, projectId, onClose }: Transmi
             <div className="flex items-center gap-2">
               <h3 className="text-lg font-bold font-mono">{transmittal.transmittal_code}</h3>
               <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                className={`inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-semibold ${
                   transmittal.status === "sent"
-                    ? "bg-emerald-500/10 text-emerald-600 border-emerald-200"
-                    : "bg-gray-500/10 text-gray-500 border-gray-200"
+                    ? "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line"
+                    : "bg-graphite-50/10 text-text-muted border-line-hairline"
                 }`}
               >
                 {transmittal.status.toUpperCase()}
               </span>
-              <span className="rounded-full bg-blue-500/10 text-blue-700 border border-blue-200 px-2 py-0.5 text-[11px] font-medium">
+              <span className="rounded-full bg-blueprint-50/10 text-tone-info-fg border border-status-complete-line px-2 py-0.5 text-[11px] font-medium">
                 {reasonLabels[transmittal.issue_reason || "for_review"] || transmittal.issue_reason}
               </span>
             </div>
@@ -215,20 +215,20 @@ export function TransmittalDetail({ transmittalId, projectId, onClose }: Transmi
             className="flex items-center gap-1.5 text-xs border-primary/30 text-primary hover:bg-primary/10"
           >
             <Printer className="h-3.5 w-3.5" />
-            Print / Export DTN Slip
+            Print / export DTN slip
           </Button>
 
           {!transmittal.acknowledged_at ? (
             <Button
               size="sm"
               onClick={() => setShowAorModal(true)}
-              className="flex items-center gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="flex items-center gap-1.5 text-xs"
             >
               <FileSignature className="h-3.5 w-3.5" />
               Sign / Acknowledge Receipt (AOR)
             </Button>
           ) : (
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 bg-emerald-500/10 border border-emerald-200 px-3 py-1.5 rounded-lg">
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-status-ontrack-fg bg-status-ontrack-dot/10 border border-status-ontrack-line px-3 py-1.5 rounded-lg">
               <CheckCircle2 className="h-4 w-4" />
               AOR Signed by {transmittal.acknowledged_by_name}
             </span>
@@ -282,7 +282,7 @@ export function TransmittalDetail({ transmittalId, projectId, onClose }: Transmi
               <div className="flex items-center gap-2">
                 <Truck className="h-4 w-4 text-muted-foreground" />
                 <span>
-                  <strong className="text-foreground">Tracking / Waybill:</strong>{" "}
+                  <strong className="text-foreground">Tracking / waybill:</strong>{" "}
                   <code className="font-mono bg-muted px-1.5 py-0.5 rounded">{transmittal.courier_tracking_no}</code>
                 </span>
               </div>
@@ -291,7 +291,7 @@ export function TransmittalDetail({ transmittalId, projectId, onClose }: Transmi
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-muted-foreground" />
                 <span>
-                  <strong className="text-foreground">Physical Hardcopies:</strong> {transmittal.physical_copies_summary}
+                  <strong className="text-foreground">Physical hardcopies:</strong> {transmittal.physical_copies_summary}
                 </span>
               </div>
             )}
@@ -303,14 +303,14 @@ export function TransmittalDetail({ transmittalId, projectId, onClose }: Transmi
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="text-sm font-semibold">Attached Deliverables ({docs.length})</h4>
-          <span className="text-xs text-muted-foreground">ISO 19650 Registered Documents</span>
+          <span className="text-xs text-muted-foreground">ISO 19650 registered documents</span>
         </div>
 
         <div className="rounded-xl border bg-card overflow-hidden shadow-xs">
           <table className="w-full text-xs text-left">
             <thead className="bg-muted/50 text-muted-foreground border-b uppercase text-[10px]">
               <tr>
-                <th className="px-4 py-2.5 font-semibold">Doc Number</th>
+                <th className="px-4 py-2.5 font-semibold">Doc number</th>
                 <th className="px-4 py-2.5 font-semibold">Rev</th>
                 <th className="px-4 py-2.5 font-semibold">Title</th>
                 <th className="px-4 py-2.5 font-semibold">Format</th>
@@ -372,10 +372,10 @@ export function TransmittalDetail({ transmittalId, projectId, onClose }: Transmi
       {/* Acknowledgment of Receipt (AOR) Modal */}
       {showAorModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md bg-background border rounded-2xl shadow-xl p-6 space-y-4">
+          <div className="w-full max-w-md bg-background border rounded-2xl shadow-ds-3 p-6 space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
-                <FileSignature className="h-5 w-5 text-emerald-600" />
+                <FileSignature className="h-5 w-5 text-status-ontrack-fg" />
                 <h3 className="font-semibold text-sm">Acknowledgement of Receipt (AOR)</h3>
               </div>
               <button onClick={() => setShowAorModal(false)} className="text-muted-foreground hover:text-foreground">
@@ -388,7 +388,7 @@ export function TransmittalDetail({ transmittalId, projectId, onClose }: Transmi
             </p>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium">Recipient Signer Name *</label>
+              <label className="text-xs font-medium">Recipient signer name *</label>
               <input
                 type="text"
                 placeholder="e.g. John Doe (Site Resident Engineer)"
@@ -406,7 +406,7 @@ export function TransmittalDetail({ transmittalId, projectId, onClose }: Transmi
                 size="sm"
                 onClick={handleAcknowledgeReceipt}
                 disabled={savingAor}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                
               >
                 {savingAor ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <CheckCircle2 className="h-4 w-4 mr-1.5" />}
                 Confirm Receipt

@@ -11,15 +11,15 @@ import { projectHref } from "@/lib/project/projects/project-routes";
 import type { ProjectSignals, Tone } from "@/lib/project/projects/list-signals";
 
 export const TONE_TEXT: Record<Tone, string> = {
-  good: "text-emerald-700 dark:text-emerald-400",
-  warn: "text-amber-700 dark:text-amber-400",
-  bad: "text-red-700 dark:text-red-400",
+  good: "text-status-ontrack-fg",
+  warn: "text-status-atrisk-fg",
+  bad: "text-status-blocked-fg",
   muted: "text-muted-foreground",
 };
 const TONE_DOT: Record<Tone, string> = {
-  good: "bg-emerald-500",
-  warn: "bg-amber-500",
-  bad: "bg-red-500",
+  good: "bg-status-ontrack-dot",
+  warn: "bg-status-atrisk-dot",
+  bad: "bg-status-blocked-dot",
   muted: "bg-muted-foreground/40",
 };
 
@@ -49,7 +49,7 @@ interface ProjectTableProps {
 export function ProjectTable({ projects, signals, staffMap, awardedByTenderId, projectById, onStatusChange }: ProjectTableProps) {
   const router = useRouter();
   const { selectedProjectId, setSelectedProjectId } = useProject();
-  const th = "px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground";
+  const th = "px-3 py-2.5 text-left text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground";
   const stop = (e: React.MouseEvent) => e.stopPropagation();
 
   return (
@@ -90,7 +90,7 @@ export function ProjectTable({ projects, signals, staffMap, awardedByTenderId, p
                     </span>
                     {isCurrent && <span className="rounded bg-primary/10 px-1 text-[10px] font-medium text-primary">Current</span>}
                     {awarded && (
-                      <Link href={projectHref(awarded.project_code)} onClick={stop} className="rounded-full border border-emerald-200 bg-emerald-50 px-1.5 text-[10px] font-medium text-emerald-700 hover:bg-emerald-100">
+                      <Link href={projectHref(awarded.project_code)} onClick={stop} className="rounded-sm border border-status-ontrack-line bg-status-ontrack-bg px-1.5 text-[10px] font-medium text-status-ontrack-fg hover:bg-status-ontrack-bg">
                         Awarded → {awarded.project_code}
                       </Link>
                     )}
@@ -126,7 +126,7 @@ export function ProjectTable({ projects, signals, staffMap, awardedByTenderId, p
                               stop(e);
                               onStatusChange(p, resumeStatus);
                             }}
-                            className="rounded-md p-1.5 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
+                            className="rounded-md p-1.5 text-status-ontrack-fg hover:bg-status-ontrack-bg hover:text-status-ontrack-fg"
                           >
                             <PlayCircle className="h-3.5 w-3.5" />
                           </button>
@@ -139,7 +139,7 @@ export function ProjectTable({ projects, signals, staffMap, awardedByTenderId, p
                               stop(e);
                               onStatusChange(p, "on_hold");
                             }}
-                            className="rounded-md p-1.5 text-amber-600 hover:bg-amber-50 hover:text-amber-700"
+                            className="rounded-md p-1.5 text-status-atrisk-fg hover:bg-status-atrisk-bg hover:text-status-atrisk-fg"
                           >
                             <PauseCircle className="h-3.5 w-3.5" />
                           </button>

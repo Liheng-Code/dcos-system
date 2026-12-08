@@ -55,7 +55,7 @@ export default function AddElementDialog({ disciplines, budgetCodes, currentMaxS
   return (
     <Card>
       <CardContent className="p-4">
-        <h4 className="mb-3 text-sm font-medium">Add New Element</h4>
+        <h4 className="mb-3 text-sm font-medium">Add new element</h4>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Discipline</span>
@@ -91,7 +91,7 @@ export default function AddElementDialog({ disciplines, budgetCodes, currentMaxS
             />
           </div>
           <div className="flex flex-1 flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Sub Element</span>
+            <span className="text-xs text-muted-foreground">Sub element</span>
             <input
               value={newItem.sub_element}
               onChange={(e) => setNewItem((prev) => ({ ...prev, sub_element: e.target.value }))}

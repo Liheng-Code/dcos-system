@@ -126,7 +126,7 @@ export function StakeholderDropdown({
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-full min-w-[240px] rounded-xl border border-border bg-popover text-popover-foreground shadow-xl border-border bg-popover animate-in fade-in-0 zoom-in-95 duration-150 overflow-hidden flex flex-col">
+        <div className="absolute left-0 top-full z-50 mt-1 w-full min-w-[240px] rounded-xl border border-border bg-popover text-popover-foreground shadow-ds-3 border-border bg-popover animate-in fade-in-0 zoom-in-95 duration-150 overflow-hidden flex flex-col">
           {/* Search bar inside dropdown */}
           <div className="p-2 border-b border-border bg-muted/20">
             <div className="relative flex items-center">

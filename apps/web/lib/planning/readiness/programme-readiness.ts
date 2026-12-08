@@ -78,7 +78,7 @@ export function programmeReadiness(f: ReadinessFacts, mapping: ReconciliationSum
     const mapped = m ? m.byStatus.complete + m.byStatus.partial + m.byStatus.over + m.byStatus.converted : 0;
     const problems = m ? m.byStatus.over + m.byStatus.partial : 0;
     add({
-      key: "mapping", title: "Map BOQ to activities", href: "/dashboard/planning/boq-check", action: "BOQ Mapping Check",
+      key: "mapping", title: "Map BOQ to activities", href: "/dashboard/planning/boq-to-programme", action: "BOQ to Programme",
       status: !m || mapped === 0 ? "todo" : problems > 0 || m.byStatus.unmapped > 0 ? "attention" : "done",
       detail: !m || inScope === 0 ? "Needs a BOQ first"
         : `${mapped} of ${inScope} lines mapped (${pct(mapped, inScope)}%)`
@@ -88,7 +88,7 @@ export function programmeReadiness(f: ReadinessFacts, mapping: ReconciliationSum
   }
 
   add({
-    key: "generate", title: "Generate activities", href: "/dashboard/planning/boq-programme", action: "Generate from BOQ",
+    key: "generate", title: "Generate activities", href: "/dashboard/planning/boq-to-programme", action: "BOQ to Programme",
     status: f.tasks.activities > 0 ? "done" : "todo",
     detail: f.tasks.activities > 0 ? `${f.tasks.activities} activities, ${f.tasks.generated} generated from the library or BOQ` : "No activities yet",
   });

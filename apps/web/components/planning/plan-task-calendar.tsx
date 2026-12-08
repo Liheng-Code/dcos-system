@@ -281,10 +281,10 @@ export function PlanTaskCalendar() {
       </div>
 
       {datedTasks.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-20 text-center">
-          <CalendarDays className="mb-3 h-10 w-10 text-slate-300" />
-          <p className="text-sm font-medium text-slate-500">No tasks to display on the calendar</p>
-          <p className="mt-1 text-xs text-slate-400">Tasks need a start date and end date set to appear here.</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-20 text-center">
+          <CalendarDays className="mb-3 h-10 w-10 text-text-faint" />
+          <p className="text-sm font-medium text-text-muted">No tasks to display on the calendar</p>
+          <p className="mt-1 text-xs text-text-faint">Tasks need a start date and end date set to appear here.</p>
         </div>
       ) : (
         <Card className="py-0">
@@ -294,7 +294,7 @@ export function PlanTaskCalendar() {
                 <div
                   key={d}
                   className={cn(
-                    "border-b border-border bg-muted/40 py-1.5 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground",
+                    "border-b border-border bg-muted/40 py-1.5 text-center text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground",
                     i < 6 && "border-r",
                   )}
                 >

@@ -27,21 +27,21 @@ interface WbsNode {
 }
 
 const SUBMITTAL_TYPES = [
-  { value: "shop_drawing", label: "Shop Drawing (SD)", codePrefix: "SD" },
-  { value: "material_approval", label: "Material Approval Request (MRA)", codePrefix: "MRA" },
-  { value: "method_statement", label: "Method Statement & Risk Assessment (MSRA)", codePrefix: "MSRA" },
-  { value: "prequal", label: "Prequalification Submittal (PQ)", codePrefix: "PQ" },
-  { value: "test_commissioning", label: "Testing & Commissioning (T&C)", codePrefix: "TC" },
-  { value: "sample", label: "Physical Material Sample", codePrefix: "SMP" },
+  { value: "shop_drawing", label: "Shop drawing (SD)", codePrefix: "SD" },
+  { value: "material_approval", label: "Material approval request (MRA)", codePrefix: "MRA" },
+  { value: "method_statement", label: "Method statement & risk assessment (MSRA)", codePrefix: "MSRA" },
+  { value: "prequal", label: "Prequalification submittal (PQ)", codePrefix: "PQ" },
+  { value: "test_commissioning", label: "Testing & commissioning (T&C)", codePrefix: "TC" },
+  { value: "sample", label: "Physical material sample", codePrefix: "SMP" },
 ];
 
 const DISCIPLINES = [
   { value: "ARC", label: "Architecture" },
   { value: "STR", label: "Structure" },
   { value: "MEP", label: "MEP" },
-  { value: "CVL", label: "Civil / Geotech" },
+  { value: "CVL", label: "Civil / geotech" },
   { value: "GEO", label: "Geotechnical" },
-  { value: "QS", label: "Quantity Surveying" },
+  { value: "QS", label: "Quantity surveying" },
   { value: "HSE", label: "HSE" },
   { value: "QA", label: "QA/QC" },
   { value: "GEN", label: "General" },
@@ -185,10 +185,10 @@ export function SubmittalCreateDialog({ projectId, onClose, onCreated }: Submitt
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="relative w-full max-w-xl rounded-xl border border-border bg-background shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-xl rounded-xl border border-border bg-background shadow-ds-overlay overflow-hidden flex flex-col max-h-[90vh]">
         <div className="flex items-center justify-between border-b border-border px-5 py-4 bg-muted/30">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">New Submittal Package</h2>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">New submittal package</h2>
             <p className="text-xs text-muted-foreground">
               Prepare a formal Shop Drawing, Material Approval (MRA), or Method Statement bundle.
             </p>
@@ -210,7 +210,7 @@ export function SubmittalCreateDialog({ projectId, onClose, onCreated }: Submitt
           <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="submittal_type">Submittal Category *</Label>
+                <Label htmlFor="submittal_type">Submittal category *</Label>
                 <select
                   id="submittal_type"
                   value={form.submittal_type}
@@ -241,7 +241,7 @@ export function SubmittalCreateDialog({ projectId, onClose, onCreated }: Submitt
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1.5 col-span-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="submittal_number">Submittal Number *</Label>
+                  <Label htmlFor="submittal_number">Submittal number *</Label>
                   <button
                     type="button"
                     onClick={() => update("submittal_number", suggestedNumber)}
@@ -274,7 +274,7 @@ export function SubmittalCreateDialog({ projectId, onClose, onCreated }: Submitt
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="title">Submittal Subject / Title *</Label>
+              <Label htmlFor="title">Submittal subject / title *</Label>
               <input
                 id="title"
                 value={form.title}
@@ -320,7 +320,7 @@ export function SubmittalCreateDialog({ projectId, onClose, onCreated }: Submitt
                   onChange={(e) => update("wbs_node_id", e.target.value)}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-hidden focus:border-primary"
                 >
-                  <option value="">— Entire Project / Not Node Specific —</option>
+                  <option value="">— entire project / not node specific —</option>
                   {wbsNodes.map((n) => (
                     <option key={n.id} value={n.id}>{n.full_path ?? n.wbs_code}</option>
                   ))}
@@ -342,7 +342,7 @@ export function SubmittalCreateDialog({ projectId, onClose, onCreated }: Submitt
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="target_date">Target Submission Date</Label>
+              <Label htmlFor="target_date">Target submission date</Label>
               <input
                 id="target_date"
                 type="date"
@@ -371,7 +371,7 @@ export function SubmittalCreateDialog({ projectId, onClose, onCreated }: Submitt
               <Button type="submit" disabled={saving}>
                 {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
                 <Plus className="mr-1.5 h-4 w-4" />
-                Create Submittal Package
+                Create submittal package
               </Button>
             </div>
           </form>

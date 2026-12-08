@@ -25,9 +25,9 @@ const TX_TYPES = ["invoice", "po", "timesheet", "delivery", "other"] as const;
 const COST_CATS = ["labor", "material", "equipment", "subcontract", "other"] as const;
 
 const STATUS_CLS: Record<QsCostTransaction["payment_status"], string> = {
-  pending:  "bg-amber-100 text-amber-700",
-  approved: "bg-blue-100 text-blue-700",
-  paid:     "bg-emerald-100 text-emerald-700",
+  pending:  "bg-status-live-bg text-status-live-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg",
+  paid:     "bg-status-complete-bg text-status-complete-fg",
 };
 
 const BLANK = {
@@ -137,7 +137,7 @@ export function CostEntry({ projectId }: Props) {
   }
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
 
   const filtered = catFilter === "all"
@@ -150,8 +150,8 @@ export function CostEntry({ projectId }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-slate-500">{transactions.length} transaction{transactions.length !== 1 ? "s" : ""}</p>
-          <p className="text-lg font-semibold">Total Actual: <span className="text-emerald-600">${fmt(totalActual)}</span></p>
+          <p className="text-sm text-text-muted">{transactions.length} transaction{transactions.length !== 1 ? "s" : ""}</p>
+          <p className="text-lg font-semibold">Total actual: <span className="text-status-ontrack-fg">${fmt(totalActual)}</span></p>
         </div>
         {can("costs", "can_create") && (
           <Button size="sm" onClick={() => setShowForm(true)} className="gap-1.5">
@@ -163,46 +163,46 @@ export function CostEntry({ projectId }: Props) {
       {/* Add form */}
       {showForm && (
         <div className="space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">New Cost Transaction</p>
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-text-muted">New cost transaction</p>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Type</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Type</label>
               <select
                 value={form.transaction_type}
                 onChange={(e) => upd({ transaction_type: e.target.value as any })}
-                className="w-full rounded-lg border border-border bg-white px-2 py-2 text-sm capitalize outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-2 py-2 text-sm capitalize outline-none focus:border-primary"
               >
                 {TX_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Category</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Category</label>
               <select
                 value={form.cost_category}
                 onChange={(e) => upd({ cost_category: e.target.value as any })}
-                className="w-full rounded-lg border border-border bg-white px-2 py-2 text-sm capitalize outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-2 py-2 text-sm capitalize outline-none focus:border-primary"
               >
                 {COST_CATS.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Date *</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Date *</label>
               <input
                 type="date"
                 value={form.cost_date}
                 onChange={(e) => upd({ cost_date: e.target.value })}
-                className="w-full rounded-lg border border-border bg-white px-2 py-2 text-sm outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-2 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">BOQ Item</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">BOQ item</label>
               <select
                 value={form.boq_item_id}
                 onChange={(e) => upd({ boq_item_id: e.target.value })}
-                className="w-full rounded-lg border border-border bg-white px-2 py-2 text-sm outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-2 py-2 text-sm outline-none focus:border-primary"
               >
-                <option value="">— Unlinked —</option>
+                <option value="">— unlinked —</option>
                 {boqItems.map((i) => (
                   <option key={i.id} value={i.id}>{i.description}</option>
                 ))}
@@ -212,69 +212,69 @@ export function CostEntry({ projectId }: Props) {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Description *</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Description *</label>
               <input
                 value={form.description}
                 onChange={(e) => upd({ description: e.target.value })}
                 placeholder="What was purchased or paid for?"
-                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Vendor / Supplier</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Vendor / supplier</label>
               <input
                 value={form.vendor_name}
                 onChange={(e) => upd({ vendor_name: e.target.value })}
                 placeholder="Vendor name"
-                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Qty</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Qty</label>
               <input type="number" min="0" step="any" value={form.quantity} onChange={(e) => upd({ quantity: e.target.value })}
                 placeholder="0"
-                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Unit</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Unit</label>
               <input value={form.unit} onChange={(e) => upd({ unit: e.target.value })}
                 placeholder="m3, EA, hr…"
-                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Unit Cost</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Unit cost</label>
               <input type="number" min="0" step="any" value={form.unit_cost} onChange={(e) => upd({ unit_cost: e.target.value })}
                 placeholder="0.00"
-                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Total Cost *</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Total cost *</label>
               <input type="number" min="0" step="any" value={form.total_cost} onChange={(e) => upd({ total_cost: e.target.value })}
                 placeholder="0.00"
-                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm font-semibold text-emerald-700 outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm font-semibold text-status-ontrack-fg outline-none focus:border-primary"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Reference No.</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Reference No.</label>
               <input value={form.reference_number} onChange={(e) => upd({ reference_number: e.target.value })}
                 placeholder="Invoice / PO number"
-                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Notes</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Notes</label>
               <input value={form.notes} onChange={(e) => upd({ notes: e.target.value })}
                 placeholder="Optional notes"
-                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+                className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -282,32 +282,32 @@ export function CostEntry({ projectId }: Props) {
           {/* Currency row */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">Currency</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">Currency</label>
               <select value={form.currency}
                 onChange={(e) => {
                   const code = e.target.value;
                   const rate = exchangeRates.find((r) => r.from_currency === code && r.to_currency === baseCurrency);
                   upd({ currency: code, exchange_rate: rate ? String(rate.rate) : (code === baseCurrency ? "1" : "") });
                 }}
-                className="w-full rounded-lg border border-border bg-white px-2 py-2 text-sm outline-none focus:border-primary">
+                className="w-full rounded-lg border border-border bg-surface-card px-2 py-2 text-sm outline-none focus:border-primary">
                 {["USD","EUR","GBP","AUD","CAD","SGD","MYR","CNY","JPY","AED","SAR","QAR","INR","IDR","THB"].map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-slate-400">
+              <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-faint">
                 Rate → {baseCurrency}
               </label>
               <input type="number" min="0.000001" step="any" value={form.exchange_rate}
                 onChange={(e) => upd({ exchange_rate: e.target.value })}
                 placeholder="1.0000"
-                className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-primary" />
+                className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-primary" />
             </div>
             {form.currency !== baseCurrency && form.total_cost && form.exchange_rate && (
               <div className="col-span-2 flex items-end pb-2">
-                <p className="text-xs text-slate-500">
-                  = <strong className="text-emerald-700">
+                <p className="text-xs text-text-muted">
+                  = <strong className="text-status-ontrack-fg">
                     {(parseFloat(form.total_cost) * parseFloat(form.exchange_rate)).toLocaleString("en-US", { minimumFractionDigits: 2 })} {baseCurrency}
                   </strong> at this rate
                 </p>
@@ -336,10 +336,10 @@ export function CostEntry({ projectId }: Props) {
             key={cat}
             onClick={() => setCatFilter(cat)}
             className={cn(
-              "rounded-full px-3 py-1 text-xs font-medium capitalize transition-colors",
+              "rounded-md px-3 py-1 text-xs font-medium capitalize transition-colors",
               catFilter === cat
-                ? "bg-emerald-600 text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+                ? "bg-status-ontrack-dot text-white"
+                : "bg-surface-sunken text-text-muted hover:bg-line-hairline",
             )}
           >
             {cat}
@@ -349,21 +349,21 @@ export function CostEntry({ projectId }: Props) {
 
       {/* Transactions table */}
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-center">
-          <Receipt className="mb-2 h-8 w-8 text-slate-300" />
-          <p className="text-sm text-slate-400">No cost transactions yet. Record your first cost above.</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-16 text-center">
+          <Receipt className="mb-2 h-8 w-8 text-text-faint" />
+          <p className="text-sm text-text-faint">No cost transactions yet. Record your first cost above.</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
+              <tr className="font-mono bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-faint">
                 <th className="px-3 py-2 text-left">Date</th>
                 <th className="px-3 py-2 text-left">Description</th>
                 <th className="px-3 py-2 text-left">Vendor</th>
                 <th className="px-3 py-2 text-center">Type</th>
                 <th className="px-3 py-2 text-center">Category</th>
-                <th className="px-3 py-2 text-left">BOQ Item</th>
+                <th className="px-3 py-2 text-left">BOQ item</th>
                 <th className="px-3 py-2 text-left">Ref#</th>
                 <th className="px-3 py-2 text-center">Ccy</th>
                 <th className="px-3 py-2 text-right">Amount</th>
@@ -373,20 +373,20 @@ export function CostEntry({ projectId }: Props) {
             </thead>
             <tbody>
               {filtered.map((tx) => (
-                <tr key={tx.id} className="border-t border-slate-100 hover:bg-slate-50/60">
-                  <td className="px-3 py-2 text-slate-500">{tx.cost_date}</td>
-                  <td className="max-w-[180px] truncate px-3 py-2 text-slate-700">{tx.description}</td>
-                  <td className="px-3 py-2 text-slate-500">{tx.vendor_name ?? "—"}</td>
-                  <td className="px-3 py-2 text-center capitalize text-slate-500">{tx.transaction_type}</td>
-                  <td className="px-3 py-2 text-center capitalize text-slate-500">{tx.cost_category}</td>
-                  <td className="max-w-[140px] truncate px-3 py-2 text-slate-400">
+                <tr key={tx.id} className="border-t border-line-hairline hover:bg-surface-hover/60">
+                  <td className="px-3 py-2 text-text-muted">{tx.cost_date}</td>
+                  <td className="max-w-[180px] truncate px-3 py-2 text-text-body">{tx.description}</td>
+                  <td className="px-3 py-2 text-text-muted">{tx.vendor_name ?? "—"}</td>
+                  <td className="px-3 py-2 text-center capitalize text-text-muted">{tx.transaction_type}</td>
+                  <td className="px-3 py-2 text-center capitalize text-text-muted">{tx.cost_category}</td>
+                  <td className="max-w-[140px] truncate px-3 py-2 text-text-faint">
                     {(tx.qs_boq_items as any)?.description ?? "—"}
                   </td>
-                  <td className="px-3 py-2 font-mono text-slate-400">{tx.reference_number ?? "—"}</td>
-                  <td className="px-3 py-2 text-center font-mono text-xs text-slate-400">
+                  <td className="px-3 py-2 font-mono text-text-faint">{tx.reference_number ?? "—"}</td>
+                  <td className="px-3 py-2 text-center font-mono text-xs text-text-faint">
                     {(tx as unknown as Record<string, unknown>).currency as string ?? baseCurrency}
                   </td>
-                  <td className="px-3 py-2 text-right font-semibold text-slate-700">${fmt(Number(tx.total_cost))}</td>
+                  <td className="px-3 py-2 text-right font-semibold text-text-body">${fmt(Number(tx.total_cost))}</td>
                   <td className="px-3 py-2 text-center">
                     <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium capitalize", STATUS_CLS[tx.payment_status])}>
                       {tx.payment_status}
@@ -396,7 +396,7 @@ export function CostEntry({ projectId }: Props) {
                     {can("costs", "delete") && (
                       <button
                         onClick={() => void handleDelete(tx.id)}
-                        className="rounded p-1 text-slate-300 hover:bg-red-50 hover:text-red-500"
+                        className="rounded p-1 text-text-faint hover:bg-status-blocked-bg hover:text-status-blocked-fg"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>

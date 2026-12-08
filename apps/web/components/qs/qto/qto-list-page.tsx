@@ -25,7 +25,6 @@ import { QtoSessionsTab } from "@/components/qs/qto/qto-sessions-tab";
 import { QtoRulesTab } from "@/components/qs/qto/qto-rules-tab";
 import {
   addRevision,
-  createDocument,
   createDrawing,
   deleteDocument,
   deleteDrawing,
@@ -38,6 +37,7 @@ import {
   type QtoDrawingRevision,
 } from "@/lib/qs/qto-service";
 import { listTenderRegister, updateQtoDrawingRevisionById } from "@/lib/qs/qs-queries";
+import { createQtoDocument } from "@/lib/qs/tender-workstream-service";
 import { loadCadModel } from "@/lib/qs/qto/cad/load-cad";
 import { frameFor } from "@/lib/qs/qto/cad/cad-sheet";
 import { unitLabel } from "@/lib/qs/qto/cad/cad-units";
@@ -102,7 +102,7 @@ export default function QtoListPage() {
       </div>
 
       <div className="flex items-center gap-3">
-        <label className="shrink-0 text-xs font-medium">Select Tender:</label>
+        <label className="shrink-0 text-xs font-medium">Select tender:</label>
         <select
           value={selectedTenderId}
           onChange={(e) => setSelectedTenderId(e.target.value)}
@@ -113,29 +113,6 @@ export default function QtoListPage() {
             <option key={t.id} value={t.id}>{t.tender_no} — {t.title}</option>
           ))}
         </select>
-        <div className="ml-auto flex items-center gap-1 border-b border-border">
-          {([
-            { key: "takeoff" as Tab, label: "Sessions", icon: Ruler },
-            { key: "drawings" as Tab, label: "Drawings", icon: FolderOpen },
-            { key: "documents" as Tab, label: "Documents", icon: FileText },
-            { key: "rules" as Tab, label: "Rules", icon: BookOpenCheck },
-          ]).map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-t-md border-b-2 px-3 py-2 text-sm font-medium transition-colors",
-                  tab === t.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {tab === "rules" ? (
@@ -352,7 +329,7 @@ function DrawingsTab({ tenderId, canCreate, canDelete }: { tenderId: string; can
                   {canDelete && (
                     <button
                       onClick={() => { if (confirm(`Delete drawing ${d.drawing_no}?`)) void deleteDrawing(d.id).then((r) => { if (r.error) toast.error(r.error); else { toast.success("Drawing deleted"); void load(); } }); }}
-                      className="flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-red-50 hover:text-red-600"
+                      className="flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-status-blocked-bg hover:text-status-blocked-fg"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -367,7 +344,7 @@ function DrawingsTab({ tenderId, canCreate, canDelete }: { tenderId: string; can
                   )}
                   {(revisions[d.id] ?? []).map((r) => (
                     <div key={r.id} className="flex items-center gap-3 py-1.5">
-                      <span className={cn("w-12 text-xs font-semibold", r.status === "current" ? "text-emerald-600" : "text-muted-foreground")}>
+                      <span className={cn("w-12 text-xs font-semibold", r.status === "current" ? "text-status-ontrack-fg" : "text-muted-foreground")}>
                         {r.revision}
                       </span>
                       <span className="w-24 text-[11px] text-muted-foreground">{r.revision_date ?? "—"}</span>
@@ -387,7 +364,7 @@ function DrawingsTab({ tenderId, canCreate, canDelete }: { tenderId: string; can
                       {r.status === "superseded" && canCreate && (
                         <button
                           onClick={() => void handleMakeCurrent(d, r.id)}
-                          className="ml-auto rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 hover:bg-emerald-100"
+                          className="ml-auto rounded-md bg-status-ontrack-bg px-2 py-0.5 text-[10px] font-medium text-status-ontrack-fg hover:bg-status-ontrack-bg"
                         >
                           Make current
                         </button>
@@ -404,11 +381,11 @@ function DrawingsTab({ tenderId, canCreate, canDelete }: { tenderId: string; can
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-lg">
-            <h3 className="text-lg font-semibold">Add Drawing</h3>
+          <div className="w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-ds-3">
+            <h3 className="text-lg font-semibold">Add drawing</h3>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <div className="col-span-1"><label className="text-xs font-medium text-muted-foreground">Drawing No *</label><input className={inputCls} value={newDrawing.drawing_no} onChange={(e) => setNewDrawing((f) => ({ ...f, drawing_no: e.target.value }))} placeholder="S-101" /></div>
-              <div className="col-span-1"><label className="text-xs font-medium text-muted-foreground">Drawing Type</label><input className={inputCls} value={newDrawing.drawing_type} onChange={(e) => setNewDrawing((f) => ({ ...f, drawing_type: e.target.value }))} placeholder="layout" /></div>
+              <div className="col-span-1"><label className="text-xs font-medium text-muted-foreground">Drawing type</label><input className={inputCls} value={newDrawing.drawing_type} onChange={(e) => setNewDrawing((f) => ({ ...f, drawing_type: e.target.value }))} placeholder="layout" /></div>
               <div className="col-span-2"><label className="text-xs font-medium text-muted-foreground">Title *</label><input className={inputCls} value={newDrawing.title} onChange={(e) => setNewDrawing((f) => ({ ...f, title: e.target.value }))} placeholder="Foundation Layout" /></div>
               <div className="col-span-1"><label className="text-xs font-medium text-muted-foreground">Discipline</label>
                 <input className={inputCls} list="qto-disciplines" value={newDrawing.discipline} onChange={(e) => setNewDrawing((f) => ({ ...f, discipline: e.target.value }))} placeholder="STR" />
@@ -421,7 +398,7 @@ function DrawingsTab({ tenderId, canCreate, canDelete }: { tenderId: string; can
             </div>
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="outline" size="sm" onClick={() => setShowForm(false)}>Cancel</Button>
-              <Button size="sm" onClick={() => void handleCreateDrawing()}>Add Drawing</Button>
+              <Button size="sm" onClick={() => void handleCreateDrawing()}>Add drawing</Button>
             </div>
           </div>
         </div>
@@ -429,7 +406,7 @@ function DrawingsTab({ tenderId, canCreate, canDelete }: { tenderId: string; can
 
       {uploadFor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-lg">
+          <div className="w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-ds-3">
             <h3 className="text-lg font-semibold">Upload Revision — {uploadFor.drawing_no}</h3>
             <div className="mt-3 space-y-3">
               <div><label className="text-xs font-medium text-muted-foreground">Revision *</label><input className={inputCls} value={uploadRevision} onChange={(e) => setUploadRevision(e.target.value)} placeholder="P01" /></div>
@@ -438,7 +415,7 @@ function DrawingsTab({ tenderId, canCreate, canDelete }: { tenderId: string; can
                 <label className="text-xs font-medium text-muted-foreground">File: PDF, or CAD drawing (DXF)</label>
                 <input type="file" accept=".pdf,.dxf,.dwg,.png,.jpg,.jpeg,.tif,.tiff" onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)} className="w-full text-xs" />
                 {uploadFile?.name.toLowerCase().endsWith(".dwg") && (
-                  <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">DWG files are stored but cannot be measured yet. In AutoCAD use Save As → DXF and upload the DXF.</p>
+                  <p className="mt-1 text-[11px] text-status-atrisk-fg dark:text-status-atrisk-line">DWG files are stored but cannot be measured yet. In AutoCAD use Save As → DXF and upload the DXF.</p>
                 )}
               </div>
               {uploadFile?.name.toLowerCase().endsWith(".dxf") && (
@@ -493,7 +470,7 @@ function DocumentsTab({ tenderId, canCreate, canDelete }: { tenderId: string; ca
       toast.error("Document no and title are required");
       return;
     }
-    const res = await createDocument({
+    const res = await createQtoDocument({
       tender_id: tenderId,
       document_no: form.document_no.trim(),
       title: form.title.trim(),
@@ -558,7 +535,7 @@ function DocumentsTab({ tenderId, canCreate, canDelete }: { tenderId: string; ca
                     {canDelete && (
                       <button
                         onClick={() => { if (confirm(`Delete ${d.document_no}?`)) void deleteDocument(d.id).then((r) => { if (r.error) toast.error(r.error); else { toast.success("Document deleted"); void load(); } }); }}
-                        className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-red-50 hover:text-red-600"
+                        className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-status-blocked-bg hover:text-status-blocked-fg"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -573,8 +550,8 @@ function DocumentsTab({ tenderId, canCreate, canDelete }: { tenderId: string; ca
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-lg">
-            <h3 className="text-lg font-semibold">Add Document</h3>
+          <div className="w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-ds-3">
+            <h3 className="text-lg font-semibold">Add document</h3>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <div className="col-span-1"><label className="text-xs font-medium text-muted-foreground">Document No *</label><input className={inputCls} value={form.document_no} onChange={(e) => setForm((f) => ({ ...f, document_no: e.target.value }))} placeholder="SPEC-STR-001" /></div>
               <div className="col-span-1"><label className="text-xs font-medium text-muted-foreground">Type</label>
@@ -597,7 +574,7 @@ function DocumentsTab({ tenderId, canCreate, canDelete }: { tenderId: string; ca
             </div>
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="outline" size="sm" onClick={() => setShowForm(false)}>Cancel</Button>
-              <Button size="sm" onClick={() => void handleCreate()}>Add Document</Button>
+              <Button size="sm" onClick={() => void handleCreate()}>Add document</Button>
             </div>
           </div>
         </div>

@@ -23,18 +23,18 @@ import { ExcludeItemsTab } from "@/components/qs/tenders/cost-estimation/exclude
 type Tab = "bid" | "boq" | "boq_mapping" | "price_list" | "preliminaries" | "cover" | "subquotes" | "risks" | "cost_summary" | "project_budget" | "cost_per_m2" | "exclude_items";
 
 const TABS: { key: Tab; label: string; permissionAction?: string }[] = [
-  { key: "bid", label: "Bid Summary", permissionAction: "tender_bid_summary" },
-  { key: "cost_summary", label: "Cost Summary", permissionAction: "tender_cost_summary" },
+  { key: "bid", label: "Bid summary", permissionAction: "tender_bid_summary" },
+  { key: "cost_summary", label: "Cost summary", permissionAction: "tender_cost_summary" },
   { key: "cost_per_m2", label: "Cost($/m2)", permissionAction: "tender_cost_per_m2" },
-  { key: "project_budget", label: "Project Budget", permissionAction: "tender_budget" },
-  { key: "cover", label: "Cover Page", permissionAction: "tender_cover" },
+  { key: "project_budget", label: "Project budget", permissionAction: "tender_budget" },
+  { key: "cover", label: "Cover page", permissionAction: "tender_cover" },
   { key: "boq", label: "Tender BOQ", permissionAction: "tender_boq" },
-  { key: "boq_mapping", label: "BOQ Item Mapping", permissionAction: "tender_boq" },
-  { key: "price_list", label: "Price List", permissionAction: "tender_price_list" },
+  { key: "boq_mapping", label: "BOQ item mapping", permissionAction: "tender_boq" },
+  { key: "price_list", label: "Price list", permissionAction: "tender_price_list" },
   { key: "preliminaries", label: "Preliminaries", permissionAction: "tender_preliminaries" },
-  { key: "exclude_items", label: "Exclude Items", permissionAction: "tender_exclude_items" },
-  { key: "subquotes", label: "Sub Quotes", permissionAction: "tender_sub_quotes" },
-  { key: "risks", label: "Risk Items", permissionAction: "tender_risks" },
+  { key: "exclude_items", label: "Exclude items", permissionAction: "tender_exclude_items" },
+  { key: "subquotes", label: "Sub quotes", permissionAction: "tender_sub_quotes" },
+  { key: "risks", label: "Risk items", permissionAction: "tender_risks" },
 ];
 
 export default function CostEstimationPage() {
@@ -112,7 +112,7 @@ function CostEstimationContent() {
       </div>
 
       <div className="flex items-center gap-3">
-        <label className="text-xs font-medium shrink-0">Select Tender:</label>
+        <label className="text-xs font-medium shrink-0">Select tender:</label>
         <select value={selectedTenderId} onChange={(e) => setSelectedTenderId(e.target.value)}
           className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm max-w-md">
           <option value="">Choose a tender...</option>
@@ -123,7 +123,7 @@ function CostEstimationContent() {
       {selectedTenderId ? (
         <>
           {isLocked && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+            <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3 text-sm text-status-atrisk-fg dark:border-status-atrisk-fg dark:bg-status-atrisk-fg/40 dark:text-status-atrisk-line">
               {isClosedOut ? (
                 <>
                   Pricing for this tender is locked — the tender is {lockedStage === "awarded" ? "Awarded" : lockedStage === "unsuccessful" ? "Unsuccessful" : "Closed"},

@@ -22,7 +22,7 @@ export default function ApprovalBandsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">PO Approval Bands</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">PO approval bands</h1>
       <ApprovalBandsSettings />
     </div>
   );

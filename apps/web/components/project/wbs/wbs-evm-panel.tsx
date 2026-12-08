@@ -26,25 +26,25 @@ function Indicator({ label, value, good, neutral = false, tooltip }: {
   tooltip?: string;
 }) {
   const color =
-    neutral ? "text-slate-700" :
-    good === true ? "text-emerald-700" :
-    good === false ? "text-red-700" :
-    "text-slate-400";
+    neutral ? "text-text-body" :
+    good === true ? "text-status-ontrack-fg" :
+    good === false ? "text-status-blocked-fg" :
+    "text-text-faint";
   const bg =
-    neutral ? "bg-slate-50" :
-    good === true ? "bg-emerald-50" :
-    good === false ? "bg-red-50" :
-    "bg-slate-50";
+    neutral ? "bg-surface-page" :
+    good === true ? "bg-status-ontrack-bg" :
+    good === false ? "bg-status-blocked-bg" :
+    "bg-surface-page";
 
   return (
     <div className={cn("rounded-xl p-3 text-center", bg)}>
       <div className={cn("text-base font-bold tabular-nums", color)}>{value}</div>
-      <div className="mt-0.5 flex items-center justify-center gap-0.5 text-[10px] text-slate-500">
+      <div className="mt-0.5 flex items-center justify-center gap-0.5 text-[10px] text-text-muted">
         {label}
         {tooltip && (
           <span className="group relative cursor-help">
-            <Info className="h-2.5 w-2.5 text-slate-300" />
-            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded bg-slate-800 px-2 py-1 text-[9px] text-white opacity-0 group-hover:opacity-100">
+            <Info className="h-2.5 w-2.5 text-text-faint" />
+            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded bg-surface-inverse-2 px-2 py-1 text-[9px] text-white opacity-0 group-hover:opacity-100">
               {tooltip}
             </span>
           </span>
@@ -95,16 +95,16 @@ export function WbsEvmPanel({ tasks }: Props) {
 
   if (!evm) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center">
-        <p className="text-xs text-slate-400">No budget data. Add budget_cost to tasks to enable EVM.</p>
+      <div className="rounded-xl border border-dashed border-line-hairline py-8 text-center">
+        <p className="text-xs text-text-faint">No budget data. Add budget_cost to tasks to enable EVM.</p>
       </div>
     );
   }
 
   if (baselinedCount === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center">
-        <p className="text-xs text-slate-400">Set a baseline for tasks to compute Planned Value (PV) and SPI.</p>
+      <div className="rounded-xl border border-dashed border-line-hairline py-8 text-center">
+        <p className="text-xs text-text-faint">Set a baseline for tasks to compute Planned Value (PV) and SPI.</p>
       </div>
     );
   }
@@ -113,10 +113,10 @@ export function WbsEvmPanel({ tasks }: Props) {
     <div className="space-y-4">
       {/* EVM base values */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Indicator label="BAC" value={fmt(evm.bac)} good={null} neutral tooltip="Budget at Completion" />
+        <Indicator label="BAC" value={fmt(evm.bac)} good={null} neutral tooltip="Budget at completion" />
         <Indicator label="EV (BCWP)" value={fmt(evm.ev)} good={null} neutral tooltip="Earned Value" />
         <Indicator label="PV (BCWS)" value={fmt(evm.pv)} good={null} neutral tooltip="Planned Value (time-based)" />
-        <Indicator label="AC (ACWP)" value={fmt(evm.ac)} good={null} neutral tooltip="Actual Cost" />
+        <Indicator label="AC (ACWP)" value={fmt(evm.ac)} good={null} neutral tooltip="Actual cost" />
       </div>
 
       {/* Performance indices */}
@@ -153,7 +153,7 @@ export function WbsEvmPanel({ tasks }: Props) {
           label="EAC"
           value={fmt(evm.eac)}
           good={evm.eac !== null ? evm.eac <= evm.bac : null}
-          tooltip="Estimate at Completion = BAC / CPI"
+          tooltip="Estimate at completion = BAC / CPI"
         />
         <Indicator
           label="VAC"
@@ -163,7 +163,7 @@ export function WbsEvmPanel({ tasks }: Props) {
         />
       </div>
 
-      <p className="text-[10px] text-slate-400">
+      <p className="text-[10px] text-text-faint">
         {baselinedCount} of {tasks.length} tasks have a baseline set.
         PV is computed using time-linear interpolation over baseline start/finish dates.
       </p>

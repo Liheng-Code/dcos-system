@@ -10,8 +10,8 @@ export default function CostRollupPage() {
       title="Cost Rollup"
       description="Planned resource cost by WBS node, BOQ variance, and the cost-loaded S-curve / cash flow"
       icon={DollarSign}
-      iconColor="text-teal-400"
-      iconBg="bg-teal-500/15"
+      iconColor="text-status-ontrack-dot"
+      iconBg="bg-status-ontrack-dot/15"
     >
       <PlanCostRollup />
     </PlanPageShell>

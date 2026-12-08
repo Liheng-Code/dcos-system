@@ -6,8 +6,8 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@
 import { cn } from "@/lib/utils";
 
 const TYPE_BADGE: Record<string, string> = {
-  tender: "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30",
-  awarded: "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30",
+  tender: "bg-tone-neutral-bg text-tone-neutral-fg border-line-hairline",
+  awarded: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
   internal: "bg-muted text-muted-foreground border-border",
 };
 
@@ -25,16 +25,16 @@ const TYPE_ORDER: Record<string, number> = { tender: 0, awarded: 1, internal: 2 
 
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   on_hold: {
-    label: "On Hold",
-    className: "bg-orange-50 text-orange-700 border-orange-200",
+    label: "On hold",
+    className: "bg-status-atrisk-bg text-status-atrisk-fg border-status-atrisk-line",
   },
   completed: {
     label: "Completed",
-    className: "bg-sky-50 text-sky-700 border-sky-200",
+    className: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
   },
   archived: {
     label: "Archived",
-    className: "bg-slate-100 text-slate-600 border-slate-300",
+    className: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
   },
 };
 
@@ -44,7 +44,7 @@ function PhaseBadge({ type, status }: { type: string; status?: string }) {
     <span className="inline-flex shrink-0 items-center gap-1">
       <span
         className={cn(
-          "shrink-0 inline-flex items-center rounded-full border px-1.5 py-0 text-[9px] font-medium leading-4",
+          "shrink-0 inline-flex items-center rounded-sm border px-1.5 py-0 text-[9px] font-medium leading-4",
           TYPE_BADGE[type] ?? TYPE_BADGE.internal,
         )}
       >
@@ -53,7 +53,7 @@ function PhaseBadge({ type, status }: { type: string; status?: string }) {
       {statusInfo && (
         <span
           className={cn(
-            "shrink-0 inline-flex items-center rounded-full border px-1.5 py-0 text-[9px] font-medium leading-4",
+            "shrink-0 inline-flex items-center rounded-sm border px-1.5 py-0 text-[9px] font-medium leading-4",
             statusInfo.className,
           )}
         >
@@ -102,7 +102,7 @@ export function ProjectSwitcher() {
         </SelectValue>
       </SelectTrigger>
       <SelectContent className="w-auto min-w-(--anchor-width) max-w-[min(90vw,56rem)]">
-        <SelectItem value="">All Projects</SelectItem>
+        <SelectItem value="">All projects</SelectItem>
         {sorted.map((p) => (
           <SelectItem key={p.id} value={p.id}>
             <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">

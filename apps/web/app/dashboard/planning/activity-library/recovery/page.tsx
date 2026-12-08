@@ -9,7 +9,7 @@ export default function ActivityRecoveryPage() {
   return (
     <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
       <PlanPageShell
-        title="Recovery Scenarios"
+        title="Recovery scenarios"
         description="Compare ways to bring the forecast finish back to a target: crews, method changes, expediting, overlapping"
         icon={Zap}
         contentClassName="flex-1 overflow-y-auto p-0"

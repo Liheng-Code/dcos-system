@@ -49,13 +49,13 @@ interface Props {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft:                "bg-gray-100 text-gray-700",
-  submitted:            "bg-amber-100 text-amber-700",
-  approved:             "bg-green-100 text-green-700",
-  rejected:             "bg-red-100 text-red-700",
-  cancelled:            "bg-gray-100 text-gray-500",
-  withdrawn:            "bg-purple-100 text-purple-700",
-  pending_cancellation: "bg-orange-100 text-orange-700",
+  draft:                "bg-status-draft-bg text-status-draft-fg",
+  submitted:            "bg-status-live-bg text-status-live-fg",
+  approved:             "bg-status-complete-bg text-status-complete-fg",
+  rejected:             "bg-status-blocked-bg text-status-blocked-fg",
+  cancelled:            "bg-status-draft-bg text-status-draft-fg",
+  withdrawn:            "bg-status-draft-bg text-status-draft-fg",
+  pending_cancellation: "bg-status-atrisk-bg text-status-atrisk-fg",
 };
 
 export default function LeaveRequestDetail({ requestId, onClose, onStatusChange }: Props) {
@@ -396,7 +396,7 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
           <h2 className="text-xl font-bold">{request.profiles.full_name}</h2>
           <p className="text-sm text-muted-foreground">{request.profiles.employee_id}</p>
         </div>
-        <Badge className={`text-xs px-3 py-1 ${STATUS_COLORS[request.status] || "bg-gray-100 text-gray-700"}`}>
+        <Badge className={`text-xs px-3 py-1 ${STATUS_COLORS[request.status] || "bg-surface-sunken text-text-body"}`}>
           {request.status.replace(/_/g, " ").toUpperCase()}
         </Badge>
       </div>
@@ -406,24 +406,24 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
         <CardContent className="pt-4 space-y-3 text-sm">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <p className="text-muted-foreground">Leave Type</p>
+              <p className="text-muted-foreground">Leave type</p>
               <p className="font-medium">{request.leave_types.leave_name}
                 <span className="text-muted-foreground ml-1 text-xs">({request.leave_types.is_paid ? "Paid" : "Unpaid"})</span>
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Days Requested</p>
+              <p className="text-muted-foreground">Days requested</p>
               <p className="font-medium">
                 {request.days_requested} day{request.days_requested !== 1 ? "s" : ""}
                 {request.is_half_day && <span className="text-muted-foreground ml-1 text-xs">({request.half_day_period})</span>}
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Start Date</p>
+              <p className="text-muted-foreground">Start date</p>
               <p className="font-medium">{format(new Date(request.start_date), "dd MMM yyyy")}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">End Date</p>
+              <p className="text-muted-foreground">End date</p>
               <p className="font-medium">{format(new Date(request.end_date), "dd MMM yyyy")}</p>
             </div>
           </div>
@@ -432,9 +432,9 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
             <p className="mt-1">{request.reason}</p>
           </div>
           {request.cancellation_reason && (
-            <div className="p-3 rounded bg-orange-50 border border-orange-200">
-              <p className="text-xs font-medium text-orange-700">Cancellation Reason</p>
-              <p className="text-sm mt-0.5 text-orange-800">{request.cancellation_reason}</p>
+            <div className="p-3 rounded bg-status-atrisk-bg border border-status-atrisk-line">
+              <p className="text-xs font-medium text-status-atrisk-fg">Cancellation reason</p>
+              <p className="text-sm mt-0.5 text-status-atrisk-fg">{request.cancellation_reason}</p>
             </div>
           )}
         </CardContent>
@@ -443,7 +443,7 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
       {/* Approval trail */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Approval Trail</CardTitle>
+          <CardTitle className="text-sm">Approval trail</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <div className="flex items-center justify-between py-1 border-b border-border">
@@ -451,7 +451,7 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
             <div className="flex items-center gap-2">
               <span>{request.approver_1_id ? "(assigned)" : "—"}</span>
               {request.approver_1_status && (
-                <Badge className={`text-xs ${request.approver_1_status === "approved" ? "bg-green-100 text-green-700" : request.approver_1_status === "rejected" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
+                <Badge className={`text-xs ${request.approver_1_status === "approved" ? "bg-status-ontrack-bg text-status-ontrack-fg" : request.approver_1_status === "rejected" ? "bg-status-blocked-bg text-status-blocked-fg" : "bg-status-atrisk-bg text-status-atrisk-fg"}`}>
                   {request.approver_1_status}
                 </Badge>
               )}
@@ -468,7 +468,7 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
               <span className="text-muted-foreground">Approver 2</span>
               <div className="flex items-center gap-2">
                 {request.approver_2_status && (
-                  <Badge className={`text-xs ${request.approver_2_status === "approved" ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>
+                  <Badge className={`text-xs ${request.approver_2_status === "approved" ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-status-atrisk-bg text-status-atrisk-fg"}`}>
                     {request.approver_2_status}
                   </Badge>
                 )}
@@ -480,7 +480,7 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
 
       {/* Action error */}
       {actionError && (
-        <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-4 py-3 text-sm text-status-blocked-fg">
           {actionError}
         </div>
       )}
@@ -488,28 +488,28 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
       {/* Approver actions */}
       {canApproveReject && !showRejectForm && (
         <div className="flex gap-3">
-          <Button onClick={handleApprove} disabled={actionLoading} className="flex-1 bg-green-600 hover:bg-green-700">
+          <Button onClick={handleApprove} disabled={actionLoading} className="flex-1">
             {actionLoading ? "Processing..." : "Approve"}
           </Button>
-          <Button variant="outline" onClick={() => setShowRejectForm(true)} disabled={actionLoading} className="flex-1 text-red-600 border-red-200 hover:bg-red-50">
+          <Button variant="outline" onClick={() => setShowRejectForm(true)} disabled={actionLoading} className="flex-1 text-status-blocked-fg border-status-blocked-line hover:bg-status-blocked-bg">
             Reject
           </Button>
         </div>
       )}
 
       {canApproveReject && showRejectForm && (
-        <div className="space-y-3 p-4 rounded-lg border border-red-200 bg-red-50">
-          <p className="text-sm font-medium text-red-700">Reason for rejection</p>
+        <div className="space-y-3 p-4 rounded-lg border border-status-blocked-line bg-status-blocked-bg">
+          <p className="text-sm font-medium text-status-blocked-fg">Reason for rejection</p>
           <textarea
-            className="w-full rounded border border-red-200 bg-white px-3 py-2 text-sm resize-none"
+            className="w-full rounded border border-status-blocked-line bg-surface-card px-3 py-2 text-sm resize-none"
             rows={3}
             value={rejectNotes}
             onChange={(e) => setRejectNotes(e.target.value)}
             placeholder="Required — explain why the request is rejected"
           />
           <div className="flex gap-2">
-            <Button onClick={handleReject} disabled={actionLoading} className="bg-red-600 hover:bg-red-700 text-sm">
-              Confirm Rejection
+            <Button variant="destructive" onClick={handleReject} disabled={actionLoading} className="text-sm">
+              Confirm rejection
             </Button>
             <Button variant="outline" size="sm" onClick={() => { setShowRejectForm(false); setRejectNotes(""); }}>
               Back
@@ -520,14 +520,14 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
 
       {/* Cancellation approval (approver sees this when status = pending_cancellation) */}
       {request.status === "pending_cancellation" && canApproveReject && (
-        <div className="p-4 rounded-lg border border-orange-200 bg-orange-50 space-y-2">
-          <p className="text-sm font-medium text-orange-700">Employee requests cancellation of this approved leave</p>
+        <div className="p-4 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg space-y-2">
+          <p className="text-sm font-medium text-status-atrisk-fg">Employee requests cancellation of this approved leave</p>
           <div className="flex gap-2">
-            <Button onClick={() => handleCancellationDecision(true)} disabled={actionLoading} className="bg-orange-600 hover:bg-orange-700 text-sm">
-              Approve Cancellation
+            <Button onClick={() => handleCancellationDecision(true)} disabled={actionLoading} className="text-sm">
+              Approve cancellation
             </Button>
             <Button variant="outline" size="sm" onClick={() => handleCancellationDecision(false)} disabled={actionLoading}>
-              Deny Cancellation
+              Deny cancellation
             </Button>
           </div>
         </div>
@@ -535,14 +535,14 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
 
       {/* Employee actions */}
       {isEmployee && request.status === "submitted" && (
-        <Button variant="outline" onClick={handleWithdraw} disabled={actionLoading} className="w-full text-purple-600 border-purple-200 hover:bg-purple-50">
-          Withdraw Request
+        <Button variant="outline" onClick={handleWithdraw} disabled={actionLoading} className="w-full text-trade-finishes border-trade-finishes/30 hover:bg-trade-finishes/10">
+          Withdraw request
         </Button>
       )}
 
       {isEmployee && request.status === "approved" && !showCancelForm && (
         <Button variant="outline" onClick={() => setShowCancelForm(true)} disabled={actionLoading} className="w-full">
-          Request Cancellation
+          Request cancellation
         </Button>
       )}
 
@@ -558,7 +558,7 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
           />
           <div className="flex gap-2">
             <Button onClick={handleRequestCancellation} disabled={actionLoading} size="sm">
-              Submit Cancellation Request
+              Submit cancellation request
             </Button>
             <Button variant="outline" size="sm" onClick={() => { setShowCancelForm(false); setCancelReason(""); }}>
               Back
@@ -575,13 +575,13 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
         ) : (
           <div className="space-y-2">
             {comments.map((c) => (
-              <div key={c.id} className={`text-sm px-3 py-2 rounded-lg border ${c.is_internal ? "bg-yellow-50 border-yellow-200" : "bg-muted/40 border-border"}`}>
+              <div key={c.id} className={`text-sm px-3 py-2 rounded-lg border ${c.is_internal ? "bg-status-atrisk-bg border-status-atrisk-line" : "bg-muted/40 border-border"}`}>
                 <div className="flex justify-between text-xs text-muted-foreground mb-1">
                   <span className="font-medium">{c.profiles.full_name}</span>
                   <span>{format(new Date(c.created_at), "dd MMM HH:mm")}</span>
                 </div>
                 <p>{c.comment_text}</p>
-                {c.is_internal && <span className="text-xs text-yellow-700">Internal note</span>}
+                {c.is_internal && <span className="text-xs text-status-atrisk-fg">Internal note</span>}
               </div>
             ))}
           </div>
@@ -600,7 +600,7 @@ export default function LeaveRequestDetail({ requestId, onClose, onStatusChange 
               Internal note (HR only)
             </label>
             <Button size="sm" variant="outline" onClick={handleAddComment} disabled={!newComment.trim()}>
-              Add Comment
+              Add comment
             </Button>
           </div>
         </div>

@@ -46,15 +46,15 @@ export function PortfolioView() {
   }, [projects]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Portfolio Cost View</h2>
-          <p className="text-sm text-slate-500">Executive summary across active project budgets, actuals, and EVM forecasts.</p>
+          <h2 className="text-lg font-semibold text-text-strong">Portfolio cost view</h2>
+          <p className="text-sm text-text-muted">Executive summary across active project budgets, actuals, and EVM forecasts.</p>
         </div>
         <Button variant="outline" size="sm" onClick={load}>
           <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
@@ -64,34 +64,34 @@ export function PortfolioView() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         {[
-          ["Projects", projects.length.toLocaleString(), "text-slate-900"],
-          ["Portfolio Value", currency(totals.budget), "text-slate-900"],
-          ["Spent To Date", currency(totals.actual), "text-slate-900"],
-          ["Variance", currency(totals.variance), totals.variance >= 0 ? "text-emerald-700" : "text-red-700"],
-          ["Forecast EAC", currency(totals.eac), totals.eac <= totals.budget ? "text-emerald-700" : "text-red-700"],
-          ["At Risk", totals.atRisk.toLocaleString(), totals.atRisk === 0 ? "text-emerald-700" : "text-red-700"],
+          ["Projects", projects.length.toLocaleString(), "text-text-strong"],
+          ["Portfolio Value", currency(totals.budget), "text-text-strong"],
+          ["Spent To Date", currency(totals.actual), "text-text-strong"],
+          ["Variance", currency(totals.variance), totals.variance >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"],
+          ["Forecast EAC", currency(totals.eac), totals.eac <= totals.budget ? "text-status-ontrack-fg" : "text-status-blocked-fg"],
+          ["At Risk", totals.atRisk.toLocaleString(), totals.atRisk === 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"],
         ].map(([label, value, color]) => (
-          <div key={label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div key={label} className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
             <div className={cn("text-xl font-semibold tabular-nums", color)}>{value}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-wider text-slate-400">{label}</div>
+            <div className="font-mono mt-1 text-[10px] uppercase tracking-[0.09em] text-text-faint">{label}</div>
           </div>
         ))}
       </div>
 
       {totals.atRisk > 0 && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-          <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-700" />
+        <div className="flex items-start gap-3 rounded-xl border border-status-atrisk-line bg-status-atrisk-bg p-4">
+          <AlertTriangle className="mt-0.5 h-5 w-5 text-status-atrisk-fg" />
           <div>
-            <div className="text-sm font-semibold text-slate-900">{totals.atRisk} project{totals.atRisk === 1 ? "" : "s"} below EVM control threshold</div>
-            <div className="mt-1 text-xs text-slate-600">Projects with CPI or SPI below 0.95 should be reviewed for cost or schedule recovery actions.</div>
+            <div className="text-sm font-semibold text-text-strong">{totals.atRisk} project{totals.atRisk === 1 ? "" : "s"} below EVM control threshold</div>
+            <div className="mt-1 text-xs text-text-muted">Projects with CPI or SPI below 0.95 should be reviewed for cost or schedule recovery actions.</div>
           </div>
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-line-hairline bg-surface-card shadow-ds-1">
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+            <tr className="font-mono border-b bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-muted">
               <th className="px-3 py-2 text-left">Project</th>
               <th className="px-3 py-2 text-right">Budget</th>
               <th className="px-3 py-2 text-right">Actual</th>
@@ -110,24 +110,24 @@ export function PortfolioView() {
               const spi = project.evm?.spi ?? null;
               const risk = (cpi ?? 1) < 0.95 || (spi ?? 1) < 0.95 || variance < 0;
               return (
-                <tr key={project.projectId} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60">
+                <tr key={project.projectId} className="border-b border-line-hairline last:border-0 hover:bg-surface-hover/60">
                   <td className="px-3 py-2">
-                    <div className="font-semibold text-slate-800">{project.projectName}</div>
-                    <div className="mt-0.5 font-mono text-[10px] text-slate-400">{project.projectCode ?? project.projectStatus}</div>
+                    <div className="font-semibold text-text-body">{project.projectName}</div>
+                    <div className="mt-0.5 font-mono text-[10px] text-text-faint">{project.projectCode ?? project.projectStatus}</div>
                   </td>
                   <td className="px-3 py-2 text-right font-medium">{currency(project.budget)}</td>
                   <td className="px-3 py-2 text-right">{currency(project.actual)}</td>
-                  <td className={cn("px-3 py-2 text-right font-semibold", variance >= 0 ? "text-emerald-700" : "text-red-700")}>
-                    {currency(variance)} <span className="text-[10px] font-normal text-slate-400">({percent(variancePct(project))})</span>
+                  <td className={cn("px-3 py-2 text-right font-semibold", variance >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg")}>
+                    {currency(variance)} <span className="text-[10px] font-normal text-text-faint">({percent(variancePct(project))})</span>
                   </td>
                   <td className="px-3 py-2 text-right">{percent(project.progress)}</td>
-                  <td className={cn("px-3 py-2 text-right", cpi != null && cpi < 1 && "text-red-700")}>{ratio(cpi)}</td>
-                  <td className={cn("px-3 py-2 text-right", spi != null && spi < 1 && "text-red-700")}>{ratio(spi)}</td>
+                  <td className={cn("px-3 py-2 text-right", cpi != null && cpi < 1 && "text-status-blocked-fg")}>{ratio(cpi)}</td>
+                  <td className={cn("px-3 py-2 text-right", spi != null && spi < 1 && "text-status-blocked-fg")}>{ratio(spi)}</td>
                   <td className="px-3 py-2 text-right">{currency(project.evm?.eac)}</td>
                   <td className="px-3 py-2 text-center">
                     <span className={cn(
                       "rounded-full px-2 py-0.5 text-[10px] font-medium",
-                      risk ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700",
+                      risk ? "bg-status-blocked-bg text-status-blocked-fg" : "bg-status-ontrack-bg text-status-ontrack-fg",
                     )}>
                       {risk ? "At risk" : "On track"}
                     </span>
@@ -137,7 +137,7 @@ export function PortfolioView() {
             })}
             {projects.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-3 py-10 text-center text-sm text-slate-400">No projects found.</td>
+                <td colSpan={9} className="px-3 py-10 text-center text-sm text-text-faint">No projects found.</td>
               </tr>
             )}
           </tbody>

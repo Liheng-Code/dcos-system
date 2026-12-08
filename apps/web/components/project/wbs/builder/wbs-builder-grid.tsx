@@ -68,8 +68,7 @@ function loadColWidths(): ColWidths {
 
 interface WbsBuilderGridProps {
   data: UseWbsBuilderData;
-  /** Current user may lock/unlock and edit a locked subtree. */
-  isManager: boolean;
+  structureReadOnly?: boolean;
   selectedRowId: string | null;
   onSelectedRowChange: (id: string | null) => void;
   registerTree: (api: TreeApi<WbsBuilderRow> | null) => void;
@@ -91,7 +90,7 @@ interface WbsBuilderGridProps {
 
 export function WbsBuilderGrid({
   data,
-  isManager,
+  structureReadOnly = false,
   selectedRowId,
   onSelectedRowChange,
   registerTree,
@@ -359,13 +358,14 @@ export function WbsBuilderGrid({
   // Create a node after the current selection and drop straight into editing its
   // Name. Driven by the "+" strip at the bottom and the toolbar's "Add row".
   const addRow = useCallback(async () => {
+    if (structureReadOnly) return;
     const newId = await actions.createRow("New node", selectedRowId, blankNodeType);
     if (!newId) return;
     const rowId = `node:${newId}`;
     onSelectedRowChange(rowId);
     setActiveCell({ rowId, field: "wbs_name" });
     requestAnimationFrame(() => openEditor({ rowId, field: "wbs_name" }, undefined));
-  }, [actions, selectedRowId, blankNodeType, onSelectedRowChange, openEditor]);
+  }, [actions, selectedRowId, blankNodeType, onSelectedRowChange, openEditor, structureReadOnly]);
 
   const handleCommit = useCallback(
     async (raw: string, nav: CellNav) => {
@@ -460,13 +460,13 @@ export function WbsBuilderGrid({
       ref={containerRef}
       tabIndex={0}
       onKeyDown={handleGridKeyDown}
-      className="flex w-full flex-col overflow-x-auto rounded-lg border border-slate-200 bg-white outline-none"
+      className="flex w-full flex-col overflow-x-auto rounded-lg border border-line-hairline bg-surface-card outline-none"
     >
       <div style={{ width: rowWidth }} className="flex flex-col">
         {/* Header */}
-        <div className="flex h-8 shrink-0 items-stretch border-b border-slate-700 bg-slate-800 text-[11px] font-semibold text-slate-100">
+        <div className="flex h-8 shrink-0 items-stretch border-b border-graphite-70 bg-surface-inverse-2 text-[11px] font-semibold text-graphite-10">
           <div
-            className="flex items-center justify-center border-r border-slate-700"
+            className="flex items-center justify-center border-r border-graphite-70"
             style={{ width: ID_COL_WIDTH }}
           >
             #
@@ -475,7 +475,7 @@ export function WbsBuilderGrid({
             <div
               key={c.field}
               className={cn(
-                "relative flex items-center border-r border-slate-700 px-1.5",
+                "relative flex items-center border-r border-graphite-70 px-1.5",
                 c.align === "right" && "justify-end",
               )}
               style={{ width: effectiveColWidths[c.field] }}
@@ -488,7 +488,7 @@ export function WbsBuilderGrid({
                   aria-label={`Resize ${c.label} column`}
                   onMouseDown={(e) => startResize(e, c.field)}
                   onDoubleClick={() => resetColWidth(c.field)}
-                  className="absolute -right-[3px] top-0 z-10 h-full w-1.5 cursor-col-resize hover:bg-blue-400/60 active:bg-blue-400"
+                  className="absolute -right-[3px] top-0 z-10 h-full w-1.5 cursor-col-resize hover:bg-blueprint-50/60 active:bg-blueprint-50"
                   title="Drag to resize · double-click to reset"
                 />
               )}
@@ -528,7 +528,7 @@ export function WbsBuilderGrid({
                   node={props.node}
                   rowNumber={rowNumberById.get(props.node.data.id) ?? 0}
                   selected={selectedRowId === props.node.data.id}
-                  readOnly={props.node.data.node.node_type === "project"}
+                  readOnly={structureReadOnly || props.node.data.node.node_type === "project"}
                   colWidths={effectiveColWidths}
                   rowWidth={rowWidth}
                   activeCell={activeCell}
@@ -537,7 +537,6 @@ export function WbsBuilderGrid({
                   editKey={editNonce}
                   gfa={gfaFor(props.node.data.node.id)}
                   lock={lockFor(props.node.data.node.id)}
-                  isManager={isManager}
                   onActivateCell={activateCell}
                   onStartEdit={startEdit}
                   onCommitCell={handleCommit}
@@ -546,7 +545,6 @@ export function WbsBuilderGrid({
                   onDeleteRow={actions.deleteRow}
                   onSetGfa={actions.setGfa}
                   onClearGfa={actions.clearGfa}
-                  onToggleLock={actions.toggleLock}
                   columns={columns}
                   rollup={rollup.get(props.node.data.node.id)}
                   onOpenActivity={(_task, packageNodeId) => {
@@ -563,7 +561,7 @@ export function WbsBuilderGrid({
         {/* Add-row strip — click the ⊕ (or the strip) to add a node and edit it */}
         <div
           role="button"
-          tabIndex={0}
+          tabIndex={structureReadOnly ? -1 : 0}
           onClick={() => addRow()}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
@@ -571,14 +569,18 @@ export function WbsBuilderGrid({
               addRow();
             }
           }}
-          className="group flex h-9 shrink-0 cursor-pointer items-stretch border-t border-slate-200 bg-slate-50/70 text-xs hover:bg-emerald-50/50"
-          title="Add a new row"
+          aria-disabled={structureReadOnly}
+          className={cn(
+            "group flex h-9 shrink-0 items-stretch border-t border-line-hairline bg-surface-page/70 text-xs",
+            structureReadOnly ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-status-ontrack-bg/50",
+          )}
+          title={structureReadOnly ? "Create an amendment to add WBS nodes" : "Add a new row"}
         >
           <div
             className="flex items-center justify-center border-r border-border/60"
             style={{ width: ID_COL_WIDTH }}
           >
-            <span className="flex h-5 w-5 items-center justify-center rounded-md border border-emerald-500/50 bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100">
+            <span className="flex h-5 w-5 items-center justify-center rounded-md border border-status-ontrack-dot/50 bg-status-ontrack-bg text-status-ontrack-fg group-hover:bg-status-ontrack-bg">
               <Plus className="h-3.5 w-3.5" />
             </span>
           </div>
@@ -593,9 +595,10 @@ export function WbsBuilderGrid({
                   <select
                     value={blankNodeType}
                     onChange={(e) => setBlankNodeType(e.target.value)}
+                    disabled={structureReadOnly}
                     onClick={(e) => e.stopPropagation()}
                     onKeyDown={(e) => e.stopPropagation()}
-                    className="h-6 w-full rounded border border-slate-200 bg-white px-1 text-xs outline-none focus:border-primary"
+                    className="h-6 w-full rounded border border-line-hairline bg-surface-card px-1 text-xs outline-none focus:border-primary"
                     aria-label="Node type for the next new row"
                   >
                     {NODE_TYPE_OPTIONS.map((o) => (

@@ -17,8 +17,8 @@ import {
 } from "@/lib/planning/boq-programme/loading-service";
 import { costLoadingRows, histogramRows, marginCheck, OTHER_KEY } from "@/lib/planning/boq-programme/loading-view";
 
-export const COLORS = ["#2563eb", "#059669", "#d97706", "#e11d48", "#7c3aed", "#0891b2", "#65a30d", "#db2777"];
-const OTHER_COLOR = "#94a3b8";
+export const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--trade-sitework)", "var(--trade-concrete)", "var(--blueprint-40)"];
+const OTHER_COLOR = "var(--chart-1)";
 const colorOf = (key: string, i: number) => (key === OTHER_KEY ? OTHER_COLOR : COLORS[i % COLORS.length]);
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -83,7 +83,7 @@ export function CostLoadingCard({ projectId, className }: { projectId: string | 
 
   return (
     <ChartWrapper
-      title="Cost Loading"
+      title="Cost loading"
       description={
         hasAny
           ? `Planned value per ${period} by CSI division, spread over each activity's working days · scheduled ${money(Number(data!.meta.scheduled_budget))} of ${money(Number(data!.meta.total_budget))}`
@@ -129,7 +129,7 @@ export function CostLoadingCard({ projectId, className }: { projectId: string | 
         {data && (Number(data.meta.unscheduled_budget) !== 0 || margin) && (
           <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-border px-3 py-2 text-xs text-muted-foreground">
             {Number(data.meta.unscheduled_budget) !== 0 && (
-              <span className="text-amber-700 dark:text-amber-400">
+              <span className="text-status-atrisk-fg">
                 {money(Number(data.meta.unscheduled_budget))} on {data.meta.unscheduled_tasks} activities without dates is not shown
               </span>
             )}
@@ -215,7 +215,7 @@ export function BoqManpowerHistogramCard({ projectId, className, defaultPeriod =
           </ResponsiveContainer>
         )}
         {data && Number(data.meta.unscheduled_hours) > 0 && hasAny && (
-          <div className="border-t border-border px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+          <div className="border-t border-border px-3 py-2 text-xs text-status-atrisk-fg">
             {money(Number(data.meta.unscheduled_hours))} hours on activities without dates are not shown
           </div>
         )}

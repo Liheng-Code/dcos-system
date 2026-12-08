@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { PanelLeftClose, PanelLeft } from "lucide-react";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { UserMenu } from "@/components/dashboard/user-menu";
 import { ProjectProvider } from "@/components/dashboard/project-context";
@@ -103,16 +102,6 @@ export default function DashboardLayout({
               <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
               <div className="flex min-w-0 flex-1 flex-col">
                 <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4 pr-6">
-                  <button
-                    onClick={() => setCollapsed(!collapsed)}
-                    className="flex items-center justify-center rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shrink-0"
-                  >
-                    {collapsed ? (
-                      <PanelLeft className="h-5 w-5" />
-                    ) : (
-                      <PanelLeftClose className="h-5 w-5" />
-                    )}
-                  </button>
                   <ProjectSwitcher />
                   <CommandPalette />
                   <div className="flex-1" />

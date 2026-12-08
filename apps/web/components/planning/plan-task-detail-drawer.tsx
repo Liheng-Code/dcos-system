@@ -35,8 +35,8 @@ export function PlanTaskDetailDrawer({ task, formatDate, onClose, onSyncProgress
   return (
     <div className="fixed inset-0 z-[70] flex justify-end">
       <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="relative flex h-full w-full max-w-md flex-col overflow-hidden border-l border-border bg-background shadow-2xl">
-        <div className="flex items-start gap-3 border-b border-border bg-slate-900 px-4 py-3 text-white">
+      <div className="relative flex h-full w-full max-w-md flex-col overflow-hidden border-l border-border bg-background shadow-ds-overlay">
+        <div className="flex items-start gap-3 border-b border-border bg-surface-inverse px-4 py-3 text-white">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11px] text-white/60">{task.task_code}</p>
             <h2 className="truncate text-sm font-bold leading-tight">{task.task_name}</h2>
@@ -49,15 +49,15 @@ export function PlanTaskDetailDrawer({ task, formatDate, onClose, onSyncProgress
         <div className="flex-1 overflow-y-auto p-4 text-xs">
           <div className="mb-4 grid grid-cols-3 gap-3">
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Start</span>
+              <span className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Start</span>
               <p className="mt-1">{formatDate(task.start_date)}</p>
             </div>
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Finish</span>
+              <span className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Finish</span>
               <p className="mt-1">{formatDate(task.end_date)}</p>
             </div>
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Progress</span>
+              <span className="text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Progress</span>
               <p className="mt-1 font-semibold">{task.progress}%</p>
             </div>
           </div>
@@ -77,7 +77,7 @@ export function PlanTaskDetailDrawer({ task, formatDate, onClose, onSyncProgress
                   : "text-muted-foreground hover:bg-muted"
               )}
             >
-              Activity Steps
+              Activity steps
             </button>
             <button
               type="button"

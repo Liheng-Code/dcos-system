@@ -17,10 +17,10 @@ import { getProfileById } from "@/lib/settings/settings-queries";
 type Tab = "company" | "filing" | "naming" | "modules";
 
 const tabs: { id: Tab; label: string; icon: typeof Building2 }[] = [
-  { id: "company", label: "Company Profile", icon: Building2 },
-  { id: "filing", label: "Filing & Numbering", icon: FolderTree },
+  { id: "company", label: "Company profile", icon: Building2 },
+  { id: "filing", label: "Filing & numbering", icon: FolderTree },
   { id: "modules", label: "Modules", icon: LayoutGrid },
-  { id: "naming", label: "Naming Convention", icon: BookType },
+  { id: "naming", label: "Naming convention", icon: BookType },
 ];
 
 export default function SettingsPage() {

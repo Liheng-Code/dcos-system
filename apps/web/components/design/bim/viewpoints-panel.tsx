@@ -50,12 +50,12 @@ export function ViewpointsPanel({ modelId }: ViewpointsPanelProps) {
     <div className="mt-4">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-2 w-full text-sm font-semibold text-gray-200 hover:text-white"
+        className="flex items-center gap-2 w-full text-sm font-semibold text-graphite-20 hover:text-white"
       >
         {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
         <Bookmark className="h-4 w-4" />
         Viewpoints
-        <span className="ml-auto text-xs text-gray-500">{viewpoints.length}</span>
+        <span className="ml-auto text-xs text-text-muted">{viewpoints.length}</span>
       </button>
 
       {expanded && (
@@ -66,7 +66,7 @@ export function ViewpointsPanel({ modelId }: ViewpointsPanelProps) {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Viewpoint name"
-                className="h-7 text-xs bg-gray-700 border-gray-600"
+                className="h-7 text-xs bg-surface-inverse-2 border-graphite-60"
                 onKeyDown={(e) => e.key === "Enter" && addViewpoint()}
               />
               <Button size="sm" className="h-7 px-2" onClick={addViewpoint}>Save</Button>
@@ -77,7 +77,7 @@ export function ViewpointsPanel({ modelId }: ViewpointsPanelProps) {
               variant="ghost"
               size="sm"
               onClick={() => setIsAdding(true)}
-              className="w-full text-xs text-gray-400 hover:text-white"
+              className="w-full text-xs text-text-faint hover:text-white"
             >
               <Plus className="h-3 w-3 mr-1" /> Save Current View
             </Button>
@@ -86,11 +86,11 @@ export function ViewpointsPanel({ modelId }: ViewpointsPanelProps) {
           {viewpoints.map((vp) => (
             <div
               key={vp.id}
-              className="flex items-center gap-2 py-1 px-2 rounded hover:bg-gray-700 cursor-pointer text-xs text-gray-300"
+              className="flex items-center gap-2 py-1 px-2 rounded hover:bg-surface-inverse-2 cursor-pointer text-xs text-text-faint"
             >
-              <Bookmark className="h-3 w-3 shrink-0 text-gray-500" />
+              <Bookmark className="h-3 w-3 shrink-0 text-text-muted" />
               <span className="truncate">{vp.name}</span>
-              <span className="ml-auto text-[10px] text-gray-600">
+              <span className="ml-auto text-[10px] text-text-body">
                 {new Date(vp.created_at).toLocaleDateString()}
               </span>
             </div>

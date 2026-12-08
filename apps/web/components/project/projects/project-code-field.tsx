@@ -23,7 +23,7 @@ export function ProjectCodeField({ code, className, inputClassName }: ProjectCod
 
   return (
     <div className={cn("space-y-1", className)}>
-      <Label className="text-xs font-medium">Project Code</Label>
+      <Label className="text-xs font-medium">Project code</Label>
       <input
         readOnly
         value={code || next || ""}

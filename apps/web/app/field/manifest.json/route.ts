@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 export function GET() {
   return NextResponse.json(
     {
-      name: "DCOS Field — Daily Report",
+      name: "DCOS field — daily report",
       short_name: "DCOS Field",
       description: "Write the daily site report, with or without signal",
       start_url: "/field?source=pwa",

@@ -6,7 +6,7 @@ export default function ApplyOTPage() {
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h1 className="text-2xl font-bold tracking-tight">Apply for Overtime</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Apply for overtime</h1>
         <p className="text-muted-foreground">Submit a new overtime request for approval</p>
       </div>
       <OTRequestForm />

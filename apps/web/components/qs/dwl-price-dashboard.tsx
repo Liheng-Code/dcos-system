@@ -53,10 +53,10 @@ const PRICE_COLUMNS =
   "approved_at, submission_id, dwl_quotation_id, created_by, created_at";
 
 const PRICE_STATUS_STYLE: Record<DwlPriceStatus, string> = {
-  approved: "border-emerald-300 bg-emerald-50 text-emerald-700",
-  active: "border-emerald-300 bg-emerald-50 text-emerald-700",
-  submitted: "border-amber-300 bg-amber-50 text-amber-700",
-  verified: "border-amber-300 bg-amber-50 text-amber-700",
+  approved: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  active: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  submitted: "border-status-live-line bg-status-live-bg text-status-live-fg",
+  verified: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
   draft: "border-border bg-muted text-muted-foreground",
   rejected: "border-destructive/40 bg-destructive/10 text-destructive",
   expired: "border-border bg-muted text-muted-foreground",
@@ -547,7 +547,7 @@ export default function DwlPriceDashboard() {
                   onChange={(e) => setRecordsStatus(e.target.value)}
                   className="h-9 rounded-lg border border-input bg-transparent px-2.5 text-sm"
                 >
-                  <option value="all">All Status</option>
+                  <option value="all">All status</option>
                   {(["draft", "submitted", "verified", "approved", "rejected", "expired", "superseded", "archived", "active"] as DwlPriceStatus[]).map((s) => (
                     <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>
                   ))}
@@ -600,7 +600,7 @@ export default function DwlPriceDashboard() {
                             <TableCell className="text-right font-mono text-xs text-muted-foreground">
                               {r.tax_amount ? `+${formatMoney(r.tax_amount, r.currency)}` : "—"}
                             </TableCell>
-                            <TableCell className="bg-emerald-50/60 text-right font-mono text-xs font-semibold text-emerald-700">
+                            <TableCell className="bg-status-ontrack-bg/60 text-right font-mono text-xs font-semibold text-status-ontrack-fg">
                               {r.effective_unit_cost != null ? formatMoney(r.effective_unit_cost, r.currency) : "—"}
                             </TableCell>
                             <TableCell className="text-xs text-muted-foreground">
@@ -684,7 +684,7 @@ export default function DwlPriceDashboard() {
                         <TableHead className="w-16">Unit</TableHead>
                         <TableHead className="w-28 text-right">Price</TableHead>
                         <TableHead className="w-40">Supplier</TableHead>
-                        <TableHead className="w-24">Valid Until</TableHead>
+                        <TableHead className="w-24">Valid until</TableHead>
                         <TableHead className="w-32">Status</TableHead>
                         <TableHead className="w-24 text-center">Details</TableHead>
                       </TableRow>
@@ -709,7 +709,7 @@ export default function DwlPriceDashboard() {
                               ) : row.daysUntilExpiry <= 14 ? (
                                 <Badge variant="destructive">Expires in {row.daysUntilExpiry}d</Badge>
                               ) : (
-                                <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-700">
+                                <Badge variant="outline" className="border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg">
                                   Expires in {row.daysUntilExpiry}d
                                 </Badge>
                               )}
@@ -738,7 +738,7 @@ export default function DwlPriceDashboard() {
             {/* ── Price Trends ──────────────────────────────────────────── */}
             <TabsContent value="trends" className="flex flex-col gap-4">
               {trendReadyResourceIds.size === 0 && (
-                <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 p-3 text-xs text-amber-800">
+                <div className="rounded-lg border border-dashed border-status-atrisk-line bg-status-atrisk-bg p-3 text-xs text-status-atrisk-fg">
                   Every priced resource currently has exactly one recorded price ({currentPrices.length} resources,{" "}
                   {priceHistory.length} price rows). Trend lines will appear once a second price is appended for a
                   resource — <code>dwl_resource_prices</code> is append-only, so history accumulates as new quotations,
@@ -792,10 +792,10 @@ export default function DwlPriceDashboard() {
                   >
                     <ResponsiveContainer width="100%" height={220}>
                       <LineChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--line-hairline)" vertical={false} />
+                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: "var(--text-muted)" }} tickLine={false} axisLine={{ stroke: "var(--line-hairline)" }} />
                         <YAxis
-                          tick={{ fontSize: 11, fill: "#94a3b8" }}
+                          tick={{ fontSize: 11, fill: "var(--text-muted)" }}
                           tickLine={false}
                           axisLine={false}
                           tickFormatter={(v: number) => formatMoney(v, selectedCurrentPrice.currency)}
@@ -803,14 +803,14 @@ export default function DwlPriceDashboard() {
                         />
                         <Tooltip
                           formatter={(val) => [formatMoney(Number(val), selectedCurrentPrice.currency), "Unit price"]}
-                          contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #e2e8f0" }}
+                          contentStyle={{ fontSize: 12, borderRadius: 6, border: "1px solid var(--line-hairline)", boxShadow: "var(--shadow-3)" }}
                         />
                         <Line
                           type="monotone"
                           dataKey="price"
-                          stroke="#2563eb"
+                          stroke="var(--chart-1)"
                           strokeWidth={2}
-                          dot={{ r: 4, fill: "#2563eb", strokeWidth: 0 }}
+                          dot={{ r: 4, fill: "var(--chart-1)", strokeWidth: 0 }}
                           activeDot={{ r: 6 }}
                         />
                       </LineChart>
@@ -822,10 +822,10 @@ export default function DwlPriceDashboard() {
                       <TableHeader>
                         <TableRow>
                           <TableHead className="w-24">Valid From</TableHead>
-                          <TableHead className="w-28 text-right">Unit Price</TableHead>
+                          <TableHead className="w-28 text-right">Unit price</TableHead>
                           <TableHead className="w-28">Source</TableHead>
                           <TableHead className="w-40">Supplier</TableHead>
-                          <TableHead className="w-24">Valid Until</TableHead>
+                          <TableHead className="w-24">Valid until</TableHead>
                           <TableHead>Notes</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -895,8 +895,8 @@ export default function DwlPriceDashboard() {
                       <TableRow>
                         <TableHead className="w-28">Code</TableHead>
                         <TableHead>Description</TableHead>
-                        <TableHead className="w-28 text-right">Latest Quote</TableHead>
-                        <TableHead className="w-28 text-right">Latest Purchase</TableHead>
+                        <TableHead className="w-28 text-right">Latest quote</TableHead>
+                        <TableHead className="w-28 text-right">Latest purchase</TableHead>
                         <TableHead className="w-24 text-right">Gap</TableHead>
                         <TableHead className="w-24">Flag</TableHead>
                       </TableRow>
@@ -913,11 +913,11 @@ export default function DwlPriceDashboard() {
                             {Math.abs(g.gapPct) >= 10 ? (
                               <Badge variant="destructive">Large gap</Badge>
                             ) : Math.abs(g.gapPct) >= 3 ? (
-                              <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-700">
+                              <Badge variant="outline" className="border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg">
                                 Minor gap
                               </Badge>
                             ) : (
-                              <Badge variant="outline" className="border-emerald-300 bg-emerald-50 text-emerald-700">
+                              <Badge variant="outline" className="border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg">
                                 In line
                               </Badge>
                             )}

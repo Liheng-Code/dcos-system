@@ -53,8 +53,8 @@ export default function DesignPage() {
     <div className="flex h-full flex-col">
       <div className="shrink-0 border-b border-border px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50">
-            <PenTool className="h-5 w-5 text-indigo-600" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-info-soft">
+            <PenTool className="h-5 w-5 text-text-link" />
           </div>
           <div>
             <h1 className="text-xl font-semibold">Design</h1>
@@ -74,7 +74,7 @@ export default function DesignPage() {
                     item.href === "/dashboard/design" ? "bg-muted/80 border-primary" : "hover:bg-muted/50",
                   )}>
                     <CardContent className="pt-4 flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-info-soft text-text-link">
                         <Icon className="h-4 w-4" />
                       </div>
                       <div>
@@ -88,29 +88,29 @@ export default function DesignPage() {
             })}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card className="border-blue-200 bg-blue-50/30">
+            <Card className="border-status-complete-line bg-surface-info-soft/30">
               <CardContent className="pt-4 flex items-center gap-3">
-                <Building2 className="h-5 w-5 text-blue-600" />
+                <Building2 className="h-5 w-5 text-text-link" />
                 <div><div className="text-xs text-muted-foreground">Architecture</div><div className="text-lg font-bold">{counts.arc ?? 0}</div></div>
               </CardContent>
             </Card>
-            <Card className="border-amber-200 bg-amber-50/30">
+            <Card className="border-status-atrisk-line bg-status-atrisk-bg/30">
               <CardContent className="pt-4 flex items-center gap-3">
-                <PenTool className="h-5 w-5 text-amber-600" />
+                <PenTool className="h-5 w-5 text-status-atrisk-fg" />
                 <div><div className="text-xs text-muted-foreground">Structure</div><div className="text-lg font-bold">{counts.str ?? 0}</div></div>
               </CardContent>
             </Card>
-            <Card className="border-emerald-200 bg-emerald-50/30">
+            <Card className="border-status-ontrack-line bg-status-ontrack-bg/30">
               <CardContent className="pt-4 flex items-center gap-3">
-                <Wind className="h-5 w-5 text-emerald-600" />
+                <Wind className="h-5 w-5 text-status-ontrack-fg" />
                 <div><div className="text-xs text-muted-foreground">MEP</div><div className="text-lg font-bold">{counts.mep ?? 0}</div></div>
               </CardContent>
             </Card>
           </div>
           {counts.openRfi !== undefined && (
-            <Card className="border-orange-200 bg-orange-50/30">
+            <Card className="border-status-atrisk-line bg-status-atrisk-bg/30">
               <CardContent className="pt-4 flex items-center gap-3">
-                <GitBranch className="h-5 w-5 text-orange-600" />
+                <GitBranch className="h-5 w-5 text-status-atrisk-fg" />
                 <div><div className="text-xs text-muted-foreground">Open RFIs</div><div className="text-lg font-bold">{counts.openRfi}</div></div>
               </CardContent>
             </Card>

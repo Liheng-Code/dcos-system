@@ -6,7 +6,7 @@ import { FileText } from "lucide-react";
 
 export default function DailyReportsPage() {
   return (
-    <SitePageShell title="Daily Reports" description="Site diary with weather, work summary, and issues" icon={FileText}>
+    <SitePageShell title="Daily reports" description="Site diary with weather, work summary, and issues" icon={FileText}>
       <SiteDailyReports />
     </SitePageShell>
   );

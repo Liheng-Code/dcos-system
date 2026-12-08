@@ -101,17 +101,17 @@ export default function CompetencyPage() {
   const getProficiencyColor = (level: number) => {
     switch (true) {
       case level === 1:
-        return "bg-red-50 text-red-700";
+        return "bg-status-blocked-bg text-status-blocked-fg";
       case level === 2:
-        return "bg-orange-50 text-orange-700";
+        return "bg-status-atrisk-bg text-status-atrisk-fg";
       case level === 3:
-        return "bg-yellow-50 text-yellow-700";
+        return "bg-status-atrisk-bg text-status-atrisk-fg";
       case level === 4:
-        return "bg-green-50 text-green-700";
+        return "bg-status-ontrack-bg text-status-ontrack-fg";
       case level === 5:
-        return "bg-blue-50 text-blue-700";
+        return "bg-surface-info-soft text-tone-info-fg";
       default:
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
     }
   };
 
@@ -124,7 +124,7 @@ export default function CompetencyPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Competency Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Competency management</h2>
           <p className="text-muted-foreground">Track employee skills and proficiency levels</p>
         </div>
         <Button className="gap-2">
@@ -135,7 +135,7 @@ export default function CompetencyPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Skills</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total skills</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.total_skills}</p>
@@ -143,7 +143,7 @@ export default function CompetencyPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Proficient Employees</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Proficient employees</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.total_proficient}</p>
@@ -151,7 +151,7 @@ export default function CompetencyPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Avg Proficiency</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Avg proficiency</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.avg_proficiency.toFixed(1)}/5.0</p>
@@ -159,7 +159,7 @@ export default function CompetencyPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Skill Categories</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Skill categories</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.categories}</p>
@@ -170,7 +170,7 @@ export default function CompetencyPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Top Skills by Coverage</CardTitle>
+            <CardTitle>Top skills by coverage</CardTitle>
             <CardDescription>Skills with most employees trained</CardDescription>
           </CardHeader>
           <CardContent>
@@ -212,7 +212,7 @@ export default function CompetencyPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Recent Skill Assignments</CardTitle>
+            <CardTitle>Recent skill assignments</CardTitle>
             <CardDescription>Recently assigned employee skills</CardDescription>
           </CardHeader>
           <CardContent>

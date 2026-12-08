@@ -65,7 +65,7 @@ export function PlanAiAssistant() {
             <span>Spent this month</span>
             <span className="font-mono"><b>USD {Math.round(status.spend * 1000) / 1000}</b> of {status.monthly_cap_usd}</span>
           </div>
-          <div className="mt-1 h-2 overflow-hidden rounded bg-muted"><div className={pct >= 90 ? "h-full bg-red-500" : "h-full bg-primary"} style={{ width: `${pct}%` }} /></div>
+          <div className="mt-1 h-2 overflow-hidden rounded bg-muted"><div className={pct >= 90 ? "h-full bg-status-blocked-dot" : "h-full bg-primary"} style={{ width: `${pct}%` }} /></div>
         </div>
 
         <div className="mt-4 grid gap-3 md:grid-cols-5">

@@ -81,7 +81,7 @@ export function SupplierForm({ supplier, onClose, onSave }: SupplierFormProps) {
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="fixed inset-0 bg-black/30" onClick={onClose} />
-      <div className="relative w-full max-w-2xl bg-background shadow-xl overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-background shadow-ds-3 overflow-y-auto">
         <div className="flex items-center justify-between border-b px-6 py-4">
           <h2 className="text-lg font-semibold">{supplier ? "Edit Supplier" : "Add Supplier"}</h2>
           <Button variant="ghost" size="sm" onClick={onClose}><X className="h-5 w-5" /></Button>
@@ -92,11 +92,11 @@ export function SupplierForm({ supplier, onClose, onSave }: SupplierFormProps) {
             <CardContent className="pt-5 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Supplier Code *</Label>
+                  <Label>Supplier code *</Label>
                   <Input value={form.supplier_code} onChange={e => update("supplier_code", e.target.value)} placeholder="e.g. SUP-001" />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Supplier Name *</Label>
+                  <Label>Supplier name *</Label>
                   <Input value={form.supplier_name} onChange={e => update("supplier_name", e.target.value)} placeholder="Company name" />
                 </div>
               </div>
@@ -114,7 +114,7 @@ export function SupplierForm({ supplier, onClose, onSave }: SupplierFormProps) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Contact Person</Label>
+                  <Label>Contact person</Label>
                   <Input value={form.contact_person} onChange={e => update("contact_person", e.target.value)} placeholder="Full name" />
                 </div>
                 <div className="space-y-1.5">
@@ -141,11 +141,11 @@ export function SupplierForm({ supplier, onClose, onSave }: SupplierFormProps) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Bank Name</Label>
+                  <Label>Bank name</Label>
                   <Input value={form.bank_name} onChange={e => update("bank_name", e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Bank Account</Label>
+                  <Label>Bank account</Label>
                   <Input value={form.bank_account} onChange={e => update("bank_account", e.target.value)} />
                 </div>
               </div>

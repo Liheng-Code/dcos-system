@@ -146,7 +146,7 @@ export function LevelTemplateEditor() {
         </Button>
         {groupTemplates(templates).map((g) => (
           <div key={g.label} className="space-y-2">
-            <p className="px-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{g.label}</p>
+            <p className="px-1 pt-1 text-[11px] font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">{g.label}</p>
         {g.items.map((t) => (
           <button
             key={t.id}

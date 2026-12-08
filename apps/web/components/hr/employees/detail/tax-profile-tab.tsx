@@ -17,27 +17,27 @@ export function TaxProfileTab({ c }: { c: LoadedEmployeeDetail }) {
         <CardHeader>
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             Tax Profile — Cambodia TOS
-            {!hasTaxProfile && <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700 text-xs">Not Set</Badge>}
+            {!hasTaxProfile && <Badge variant="outline" className="border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg text-xs">Not set</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Tax Residency">
+            <Field label="Tax residency">
               <NativeSelect value={taxProfile.tax_residency} onChange={(v) => setTaxProfile((p) => ({ ...p, tax_residency: v }))}>
                 <option value="resident">Resident</option>
                 <option value="non_resident">Non-Resident (Flat 20%)</option>
               </NativeSelect>
             </Field>
-            <Field label="Marital Status">
+            <Field label="Marital status">
               <NativeSelect value={taxProfile.marital_status} onChange={(v) => setTaxProfile((p) => ({ ...p, marital_status: v }))}>
                 <option value="single">Single</option>
                 <option value="married">Married</option>
               </NativeSelect>
             </Field>
-            <Field label="Number of Children">
+            <Field label="Number of children">
               <Input type="number" min={0} value={taxProfile.num_children} onChange={(e) => setTaxProfile((p) => ({ ...p, num_children: parseInt(e.target.value) || 0 }))} />
             </Field>
-            <Field label="Tax Identification Number (TIN)">
+            <Field label="Tax identification number (TIN)">
               <Input value={taxProfile.tax_id} onChange={(e) => setTaxProfile((p) => ({ ...p, tax_id: e.target.value }))} placeholder="Optional" />
             </Field>
             <Field label="Effective Date">
@@ -45,13 +45,13 @@ export function TaxProfileTab({ c }: { c: LoadedEmployeeDetail }) {
             </Field>
           </div>
           <SwitchRow
-            label="Spouse Dependent Relief"
+            label="Spouse dependent relief"
             description="Spouse is financially dependent — 150,000 KHR/month relief"
             checked={taxProfile.spouse_dependent}
             onChange={(v) => setTaxProfile((p) => ({ ...p, spouse_dependent: v }))}
           />
           {taxProfile.marital_status === "single" && taxProfile.spouse_dependent && (
-            <div className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <div className="flex items-center gap-2 rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-xs text-status-atrisk-fg">
               <AlertCircle className="h-3.5 w-3.5 shrink-0" /> Spouse relief requires marital status = Married
             </div>
           )}

@@ -23,7 +23,7 @@ function GanttMilestoneImpl({ left, name, date, onClick, onStartLink }: GanttMil
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
     >
-      <div className="h-4 w-4 rotate-45 rounded-sm bg-amber-400 border-2 border-amber-600 shadow-sm transition-transform duration-150 group-hover/milestone:scale-125" />
+      <div className="h-4 w-4 rotate-45 rounded-sm bg-status-atrisk-dot border-2 border-status-atrisk-dot shadow-ds-1 transition-transform duration-150 group-hover/milestone:scale-125" />
 
       {/* Link handle */}
       {onStartLink && (
@@ -37,7 +37,7 @@ function GanttMilestoneImpl({ left, name, date, onClick, onStartLink }: GanttMil
             onStartLink(e);
           }}
           onClick={(e) => e.stopPropagation()}
-          className="absolute top-1/2 right-0 z-30 hidden h-4 w-4 -translate-y-1/2 translate-x-2 cursor-crosshair items-center justify-center rounded-full border border-background bg-primary text-primary-foreground shadow transition-transform hover:scale-110 group-hover/milestone:flex"
+          className="absolute top-1/2 right-0 z-30 hidden h-4 w-4 -translate-y-1/2 translate-x-2 cursor-crosshair items-center justify-center rounded-full border border-background bg-primary text-primary-foreground shadow-ds-1 transition-transform group-hover/milestone:flex"
         >
           <Link2 className="h-2.5 w-2.5" />
         </button>
@@ -46,7 +46,7 @@ function GanttMilestoneImpl({ left, name, date, onClick, onStartLink }: GanttMil
       {/* Tooltip */}
       {hover && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 pointer-events-none">
-          <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 shadow-md text-[11px] whitespace-nowrap">
+          <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 shadow-ds-2 text-[11px] whitespace-nowrap">
             <div className="font-semibold">{name || "Milestone"}</div>
             {date && <div className="text-muted-foreground">{date}</div>}
           </div>

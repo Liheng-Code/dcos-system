@@ -20,12 +20,12 @@ interface EmployeeRow {
 }
 
 const STATUSES: { value: AttendanceTypeKey; label: string; color: string }[] = [
-  { value: "PRESENT",   label: "Present",   color: "bg-green-500" },
-  { value: "LATE",      label: "Late",      color: "bg-orange-500" },
-  { value: "ABSENT",    label: "Absent",    color: "bg-red-500" },
-  { value: "LEAVE",     label: "Leave",     color: "bg-blue-500" },
-  { value: "WFH",       label: "WFH",       color: "bg-sky-500" },
-  { value: "SITE_WORK", label: "Site Work", color: "bg-teal-500" },
+  { value: "PRESENT",   label: "Present",   color: "bg-status-ontrack-dot" },
+  { value: "LATE",      label: "Late",      color: "bg-status-atrisk-dot" },
+  { value: "ABSENT",    label: "Absent",    color: "bg-status-blocked-dot" },
+  { value: "LEAVE",     label: "Leave",     color: "bg-blueprint-50" },
+  { value: "WFH",       label: "WFH",       color: "bg-blueprint-50" },
+  { value: "SITE_WORK", label: "Site work", color: "bg-status-ontrack-dot" },
 ];
 
 export default function SupervisorAttendancePage() {
@@ -122,7 +122,7 @@ export default function SupervisorAttendancePage() {
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h1 className="text-2xl font-semibold">Supervisor Attendance Entry</h1>
+        <h1 className="text-2xl font-semibold">Supervisor attendance entry</h1>
         <p className="text-sm text-muted-foreground mt-1">Mark attendance on behalf of your team</p>
       </div>
 
@@ -143,7 +143,7 @@ export default function SupervisorAttendancePage() {
                 onChange={e => setSelectedDate(e.target.value)}
                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm"
               />
-              <Button variant="outline" size="sm" onClick={markAllPresent}>All Present</Button>
+              <Button variant="outline" size="sm" onClick={markAllPresent}>All present</Button>
             </div>
           </div>
         </CardHeader>
@@ -201,7 +201,7 @@ export default function SupervisorAttendancePage() {
           {saving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : saved ? (
-            <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
+            <CheckCircle className="mr-2 h-4 w-4 text-status-ontrack-fg" />
           ) : (
             <Save className="mr-2 h-4 w-4" />
           )}

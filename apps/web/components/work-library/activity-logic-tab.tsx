@@ -48,7 +48,7 @@ export function ActivityLogicTab({
   const seg = (v: "list" | "network", label: string) => (
     <button
       type="button" onClick={() => setView(v)} aria-pressed={view === v}
-      className={cn("rounded-md px-4 py-1 text-sm font-medium transition-colors", view === v ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+      className={cn("rounded-md px-4 py-1 text-sm font-medium transition-colors", view === v ? "bg-background text-foreground shadow-ds-1" : "text-muted-foreground hover:text-foreground")}
     >{label}</button>
   );
 

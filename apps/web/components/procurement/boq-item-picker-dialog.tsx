@@ -291,7 +291,7 @@ export function BoqItemPickerDialog({ projectId, onPick }: Props) {
                           <th className="text-left px-2 py-1.5 font-medium text-muted-foreground">Code</th>
                           <th className="text-left px-2 py-1.5 font-medium text-muted-foreground">Description</th>
                           <th className="text-center px-2 py-1.5 font-medium text-muted-foreground">Unit</th>
-                          <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">BOQ Qty</th>
+                          <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">BOQ qty</th>
                           <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">Remaining</th>
                           <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">Rate</th>
                         </tr>
@@ -328,7 +328,7 @@ export function BoqItemPickerDialog({ projectId, onPick }: Props) {
                             <td className="px-2 py-1.5 text-right text-muted-foreground">
                               {item.boq_quantity.toLocaleString()}
                             </td>
-                            <td className="px-2 py-1.5 text-right font-medium text-emerald-600">
+                            <td className="px-2 py-1.5 text-right font-medium text-status-ontrack-fg">
                               {item.remaining_quantity.toLocaleString()}
                             </td>
                             <td className="px-2 py-1.5 text-right">${fmt(item.unit_rate)}</td>

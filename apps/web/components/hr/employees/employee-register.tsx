@@ -288,7 +288,7 @@ export function EmployeeRegister() {
           {isHr && (
             <Button onClick={() => void openEmployee(null)}>
               <Plus className="mr-1.5 h-4 w-4" />
-              New Employee
+              New employee
             </Button>
           )}
         </div>
@@ -297,7 +297,7 @@ export function EmployeeRegister() {
       <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
+            <tr className="border-b border-border bg-muted/50 text-left text-xs font-mono uppercase tracking-[0.09em]r text-muted-foreground">
               <th className="px-3 py-2.5 font-medium">No.</th>
               <th className="px-3 py-2.5 font-medium">Name</th>
               <th className="px-3 py-2.5 font-medium">Department</th>
@@ -327,7 +327,7 @@ export function EmployeeRegister() {
                   </td>
                   <td className="px-3 py-2.5">
                     {dept ? (
-                      <span className={cn(!dept.is_active && "text-amber-600")} title={dept.is_active ? undefined : "Inactive department"}>
+                      <span className={cn(!dept.is_active && "text-status-atrisk-fg")} title={dept.is_active ? undefined : "Inactive department"}>
                         <span className="font-mono text-xs">{dept.department_code}</span> {dept.department_name}
                       </span>
                     ) : (
@@ -392,7 +392,7 @@ export function EmployeeRegister() {
                 value={form.department_id}
                 onChange={(e) => setForm({ ...form, department_id: e.target.value, position_id: "" })}
               >
-                <option value="">— None —</option>
+                <option value="">— none —</option>
                 {(canEditCore ? activeDepartments : departments).map((d) => (
                   <option key={d.id} value={d.id}>{d.department_code} {d.department_name}</option>
                 ))}
@@ -401,7 +401,7 @@ export function EmployeeRegister() {
             <div className="space-y-1.5">
               <Label htmlFor="position_id">Position</Label>
               <select id="position_id" className={selectClass} value={form.position_id} onChange={(e) => setForm({ ...form, position_id: e.target.value })}>
-                <option value="">— None —</option>
+                <option value="">— none —</option>
                 {(canEditCore ? positionChoices : positions).map((p) => (
                   <option key={p.id} value={p.id}>{p.position_name}</option>
                 ))}
@@ -415,7 +415,7 @@ export function EmployeeRegister() {
                 value={form.manager_employee_id}
                 onChange={(e) => setForm({ ...form, manager_employee_id: e.target.value })}
               >
-                <option value="">— None —</option>
+                <option value="">— none —</option>
                 {sortByEmployeeNo(employees)
                   .filter((x) => x.id !== editing?.id && (x.status !== "left" || x.id === form.manager_employee_id))
                   .map((x) => (

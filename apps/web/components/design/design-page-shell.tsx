@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export function DesignPageShell({ title, description, icon, children, iconBg = "bg-indigo-50" }: {
+export function DesignPageShell({ title, description, icon, children, iconBg = "bg-surface-info-soft" }: {
   title: string; description: string; icon: React.ReactNode; children: React.ReactNode;
   iconBg?: string;
 }) {

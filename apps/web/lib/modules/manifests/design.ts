@@ -24,7 +24,7 @@ export const designModule: ModuleManifest = {
     description: "Architecture, structure, MEP, and BIM",
     href: "/dashboard/design",
     icon: PenTool,
-    gradient: "from-violet-500 to-purple-600",
+    gradient: "bg-surface-sunken",
     order: 5,
   },
 };

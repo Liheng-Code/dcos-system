@@ -20,9 +20,9 @@ interface GanttLegendProps {
 export function GanttLegend({ items, showBaseline, criticalCount, delayedCount }: GanttLegendProps) {
   const legendItems: LegendItem[] = [
     ...items,
-    ...(showBaseline ? [{ label: "Baseline", color: "bg-slate-300", active: true, count: undefined as number | undefined }] : []),
-    ...(criticalCount > 0 ? [{ label: "Critical Path", color: "bg-red-500", active: true, count: criticalCount }] : []),
-    ...(delayedCount > 0 ? [{ label: "Delayed", color: "bg-red-100 border-red-300", active: true, count: delayedCount }] : []),
+    ...(showBaseline ? [{ label: "Baseline", color: "bg-graphite-30", active: true, count: undefined as number | undefined }] : []),
+    ...(criticalCount > 0 ? [{ label: "Critical path", color: "bg-status-blocked-dot", active: true, count: criticalCount }] : []),
+    ...(delayedCount > 0 ? [{ label: "Delayed", color: "bg-status-blocked-bg border-status-blocked-line", active: true, count: delayedCount }] : []),
   ];
 
   return (

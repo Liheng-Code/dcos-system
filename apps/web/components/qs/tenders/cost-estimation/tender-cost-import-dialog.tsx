@@ -372,63 +372,63 @@ export function TenderCostImportDialog({ tenderId, initialMode = "boq", onClose,
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
       <div
-        className="relative w-full max-w-4xl rounded-2xl bg-white shadow-2xl border border-slate-200 p-6 max-h-[85vh] overflow-y-auto"
+        className="relative w-full max-w-4xl rounded-2xl bg-surface-card shadow-ds-overlay border border-line-hairline p-6 max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Import Tender Cost Data</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Upload a Price List or Raw Data / BOQ spreadsheet</p>
+            <h2 className="text-lg font-semibold text-text-strong">Import tender cost data</h2>
+            <p className="text-xs text-text-muted mt-0.5">Upload a Price List or Raw Data / BOQ spreadsheet</p>
           </div>
-          <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Close">
+          <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-text-faint hover:text-text-body hover:bg-surface-active transition-colors" aria-label="Close">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex items-center gap-1 mb-4 rounded-lg bg-slate-100 p-1 text-xs w-fit">
+        <div className="flex items-center gap-1 mb-4 rounded-lg bg-surface-sunken p-1 text-xs w-fit">
           <button
             onClick={() => switchMode("boq")}
-            className={cn("px-3 py-1.5 rounded-md font-medium transition-colors", mode === "boq" ? "bg-white shadow text-slate-900" : "text-slate-500")}
+            className={cn("px-3 py-1.5 rounded-md font-medium transition-colors", mode === "boq" ? "bg-surface-card shadow-ds-1 text-text-strong" : "text-text-muted")}
           >
-            Raw Data / BOQ
+            Raw data / BOQ
           </button>
           <button
             onClick={() => switchMode("price_list")}
-            className={cn("px-3 py-1.5 rounded-md font-medium transition-colors", mode === "price_list" ? "bg-white shadow text-slate-900" : "text-slate-500")}
+            className={cn("px-3 py-1.5 rounded-md font-medium transition-colors", mode === "price_list" ? "bg-surface-card shadow-ds-1 text-text-strong" : "text-text-muted")}
           >
-            Price List
+            Price list
           </button>
         </div>
 
-        <div className="flex items-center gap-1 mb-5 text-xs text-slate-400">
-          <span className={step === "upload" ? "text-slate-900 font-semibold" : ""}>Upload</span>
+        <div className="flex items-center gap-1 mb-5 text-xs text-text-faint">
+          <span className={step === "upload" ? "text-text-strong font-semibold" : ""}>Upload</span>
           <ChevronRight className="h-3 w-3" />
-          <span className={step === "preview" ? "text-slate-900 font-semibold" : ""}>Preview</span>
+          <span className={step === "preview" ? "text-text-strong font-semibold" : ""}>Preview</span>
           <ChevronRight className="h-3 w-3" />
-          <span className={step === "importing" ? "text-slate-900 font-semibold" : ""}>Import</span>
+          <span className={step === "importing" ? "text-text-strong font-semibold" : ""}>Import</span>
         </div>
 
         {step === "upload" && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-semibold text-slate-700 mb-2">
+            <div className="rounded-xl border border-line-hairline bg-surface-page p-4">
+              <p className="text-xs font-semibold text-text-body mb-2">
                 {mode === "boq" ? "Required columns (Raw Data / BOQ)" : "Required columns (Price List)"}
               </p>
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 text-xs">
                 {(mode === "boq" ? BOQ_COLUMNS : PRICE_LIST_COLUMNS).map((col) => (
-                  <div key={col} className="rounded-lg bg-white border border-slate-100 px-2.5 py-1.5">
-                    <code className="font-semibold text-slate-800">{col}</code>
+                  <div key={col} className="rounded-lg bg-surface-card border border-line-hairline px-2.5 py-1.5">
+                    <code className="font-semibold text-text-body">{col}</code>
                   </div>
                 ))}
               </div>
               {mode === "boq" && (
-                <p className="mt-2 text-xs text-slate-400">
+                <p className="mt-2 text-xs text-text-faint">
                   If your sheet leaves <code>description</code> blank and puts the item text in <code>material_type</code> instead (common in Excel take-offs),
                   it&apos;s handled automatically — <code>material_type</code> wins when present, and any leftover <code>description</code> value is kept as a note.
                   <code>budget_code</code> must match an existing Budget Code (e.g. <code>B.01</code>). An <code>item_code</code> is generated automatically per row.
                 </p>
               )}
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs text-text-faint">
                 <code>labor_margin_pct</code> / <code>material_margin_pct</code> are entered as a fraction, e.g. <code>0.2</code> for a 20% margin (matching typical Excel take-off sheets).
               </p>
               <Button variant="outline" size="sm" className="rounded-xl text-xs mt-3" onClick={downloadTemplate}>
@@ -439,13 +439,13 @@ export function TenderCostImportDialog({ tenderId, initialMode = "boq", onClose,
             <div
               onDrop={handleDrop}
               onDragOver={handleDragOver}
-              className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-white p-8 cursor-pointer hover:border-slate-400 transition-colors"
+              className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-line-strong bg-surface-card p-8 cursor-pointer hover:border-line-strong transition-colors"
               onClick={() => fileInputRef.current?.click()}
             >
-              <FileSpreadsheet className="h-8 w-8 text-slate-400" />
+              <FileSpreadsheet className="h-8 w-8 text-text-faint" />
               <div className="text-center">
-                <p className="text-sm font-medium text-slate-700">Drop your spreadsheet here</p>
-                <p className="text-xs text-slate-500 mt-1">or click to browse — .xlsx, .xls, .csv</p>
+                <p className="text-sm font-medium text-text-body">Drop your spreadsheet here</p>
+                <p className="text-xs text-text-muted mt-1">or click to browse — .xlsx, .xls, .csv</p>
               </div>
               <input
                 ref={fileInputRef}
@@ -489,20 +489,20 @@ export function TenderCostImportDialog({ tenderId, initialMode = "boq", onClose,
 
         {step === "importing" && (
           <div className="flex flex-col items-center justify-center gap-3 py-10">
-            <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
-            <p className="text-sm text-slate-600">Importing…</p>
-            <div className="w-48 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-              <div className="h-full rounded-full bg-slate-900 transition-all" style={{ width: `${progress.total > 0 ? (progress.current / progress.total) * 100 : 0}%` }} />
+            <Loader2 className="h-8 w-8 animate-spin text-text-faint" />
+            <p className="text-sm text-text-muted">Importing…</p>
+            <div className="w-48 h-1.5 rounded-[1px] bg-line-hairline overflow-hidden">
+              <div className="h-full rounded-full bg-surface-inverse transition-all" style={{ width: `${progress.total > 0 ? (progress.current / progress.total) * 100 : 0}%` }} />
             </div>
-            <p className="text-xs text-slate-400">{progress.current} / {progress.total}</p>
+            <p className="text-xs text-text-faint">{progress.current} / {progress.total}</p>
           </div>
         )}
 
         {step === "done" && (
           <div className="flex flex-col items-center justify-center gap-3 py-8">
-            <CheckCircle2 className="h-10 w-10 text-emerald-500" />
-            <p className="text-sm font-semibold text-slate-700">Import complete</p>
-            <p className="text-xs text-slate-500">{importedCount} row(s) imported successfully</p>
+            <CheckCircle2 className="h-10 w-10 text-status-ontrack-fg" />
+            <p className="text-sm font-semibold text-text-body">Import complete</p>
+            <p className="text-xs text-text-muted">{importedCount} row(s) imported successfully</p>
             <Button size="sm" className="rounded-xl mt-2" onClick={() => { onImported(); onClose(); }}>
               Done
             </Button>
@@ -520,30 +520,30 @@ function PriceListPreview({ rows, validRows, invalidRows, fileName, fileInputRef
   return (
     <div className="space-y-3">
       <PreviewHeader rows={rows} invalidRows={invalidRows} fileName={fileName} fileInputRef={fileInputRef} onFile={onFile} />
-      <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-200">
+      <div className="max-h-64 overflow-y-auto rounded-lg border border-line-hairline">
         <table className="w-full text-xs">
           <thead>
-            <tr className="bg-slate-50 text-left text-slate-500">
+            <tr className="bg-surface-page text-left text-text-muted">
               <th className="px-3 py-2 font-medium">#</th>
               <th className="px-3 py-2 font-medium">Code</th>
               <th className="px-3 py-2 font-medium">Description</th>
               <th className="px-3 py-2 font-medium">Unit</th>
-              <th className="px-3 py-2 font-medium">Total Rate</th>
+              <th className="px-3 py-2 font-medium">Total rate</th>
               <th className="px-3 py-2 font-medium">Budget Code</th>
               <th className="px-3 py-2 font-medium">Errors</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r._row} className={cn("border-t border-slate-100", r.errors.length > 0 ? "bg-amber-50/50" : "")}>
-                <td className="px-3 py-1.5 text-slate-400">{r._row}</td>
+              <tr key={r._row} className={cn("border-t border-line-hairline", r.errors.length > 0 ? "bg-status-atrisk-bg/50" : "")}>
+                <td className="px-3 py-1.5 text-text-faint">{r._row}</td>
                 <td className="px-3 py-1.5 font-mono font-medium">{r.item_code || "—"}</td>
                 <td className="px-3 py-1.5">{r.description || "—"}</td>
-                <td className="px-3 py-1.5 text-slate-400">{r.unit}</td>
+                <td className="px-3 py-1.5 text-text-faint">{r.unit}</td>
                 <td className="px-3 py-1.5">
                   {(r.labor_net_cost * (1 + r.labor_margin_pct / 100) + r.material_net_cost * (1 + r.material_margin_pct / 100)).toFixed(2)}
                 </td>
-                <td className="px-3 py-1.5 text-slate-400">{r.budget_code || "—"}</td>
+                <td className="px-3 py-1.5 text-text-faint">{r.budget_code || "—"}</td>
                 <td className="px-3 py-1.5"><ErrorBadge errors={r.errors} /></td>
               </tr>
             ))}
@@ -568,10 +568,10 @@ function BoqPreview({ rows, validRows, invalidRows, fileName, fileInputRef, onFi
   return (
     <div className="space-y-3">
       <PreviewHeader rows={rows} invalidRows={invalidRows} fileName={fileName} fileInputRef={fileInputRef} onFile={onFile} />
-      <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-200">
+      <div className="max-h-64 overflow-y-auto rounded-lg border border-line-hairline">
         <table className="w-full text-xs">
           <thead>
-            <tr className="bg-slate-50 text-left text-slate-500">
+            <tr className="bg-surface-page text-left text-text-muted">
               <th className="px-3 py-2 font-medium">#</th>
               <th className="px-3 py-2 font-medium">Budget Code</th>
               <th className="px-3 py-2 font-medium">Level</th>
@@ -583,12 +583,12 @@ function BoqPreview({ rows, validRows, invalidRows, fileName, fileInputRef, onFi
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r._row} className={cn("border-t border-slate-100", r.errors.length > 0 ? "bg-amber-50/50" : "")}>
-                <td className="px-3 py-1.5 text-slate-400">{r._row}</td>
+              <tr key={r._row} className={cn("border-t border-line-hairline", r.errors.length > 0 ? "bg-status-atrisk-bg/50" : "")}>
+                <td className="px-3 py-1.5 text-text-faint">{r._row}</td>
                 <td className="px-3 py-1.5 font-mono font-medium">{r.budget_code || "—"}</td>
-                <td className="px-3 py-1.5 text-slate-400">{r.level}</td>
+                <td className="px-3 py-1.5 text-text-faint">{r.level}</td>
                 <td className="px-3 py-1.5 truncate max-w-[220px]" title={r.description}>{r.description || "—"}</td>
-                <td className="px-3 py-1.5 text-slate-400">{r.unit || "—"}</td>
+                <td className="px-3 py-1.5 text-text-faint">{r.unit || "—"}</td>
                 <td className="px-3 py-1.5">{r.quantity}</td>
                 <td className="px-3 py-1.5"><ErrorBadge errors={r.errors} /></td>
               </tr>
@@ -612,16 +612,16 @@ function PreviewHeader<T extends { errors: string[] }>({ rows, invalidRows, file
 }) {
   return (
     <div className="flex items-center justify-between">
-      <p className="text-xs text-slate-500">
-        <span className="font-semibold text-slate-700">{rows.length}</span> row(s) found in <span className="font-semibold text-slate-700">{fileName}</span>
+      <p className="text-xs text-text-muted">
+        <span className="font-semibold text-text-body">{rows.length}</span> row(s) found in <span className="font-semibold text-text-body">{fileName}</span>
       </p>
       <div className="flex items-center gap-2">
         {invalidRows.length > 0 && (
-          <span className="text-xs text-amber-600 flex items-center gap-1">
+          <span className="text-xs text-status-atrisk-fg flex items-center gap-1">
             <AlertTriangle className="h-3.5 w-3.5" /> {invalidRows.length} with errors
           </span>
         )}
-        <Button variant="outline" size="sm" className="rounded-xl text-xs" onClick={() => fileInputRef.current?.click()}>Change File</Button>
+        <Button variant="outline" size="sm" className="rounded-xl text-xs" onClick={() => fileInputRef.current?.click()}>Change file</Button>
         <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
       </div>
     </div>
@@ -629,9 +629,9 @@ function PreviewHeader<T extends { errors: string[] }>({ rows, invalidRows, file
 }
 
 function ErrorBadge({ errors }: { errors: string[] }) {
-  if (errors.length === 0) return <CheckCircle2 className="h-3 w-3 text-emerald-500" />;
+  if (errors.length === 0) return <CheckCircle2 className="h-3 w-3 text-status-ontrack-fg" />;
   return (
-    <span className="inline-flex items-center gap-0.5 text-amber-600" title={errors.join("; ")}>
+    <span className="inline-flex items-center gap-0.5 text-status-atrisk-fg" title={errors.join("; ")}>
       <AlertCircle className="h-3 w-3 shrink-0" /><span>{errors.length}</span>
     </span>
   );
@@ -640,13 +640,13 @@ function ErrorBadge({ errors }: { errors: string[] }) {
 function ErrorList<T extends { _row: number; errors: string[] }>({ invalidRows, keyOf }: { invalidRows: T[]; keyOf: (r: T) => string }) {
   if (invalidRows.length === 0) return null;
   return (
-    <div className="rounded-lg bg-amber-50 border border-amber-200 p-3">
-      <p className="text-xs font-semibold text-amber-800 mb-1">Validation errors</p>
-      <ul className="text-xs text-amber-700 space-y-0.5 list-disc list-inside">
+    <div className="rounded-lg bg-status-atrisk-bg border border-status-atrisk-line p-3">
+      <p className="text-xs font-semibold text-status-atrisk-fg mb-1">Validation errors</p>
+      <ul className="text-xs text-status-atrisk-fg space-y-0.5 list-disc list-inside">
         {invalidRows.slice(0, 10).map((r) => (
           <li key={r._row}>Row {r._row} ({keyOf(r)}): {r.errors.join("; ")}</li>
         ))}
-        {invalidRows.length > 10 && <li className="text-amber-500">...and {invalidRows.length - 10} more</li>}
+        {invalidRows.length > 10 && <li className="text-status-atrisk-fg">...and {invalidRows.length - 10} more</li>}
       </ul>
     </div>
   );

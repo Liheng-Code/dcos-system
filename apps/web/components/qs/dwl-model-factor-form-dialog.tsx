@@ -187,7 +187,7 @@ export function DwlModelFactorFormDialog({
                 </span>
                 <button
                   type="button"
-                  className="text-xs text-blue-600 hover:underline"
+                  className="text-xs text-text-link hover:underline"
                   onClick={() => setValue("assembly_id", "", { shouldValidate: true })}
                 >
                   Change
@@ -257,7 +257,7 @@ export function DwlModelFactorFormDialog({
           </div>
 
           <div className="space-y-1">
-            <Label htmlFor="basis_note">Basis Note *</Label>
+            <Label htmlFor="basis_note">Basis note *</Label>
             <Input
               id="basis_note"
               placeholder="e.g. Column concrete per m² GFA, calibrated from Project X"

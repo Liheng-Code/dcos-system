@@ -26,15 +26,15 @@ interface POItem {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-500/10 text-gray-500 border-gray-200",
-  submitted: "bg-blue-500/10 text-blue-600 border-blue-200",
-  approved: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  issued: "bg-indigo-500/10 text-indigo-600 border-indigo-200",
-  partially_delivered: "bg-amber-500/10 text-amber-600 border-amber-200",
-  delivered: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  closed: "bg-slate-500/10 text-slate-600 border-slate-200",
-  on_hold: "bg-orange-500/10 text-orange-600 border-orange-200",
-  cancelled: "bg-red-500/10 text-red-600 border-red-200",
+  draft: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  submitted: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  issued: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  partially_delivered: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  delivered: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  closed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+  on_hold: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  cancelled: "bg-status-draft-dot/10 text-status-draft-fg border-status-draft-line",
 };
 
 export function SupplierPOView({ supplierId }: { supplierId: string }) {
@@ -71,11 +71,11 @@ export function SupplierPOView({ supplierId }: { supplierId: string }) {
       <table className="w-full">
         <thead>
           <tr className="border-b bg-muted/50">
-            <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">PO#</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Expected Delivery</th>
-            <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total</th>
-            <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Items</th>
+            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">PO#</th>
+            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Status</th>
+            <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Expected delivery</th>
+            <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Total</th>
+            <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">Items</th>
           </tr>
         </thead>
         <tbody>
@@ -101,7 +101,7 @@ export function SupplierPOView({ supplierId }: { supplierId: string }) {
                             <th className="text-right py-1 pr-4">Ordered</th>
                             <th className="text-right py-1 pr-4">Delivered</th>
                             <th className="text-right py-1 pr-4">Accepted</th>
-                            <th className="text-right py-1 pr-4">Unit Price</th>
+                            <th className="text-right py-1 pr-4">Unit price</th>
                             <th className="text-right py-1">Total</th>
                           </tr>
                         </thead>

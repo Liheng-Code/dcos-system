@@ -36,16 +36,16 @@ export function BudgetVsActualView() {
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-4">
         <div className="rounded-lg border p-4">
-          <div className="text-xs text-muted-foreground">Total Budget</div>
+          <div className="text-xs text-muted-foreground">Total budget</div>
           <div className="text-lg font-semibold font-mono">${totalBudget.toFixed(2)}</div>
         </div>
         <div className="rounded-lg border p-4">
-          <div className="text-xs text-muted-foreground">Total Actual</div>
+          <div className="text-xs text-muted-foreground">Total actual</div>
           <div className="text-lg font-semibold font-mono">${totalActual.toFixed(2)}</div>
         </div>
         <div className="rounded-lg border p-4">
           <div className="text-xs text-muted-foreground">Variance</div>
-          <div className={`text-lg font-semibold font-mono ${totalBudget - totalActual >= 0 ? "text-green-600" : "text-red-600"}`}>
+          <div className={`text-lg font-semibold font-mono ${totalBudget - totalActual >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
             ${(totalBudget - totalActual).toFixed(2)}
           </div>
         </div>
@@ -64,7 +64,7 @@ export function BudgetVsActualView() {
               <th className="text-right px-3 py-2">Budget</th>
               <th className="text-right px-3 py-2">Actual</th>
               <th className="text-right px-3 py-2">Variance</th>
-              <th className="text-right px-3 py-2">% Used</th>
+              <th className="text-right px-3 py-2">% used</th>
             </tr>
           </thead>
           <tbody>
@@ -75,7 +75,7 @@ export function BudgetVsActualView() {
                 <td className="px-3 py-1.5 font-medium">{r.project_name}</td>
                 <td className="px-3 py-1.5 text-right font-mono">${r.total_budget.toFixed(2)}</td>
                 <td className="px-3 py-1.5 text-right font-mono">${r.total_actual.toFixed(2)}</td>
-                <td className={`px-3 py-1.5 text-right font-mono ${r.variance >= 0 ? "text-green-600" : "text-red-600"}`}>
+                <td className={`px-3 py-1.5 text-right font-mono ${r.variance >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
                   ${r.variance.toFixed(2)}
                 </td>
                 <td className="px-3 py-1.5 text-right font-mono">{r.pct_used.toFixed(1)}%</td>

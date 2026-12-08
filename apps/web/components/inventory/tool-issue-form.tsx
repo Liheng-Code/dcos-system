@@ -161,11 +161,11 @@ export function ToolIssueForm({ toolId, toolCode, open, onOpenChange, onIssued }
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Due Date <span className="text-destructive">*</span></Label>
+              <Label>Due date <span className="text-destructive">*</span></Label>
               <Input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>Condition Out</Label>
+              <Label>Condition out</Label>
               <Input value={conditionOut} onChange={e => setConditionOut(e.target.value)} placeholder="e.g. Good, minor scratches" />
             </div>
           </div>

@@ -48,8 +48,8 @@ export function PayrollCharts({
                 <YAxis tick={{ fontSize: 10 }} tickFormatter={money} width={56} />
                 <Tooltip formatter={(v) => money(Number(v ?? 0))} contentStyle={{ fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Line type="monotone" dataKey="gross" name="Gross" stroke="#6366f1" strokeWidth={2} dot={{ r: 2 }} />
-                <Line type="monotone" dataKey="net" name="Net" stroke="#10b981" strokeWidth={2} dot={{ r: 2 }} />
+                <Line type="monotone" dataKey="gross" name="Gross" stroke="var(--chart-1)" strokeWidth={2} dot={{ r: 2 }} />
+                <Line type="monotone" dataKey="net" name="Net" stroke="var(--chart-2)" strokeWidth={2} dot={{ r: 2 }} />
               </LineChart>
             </ResponsiveContainer>
           )}
@@ -73,7 +73,7 @@ export function PayrollCharts({
                 <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={money} />
                 <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={86} />
                 <Tooltip formatter={(v) => money(Number(v ?? 0))} contentStyle={{ fontSize: 12 }} />
-                <Bar dataKey="amount" name="Gross" fill="#6366f1" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="amount" name="Gross" fill="var(--chart-1)" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -97,7 +97,7 @@ export function PayrollCharts({
                 <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={money} />
                 <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={86} />
                 <Tooltip formatter={(v) => money(Number(v ?? 0))} contentStyle={{ fontSize: 12 }} />
-                <Bar dataKey="amount" name="Allocated" fill="#10b981" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="amount" name="Allocated" fill="var(--chart-2)" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}

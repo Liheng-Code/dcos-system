@@ -20,8 +20,8 @@ export default function WithholdingTaxPage() {
     <div className="flex h-full flex-col">
       <div className="shrink-0 border-b border-border px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50">
-            <AlertTriangle className="h-5 w-5 text-emerald-600" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg">
+            <AlertTriangle className="h-5 w-5 text-status-ontrack-fg" />
           </div>
           <div>
             <h1 className="text-xl font-semibold">Withholding Tax</h1>

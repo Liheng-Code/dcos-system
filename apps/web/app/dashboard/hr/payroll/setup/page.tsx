@@ -50,7 +50,7 @@ export default function SalarySetupPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">Salary Setup</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Salary setup</h2>
           <p className="text-muted-foreground text-sm">Configure base salary and allowances per employee</p>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function SalarySetupPage() {
                   </div>
                   <div className="flex items-center gap-3 ml-4">
                     {emp.hasStructure ? (
-                      <span className="flex items-center gap-1 text-xs text-emerald-600 font-medium">
+                      <span className="flex items-center gap-1 text-xs text-status-ontrack-fg font-medium">
                         <DollarSign className="h-3.5 w-3.5" /> Configured
                       </span>
                     ) : (

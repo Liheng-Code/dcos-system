@@ -31,47 +31,47 @@ export default function MobileDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Mobile Field Application</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Mobile field application</h1>
         <p className="text-sm text-muted-foreground">Device management, sync status, and offline infrastructure</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-info-soft text-text-link">
               <Smartphone className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">{stats.devices}</p>
-              <p className="text-xs text-muted-foreground">Registered Devices</p>
+              <p className="text-xs text-muted-foreground">Registered devices</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-ontrack-bg text-status-ontrack-fg">
               <CheckCircle className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">{stats.activeDevices}</p>
-              <p className="text-xs text-muted-foreground">Active Devices</p>
+              <p className="text-xs text-muted-foreground">Active devices</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-atrisk-bg text-status-atrisk-fg">
               <RefreshCw className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">{stats.pendingSync}</p>
-              <p className="text-xs text-muted-foreground">Pending Sync Items</p>
+              <p className="text-xs text-muted-foreground">Pending sync items</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-trade-finishes/10 text-trade-finishes">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
@@ -84,7 +84,7 @@ export default function MobileDashboardPage() {
 
       <div className="rounded-lg border border-border px-6 py-12 text-center text-sm text-muted-foreground">
         <Smartphone className="mx-auto h-12 w-12 mb-3 text-muted-foreground/50" />
-        <p className="font-semibold mb-1">Mobile Field App Infrastructure Ready</p>
+        <p className="font-semibold mb-1">Mobile field app infrastructure ready</p>
         <p>Sync tables, device registration, and conflict resolution are set up.</p>
         <p className="text-xs mt-2">The mobile app client connects via the REST API using the sync queue protocol.</p>
       </div>

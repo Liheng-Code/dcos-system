@@ -2,7 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Dark theme: next-themes sets both class="dark" and data-theme="dark" on <html>.
+   data-theme on any container also works (DCOS Design System convention). */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --font-sans: var(--font-sans);
@@ -40,49 +42,368 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --font-display: var(--font-archivo);
+
+  /* Tight, engineered radii (DCOS Design System): 2px controls/chips,
+     3px inputs/buttons, 4px cards, 6px overlays. */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+
+  /* DCOS Design System palettes as Tailwind colours:
+     bg-graphite-10, text-signal-60, border-blueprint-50, bg-status-atrisk-bg … */
+  --color-graphite-00: var(--gray-00);
+  --color-graphite-05: var(--gray-05);
+  --color-graphite-10: var(--gray-10);
+  --color-graphite-20: var(--gray-20);
+  --color-graphite-30: var(--gray-30);
+  --color-graphite-40: var(--gray-40);
+  --color-graphite-50: var(--gray-50);
+  --color-graphite-60: var(--gray-60);
+  --color-graphite-70: var(--gray-70);
+  --color-graphite-80: var(--gray-80);
+  --color-graphite-90: var(--gray-90);
+  --color-graphite-100: var(--gray-100);
+  --color-signal-05: var(--signal-05);
+  --color-signal-10: var(--signal-10);
+  --color-signal-20: var(--signal-20);
+  --color-signal-30: var(--signal-30);
+  --color-signal-40: var(--signal-40);
+  --color-signal-50: var(--signal-50);
+  --color-signal-60: var(--signal-60);
+  --color-signal-70: var(--signal-70);
+  --color-blueprint-05: var(--blueprint-05);
+  --color-blueprint-10: var(--blueprint-10);
+  --color-blueprint-20: var(--blueprint-20);
+  --color-blueprint-40: var(--blueprint-40);
+  --color-blueprint-50: var(--blueprint-50);
+  --color-blueprint-60: var(--blueprint-60);
+  --color-blueprint-70: var(--blueprint-70);
+  --color-status-ontrack-fg: var(--status-ontrack-fg);
+  --color-status-ontrack-bg: var(--status-ontrack-bg);
+  --color-status-ontrack-dot: var(--status-ontrack-dot);
+  --color-status-atrisk-fg: var(--status-atrisk-fg);
+  --color-status-atrisk-bg: var(--status-atrisk-bg);
+  --color-status-atrisk-dot: var(--status-atrisk-dot);
+  --color-status-blocked-fg: var(--status-blocked-fg);
+  --color-status-blocked-bg: var(--status-blocked-bg);
+  --color-status-blocked-dot: var(--status-blocked-dot);
+  --color-status-complete-fg: var(--status-complete-fg);
+  --color-status-complete-bg: var(--status-complete-bg);
+  --color-status-complete-dot: var(--status-complete-dot);
+  --color-status-draft-fg: var(--status-draft-fg);
+  --color-status-draft-bg: var(--status-draft-bg);
+  --color-status-draft-dot: var(--status-draft-dot);
+  --color-status-live-fg: var(--status-live-fg);
+  --color-status-live-bg: var(--status-live-bg);
+  --color-status-live-dot: var(--status-live-dot);
+  --color-status-ontrack-line: var(--status-ontrack-line);
+  --color-status-atrisk-line: var(--status-atrisk-line);
+  --color-status-blocked-line: var(--status-blocked-line);
+  --color-status-complete-line: var(--status-complete-line);
+  --color-status-draft-line: var(--status-draft-line);
+  --color-status-live-line: var(--status-live-line);
+  /* Trade colours: categories (schedule bars, cost components, plan markup); never status. */
+  --color-trade-concrete: var(--trade-concrete);
+  --color-trade-steel: var(--trade-steel);
+  --color-trade-mep: var(--trade-mep);
+  --color-trade-envelope: var(--trade-envelope);
+  --color-trade-finishes: var(--trade-finishes);
+  --color-trade-sitework: var(--trade-sitework);
+  --color-link: var(--text-link);
+  --color-link-hover: var(--text-link-hover);
+
+  /* Semantic tokens (change with the theme). Use these, not the ramps, in
+     module code: bg-surface-card, text-text-muted, border-line-hairline,
+     bg-action-primary, bg-tone-info-bg text-tone-info-fg … */
+  --color-surface-page: var(--surface-page);
+  --color-surface-card: var(--surface-card);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-surface-inverse-2: var(--surface-inverse-2);
+  --color-surface-accent-soft: var(--surface-accent-soft);
+  --color-surface-info-soft: var(--surface-info-soft);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-surface-selected: var(--surface-selected);
+  --color-surface-scrim: var(--surface-scrim);
+  --color-text-strong: var(--text-strong);
+  --color-text-body: var(--text-body);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-text-inverse: var(--text-inverse);
+  --color-text-accent: var(--text-accent);
+  --color-text-link: var(--text-link);
+  --color-text-link-hover: var(--text-link-hover);
+  --color-text-danger: var(--text-danger);
+  --color-line-hairline: var(--line-hairline);
+  --color-line-strong: var(--line-strong);
+  --color-line-inverse: var(--line-inverse);
+  --color-line-accent: var(--line-accent);
+  --color-line-focus: var(--line-focus);
+  --color-action-primary: var(--action-primary);
+  --color-action-primary-hover: var(--action-primary-hover);
+  --color-action-primary-active: var(--action-primary-active);
+  --color-action-secondary: var(--action-secondary);
+  --color-action-secondary-hover: var(--action-secondary-hover);
+  --color-action-secondary-active: var(--action-secondary-active);
+  --color-action-danger: var(--action-danger);
+  --color-action-danger-hover: var(--action-danger-hover);
+  --color-action-disabled-bg: var(--action-disabled-bg);
+  --color-action-disabled-text: var(--action-disabled-text);
+  --color-tone-neutral-bg: var(--tone-neutral-bg);
+  --color-tone-neutral-fg: var(--tone-neutral-fg);
+  --color-tone-accent-bg: var(--tone-accent-bg);
+  --color-tone-accent-fg: var(--tone-accent-fg);
+  --color-tone-info-bg: var(--tone-info-bg);
+  --color-tone-info-fg: var(--tone-info-fg);
+  --color-tone-success-bg: var(--tone-success-bg);
+  --color-tone-success-fg: var(--tone-success-fg);
+  --color-tone-warning-bg: var(--tone-warning-bg);
+  --color-tone-warning-fg: var(--tone-warning-fg);
+  --color-tone-danger-bg: var(--tone-danger-bg);
+  --color-tone-danger-fg: var(--tone-danger-fg);
+  --color-tone-solid-bg: var(--tone-solid-bg);
+  --color-tone-solid-fg: var(--tone-solid-fg);
+  --color-marker-ink: var(--marker-ink);
+
+  --shadow-ds-1: var(--shadow-1);
+  --shadow-ds-2: var(--shadow-2);
+  --shadow-ds-3: var(--shadow-3);
+  --shadow-ds-overlay: var(--shadow-overlay);
+  --shadow-ds-focus: var(--focus-ring);
 }
 
-/* Site Daylight theme: Cool Alabaster (#f1f5f9) workspace canvas, pure white
-   (#ffffff) cards & tables, Structural Royal Blue (#2563eb) primary action,
-   and an authoritative Deep Navy Slate (#0f172a) navigation sidebar. */
+/* DCOS Design System (artifact "DCOS_Design_System", project/tokens.json):
+   graphite structure, signal orange as the single action colour, blueprint
+   blue for links and "complete", green/amber/red for status only.
+   Rules for using it: docs/00-System/00-25-DCOS-Design-System-Rules.md.
+
+   Three layers:
+   1. Ramps (gray-*, signal-*, blueprint-*, green/amber/red-*) never change.
+   2. Semantic tokens (surface-*, text-*, line-*, action-*, status-*, tone-*)
+      change with the theme. Light is the default; data-theme="dark" (set by
+      next-themes on <html>, or on any container) switches to dark.
+   3. shadcn variables (--background, --card, --primary …) point at layer 2,
+      so every components/ui primitive follows the theme. */
+
+/* ---- 1. Ramps (theme-independent) ---- */
 :root {
+  --gray-00: #ffffff; --gray-05: #f6f7f8; --gray-10: #edeef0; --gray-20: #dfe1e4; --gray-30: #c6c9ce;
+  --gray-40: #9da2a9; --gray-50: #757a82; --gray-60: #565b63; --gray-70: #3b4046; --gray-80: #262a2f;
+  --gray-90: #171a1d; --gray-100: #0d0f11;
+  --signal-05: #fff8f2; --signal-10: #ffeedf; --signal-20: #ffd6b3; --signal-30: #fbb877;
+  --signal-40: #f7943d; --signal-50: #e1590e; --signal-60: #be460a; --signal-70: #8f3406;
+  --blueprint-05: #f3f7fb; --blueprint-10: #e4eef7; --blueprint-20: #c2d9ec; --blueprint-40: #4a82be;
+  --blueprint-50: #1f5fa0; --blueprint-60: #17497c; --blueprint-70: #0f3357;
+  --green-10: #e6f4ec; --green-20: #c2e4d1; --green-50: #1e8e5a; --green-60: #16704a;
+  --amber-10: #fdf3db; --amber-20: #f8e2ae; --amber-50: #b7810b; --amber-60: #8f6408;
+  --red-10: #fbebe8; --red-20: #f4cdc6; --red-50: #c2331f; --red-60: #9a2617;
+
+  --trade-concrete: #7a7f86; --trade-steel: #1f5fa0; --trade-mep: #b7810b;
+  --trade-envelope: #1e8e5a; --trade-finishes: #8b5fbf; --trade-sitework: #8f6b43;
+
+  --shadow-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --focus-ring-inverse: 0 0 0 3px rgba(247, 148, 61, 0.44);
+  --line-inverse: rgba(255, 255, 255, 0.14);
+  --line-accent: var(--signal-50);
+  --text-inverse: var(--gray-00);
+  --action-primary: var(--signal-50);
+  --action-primary-hover: var(--signal-60);
+  --action-primary-active: var(--signal-70);
+  --action-danger: var(--red-50);
+  --action-danger-hover: var(--red-60);
+
+  --radius: 4px;
+}
+
+/* ---- 2a. Semantic tokens: Light (default) ---- */
+:root,
+[data-theme="light"] {
   color-scheme: light;
-  --background: #f1f5f9;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #1e293b;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #e2e8f0;
-  --accent-foreground: #0f172a;
-  --destructive: oklch(0.58 0.24 25);
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #3b82f6;
-  --chart-1: #2563eb;
-  --chart-2: #059669;
-  --chart-3: #d97706;
-  --chart-4: #e11d48;
-  --chart-5: #7c3aed;
-  --radius: 0.625rem;
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #60a5fa;
-  --sidebar-primary-foreground: #0f172a;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1e293b;
-  --sidebar-ring: #3b82f6;
+
+  --text-strong: var(--gray-100);
+  --text-body: var(--gray-80);
+  --text-muted: var(--gray-50);
+  --text-faint: var(--gray-40);
+  --text-accent: var(--signal-60);
+  --text-link: var(--blueprint-50);
+  --text-link-hover: var(--blueprint-60);
+  --text-danger: var(--red-50);
+
+  --surface-page: var(--gray-05);
+  --surface-card: var(--gray-00);
+  --surface-sunken: var(--gray-10);
+  --surface-raised: var(--gray-00);
+  --surface-inverse: var(--gray-90);
+  --surface-inverse-2: var(--gray-80);
+  --surface-accent-soft: var(--signal-10);
+  --surface-info-soft: var(--blueprint-10);
+  --surface-hover: var(--gray-05);
+  --surface-active: var(--gray-10);
+  --surface-selected: var(--signal-05);
+  --surface-scrim: rgba(13, 15, 17, 0.56);
+
+  --line-hairline: var(--gray-20);
+  --line-strong: var(--gray-30);
+  --line-focus: var(--signal-50);
+  --link-underline: var(--blueprint-20);
+
+  --action-secondary: var(--gray-90);
+  --action-secondary-hover: var(--gray-100);
+  --action-secondary-active: var(--gray-100);
+  --action-disabled-bg: var(--gray-10);
+  --action-disabled-text: var(--gray-40);
+
+  --status-ontrack-fg: var(--green-60); --status-ontrack-bg: var(--green-10); --status-ontrack-dot: var(--green-50);
+  --status-atrisk-fg: var(--amber-60); --status-atrisk-bg: var(--amber-10); --status-atrisk-dot: var(--amber-50);
+  --status-blocked-fg: var(--red-60); --status-blocked-bg: var(--red-10); --status-blocked-dot: var(--red-50);
+  --status-complete-fg: var(--blueprint-60); --status-complete-bg: var(--blueprint-10); --status-complete-dot: var(--blueprint-50);
+  --status-draft-fg: var(--gray-60); --status-draft-bg: var(--gray-10); --status-draft-dot: var(--gray-40);
+  --status-live-fg: var(--signal-60); --status-live-bg: var(--signal-10); --status-live-dot: var(--signal-50);
+
+  --tone-neutral-bg: var(--gray-10); --tone-neutral-fg: var(--gray-70);
+  --tone-accent-bg: var(--signal-10); --tone-accent-fg: var(--signal-70);
+  --tone-info-bg: var(--blueprint-10); --tone-info-fg: var(--blueprint-60);
+  --tone-success-bg: var(--green-10); --tone-success-fg: var(--green-60);
+  --tone-warning-bg: var(--amber-10); --tone-warning-fg: var(--amber-60);
+  --tone-danger-bg: var(--red-10); --tone-danger-fg: var(--red-60);
+  --tone-solid-bg: var(--gray-90); --tone-solid-fg: var(--gray-00);
+
+  --marker-ink: var(--gray-90);
+  --selection-bg: var(--signal-20);
+
+  --shadow-1: 0 1px 2px rgba(13, 15, 17, 0.08);
+  --shadow-2: 0 2px 6px rgba(13, 15, 17, 0.1);
+  --shadow-3: 0 8px 20px rgba(13, 15, 17, 0.14);
+  --shadow-overlay: 0 16px 40px rgba(13, 15, 17, 0.22);
+  --focus-ring: 0 0 0 3px rgba(225, 89, 14, 0.28);
+
+  /* DCOS extension, approved by the owner 2026-12-07 (rules doc §5): tinted
+     1px edge for status boxes and chips. Not yet in the artifact. */
+  --status-ontrack-line: var(--green-20);
+  --status-atrisk-line: var(--amber-20);
+  --status-blocked-line: var(--red-20);
+  --status-complete-line: var(--blueprint-20);
+  --status-draft-line: var(--gray-20);
+  --status-live-line: var(--signal-20);
+}
+
+/* ---- 2b. Semantic tokens: Dark (values from tokens.json "dark") ---- */
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --text-strong: var(--gray-05);
+  --text-body: var(--gray-20);
+  --text-muted: var(--gray-40);
+  --text-faint: var(--gray-50);
+  --text-accent: var(--signal-40);
+  --text-link: #7fb0e0;
+  --text-link-hover: #a9cbed;
+  --text-danger: #ff8a78;
+
+  --surface-page: var(--gray-100);
+  --surface-card: var(--gray-90);
+  --surface-sunken: var(--gray-80);
+  --surface-raised: #1f2327;
+  --surface-inverse: #1f2327;
+  --surface-inverse-2: #2e333a;
+  --surface-accent-soft: #33200f;
+  --surface-info-soft: #11253a;
+  --surface-hover: #1f2327;
+  --surface-active: #2e333a;
+  --surface-selected: #2a1b11;
+  --surface-scrim: rgba(0, 0, 0, 0.68);
+
+  --line-hairline: #2e333a;
+  --line-strong: #4a5058;
+  --line-focus: var(--signal-40);
+  --link-underline: #1f4466;
+
+  --action-secondary: var(--gray-70);
+  --action-secondary-hover: var(--gray-60);
+  --action-secondary-active: var(--gray-80);
+  --action-disabled-bg: var(--gray-80);
+  --action-disabled-text: var(--gray-50);
+
+  --status-ontrack-fg: #6fd3a0; --status-ontrack-bg: #10291d; --status-ontrack-dot: #2fae73;
+  --status-atrisk-fg: #efc15a; --status-atrisk-bg: #2c2209; --status-atrisk-dot: #d69a16;
+  --status-blocked-fg: #ff9686; --status-blocked-bg: #35150f; --status-blocked-dot: #e5533d;
+  --status-complete-fg: #8fbdea; --status-complete-bg: #11253a; --status-complete-dot: var(--blueprint-40);
+  --status-draft-fg: var(--gray-30); --status-draft-bg: var(--gray-80); --status-draft-dot: var(--gray-50);
+  --status-live-fg: var(--signal-30); --status-live-bg: #33200f; --status-live-dot: var(--signal-50);
+
+  --tone-neutral-bg: var(--gray-80); --tone-neutral-fg: var(--gray-20);
+  --tone-accent-bg: #33200f; --tone-accent-fg: var(--signal-30);
+  --tone-info-bg: #11253a; --tone-info-fg: #8fbdea;
+  --tone-success-bg: #10291d; --tone-success-fg: #6fd3a0;
+  --tone-warning-bg: #2c2209; --tone-warning-fg: #efc15a;
+  --tone-danger-bg: #35150f; --tone-danger-fg: #ff9686;
+  --tone-solid-bg: var(--gray-10); --tone-solid-fg: var(--gray-100);
+
+  --marker-ink: var(--gray-10);
+  --selection-bg: var(--signal-70);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.55);
+  --shadow-3: 0 8px 20px rgba(0, 0, 0, 0.6);
+  --shadow-overlay: 0 16px 40px rgba(0, 0, 0, 0.7);
+  --focus-ring: 0 0 0 3px rgba(247, 148, 61, 0.44);
+
+  /* Extension (see light): the status dot at 35% over the dark surface. */
+  --status-ontrack-line: color-mix(in srgb, var(--status-ontrack-dot) 35%, transparent);
+  --status-atrisk-line: color-mix(in srgb, var(--status-atrisk-dot) 35%, transparent);
+  --status-blocked-line: color-mix(in srgb, var(--status-blocked-dot) 35%, transparent);
+  --status-complete-line: color-mix(in srgb, var(--status-complete-dot) 35%, transparent);
+  --status-draft-line: var(--line-hairline);
+  --status-live-line: color-mix(in srgb, var(--status-live-dot) 35%, transparent);
+}
+
+/* ---- 3. shadcn variables → semantic tokens ----
+   Declared on every themed element so a data-theme container re-resolves them. */
+:root,
+[data-theme],
+.dark {
+  --background: var(--surface-page);
+  --foreground: var(--text-strong);
+  --card: var(--surface-card);
+  --card-foreground: var(--text-body);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--text-body);
+  --primary: var(--action-primary);
+  --primary-foreground: var(--text-inverse);
+  --secondary: var(--surface-sunken);
+  --secondary-foreground: var(--text-body);
+  --muted: var(--surface-sunken);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--text-strong);
+  --destructive: var(--action-danger);
+  --border: var(--line-hairline);
+  --input: var(--line-strong);
+  --ring: var(--line-focus);
+  /* Chart series: the status markers, so series stay legible on dark cards.
+     Light = blueprint-50 / green-50 / amber-50 / red-50 (unchanged). Use
+     stroke="var(--chart-1)" etc. in Recharts; grid = var(--line-hairline),
+     axis text = var(--text-muted). */
+  --chart-1: var(--status-complete-dot);
+  --chart-2: var(--status-ontrack-dot);
+  --chart-3: var(--status-atrisk-dot);
+  --chart-4: var(--status-blocked-dot);
+  --chart-5: var(--trade-finishes);
+  /* Left rail is dark chrome in both themes. */
+  --sidebar: var(--surface-inverse);
+  --sidebar-foreground: var(--gray-05);
+  --sidebar-primary: var(--action-primary);
+  --sidebar-primary-foreground: var(--text-inverse);
+  --sidebar-accent: var(--surface-inverse-2);
+  --sidebar-accent-foreground: var(--gray-00);
+  --sidebar-border: var(--line-inverse);
+  --sidebar-ring: var(--line-focus);
 }
 
 @layer base {
@@ -94,6 +415,58 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  a:not([class]) {
+    color: var(--text-link);
+  }
+  a:not([class]):hover {
+    color: var(--text-link-hover);
+  }
+  ::selection {
+    background: var(--selection-bg);
+    color: var(--text-strong);
+  }
+}
+
+@layer components {
+  /* Mono uppercase overline: eyebrows and table column heads. */
+  .ds-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+}
+
+/* Recharts' default white tooltip follows the theme. Explicit contentStyle
+   still wins for the properties it sets. */
+.recharts-default-tooltip {
+  background-color: var(--surface-raised) !important;
+  border: 1px solid var(--line-hairline) !important;
+  border-radius: 6px;
+  box-shadow: var(--shadow-3);
+  color: var(--text-body);
+}
+.recharts-tooltip-label {
+  color: var(--text-strong);
+}
+
+/* Motion collapses to zero for users who ask for less. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
   }
 }
 

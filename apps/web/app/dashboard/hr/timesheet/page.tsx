@@ -57,15 +57,15 @@ export default function TimesheetPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "approved":
-        return "bg-green-50 text-green-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "rejected":
-        return "bg-red-50 text-red-700";
+        return "bg-status-blocked-bg text-status-blocked-fg";
       case "submitted":
-        return "bg-blue-50 text-blue-700";
+        return "bg-status-live-bg text-status-live-fg";
       case "draft":
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
       default:
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
     }
   };
 
@@ -73,11 +73,11 @@ export default function TimesheetPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Timesheet Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Timesheet management</h2>
           <p className="text-muted-foreground">Track work hours and approve timesheets</p>
         </div>
         <Button className="gap-2" asChild>
-          <Link href="/dashboard/hr/timesheet/my"><Plus className="h-4 w-4" /> My Timesheet</Link>
+          <Link href="/dashboard/hr/timesheet/my"><Plus className="h-4 w-4" /> My timesheet</Link>
         </Button>
       </div>
 
@@ -100,7 +100,7 @@ export default function TimesheetPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Pending Review</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Pending review</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.pending}</p>
@@ -108,7 +108,7 @@ export default function TimesheetPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Hours</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total hours</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.total_hours.toFixed(1)}</p>
@@ -118,7 +118,7 @@ export default function TimesheetPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Timesheet Entries</CardTitle>
+          <CardTitle>Timesheet entries</CardTitle>
           <CardDescription>Review and approve timesheet submissions</CardDescription>
         </CardHeader>
         <CardContent>
@@ -139,7 +139,7 @@ export default function TimesheetPage() {
                     <th className="text-left font-medium py-3 px-4">Employee</th>
                     <th className="text-left font-medium py-3 px-4">Week</th>
                     <th className="text-right font-medium py-3 px-4">Hours</th>
-                    <th className="text-right font-medium py-3 px-4">OT Hours</th>
+                    <th className="text-right font-medium py-3 px-4">OT hours</th>
                     <th className="text-left font-medium py-3 px-4">Status</th>
                     <th className="text-left font-medium py-3 px-4">Action</th>
                   </tr>

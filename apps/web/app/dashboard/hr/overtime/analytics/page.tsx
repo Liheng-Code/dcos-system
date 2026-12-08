@@ -38,7 +38,7 @@ export default function OTAnalyticsPage() {
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h1 className="text-2xl font-bold tracking-tight">OT Analytics</h1>
+        <h1 className="text-2xl font-bold tracking-tight">OT analytics</h1>
         <p className="text-muted-foreground">Overtime trends and breakdowns</p>
       </div>
 
@@ -59,7 +59,7 @@ export default function OTAnalyticsPage() {
                       <span className="text-sm font-medium w-32 truncate">{dept}</span>
                       <div className="flex flex-1 items-center gap-2 ml-2">
                         <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
-                          <div className="h-full rounded-full bg-emerald-500" style={{ width: `${(hrs / maxDeptHours) * 100}%` }} />
+                          <div className="h-full rounded-full bg-status-ontrack-dot" style={{ width: `${(hrs / maxDeptHours) * 100}%` }} />
                         </div>
                         <span className="w-14 text-right text-sm text-muted-foreground">{hrs}h</span>
                       </div>
@@ -89,7 +89,7 @@ export default function OTAnalyticsPage() {
                       <span className="text-sm font-medium w-40 truncate">{emp.name}</span>
                       <div className="flex flex-1 items-center gap-2 ml-2">
                         <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
-                          <div className="h-full rounded-full bg-blue-500" style={{ width: `${(emp.hours / maxEmployeeHours) * 100}%` }} />
+                          <div className="h-full rounded-full bg-blueprint-50" style={{ width: `${(emp.hours / maxEmployeeHours) * 100}%` }} />
                         </div>
                         <span className="w-14 text-right text-sm text-muted-foreground">{emp.hours}h</span>
                       </div>
@@ -118,7 +118,7 @@ export default function OTAnalyticsPage() {
                       <span className="text-sm font-medium w-24">{month}</span>
                       <div className="flex flex-1 items-center gap-2 ml-2">
                         <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
-                          <div className="h-full rounded-full bg-violet-500" style={{ width: `${(hrs / Math.max(...Object.values(data.monthly_trend), 1)) * 100}%` }} />
+                          <div className="h-full rounded-full bg-trade-finishes" style={{ width: `${(hrs / Math.max(...Object.values(data.monthly_trend), 1)) * 100}%` }} />
                         </div>
                         <span className="w-14 text-right text-sm text-muted-foreground">{hrs}h</span>
                       </div>
@@ -145,7 +145,7 @@ export default function OTAnalyticsPage() {
                     <span className="text-sm font-medium capitalize w-28">{status.replace(/_/g, " ")}</span>
                     <div className="flex flex-1 items-center gap-2 ml-2">
                       <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-amber-500" style={{ width: `${(hrs / Math.max(...Object.values(data.by_status), 1)) * 100}%` }} />
+                        <div className="h-full rounded-full bg-status-atrisk-dot" style={{ width: `${(hrs / Math.max(...Object.values(data.by_status), 1)) * 100}%` }} />
                       </div>
                       <span className="w-14 text-right text-sm text-muted-foreground">{hrs}h</span>
                     </div>

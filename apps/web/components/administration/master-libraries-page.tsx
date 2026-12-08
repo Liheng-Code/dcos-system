@@ -234,16 +234,16 @@ export function MasterLibrariesPage() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-slate-50">
-      <header className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
+    <div className="flex h-full min-h-0 flex-col bg-surface-page">
+      <header className="flex shrink-0 items-center justify-between border-b border-line-hairline bg-surface-card px-6 py-4">
         <div className="flex items-center gap-3">
-          <BookTemplate className="h-5 w-5 text-slate-500" />
+          <BookTemplate className="h-5 w-5 text-text-muted" />
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-slate-900">Master Libraries</h1>
-            <p className="text-xs text-slate-500">PMO-maintained project generation libraries</p>
+            <h1 className="text-lg font-semibold tracking-tight text-text-strong">Master libraries</h1>
+            <p className="text-xs text-text-muted">PMO-maintained project generation libraries</p>
           </div>
           <Link href="/dashboard/administration/work-library" className="ml-4 text-xs font-medium text-primary underline-offset-2 hover:underline">
-            Construction Work Library →
+            Construction work library →
           </Link>
         </div>
         <div className={cn("flex items-center gap-2", templateTab && "hidden")}>
@@ -270,7 +270,7 @@ export function MasterLibrariesPage() {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="shrink-0 border-b border-slate-200 bg-white px-5 pt-3">
+        <div className="shrink-0 border-b border-line-hairline bg-surface-card px-5 pt-3">
           <div className="scrollbar-hidden flex gap-1 overflow-x-auto">
             {MASTER_LIBRARY_DEFINITIONS.map((item) => (
               <Fragment key={item.type}>
@@ -280,8 +280,8 @@ export function MasterLibrariesPage() {
                   className={cn(
                     "shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
                     !templateTab && activeType === item.type
-                      ? "border-slate-900 text-slate-900"
-                      : "border-transparent text-slate-500 hover:text-slate-900",
+                      ? "border-graphite-90 text-text-strong"
+                      : "border-transparent text-text-muted hover:text-text-strong",
                   )}
                 >
                   {item.label}
@@ -294,8 +294,8 @@ export function MasterLibrariesPage() {
                     className={cn(
                       "shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
                       templateTab === tab
-                        ? "border-slate-900 text-slate-900"
-                        : "border-transparent text-slate-500 hover:text-slate-900",
+                        ? "border-graphite-90 text-text-strong"
+                        : "border-transparent text-text-muted hover:text-text-strong",
                     )}
                   >
                     {label}
@@ -308,13 +308,13 @@ export function MasterLibrariesPage() {
 
         {templateTab === "level_templates" ? <LevelTemplateEditor /> : templateTab === "wbs_templates" ? <WbsTemplateEditor /> : templateTab === "qs_wbs_links" ? <QsWbsPlanningLinkEditor /> : templateTab === "csi_divisions" ? <CsiDivisionsEditor /> : (
         <main className="flex min-w-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-5 py-3">
+          <div className="flex shrink-0 items-center justify-between border-b border-line-hairline bg-surface-card px-5 py-3">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">{definition.label}</h2>
-              <p className="text-xs text-slate-500">{filtered.length} visible of {records.length} total</p>
+              <h2 className="text-sm font-semibold text-text-strong">{definition.label}</h2>
+              <p className="text-xs text-text-muted">{filtered.length} visible of {records.length} total</p>
             </div>
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-xs text-slate-500">
+              <label className="flex items-center gap-2 text-xs text-text-muted">
                 <input type="checkbox" checked={showInactive} onChange={(event) => setShowInactive(event.target.checked)} />
                 Show inactive
               </label>
@@ -323,7 +323,7 @@ export function MasterLibrariesPage() {
                   <select
                     value={categoryFilter}
                     onChange={(event) => setCategoryFilter(event.target.value)}
-                    className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs outline-none focus:border-slate-400"
+                    className="h-8 rounded-lg border border-line-hairline bg-surface-card px-2 text-xs outline-none focus:border-line-strong"
                   >
                     <option value="">Category</option>
                     {categoryOptions.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
@@ -333,7 +333,7 @@ export function MasterLibrariesPage() {
                       <select
                         value={disciplineFilter}
                         onChange={(event) => setDisciplineFilter(event.target.value)}
-                        className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs outline-none focus:border-slate-400"
+                        className="h-8 rounded-lg border border-line-hairline bg-surface-card px-2 text-xs outline-none focus:border-line-strong"
                       >
                         <option value="">Discipline</option>
                         {disciplineOptions.map((d) => <option key={d.id} value={d.code}>{d.code}</option>)}
@@ -341,25 +341,25 @@ export function MasterLibrariesPage() {
                       <select
                         value={taskGroupFilter}
                         onChange={(event) => setTaskGroupFilter(event.target.value)}
-                        className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs outline-none focus:border-slate-400"
+                        className="h-8 rounded-lg border border-line-hairline bg-surface-card px-2 text-xs outline-none focus:border-line-strong"
                       >
-                        <option value="">Task Group</option>
+                        <option value="">Task group</option>
                         {taskGroupOptions.map((g) => <option key={g.id} value={g.code}>{g.code}</option>)}
                       </select>
                     </>
                   )}
                   {(categoryFilter || disciplineFilter || taskGroupFilter) && (
-                    <button type="button" onClick={() => { setCategoryFilter(""); setDisciplineFilter(""); setTaskGroupFilter(""); }} className="text-xs text-slate-400 hover:text-slate-600">Clear</button>
+                    <button type="button" onClick={() => { setCategoryFilter(""); setDisciplineFilter(""); setTaskGroupFilter(""); }} className="text-xs text-text-faint hover:text-text-body">Clear</button>
                   )}
                 </>
               )}
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-faint" />
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search library..."
-                  className="h-8 w-48 rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs outline-none focus:border-slate-400"
+                  className="h-8 w-48 rounded-lg border border-line-hairline bg-surface-card pl-8 pr-3 text-xs outline-none focus:border-line-strong"
                 />
               </div>
             </div>
@@ -367,18 +367,18 @@ export function MasterLibrariesPage() {
 
           <div className="min-h-0 flex-1 overflow-auto p-5">
             {loading ? (
-              <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-slate-300" /></div>
+              <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>
             ) : (
-              <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+              <div className="overflow-hidden rounded-lg border border-line-hairline bg-surface-card">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <thead className="bg-surface-page text-xs font-mono uppercase tracking-[0.09em] text-text-muted">
                     {activeType === "task_template" ? (
                       <tr>
                         <th className="px-4 py-2">Code</th>
                         <th className="px-4 py-2">Task Name</th>
                         <th className="px-4 py-2">Category</th>
                         <th className="px-4 py-2">Discipline</th>
-                        <th className="px-4 py-2">Task Group</th>
+                        <th className="px-4 py-2">Task group</th>
                         <th className="px-4 py-2">Duration</th>
                         <th className="px-4 py-2">Priority</th>
                         <th className="px-4 py-2">Requirements</th>
@@ -388,7 +388,7 @@ export function MasterLibrariesPage() {
                     ) : activeType === "stage" ? (
                       <tr>
                         <th className="px-4 py-2">Code</th>
-                        <th className="px-4 py-2">Stage Name</th>
+                        <th className="px-4 py-2">Stage name</th>
                         <th className="px-4 py-2">Order</th>
                         <th className="px-4 py-2">Description</th>
                         <th className="px-4 py-2">Status</th>
@@ -398,7 +398,7 @@ export function MasterLibrariesPage() {
                       <tr>
                         <th className="px-4 py-2">Code</th>
                         <th className="px-4 py-2">Name</th>
-                        <th className="px-4 py-2">Category / Type</th>
+                        <th className="px-4 py-2">Category / type</th>
                         <th className="px-4 py-2">Discipline</th>
                         <th className="px-4 py-2">Order</th>
                         <th className="px-4 py-2">Status</th>
@@ -406,40 +406,40 @@ export function MasterLibrariesPage() {
                       </tr>
                     )}
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line-hairline">
                     {filtered.map((record) => (
-                      <tr key={record.id} className="hover:bg-slate-50">
+                      <tr key={record.id} className="hover:bg-surface-hover">
                         {activeType === "task_template" ? (
                           <>
-                            <td className="px-4 py-2 font-mono text-xs text-slate-600">{record.code}</td>
-                            <td className="px-4 py-2 font-medium text-slate-900">{record.name}</td>
-                            <td className="px-4 py-2 text-xs text-slate-500">{record.category ?? "-"}</td>
-                            <td className="px-4 py-2 text-xs text-slate-500">{(record as TaskTemplateMasterRecord).discipline_code ?? "-"}</td>
-                            <td className="px-4 py-2 text-xs text-slate-500">{(record as TaskTemplateMasterRecord).task_group_code ?? "-"}</td>
-                            <td className="px-4 py-2 text-xs text-slate-500">
+                            <td className="px-4 py-2 font-mono text-xs text-text-body">{record.code}</td>
+                            <td className="px-4 py-2 font-medium text-text-strong">{record.name}</td>
+                            <td className="px-4 py-2 text-xs text-text-muted">{record.category ?? "-"}</td>
+                            <td className="px-4 py-2 text-xs text-text-muted">{(record as TaskTemplateMasterRecord).discipline_code ?? "-"}</td>
+                            <td className="px-4 py-2 text-xs text-text-muted">{(record as TaskTemplateMasterRecord).task_group_code ?? "-"}</td>
+                            <td className="px-4 py-2 text-xs text-text-muted">
                               {(record as TaskTemplateMasterRecord).default_duration ?? "-"} {(record as TaskTemplateMasterRecord).duration_unit ?? "days"}
                             </td>
-                            <td className="px-4 py-2 text-xs capitalize text-slate-500">{(record as TaskTemplateMasterRecord).default_priority ?? "medium"}</td>
-                            <td className="max-w-48 px-4 py-2 text-xs text-slate-500">{taskRequirementLabel(record)}</td>
+                            <td className="px-4 py-2 text-xs capitalize text-text-muted">{(record as TaskTemplateMasterRecord).default_priority ?? "medium"}</td>
+                            <td className="max-w-48 px-4 py-2 text-xs text-text-muted">{taskRequirementLabel(record)}</td>
                           </>
                         ) : activeType === "stage" ? (
                           <>
-                            <td className="px-4 py-2 font-mono text-xs text-slate-600">{record.code}</td>
-                            <td className="px-4 py-2 font-medium text-slate-900">{record.name}</td>
-                            <td className="px-4 py-2 text-xs text-slate-500">{record.sequence_no ?? "-"}</td>
-                            <td className="max-w-80 px-4 py-2 text-xs text-slate-500">{record.description ?? "-"}</td>
+                            <td className="px-4 py-2 font-mono text-xs text-text-body">{record.code}</td>
+                            <td className="px-4 py-2 font-medium text-text-strong">{record.name}</td>
+                            <td className="px-4 py-2 text-xs text-text-muted">{record.sequence_no ?? "-"}</td>
+                            <td className="max-w-80 px-4 py-2 text-xs text-text-muted">{record.description ?? "-"}</td>
                           </>
                         ) : (
                           <>
-                            <td className="px-4 py-2 font-mono text-xs text-slate-600">{record.code}</td>
-                            <td className="px-4 py-2 font-medium text-slate-900">{record.name}</td>
-                            <td className="px-4 py-2 text-xs text-slate-500">{record.category ?? record.type ?? record.description ?? "-"}</td>
-                            <td className="px-4 py-2 text-xs text-slate-500">{record.discipline ?? "-"}</td>
-                            <td className="px-4 py-2 text-xs text-slate-500">{record.sequence_no ?? record.sort_order ?? "-"}</td>
+                            <td className="px-4 py-2 font-mono text-xs text-text-body">{record.code}</td>
+                            <td className="px-4 py-2 font-medium text-text-strong">{record.name}</td>
+                            <td className="px-4 py-2 text-xs text-text-muted">{record.category ?? record.type ?? record.description ?? "-"}</td>
+                            <td className="px-4 py-2 text-xs text-text-muted">{record.discipline ?? "-"}</td>
+                            <td className="px-4 py-2 text-xs text-text-muted">{record.sequence_no ?? record.sort_order ?? "-"}</td>
                           </>
                         )}
                         <td className="px-4 py-2">
-                          <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", record.is_active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500")}>
+                          <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", record.is_active ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-surface-sunken text-text-muted")}>
                             {record.is_active ? "Active" : "Inactive"}
                           </span>
                         </td>
@@ -449,14 +449,14 @@ export function MasterLibrariesPage() {
                               <Pencil className="h-3.5 w-3.5" />
                             </Button>
                             <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => void toggleActive(record)}>
-                              {record.is_active ? <ToggleRight className="h-4 w-4 text-emerald-600" /> : <ToggleLeft className="h-4 w-4 text-slate-400" />}
+                              {record.is_active ? <ToggleRight className="h-4 w-4 text-status-ontrack-fg" /> : <ToggleLeft className="h-4 w-4 text-text-faint" />}
                             </Button>
                           </div>
                         </td>
                       </tr>
                     ))}
                     {filtered.length === 0 && (
-                      <tr><td colSpan={activeType === "task_template" ? 10 : activeType === "stage" ? 6 : 7} className="px-4 py-10 text-center text-sm text-slate-400">No library items found</td></tr>
+                      <tr><td colSpan={activeType === "task_template" ? 10 : activeType === "stage" ? 6 : 7} className="px-4 py-10 text-center text-sm text-text-faint">No library items found</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -470,28 +470,28 @@ export function MasterLibrariesPage() {
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black/40" onClick={() => setEditing(null)} />
-          <div className={cn("relative z-10 max-h-[90vh] w-full overflow-hidden rounded-xl bg-white shadow-xl", activeType === "task_template" ? "max-w-4xl" : "max-w-lg")}>
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-              <h2 className="text-sm font-semibold text-slate-900">{editing.id ? "Edit" : "New"} {singularLabel}</h2>
-              <button type="button" onClick={() => setEditing(null)}><X className="h-4 w-4 text-slate-400" /></button>
+          <div className={cn("relative z-10 max-h-[90vh] w-full overflow-hidden rounded-xl bg-surface-card shadow-ds-3", activeType === "task_template" ? "max-w-4xl" : "max-w-lg")}>
+            <div className="flex items-center justify-between border-b border-line-hairline px-5 py-4">
+              <h2 className="text-sm font-semibold text-text-strong">{editing.id ? "Edit" : "New"} {singularLabel}</h2>
+              <button type="button" onClick={() => setEditing(null)}><X className="h-4 w-4 text-text-faint" /></button>
             </div>
             <div className="max-h-[calc(90vh-130px)] overflow-y-auto p-5">
               {activeType === "task_template" ? (
                 <div className="grid gap-4">
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <div>
-                      <Label className="text-xs">Task Code *</Label>
-                      <input value={editing.code ?? ""} onChange={(event) => updateEditing("code", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <Label className="text-xs">Task code *</Label>
+                      <input value={editing.code ?? ""} onChange={(event) => updateEditing("code", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
-                      <Label className="text-xs">Task Name *</Label>
-                      <input value={editing.name ?? ""} onChange={(event) => updateEditing("name", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <Label className="text-xs">Task name *</Label>
+                      <input value={editing.name ?? ""} onChange={(event) => updateEditing("name", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
                     <div>
                       <Label className="text-xs">Category</Label>
-                      <select value={editing.category ?? ""} onChange={(event) => updateEditing("category", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400">
+                      <select value={editing.category ?? ""} onChange={(event) => updateEditing("category", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong">
                         {["Design Tasks", "Procurement Tasks", "Construction Tasks", "QAQC Tasks", "HSE Tasks", "Inspection Tasks", "Testing Tasks", "Commissioning Tasks", "Handover Tasks", "Administration Tasks"].map((category) => (
                           <option key={category} value={category}>{category}</option>
                         ))}
@@ -499,21 +499,21 @@ export function MasterLibrariesPage() {
                     </div>
                     <div>
                       <Label className="text-xs">Phase</Label>
-                      <select value={editing.phase_id ?? ""} onChange={(event) => updateEditing("phase_id", event.target.value || null)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400">
+                      <select value={editing.phase_id ?? ""} onChange={(event) => updateEditing("phase_id", event.target.value || null)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong">
                         <option value="">None</option>
                         {phaseOptions.map((item) => <option key={item.id} value={item.id}>{item.code} - {item.name}</option>)}
                       </select>
                     </div>
                     <div>
                       <Label className="text-xs">Discipline</Label>
-                      <select value={editing.discipline_id ?? ""} onChange={(event) => updateEditing("discipline_id", event.target.value || null)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400">
+                      <select value={editing.discipline_id ?? ""} onChange={(event) => updateEditing("discipline_id", event.target.value || null)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong">
                         <option value="">None</option>
                         {disciplineOptions.map((item) => <option key={item.id} value={item.id}>{item.code} - {item.name}</option>)}
                       </select>
                     </div>
                     <div>
-                      <Label className="text-xs">Task Group</Label>
-                      <select value={editing.task_group_id ?? ""} onChange={(event) => updateEditing("task_group_id", event.target.value || null)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400">
+                      <Label className="text-xs">Task group</Label>
+                      <select value={editing.task_group_id ?? ""} onChange={(event) => updateEditing("task_group_id", event.target.value || null)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong">
                         <option value="">None</option>
                         {taskGroupOptions.map((item) => <option key={item.id} value={item.id}>{item.code} - {item.name}</option>)}
                       </select>
@@ -522,49 +522,49 @@ export function MasterLibrariesPage() {
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
                     <div>
                       <Label className="text-xs">Duration</Label>
-                      <input type="number" min={0} value={editing.default_duration ?? 1} onChange={(event) => updateEditing("default_duration", Number(event.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input type="number" min={0} value={editing.default_duration ?? 1} onChange={(event) => updateEditing("default_duration", Number(event.target.value))} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
                       <Label className="text-xs">Unit</Label>
-                      <input value={editing.duration_unit ?? "days"} onChange={(event) => updateEditing("duration_unit", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input value={editing.duration_unit ?? "days"} onChange={(event) => updateEditing("duration_unit", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
                       <Label className="text-xs">Weight</Label>
-                      <input type="number" min={0} step="0.01" value={editing.default_weight ?? ""} onChange={(event) => updateEditing("default_weight", event.target.value === "" ? null : Number(event.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input type="number" min={0} step="0.01" value={editing.default_weight ?? ""} onChange={(event) => updateEditing("default_weight", event.target.value === "" ? null : Number(event.target.value))} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
                       <Label className="text-xs">Priority</Label>
-                      <select value={editing.default_priority ?? "medium"} onChange={(event) => updateEditing("default_priority", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400">
+                      <select value={editing.default_priority ?? "medium"} onChange={(event) => updateEditing("default_priority", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong">
                         {["low", "medium", "high", "critical"].map((priority) => <option key={priority} value={priority}>{priority}</option>)}
                       </select>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                     <div>
-                      <Label className="text-xs">Responsible Role</Label>
-                      <input value={editing.auto_assign_role ?? ""} onChange={(event) => updateEditing("auto_assign_role", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <Label className="text-xs">Responsible role</Label>
+                      <input value={editing.auto_assign_role ?? ""} onChange={(event) => updateEditing("auto_assign_role", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
                       <Label className="text-xs">Predecessor</Label>
-                      <input value={editing.predecessor ?? ""} onChange={(event) => updateEditing("predecessor", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input value={editing.predecessor ?? ""} onChange={(event) => updateEditing("predecessor", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
                       <Label className="text-xs">Successor</Label>
-                      <input value={editing.successor ?? ""} onChange={(event) => updateEditing("successor", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input value={editing.successor ?? ""} onChange={(event) => updateEditing("successor", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                     <div>
                       <Label className="text-xs">Deliverable</Label>
-                      <input value={editing.deliverable ?? ""} onChange={(event) => updateEditing("deliverable", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input value={editing.deliverable ?? ""} onChange={(event) => updateEditing("deliverable", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
-                      <Label className="text-xs">Required Document</Label>
-                      <input value={editing.required_document ?? ""} onChange={(event) => updateEditing("required_document", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <Label className="text-xs">Required document</Label>
+                      <input value={editing.required_document ?? ""} onChange={(event) => updateEditing("required_document", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
-                      <Label className="text-xs">Approval Workflow</Label>
-                      <input value={editing.approval_workflow ?? ""} onChange={(event) => updateEditing("approval_workflow", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <Label className="text-xs">Approval workflow</Label>
+                      <input value={editing.approval_workflow ?? ""} onChange={(event) => updateEditing("approval_workflow", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 md:grid-cols-7">
@@ -577,7 +577,7 @@ export function MasterLibrariesPage() {
                       ["requires_inspection", "Inspection"],
                       ["is_active", "Active"],
                     ].map(([field, label]) => (
-                      <label key={field} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600">
+                      <label key={field} className="flex items-center gap-2 rounded-lg border border-line-hairline px-3 py-2 text-xs text-text-body">
                         <input type="checkbox" checked={Boolean(editing[field as keyof TaskTemplateMasterRecord])} onChange={(event) => updateEditing(field as keyof TaskTemplateMasterRecord, event.target.checked)} />
                         {label}
                       </label>
@@ -586,15 +586,15 @@ export function MasterLibrariesPage() {
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                     <div>
                       <Label className="text-xs">Dependency</Label>
-                      <textarea value={editing.dependency ?? ""} onChange={(event) => updateEditing("dependency", event.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <textarea value={editing.dependency ?? ""} onChange={(event) => updateEditing("dependency", event.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
                       <Label className="text-xs">Description</Label>
-                      <textarea value={editing.description ?? ""} onChange={(event) => updateEditing("description", event.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <textarea value={editing.description ?? ""} onChange={(event) => updateEditing("description", event.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
                       <Label className="text-xs">Remarks</Label>
-                      <textarea value={editing.remarks ?? ""} onChange={(event) => updateEditing("remarks", event.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <textarea value={editing.remarks ?? ""} onChange={(event) => updateEditing("remarks", event.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                   </div>
                 </div>
@@ -603,53 +603,53 @@ export function MasterLibrariesPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <Label className="text-xs">Code *</Label>
-                      <input value={editing.code ?? ""} onChange={(event) => updateEditing("code", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input value={editing.code ?? ""} onChange={(event) => updateEditing("code", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                     <div>
                       <Label className="text-xs">Name *</Label>
-                      <input value={editing.name ?? ""} onChange={(event) => updateEditing("name", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input value={editing.name ?? ""} onChange={(event) => updateEditing("name", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                   </div>
                   {(definition.extraFields.includes("building_type") || definition.extraFields.includes("level_type")) && (
                     <div>
                       <Label className="text-xs">Type</Label>
-                      <input value={editing.type ?? ""} onChange={(event) => updateEditing("type", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input value={editing.type ?? ""} onChange={(event) => updateEditing("type", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                   )}
                   {definition.extraFields.includes("category") && (
                     <div>
                       <Label className="text-xs">Category</Label>
-                      <input value={editing.category ?? ""} onChange={(event) => updateEditing("category", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input value={editing.category ?? ""} onChange={(event) => updateEditing("category", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                   )}
                   {definition.extraFields.includes("discipline") && (
                     <div>
                       <Label className="text-xs">Discipline</Label>
-                      <input value={editing.discipline ?? ""} onChange={(event) => updateEditing("discipline", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input value={editing.discipline ?? ""} onChange={(event) => updateEditing("discipline", event.target.value)} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                   )}
                   {(definition.extraFields.includes("sequence_no") || definition.extraFields.includes("sort_order")) && (
                     <div>
                       <Label className="text-xs">Order</Label>
-                      <input type="number" value={editing.sequence_no ?? editing.sort_order ?? 0} onChange={(event) => updateEditing(definition.extraFields.includes("sequence_no") ? "sequence_no" : "sort_order", Number(event.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <input type="number" value={editing.sequence_no ?? editing.sort_order ?? 0} onChange={(event) => updateEditing(definition.extraFields.includes("sequence_no") ? "sequence_no" : "sort_order", Number(event.target.value))} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                   )}
                   {definition.extraFields.includes("description") && (
                     <div>
                       <Label className="text-xs">Description</Label>
-                      <textarea value={editing.description ?? ""} onChange={(event) => updateEditing("description", event.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-slate-400" />
+                      <textarea value={editing.description ?? ""} onChange={(event) => updateEditing("description", event.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-line-hairline px-3 py-2 text-sm outline-none focus:border-line-strong" />
                     </div>
                   )}
-                  <label className="flex items-center gap-2 text-sm text-slate-600">
+                  <label className="flex items-center gap-2 text-sm text-text-body">
                     <input type="checkbox" checked={editing.is_active ?? true} onChange={(event) => updateEditing("is_active", event.target.checked)} />
                     Active
                   </label>
                 </div>
               )}
             </div>
-            <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
+            <div className="flex justify-end gap-2 border-t border-line-hairline px-5 py-4">
               <Button variant="outline" className="rounded-lg" onClick={() => setEditing(null)}>Cancel</Button>
-              <Button className="rounded-lg bg-slate-900" onClick={() => void saveRecord()} disabled={saving}>
+              <Button variant="secondary" className="rounded-lg" onClick={() => void saveRecord()} disabled={saving}>
                 {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />} Save
               </Button>
             </div>

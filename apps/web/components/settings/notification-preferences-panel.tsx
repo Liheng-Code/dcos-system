@@ -68,14 +68,14 @@ export function NotificationPreferencesPanel() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-semibold">
           <Bell className="h-4 w-4 text-muted-foreground" />
-          Notification Preferences
+          Notification preferences
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-between space-y-5">
         {/* Email */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Mail className="mt-0.5 h-4 w-4 text-slate-500 shrink-0" />
+            <Mail className="mt-0.5 h-4 w-4 text-text-muted shrink-0" />
             <div>
               <p className="text-sm font-medium">Email notifications</p>
               <p className="text-xs text-muted-foreground">Receive task alerts via email</p>
@@ -88,7 +88,7 @@ export function NotificationPreferencesPanel() {
               onChange={(e) => setPrefs((p) => ({ ...p, email: e.target.checked }))}
               className="sr-only peer"
             />
-            <div className="h-5 w-9 rounded-full bg-orange-200 transition-colors peer-checked:bg-orange-500 after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-all peer-checked:after:translate-x-4" />
+            <div className="h-5 w-9 rounded-full bg-status-atrisk-bg transition-colors peer-checked:bg-status-atrisk-dot after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-surface-card after:shadow-ds-1 after:transition-all peer-checked:after:translate-x-4" />
           </label>
         </div>
 
@@ -97,7 +97,7 @@ export function NotificationPreferencesPanel() {
         {/* Planning schedule alerts */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <GanttChartSquare className="mt-0.5 h-4 w-4 text-slate-500 shrink-0" />
+            <GanttChartSquare className="mt-0.5 h-4 w-4 text-text-muted shrink-0" />
             <div>
               <p className="text-sm font-medium">Schedule alert emails</p>
               <p className="text-xs text-muted-foreground">Critical path changes, programme overrun, float consumed on your projects</p>
@@ -110,7 +110,7 @@ export function NotificationPreferencesPanel() {
               onChange={(e) => setPrefs((p) => ({ ...p, schedule_alerts_email: e.target.checked }))}
               className="sr-only peer"
             />
-            <div className="h-5 w-9 rounded-full bg-orange-200 transition-colors peer-checked:bg-orange-500 after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-all peer-checked:after:translate-x-4" />
+            <div className="h-5 w-9 rounded-full bg-status-atrisk-bg transition-colors peer-checked:bg-status-atrisk-dot after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-surface-card after:shadow-ds-1 after:transition-all peer-checked:after:translate-x-4" />
           </label>
         </div>
 
@@ -120,7 +120,7 @@ export function NotificationPreferencesPanel() {
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <Send className="mt-0.5 h-4 w-4 text-slate-500 shrink-0" />
+              <Send className="mt-0.5 h-4 w-4 text-text-muted shrink-0" />
               <div>
                 <p className="text-sm font-medium">Telegram notifications</p>
                 <p className="text-xs text-muted-foreground">Receive alerts via Telegram bot</p>
@@ -133,12 +133,12 @@ export function NotificationPreferencesPanel() {
                 onChange={(e) => setPrefs((p) => ({ ...p, telegram: e.target.checked }))}
                 className="sr-only peer"
               />
-              <div className="h-5 w-9 rounded-full bg-orange-200 transition-colors peer-checked:bg-orange-500 after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-all peer-checked:after:translate-x-4" />
+              <div className="h-5 w-9 rounded-full bg-status-atrisk-bg transition-colors peer-checked:bg-status-atrisk-dot after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-surface-card after:shadow-ds-1 after:transition-all peer-checked:after:translate-x-4" />
             </label>
           </div>
           {prefs.telegram && (
             <div className="space-y-1.5 pl-7">
-              <Label className="text-xs">Telegram Chat ID</Label>
+              <Label className="text-xs">Telegram chat ID</Label>
               <input
                 type="text"
                 value={prefs.telegram_chat_id ?? ""}

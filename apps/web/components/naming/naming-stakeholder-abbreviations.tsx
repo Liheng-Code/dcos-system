@@ -89,9 +89,9 @@ export function NamingStakeholderAbbreviations() {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-muted/50">
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs uppercase tracking-wider">Stakeholder</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs uppercase tracking-wider">Type</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs uppercase tracking-wider">Abbreviation</th>
+              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Stakeholder</th>
+              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Type</th>
+              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Abbreviation</th>
               <th className="w-16 px-4 py-2.5" />
             </tr>
           </thead>

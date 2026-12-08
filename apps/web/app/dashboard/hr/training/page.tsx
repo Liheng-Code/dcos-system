@@ -99,28 +99,28 @@ export default function TrainingPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "completed":
-        return "bg-green-50 text-green-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "in_progress":
-        return "bg-blue-50 text-blue-700";
+        return "bg-status-ontrack-bg text-status-ontrack-fg";
       case "enrolled":
-        return "bg-amber-50 text-amber-700";
+        return "bg-status-live-bg text-status-live-fg";
       case "failed":
-        return "bg-red-50 text-red-700";
+        return "bg-status-blocked-bg text-status-blocked-fg";
       default:
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
     }
   };
 
   const getCertStatusColor = (status: string) => {
     switch (status) {
       case "active":
-        return "bg-green-50 text-green-700";
+        return "bg-status-ontrack-bg text-status-ontrack-fg";
       case "expired":
-        return "bg-red-50 text-red-700";
+        return "bg-status-blocked-bg text-status-blocked-fg";
       case "pending_renewal":
-        return "bg-amber-50 text-amber-700";
+        return "bg-status-atrisk-bg text-status-atrisk-fg";
       default:
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
     }
   };
 
@@ -128,7 +128,7 @@ export default function TrainingPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Training Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Training management</h2>
           <p className="text-muted-foreground">Manage employee training and certifications</p>
         </div>
         <Button className="gap-2">
@@ -139,7 +139,7 @@ export default function TrainingPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Trainings</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total trainings</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.total_trainings}</p>
@@ -166,7 +166,7 @@ export default function TrainingPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Certs Expiring (30d)</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-amber-600">{stats.expiring_certs}</p>
+            <p className="text-2xl font-bold text-status-atrisk-fg">{stats.expiring_certs}</p>
           </CardContent>
         </Card>
       </div>
@@ -174,7 +174,7 @@ export default function TrainingPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Training Records</CardTitle>
+            <CardTitle>Training records</CardTitle>
             <CardDescription>Recent training enrollments and completions</CardDescription>
           </CardHeader>
           <CardContent>
@@ -210,7 +210,7 @@ export default function TrainingPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Expiring Certifications</CardTitle>
+            <CardTitle>Expiring certifications</CardTitle>
             <CardDescription>Certificates expiring within 30 days</CardDescription>
           </CardHeader>
           <CardContent>
@@ -228,12 +228,12 @@ export default function TrainingPage() {
                 {certificates.map((cert) => (
                   <div
                     key={cert.id}
-                    className="flex items-center justify-between border border-amber-200 bg-amber-50 rounded-lg p-3 text-sm"
+                    className="flex items-center justify-between border border-status-atrisk-line bg-status-atrisk-bg rounded-lg p-3 text-sm"
                   >
                     <div className="flex-1">
                       <p className="font-medium">{cert.profiles.full_name}</p>
                       <p className="text-xs text-muted-foreground">{cert.certification_name}</p>
-                      <p className="text-xs text-amber-700 mt-1">
+                      <p className="text-xs text-status-atrisk-fg mt-1">
                         Expires: {format(new Date(cert.expiry_date), "dd MMM yyyy")}
                       </p>
                     </div>

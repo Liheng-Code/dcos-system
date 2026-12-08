@@ -71,12 +71,12 @@ export function BalanceSheetView() {
       <SectionTable title="Equity" data={equity} total={totalEquity} />
       <div className="rounded-lg border bg-primary/5">
         <div className="px-4 py-3 flex items-center justify-between text-sm">
-          <span className="font-semibold">Liabilities + Equity</span>
+          <span className="font-semibold">Liabilities + equity</span>
           <span className="font-mono text-lg font-semibold">${(totalLiabilities + totalEquity).toFixed(2)}</span>
         </div>
         <div className="px-4 pb-3 flex items-center justify-between text-xs text-muted-foreground">
           <span>Check: Assets = Liabilities + Equity</span>
-          <span className={totalAssets.toFixed(2) === (totalLiabilities + totalEquity).toFixed(2) ? "text-green-600 font-semibold" : "text-red-600 font-semibold"}>
+          <span className={totalAssets.toFixed(2) === (totalLiabilities + totalEquity).toFixed(2) ? "text-status-ontrack-fg font-semibold" : "text-status-blocked-fg font-semibold"}>
             {totalAssets.toFixed(2) === (totalLiabilities + totalEquity).toFixed(2) ? "✓ Balanced" : "✗ Not balanced"}
           </span>
         </div>

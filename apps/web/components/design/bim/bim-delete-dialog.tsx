@@ -50,9 +50,9 @@ export function BimDeleteDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-red-600">
+          <DialogTitle className="flex items-center gap-2 text-status-blocked-fg">
             <AlertTriangle className="h-5 w-5" />
-            Delete Model
+            Delete model
           </DialogTitle>
           <DialogDescription>
             This action cannot be undone.
@@ -61,19 +61,19 @@ export function BimDeleteDialog({
 
         <div className="space-y-3 py-2">
           {error && (
-            <div className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+            <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-3 py-2 text-sm text-status-blocked-fg">
               {error}
             </div>
           )}
 
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-            <p className="text-sm text-red-800">
+          <div className="rounded-lg border border-status-blocked-line bg-status-blocked-bg p-4">
+            <p className="text-sm text-status-blocked-fg">
               You are about to permanently delete:
             </p>
-            <p className="mt-1 font-medium text-red-900">
+            <p className="mt-1 font-medium text-status-blocked-fg">
               {model.model_name} ({model.revision})
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-red-700">
+            <ul className="mt-2 space-y-1 text-sm text-status-blocked-fg">
               <li>- IFC model file and all revisions will be removed</li>
               <li>- {model.element_count.toLocaleString()} element records will be lost</li>
               <li>- All saved viewpoints will be deleted</li>
@@ -95,7 +95,7 @@ export function BimDeleteDialog({
             ) : (
               <>
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete Permanently
+                Delete permanently
               </>
             )}
           </Button>

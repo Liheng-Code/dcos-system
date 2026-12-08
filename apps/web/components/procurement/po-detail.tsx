@@ -89,15 +89,15 @@ interface Revision {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-500/10 text-gray-500 border-gray-200",
-  submitted: "bg-blue-500/10 text-blue-600 border-blue-200",
-  approved: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  issued: "bg-indigo-500/10 text-indigo-600 border-indigo-200",
-  partially_delivered: "bg-amber-500/10 text-amber-600 border-amber-200",
-  delivered: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  closed: "bg-slate-500/10 text-slate-600 border-slate-200",
-  on_hold: "bg-orange-500/10 text-orange-600 border-orange-200",
-  cancelled: "bg-red-500/10 text-red-600 border-red-200",
+  draft: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  submitted: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  approved: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  issued: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  partially_delivered: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  delivered: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  closed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
+  on_hold: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  cancelled: "bg-status-draft-dot/10 text-status-draft-fg border-status-draft-line",
 };
 
 const UPLIFT_LABEL: Record<string, string> = {
@@ -267,11 +267,11 @@ export function PODetail({ id }: PODetailProps) {
             </p>
           )}
           {bandInfo?.fx_error && (
-            <p className="text-xs text-amber-700">
+            <p className="text-xs text-status-atrisk-fg">
               {bandInfo.fx_error}{fxBlocked ? " Approval is unavailable until an exchange rate is added (Approval Bands > Exchange rates)." : ""}
             </p>
           )}
-          {bandError && <p className="text-xs text-amber-700">{bandError}</p>}
+          {bandError && <p className="text-xs text-status-atrisk-fg">{bandError}</p>}
           {bandBlocked && bandInfo?.required_band != null && (
             <p className="text-xs text-muted-foreground">
               This PO needs band {bandInfo.required_band} approval; you hold band {bandInfo.user_band}.
@@ -285,7 +285,7 @@ export function PODetail({ id }: PODetailProps) {
         </p>
       )}
       {po.status_reason && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <div className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-sm text-status-atrisk-fg">
           {po.status === "cancelled" ? "Cancelled" : po.status === "draft" ? "Returned" : "Note"}: {po.status_reason}
         </div>
       )}
@@ -314,15 +314,15 @@ export function PODetail({ id }: PODetailProps) {
               <div><span className="text-muted-foreground">Date</span><p className="font-medium">{po.po_date ?? "—"}</p></div>
               <div><span className="text-muted-foreground">Supplier</span><p className="font-medium">{supplierName}</p></div>
               <div><span className="text-muted-foreground">Currency</span><p className="font-medium">{po.currency}</p></div>
-              <div className="col-span-2"><span className="text-muted-foreground">Vendor Address</span><p className="font-medium whitespace-pre-line">{po.vendor_address ?? "—"}</p></div>
-              <div><span className="text-muted-foreground">Contact Person</span><p className="font-medium">{po.vendor_contact_person ?? "—"}</p></div>
+              <div className="col-span-2"><span className="text-muted-foreground">Vendor address</span><p className="font-medium whitespace-pre-line">{po.vendor_address ?? "—"}</p></div>
+              <div><span className="text-muted-foreground">Contact person</span><p className="font-medium">{po.vendor_contact_person ?? "—"}</p></div>
               <div><span className="text-muted-foreground">Contact No.</span><p className="font-medium">{po.vendor_contact_no ?? "—"}</p></div>
-              <div><span className="text-muted-foreground">Ship To</span><p className="font-medium">{po.delivery_address ?? "—"}</p></div>
-              <div><span className="text-muted-foreground">Expected Delivery</span><p className="font-medium">{po.delivery_date_expected ?? "—"}</p></div>
+              <div><span className="text-muted-foreground">Ship to</span><p className="font-medium">{po.delivery_address ?? "—"}</p></div>
+              <div><span className="text-muted-foreground">Expected delivery</span><p className="font-medium">{po.delivery_date_expected ?? "—"}</p></div>
               {(po.advance_payment_terms || po.other_payment_terms) ? (
                 <>
                   <div><span className="text-muted-foreground">Advance Payment</span><p className="font-medium">{po.advance_payment_terms ?? "—"}</p></div>
-                  <div><span className="text-muted-foreground">Other Payment</span><p className="font-medium">{po.other_payment_terms ?? "—"}</p></div>
+                  <div><span className="text-muted-foreground">Other payment</span><p className="font-medium">{po.other_payment_terms ?? "—"}</p></div>
                 </>
               ) : (
                 <div><span className="text-muted-foreground">Payment Terms</span><p className="font-medium">{po.payment_terms ?? "—"}</p></div>
@@ -334,18 +334,18 @@ export function PODetail({ id }: PODetailProps) {
 
         <Card>
           <CardContent className="pt-5 space-y-3">
-            <h3 className="font-semibold text-sm">Financial Summary</h3>
+            <h3 className="font-semibold text-sm">Financial summary</h3>
             <div className="space-y-2 text-sm">
-              <div className="flex justify-between"><span className="text-muted-foreground">Total Amount</span><span className="font-medium">{po.currency} {po.total_amount?.toLocaleString() ?? "—"}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Total amount</span><span className="font-medium">{po.currency} {po.total_amount?.toLocaleString() ?? "—"}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">VAT ({po.vat_rate ?? 0}%)</span><span className="font-medium">{po.currency} {po.tax_amount?.toLocaleString() ?? "—"}</span></div>
-              <div className="flex justify-between border-t pt-2"><span className="font-semibold">Grand Total</span><span className="font-bold">{po.currency} {po.grand_total?.toLocaleString() ?? "—"}</span></div>
+              <div className="flex justify-between border-t pt-2"><span className="font-semibold">Grand total</span><span className="font-bold">{po.currency} {po.grand_total?.toLocaleString() ?? "—"}</span></div>
               <p className="text-xs text-muted-foreground pt-1">Amount in Text: {amountInWords(po.grand_total ?? 0, po.currency)}</p>
             </div>
 
             <h3 className="font-semibold text-sm pt-2">Timeline</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">Created</span><span>{new Date(po.created_at).toLocaleString()}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Last Updated</span><span>{new Date(po.updated_at).toLocaleString()}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Last updated</span><span>{new Date(po.updated_at).toLocaleString()}</span></div>
               {po.approved_at && <div className="flex justify-between"><span className="text-muted-foreground">Approved</span><span>{new Date(po.approved_at).toLocaleString()}</span></div>}
             </div>
           </CardContent>
@@ -360,7 +360,7 @@ export function PODetail({ id }: PODetailProps) {
               <tr className="border-b bg-muted/50">
                 <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">#</th>
                 <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Description</th>
-                <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Materials Code</th>
+                <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Materials code</th>
                 <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Brand</th>
                 <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">Country</th>
                 <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">Ordered</th>
@@ -397,7 +397,7 @@ export function PODetail({ id }: PODetailProps) {
       <Card>
         <CardContent className="pt-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-sm">Revision History</h3>
+            <h3 className="font-semibold text-sm">Revision history</h3>
             <Button variant="outline" size="sm" className="gap-1" onClick={() => setShowRevisionDialog(true)}>
               <Plus className="h-3 w-3" /> Add Revision
             </Button>
@@ -431,7 +431,7 @@ export function PODetail({ id }: PODetailProps) {
       <Dialog open={showRevisionDialog} onOpenChange={setShowRevisionDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add Revision</DialogTitle>
+            <DialogTitle>Add revision</DialogTitle>
             <DialogDescription>Log a note describing what changed on this PO.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">

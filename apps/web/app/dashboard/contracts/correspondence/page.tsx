@@ -72,7 +72,7 @@ export default function CorrespondencePage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Contract Correspondence</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Contract correspondence</h1>
           <p className="text-sm text-muted-foreground">Formal correspondence log</p>
         </div>
         <Button onClick={() => setShowForm(!showForm)} size="sm">
@@ -109,10 +109,10 @@ export default function CorrespondencePage() {
                 <label className="text-xs font-medium">Category</label>
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                  <option value="formal_letter">Formal Letter</option>
+                  <option value="formal_letter">Formal letter</option>
                   <option value="email">Email</option>
-                  <option value="minutes_of_meeting">Minutes of Meeting</option>
-                  <option value="site_instruction">Site Instruction</option>
+                  <option value="minutes_of_meeting">Minutes of meeting</option>
+                  <option value="site_instruction">Site instruction</option>
                 </select>
               </div>
               <div className="space-y-1">
@@ -161,7 +161,7 @@ export default function CorrespondencePage() {
                 <Link href={`/dashboard/contracts/correspondence/${corr.id}`} className="flex items-center gap-4 flex-1 min-w-0">
                   <div className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-lg",
-                    corr.direction === "incoming" ? "bg-blue-50 text-blue-600" : "bg-amber-50 text-amber-600"
+                    corr.direction === "incoming" ? "bg-surface-info-soft text-text-link" : "bg-status-atrisk-bg text-status-atrisk-fg"
                   )}><MessageSquare className="h-4 w-4" /></div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold">{corr.correspondence_no}</p>
@@ -179,7 +179,7 @@ export default function CorrespondencePage() {
                   toast.success("Correspondence deleted");
                   setItems(items.filter((i: any) => i.id !== corr.id));
                   setDeletingId(null);
-                }} className="text-muted-foreground hover:text-red-600" disabled={deletingId === corr.id}>
+                }} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === corr.id}>
                   {deletingId === corr.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                 </button>
               </CardContent>

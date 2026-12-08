@@ -107,7 +107,7 @@ export function FloorBlockPicker({ src, value, onChange }: FloorBlockPickerProps
                   <tr key={f.id} className={cn("border-t border-border", !role && "text-muted-foreground")}>
                     <td className="px-3 py-1.5">
                       <span className="font-mono text-xs">{f.wbs_code}</span> {f.wbs_name}
-                      {floorTypeOf(f) === null && <span className="ml-2 text-[11px] text-amber-600">not a floor?</span>}
+                      {floorTypeOf(f) === null && <span className="ml-2 text-[11px] text-status-atrisk-fg">not a floor?</span>}
                     </td>
                     <td className="px-3 py-1.5 text-right tabular-nums">{taskCount.get(f.id) ?? 0}</td>
                     <td className="px-3 py-1.5">
@@ -135,7 +135,7 @@ export function FloorBlockPicker({ src, value, onChange }: FloorBlockPickerProps
           </p>
         ))}
         {value.containerId && !stats.floor_blocks.typical && (
-          <p className="text-amber-700 dark:text-amber-300 sm:col-span-2">Choose a Typical floors block: levels without their own block use it.</p>
+          <p className="text-status-atrisk-fg sm:col-span-2">Choose a Typical floors block: levels without their own block use it.</p>
         )}
         {(result.droppedFloors > 0 || result.droppedLinks > 0) && (
           <p className="text-muted-foreground sm:col-span-2">

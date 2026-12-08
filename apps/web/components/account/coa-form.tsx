@@ -94,7 +94,7 @@ export function CoaForm({ account: raw, onSaved, onCancel }: { account: CoaNode 
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label>Normal Balance</Label>
+              <Label>Normal balance</Label>
               <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={normalBalance} onChange={e => setNormalBalance(e.target.value)}>
                 <option value="debit">Debit</option>
                 <option value="credit">Credit</option>
@@ -104,7 +104,7 @@ export function CoaForm({ account: raw, onSaved, onCancel }: { account: CoaNode 
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Parent Account</Label>
+              <Label>Parent account</Label>
               <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={parentId} onChange={e => setParentId(e.target.value)}>
                 <option value="">None (top-level)</option>
                 {parents.filter(p => p.id !== raw?.id).map(p => (
@@ -113,7 +113,7 @@ export function CoaForm({ account: raw, onSaved, onCancel }: { account: CoaNode 
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label>Sort Order</Label>
+              <Label>Sort order</Label>
               <Input type="number" value={sortOrder} onChange={e => setSortOrder(parseInt(e.target.value) || 0)} />
             </div>
           </div>

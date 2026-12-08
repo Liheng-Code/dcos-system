@@ -11,39 +11,39 @@ import { Building2, Brain, Globe, ShieldCheck, GitBranch, LineChart, Lock, Histo
 const features = [
   {
     icon: ShieldCheck,
-    text: "One Source of Truth",
-    iconBg: "bg-emerald-500/15",
-    iconColor: "text-emerald-400",
+    text: "One source of truth",
+    iconBg: "bg-status-ontrack-dot/15",
+    iconColor: "text-status-ontrack-dot",
   },
   {
     icon: Building2,
-    text: "Real-time Collaboration",
-    iconBg: "bg-sky-500/15",
-    iconColor: "text-sky-400",
+    text: "Real-time collaboration",
+    iconBg: "bg-blueprint-50/15",
+    iconColor: "text-text-link",
   },
   {
     icon: Brain,
-    text: "AI-Powered Insights",
-    iconBg: "bg-violet-500/15",
-    iconColor: "text-violet-400",
+    text: "AI-powered insights",
+    iconBg: "bg-trade-finishes/15",
+    iconColor: "text-trade-finishes",
   },
   {
     icon: GitBranch,
-    text: "End-to-End Traceability",
-    iconBg: "bg-amber-500/15",
-    iconColor: "text-amber-400",
+    text: "End-to-end traceability",
+    iconBg: "bg-status-atrisk-dot/15",
+    iconColor: "text-status-atrisk-dot",
   },
   {
     icon: LineChart,
-    text: "Live Cost & Schedule Control",
-    iconBg: "bg-blue-500/15",
-    iconColor: "text-blue-400",
+    text: "Live cost & schedule control",
+    iconBg: "bg-blueprint-50/15",
+    iconColor: "text-text-link",
   },
   {
     icon: Globe,
-    text: "Global Compliance",
-    iconBg: "bg-rose-500/15",
-    iconColor: "text-rose-400",
+    text: "Global compliance",
+    iconBg: "bg-status-blocked-dot/15",
+    iconColor: "text-status-blocked-dot",
   },
 ];
 
@@ -68,10 +68,10 @@ export function LeftPanel() {
   }, []);
 
   return (
-    <div className="relative flex flex-col justify-center overflow-hidden bg-zinc-900 text-white md:col-span-3 min-h-[50vh] md:min-h-screen">
+    <div className="relative flex flex-col justify-center overflow-hidden bg-surface-inverse text-white md:col-span-3 min-h-[50vh] md:min-h-screen">
       <ProjectCarousel />
-      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/70 to-zinc-950/50" />
-      <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/80 via-zinc-950/40 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-graphite-100/90 via-graphite-100/70 to-graphite-100/50" />
+      <div className="absolute inset-0 bg-gradient-to-r from-graphite-100/80 via-graphite-100/40 to-transparent" />
       <div
         className="absolute inset-0 opacity-[0.05]"
         style={{
@@ -86,10 +86,10 @@ export function LeftPanel() {
           <h1
             className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl [text-shadow:0_2px_16px_rgba(0,0,0,0.7)]"
           >
-            DCOS System
+            DCOS system
           </h1>
           <p className="mt-3 max-w-lg text-lg font-medium text-white/90 sm:text-xl [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
-            Next-Generation Construction Project Intelligence
+            Next-generation construction project intelligence
           </p>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -108,22 +108,22 @@ export function LeftPanel() {
         {stats && stats.projectCount > 0 && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <LandingKpiCard
-              label="Projects Managed"
+              label="Projects managed"
               value={String(stats.projectCount)}
               icon={HardHat}
-              accentClass="bg-sky-500"
-              iconBg="bg-sky-500/15"
-              iconColor="text-sky-400"
+              accentClass="bg-blueprint-50"
+              iconBg="bg-blueprint-50/15"
+              iconColor="text-text-link"
               subtitle="Across all active portfolios"
               href="/dashboard/projects"
             />
             <LandingKpiCard
-              label="Contract Value Tracked"
+              label="Contract value tracked"
               value={formatCurrency(stats.totalContractValue)}
               icon={Banknote}
-              accentClass="bg-emerald-500"
-              iconBg="bg-emerald-500/15"
-              iconColor="text-emerald-400"
+              accentClass="bg-status-ontrack-dot"
+              iconBg="bg-status-ontrack-dot/15"
+              iconColor="text-status-ontrack-dot"
               subtitle="Live BOQ & cost data"
               href="/dashboard/qs"
             />
@@ -135,7 +135,7 @@ export function LeftPanel() {
               key={chip.text}
               className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 backdrop-blur-sm"
             >
-              <chip.icon className="h-3 w-3 text-blue-400" />
+              <chip.icon className="h-3 w-3 text-text-link" />
               <span className="text-xs font-medium text-white/80">{chip.text}</span>
             </div>
           ))}

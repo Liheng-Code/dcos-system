@@ -73,9 +73,9 @@ export function ExecutiveDashboard() {
   }] : [], [kpi]);
 
   const taskBarSeries = useMemo(() => [
-    { dataKey: "Not Started", name: "Not Started", color: "#9ca3af" },
-    { dataKey: "In Progress", name: "In Progress", color: "#3b82f6" },
-    { dataKey: "Completed", name: "Completed", color: "#10b981" },
+    { dataKey: "Not Started", name: "Not Started", color: "var(--status-draft-dot)" },
+    { dataKey: "In Progress", name: "In Progress", color: "var(--status-ontrack-dot)" },
+    { dataKey: "Completed", name: "Completed", color: "var(--status-complete-dot)" },
   ], []);
 
   useEffect(() => {
@@ -147,12 +147,12 @@ export function ExecutiveDashboard() {
   const taskCompletionRate = kpi.totalTasks > 0 ? Math.round((kpi.taskCompleted / kpi.totalTasks) * 100) : 0;
 
   const STATUS_COLORS: Record<string, string> = {
-    draft: "bg-gray-500/10 text-gray-500",
-    submitted: "bg-blue-500/10 text-blue-600",
-    under_review: "bg-amber-500/10 text-amber-600",
-    approved: "bg-emerald-500/10 text-emerald-600",
-    rejected: "bg-red-500/10 text-red-600",
-    ifc: "bg-green-500/10 text-green-600",
+    draft: "bg-status-draft-bg text-status-draft-fg",
+    submitted: "bg-status-live-dot/10 text-status-live-fg",
+    under_review: "bg-status-live-dot/10 text-status-live-fg",
+    approved: "bg-status-complete-dot/10 text-status-complete-fg",
+    rejected: "bg-status-blocked-dot/10 text-status-blocked-fg",
+    ifc: "bg-status-complete-dot/10 text-status-complete-fg",
   };
 
   return (
@@ -163,7 +163,7 @@ export function ExecutiveDashboard() {
           label="Pre-Contract"
           value={kpi.preContractProjects}
           icon={Handshake}
-          iconColor="text-amber-600" iconBg="bg-amber-50"
+          iconColor="text-status-atrisk-fg" iconBg="bg-status-atrisk-bg"
           subtitle="Tender projects"
           {...(preContractTrend ?? {})}
         />
@@ -171,15 +171,15 @@ export function ExecutiveDashboard() {
           label="Post-Contract"
           value={kpi.postContractProjects}
           icon={HardHat}
-          iconColor="text-emerald-600" iconBg="bg-emerald-50"
+          iconColor="text-status-ontrack-fg" iconBg="bg-status-ontrack-bg"
           subtitle="Awarded projects"
           {...(postContractTrend ?? {})}
         />
         <KPICard
-          label="Total Tasks"
+          label="Total tasks"
           value={kpi.totalTasks}
           icon={ListChecks}
-          iconColor="text-indigo-600" iconBg="bg-indigo-50"
+          iconColor="text-text-link" iconBg="bg-surface-info-soft"
           subtitle={`${taskCompletionRate}% complete`}
           {...(tasksTrend ?? {})}
         />
@@ -187,22 +187,22 @@ export function ExecutiveDashboard() {
           label="Documents"
           value={kpi.totalDocuments}
           icon={FileText}
-          iconColor="text-purple-600" iconBg="bg-purple-50"
+          iconColor="text-trade-finishes" iconBg="bg-trade-finishes/10"
           subtitle={`${kpi.docPendingReview} pending review`}
           {...(docsTrend ?? {})}
         />
         <KPICard
-          label="HSE Incidents"
+          label="HSE incidents"
           value={kpi.hseIncidents}
           icon={AlertTriangle}
-          iconColor="text-red-600" iconBg="bg-red-50"
+          iconColor="text-status-blocked-fg" iconBg="bg-status-blocked-bg"
           {...(hseTrend ?? {})}
         />
         <KPICard
-          label="Pending Procurement"
+          label="Pending procurement"
           value={kpi.pendingPRs + kpi.pendingPOs}
           icon={Package}
-          iconColor="text-amber-600" iconBg="bg-amber-50"
+          iconColor="text-status-atrisk-fg" iconBg="bg-status-atrisk-bg"
           subtitle={`${kpi.pendingPRs} PRs, ${kpi.pendingPOs} POs`}
           {...(procurementTrend ?? {})}
         />
@@ -212,31 +212,31 @@ export function ExecutiveDashboard() {
       {qsKpi && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <KPICard
-            label="Portfolio Budget"
+            label="Portfolio budget"
             value={`$${(qsKpi.portfolioBudget / 1_000_000).toFixed(1)}M`}
             icon={DollarSign}
-            iconColor="text-emerald-600" iconBg="bg-emerald-50"
+            iconColor="text-status-ontrack-fg" iconBg="bg-status-ontrack-bg"
             subtitle="Total BOQ across projects"
           />
           <KPICard
-            label="Spent to Date"
+            label="Spent to date"
             value={`$${(qsKpi.portfolioActual / 1_000_000).toFixed(1)}M`}
             icon={DollarSign}
-            iconColor="text-blue-600" iconBg="bg-blue-50"
+            iconColor="text-text-link" iconBg="bg-surface-info-soft"
             subtitle={`${qsKpi.portfolioBudget > 0 ? Math.round(qsKpi.portfolioActual / qsKpi.portfolioBudget * 100) : 0}% of budget`}
           />
           <KPICard
             label="Portfolio EAC"
             value={`$${(qsKpi.portfolioEac / 1_000_000).toFixed(1)}M`}
             icon={TrendingDown}
-            iconColor="text-amber-600" iconBg="bg-amber-50"
+            iconColor="text-status-atrisk-fg" iconBg="bg-status-atrisk-bg"
             subtitle="Estimate at completion"
           />
           <KPICard
-            label="At-Risk Projects"
+            label="At-risk projects"
             value={qsKpi.atRiskProjects}
             icon={AlertTriangle}
-            iconColor="text-red-600" iconBg="bg-red-50"
+            iconColor="text-status-blocked-fg" iconBg="bg-status-blocked-bg"
             subtitle="CPI < 0.95"
           />
         </div>
@@ -246,7 +246,7 @@ export function ExecutiveDashboard() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-semibold">Task Status Breakdown</CardTitle>
+            <CardTitle className="text-sm font-semibold">Task status breakdown</CardTitle>
           </CardHeader>
           <CardContent>
             <BarChart
@@ -262,7 +262,7 @@ export function ExecutiveDashboard() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-semibold">Recent Documents</CardTitle>
+            <CardTitle className="text-sm font-semibold">Recent documents</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
@@ -278,7 +278,7 @@ export function ExecutiveDashboard() {
                     </div>
                     <span className={cn(
                       "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium capitalize shrink-0",
-                      STATUS_COLORS[doc.status] ?? "bg-gray-500/10 text-gray-500",
+                      STATUS_COLORS[doc.status] ?? "bg-graphite-50/10 text-text-muted",
                     )}>
                       {doc.status.replace(/_/g, " ")}
                     </span>
@@ -295,17 +295,17 @@ export function ExecutiveDashboard() {
 
       {/* Row 4: Quick links to module dashboards */}
       <div className="rounded-lg border border-border bg-muted/20 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Quick Access</p>
+        <p className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground mb-3">Quick access</p>
         <div className="flex flex-wrap gap-3">
           {[
-            { href: "/dashboard/projects", label: "Projects", icon: HardHat, color: "bg-blue-50 text-blue-600" },
-            { href: "/dashboard/tasks", label: "Tasks", icon: ListChecks, color: "bg-indigo-50 text-indigo-600" },
-            { href: "/dashboard/documents", label: "Documents", icon: FileText, color: "bg-purple-50 text-purple-600" },
-            { href: "/dashboard/procurement", label: "Procurement", icon: Package, color: "bg-amber-50 text-amber-600" },
-            { href: "/dashboard/hse", label: "HSE", icon: AlertTriangle, color: "bg-red-50 text-red-600" },
-            { href: "/dashboard/planning", label: "Planning", icon: Clock, color: "bg-teal-50 text-teal-600" },
-            { href: "/dashboard/site", label: "Site", icon: HardHat, color: "bg-orange-50 text-orange-600" },
-            { href: "/dashboard/account", label: "Finance", icon: DollarSign, color: "bg-green-50 text-green-600" },
+            { href: "/dashboard/projects", label: "Projects", icon: HardHat, color: "bg-surface-info-soft text-text-link" },
+            { href: "/dashboard/tasks", label: "Tasks", icon: ListChecks, color: "bg-surface-info-soft text-text-link" },
+            { href: "/dashboard/documents", label: "Documents", icon: FileText, color: "bg-trade-finishes/10 text-trade-finishes" },
+            { href: "/dashboard/procurement", label: "Procurement", icon: Package, color: "bg-status-atrisk-bg text-status-atrisk-fg" },
+            { href: "/dashboard/hse", label: "HSE", icon: AlertTriangle, color: "bg-status-blocked-bg text-status-blocked-fg" },
+            { href: "/dashboard/planning", label: "Planning", icon: Clock, color: "bg-status-ontrack-bg text-status-ontrack-fg" },
+            { href: "/dashboard/site", label: "Site", icon: HardHat, color: "bg-status-atrisk-bg text-status-atrisk-fg" },
+            { href: "/dashboard/account", label: "Finance", icon: DollarSign, color: "bg-status-ontrack-bg text-status-ontrack-fg" },
           ].map((link) => (
             <a
               key={link.href}

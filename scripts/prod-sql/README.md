@@ -22,4 +22,4 @@ Sample data for testing the BOQ-driven programme (doc 24) on the 7 Story Mix Use
 | `5_DRY_RUN` / `6_RUN_align_new_activities_prj_2026_004_pc.sql` | Starts each new BOQ activity with its matching original activity on the same floor, matched by building element. | WBS builder › Schedule |
 | `7_DRY_RUN` / `8_RUN_basement_sequence_prj_2026_004_pc.sql` | Basement sequence: bored piles first, then excavation support, dewatering and excavation, then pile caps, ground beams and B1 structure. Activities are linked rather than given dates. | WBS builder › Schedule (start 2026-11-01) |
 
-The local source of the sample data is `supabase/seeds/sample_prj_2026_004_pc_boq.sql` (local database only).
+The local source of the sample data is `supabase/seeds/seed_sample_prj_2026_004_pc_boq.sql` (local database only).

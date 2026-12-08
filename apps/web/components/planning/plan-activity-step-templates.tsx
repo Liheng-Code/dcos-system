@@ -292,7 +292,7 @@ export function PlanActivityStepTemplates() {
           ) : (
             grouped.map(([group, list]) => (
               <div key={group} className="mb-3">
-                <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{group}</div>
+                <div className="px-2 py-1 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">{group}</div>
                 {list.map((t) => (
                   <button
                     key={t.id}
@@ -383,10 +383,10 @@ export function PlanActivityStepTemplates() {
           <div className="flex items-center gap-2">
             <ListChecks className="h-4 w-4 text-muted-foreground" />
             <span className="text-sm font-semibold">Steps</span>
-            <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", weightOk ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700")}>
+            <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", weightOk ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-status-atrisk-bg text-status-atrisk-fg")}>
               Total weight: {weightTotal}{weightOk ? "" : " (should be 100)"}
             </span>
-            <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", shareOk ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700")}>
+            <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", shareOk ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-status-atrisk-bg text-status-atrisk-fg")}>
               Time: {Math.round(fixedDaysTotal * 10) / 10} d fixed + {shareTotal}% shared{shareOk ? "" : " (shares should total 100)"}
             </span>
           </div>
@@ -403,12 +403,12 @@ export function PlanActivityStepTemplates() {
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full min-w-[820px] text-xs">
               <thead>
-                <tr className="border-b border-border bg-muted/40 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b border-border bg-muted/40 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                   <th className="w-10 px-2 py-1.5 text-left">#</th>
                   <th className="min-w-[160px] px-2 py-1.5 text-left">Step name</th>
                   <th className="w-16 px-2 py-1.5 text-left">Weight</th>
                   <th className="w-32 px-2 py-1.5 text-left">Discipline</th>
-                  <th className="w-36 px-2 py-1.5 text-left">Resource / Crew</th>
+                  <th className="w-36 px-2 py-1.5 text-left">Resource / crew</th>
                   <th className="w-44 px-2 py-1.5 text-left" title="Fixed: same days on every activity. Scaled: share of the activity's time left after fixed steps, so it grows with quantity.">Duration</th>
                   <th className="w-16 px-2 py-1.5 text-center">Hold pt.</th>
                   <th className="min-w-[140px] px-2 py-1.5 text-left">Notes</th>
@@ -505,7 +505,7 @@ export function PlanActivityStepTemplates() {
                       <button
                         type="button"
                         onClick={() => setItems((prev) => reorder(prev.filter((_, pi) => pi !== i)))}
-                        className="text-muted-foreground/50 hover:text-red-500"
+                        className="text-muted-foreground/50 hover:text-status-blocked-fg"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -543,7 +543,7 @@ export function PlanActivityStepTemplates() {
               <Button size="sm" variant="outline" className="rounded-lg" onClick={startDuplicate}>
                 <Copy className="mr-1.5 h-3.5 w-3.5" /> Duplicate
               </Button>
-              <Button size="sm" variant="outline" className="rounded-lg border-red-200 text-red-600 hover:bg-red-50" onClick={handleDelete}>
+              <Button size="sm" variant="outline" className="rounded-lg border-status-blocked-line text-status-blocked-fg hover:bg-status-blocked-bg" onClick={handleDelete}>
                 <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Delete
               </Button>
             </>

@@ -75,14 +75,14 @@ const DEPARTMENT_LABELS: Record<string, string> = {
 };
 
 const DEPARTMENT_COLORS: Record<string, string> = {
-  management: "bg-blue-500",
-  architecture: "bg-violet-500",
-  structural: "bg-amber-500",
-  procurement: "bg-cyan-500",
-  construction: "bg-emerald-500",
-  hr: "bg-rose-500",
-  accounting: "bg-orange-500",
-  mep: "bg-indigo-500",
+  management: "bg-graphite-40",
+  architecture: "bg-trade-finishes",
+  structural: "bg-trade-steel",
+  procurement: "bg-graphite-40",
+  construction: "bg-graphite-40",
+  hr: "bg-graphite-40",
+  accounting: "bg-graphite-40",
+  mep: "bg-trade-mep",
 };
 
 function getInitials(name: string): string {
@@ -151,7 +151,7 @@ export function DemoUserDropdown({ signIn, loading }: DemoUserDropdownProps) {
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="center" sideOffset={4}>
-          <Popover.Popup className="z-50 w-72 origin-(--transform-origin) rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+          <Popover.Popup className="z-50 w-72 origin-(--transform-origin) rounded-lg bg-popover text-popover-foreground shadow-ds-2 ring-1 ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
             <div className="border-b border-border px-3 py-2.5">
               <div className="relative">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
@@ -172,7 +172,7 @@ export function DemoUserDropdown({ signIn, loading }: DemoUserDropdownProps) {
               ) : (
                 grouped.map(([dept, staff]) => (
                   <div key={dept}>
-                    <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <div className="px-3 py-1.5 text-[11px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
                       {DEPARTMENT_LABELS[dept]}
                     </div>
                     {staff.map((s) => (

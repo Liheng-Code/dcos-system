@@ -203,7 +203,7 @@ export function DwlAssemblyResourceLineFormDialog({
                   <span className="font-mono text-xs font-medium">{selectedResource.code}</span>
                   <button
                     type="button"
-                    className="shrink-0 text-xs text-blue-600 hover:underline"
+                    className="shrink-0 text-xs text-text-link hover:underline"
                     onClick={() => setValue("resource_id", "", { shouldValidate: true })}
                   >
                     Change
@@ -271,13 +271,13 @@ export function DwlAssemblyResourceLineFormDialog({
 
           {isCrew && (
             <div className="space-y-1">
-              <Label htmlFor="benchmark_note">Market Benchmark Note</Label>
+              <Label htmlFor="benchmark_note">Market benchmark note</Label>
               <Input id="benchmark_note" placeholder="e.g. Cambodia Market Benchmark: $20.00 – $25.00 / 8-hour shift" {...register("benchmark_note")} />
             </div>
           )}
 
           <div className="space-y-1">
-            <Label htmlFor="sort_order">Sort Order</Label>
+            <Label htmlFor="sort_order">Sort order</Label>
             <Input id="sort_order" inputMode="numeric" className="max-w-24" {...register("sort_order")} />
             {errors.sort_order && <p className="text-xs text-destructive">{errors.sort_order.message}</p>}
           </div>

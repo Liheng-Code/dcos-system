@@ -68,9 +68,9 @@ function monthLabel(y: number, m: number) {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  active: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  draft: "border-gray-200 bg-gray-50 text-gray-600",
-  archived: "border-slate-200 bg-slate-100 text-slate-500",
+  active: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",
+  draft: "border-line-hairline bg-surface-page text-text-body",
+  archived: "border-status-draft-line bg-status-draft-bg text-status-draft-fg",
 };
 
 const TAB_TRIGGER_CLS =
@@ -251,27 +251,27 @@ export default function TaxConfigPage() {
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h2 className="text-2xl font-bold tracking-tight">Tax Configuration — Cambodia TOS</h2>
+        <h2 className="text-2xl font-bold tracking-tight">Tax configuration — Cambodia TOS</h2>
         <p className="text-muted-foreground text-sm">Manage Tax on Salary brackets, dependent relief, and exchange rates</p>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" />
+      <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-ds-1">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
 
         <Tabs defaultValue="brackets" className="gap-0">
           <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-none border-b border-border bg-transparent px-4 pt-3 pb-0 text-muted-foreground">
-            <TabsTrigger value="brackets" className={TAB_TRIGGER_CLS}>Tax Brackets</TabsTrigger>
-            <TabsTrigger value="relief" className={TAB_TRIGGER_CLS}>Dependent Relief</TabsTrigger>
-            <TabsTrigger value="flat" className={TAB_TRIGGER_CLS}>Non-Resident / FBT</TabsTrigger>
-            <TabsTrigger value="exchange" className={TAB_TRIGGER_CLS}>Exchange Rate</TabsTrigger>
-            <TabsTrigger value="history" className={TAB_TRIGGER_CLS}>Rate History</TabsTrigger>
+            <TabsTrigger value="brackets" className={TAB_TRIGGER_CLS}>Tax brackets</TabsTrigger>
+            <TabsTrigger value="relief" className={TAB_TRIGGER_CLS}>Dependent relief</TabsTrigger>
+            <TabsTrigger value="flat" className={TAB_TRIGGER_CLS}>Non-resident / FBT</TabsTrigger>
+            <TabsTrigger value="exchange" className={TAB_TRIGGER_CLS}>Exchange rate</TabsTrigger>
+            <TabsTrigger value="history" className={TAB_TRIGGER_CLS}>Rate history</TabsTrigger>
           </TabsList>
 
           <div className="p-4">
           {/* ── Tax Brackets ─────────────────────────────────────────────── */}
           <TabsContent value="brackets" className="mt-0 space-y-4">
           {overlapping && (
-            <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <div className="flex items-center gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg px-4 py-3 text-sm text-status-blocked-fg">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               Active brackets have overlapping ranges. Fix before saving.
             </div>
@@ -303,8 +303,8 @@ export default function TaxConfigPage() {
                     <tr key={b.id ?? idx} className={cn(
                       "border-l-[3px] transition-colors duration-100",
                       b.isDirty
-                        ? "border-l-blue-400 bg-blue-50/50 hover:bg-blue-100/70"
-                        : "border-l-transparent hover:bg-sky-50 hover:border-l-sky-400",
+                        ? "border-l-status-complete-dot bg-surface-info-soft/50 hover:bg-tone-info-bg/70"
+                        : "border-l-transparent hover:bg-surface-info-soft hover:border-l-status-complete-dot",
                     )}>
                       <td className="px-4 py-2.5 text-right">
                         <Input
@@ -382,21 +382,21 @@ export default function TaxConfigPage() {
 
           {/* Preview of active brackets */}
           {activeBrackets.length > 0 && (
-            <Card className="border-emerald-200 bg-emerald-50/30">
+            <Card className="border-status-ontrack-line bg-status-ontrack-bg/30">
               <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
+                <CardTitle className="text-xs font-semibold text-status-ontrack-fg flex items-center gap-1">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Active Brackets Preview
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-xs space-y-1">
                 {activeBrackets.sort((a, b) => a.from_khr - b.from_khr).map((b, i) => (
-                  <div key={i} className="flex items-center justify-between gap-4 rounded-md px-2 py-1 transition-colors duration-100 hover:bg-emerald-100/70 cursor-default">
+                  <div key={i} className="flex items-center justify-between gap-4 rounded-md px-2 py-1 transition-colors duration-100 hover:bg-status-ontrack-bg/70 cursor-default">
                     <span className="text-muted-foreground">
                       {fmtKHR(b.from_khr)} – {b.to_khr ? fmtKHR(b.to_khr) : "Unlimited"} KHR
                     </span>
                     <div className="flex items-center gap-3 tabular-nums">
                       {(b.tolerance_khr ?? 0) > 0 && (
-                        <span className="text-amber-600 text-[10px]">
+                        <span className="text-status-atrisk-fg text-[10px]">
                           ±{fmtKHR(b.tolerance_khr)} KHR tolerance
                         </span>
                       )}
@@ -417,15 +417,15 @@ export default function TaxConfigPage() {
 
         {/* ── Dependent Relief ─────────────────────────────────────────── */}
         <TabsContent value="relief" className="mt-0 space-y-4">
-          <h3 className="text-sm font-semibold">Dependent Relief Amounts</h3>
-          <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800">
+          <h3 className="text-sm font-semibold">Dependent relief amounts</h3>
+          <div className="flex items-start gap-2 rounded-lg border border-status-complete-line bg-surface-info-soft px-3 py-2 text-xs text-tone-info-fg">
             <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
             Relief is deducted from taxable income (KHR) before applying TOS brackets. Spouse relief requires marital_status = married on employee tax profile.
           </div>
           {relief.map((r, idx) => (
-            <div key={r.id ?? idx} className="grid gap-4 md:grid-cols-4 items-end rounded-lg border border-border p-4 transition-all duration-150 hover:border-indigo-300 hover:bg-indigo-50/40 hover:shadow-sm cursor-default">
+            <div key={r.id ?? idx} className="grid gap-4 md:grid-cols-4 items-end rounded-lg border border-border p-4 transition-all duration-150 hover:border-status-complete-line hover:bg-surface-info-soft/40 hover:shadow-ds-1 cursor-default">
               <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground">Relief Type</Label>
+                <Label className="text-xs text-muted-foreground">Relief type</Label>
                 <div className="font-medium capitalize">{r.relief_type} Dependent</div>
               </div>
               <div className="space-y-1.5">
@@ -464,9 +464,9 @@ export default function TaxConfigPage() {
 
         {/* ── Non-Resident / FBT ───────────────────────────────────────── */}
         <TabsContent value="flat" className="mt-0 space-y-4">
-          <h3 className="text-sm font-semibold">Flat Tax Rates</h3>
+          <h3 className="text-sm font-semibold">Flat tax rates</h3>
           {flatRates.map((fr, idx) => (
-            <div key={fr.id ?? idx} className="grid gap-4 md:grid-cols-4 items-end rounded-lg border border-border p-4 transition-all duration-150 hover:border-violet-300 hover:bg-violet-50/40 hover:shadow-sm cursor-default">
+            <div key={fr.id ?? idx} className="grid gap-4 md:grid-cols-4 items-end rounded-lg border border-border p-4 transition-all duration-150 hover:border-trade-finishes/30 hover:bg-trade-finishes/10 hover:shadow-ds-1 cursor-default">
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Rate Type</Label>
                 <div className="font-medium capitalize">{fr.rate_type === "non_resident" ? "Non-Resident Salary Tax" : "Fringe Benefit Tax"}</div>
@@ -503,8 +503,8 @@ export default function TaxConfigPage() {
         {/* ── Exchange Rate ─────────────────────────────────────────────── */}
         <TabsContent value="exchange" className="mt-0 space-y-4">
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold">Monthly USD → KHR Exchange Rate</h3>
-            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <h3 className="text-sm font-semibold">Monthly USD → KHR exchange rate</h3>
+            <div className="flex items-start gap-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-xs text-status-atrisk-fg">
               <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
               TOS is calculated in KHR. Salaries paid in USD are converted using the exchange rate set for each payroll period.
             </div>
@@ -550,7 +550,7 @@ export default function TaxConfigPage() {
           {exchangeRates.length > 0 && (
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-semibold text-muted-foreground">Recent Exchange Rates</CardTitle>
+                <CardTitle className="text-xs font-semibold text-muted-foreground">Recent exchange rates</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 <table className="w-full text-sm">
@@ -563,7 +563,7 @@ export default function TaxConfigPage() {
                   </thead>
                   <tbody className="divide-y divide-border">
                     {exchangeRates.slice(0, 12).map((r) => (
-                      <tr key={r.id ?? `${r.period_year}-${r.period_month}`} className="border-l-[3px] border-l-transparent transition-colors duration-100 hover:bg-amber-50 hover:border-l-amber-400">
+                      <tr key={r.id ?? `${r.period_year}-${r.period_month}`} className="border-l-[3px] border-l-transparent transition-colors duration-100 hover:bg-status-atrisk-bg hover:border-l-status-atrisk-dot">
                         <td className="px-4 py-2 font-medium">{monthLabel(r.period_year, r.period_month)}</td>
                         <td className="px-4 py-2 text-right tabular-nums">{r.rate_khr_per_usd.toLocaleString()}</td>
                         <td className="px-4 py-2 text-muted-foreground capitalize">{r.source}</td>
@@ -578,7 +578,7 @@ export default function TaxConfigPage() {
 
         {/* ── Rate History ─────────────────────────────────────────────── */}
         <TabsContent value="history" className="mt-0">
-          <h3 className="text-sm font-semibold pb-3">Tax Rule History</h3>
+          <h3 className="text-sm font-semibold pb-3">Tax rule history</h3>
           <div className="rounded-lg border border-border overflow-hidden">
             <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -596,9 +596,9 @@ export default function TaxConfigPage() {
                 {brackets.sort((a, b) => new Date(b.effective_date).getTime() - new Date(a.effective_date).getTime()).map((b, i) => (
                   <tr key={b.id ?? i} className={cn(
                     "border-l-[3px] border-l-transparent transition-colors duration-100",
-                    b.status === "active" && "hover:bg-emerald-50 hover:border-l-emerald-400",
-                    b.status === "draft" && "hover:bg-slate-50 hover:border-l-slate-400",
-                    b.status === "archived" && "hover:bg-slate-50/60 hover:border-l-slate-300 opacity-60",
+                    b.status === "active" && "hover:bg-status-ontrack-bg hover:border-l-status-ontrack-dot",
+                    b.status === "draft" && "hover:bg-surface-hover hover:border-l-line-strong",
+                    b.status === "archived" && "hover:bg-surface-hover/60 hover:border-l-line-strong opacity-60",
                   )}>
                     <td className="px-4 py-2.5 text-right tabular-nums">{fmtKHR(b.from_khr)}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{b.to_khr ? fmtKHR(b.to_khr) : "Unlimited"}</td>

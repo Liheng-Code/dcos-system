@@ -20,14 +20,14 @@ interface AuditEntry {
 }
 
 const ACTION_COLORS: Record<string, string> = {
-  created: "bg-blue-50 text-blue-600",
-  updated: "bg-gray-50 text-gray-600",
-  status_change: "bg-amber-50 text-amber-600",
-  revision_uploaded: "bg-purple-50 text-purple-600",
-  viewed: "bg-green-50 text-green-600",
-  downloaded: "bg-teal-50 text-teal-600",
-  transmitted: "bg-indigo-50 text-indigo-600",
-  commented: "bg-sky-50 text-sky-600",
+  created: "bg-tone-neutral-bg text-tone-neutral-fg",
+  updated: "bg-surface-page text-text-body",
+  status_change: "bg-tone-neutral-bg text-tone-neutral-fg",
+  revision_uploaded: "bg-tone-neutral-bg text-tone-neutral-fg",
+  viewed: "bg-tone-neutral-bg text-tone-neutral-fg",
+  downloaded: "bg-tone-neutral-bg text-tone-neutral-fg",
+  transmitted: "bg-status-live-bg text-status-live-fg",
+  commented: "bg-tone-neutral-bg text-tone-neutral-fg",
 };
 
 export default function DocumentAuditLogPage() {
@@ -62,7 +62,7 @@ export default function DocumentAuditLogPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Document Audit Log</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Document audit log</h1>
           <p className="text-sm text-muted-foreground">{entries.length} total entries</p>
         </div>
       </div>
@@ -82,7 +82,7 @@ export default function DocumentAuditLogPage() {
           onChange={(e) => setActionFilter(e.target.value)}
           className="rounded-lg border border-border bg-background py-2 px-3 text-sm outline-hidden focus:border-primary"
         >
-          <option value="">All Actions</option>
+          <option value="">All actions</option>
           {["created", "updated", "status_change", "revision_uploaded", "viewed", "downloaded", "transmitted", "commented"].map((a) => (
             <option key={a} value={a}>{a.replace(/_/g, " ")}</option>
           ))}
@@ -106,7 +106,7 @@ export default function DocumentAuditLogPage() {
           <div className="divide-y divide-border">
             {filtered.map((entry) => (
               <div key={entry.id} className="flex items-start gap-3 px-4 py-3 hover:bg-muted/30">
-                <div className={cn("flex h-7 w-7 items-center justify-center rounded-lg shrink-0 mt-0.5", ACTION_COLORS[entry.action] ?? "bg-gray-50 text-gray-600")}>
+                <div className={cn("flex h-7 w-7 items-center justify-center rounded-lg shrink-0 mt-0.5", ACTION_COLORS[entry.action] ?? "bg-surface-page text-text-body")}>
                   {entry.action === "status_change" ? <AlertTriangle className="h-3.5 w-3.5" /> :
                    entry.action === "created" ? <FileText className="h-3.5 w-3.5" /> :
                    <Clock className="h-3.5 w-3.5" />}

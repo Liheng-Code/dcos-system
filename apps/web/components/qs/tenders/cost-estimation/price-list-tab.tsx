@@ -193,7 +193,7 @@ export function PriceListTab({ tenderId }: { tenderId: string }) {
         <Card>
           <CardContent className="p-3">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-semibold text-muted-foreground">Standard Margins</p>
+              <p className="text-xs font-semibold text-muted-foreground">Standard margins</p>
               {marginsDirty && (
                 <Button size="sm" variant="outline" onClick={handleSaveMargins} disabled={savingMargins}>
                   {savingMargins ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Save className="mr-1 h-3 w-3" />}
@@ -232,7 +232,7 @@ export function PriceListTab({ tenderId }: { tenderId: string }) {
         <Card>
           <CardContent className="p-4 space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="space-y-1"><label className="text-xs font-medium">Item Code *</label><input value={form.item_code} onChange={(e) => setForm({ ...form, item_code: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Item code *</label><input value={form.item_code} onChange={(e) => setForm({ ...form, item_code: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1">
                 <label className="text-xs font-medium">Budget Code</label>
                 <select value={form.budget_code} onChange={(e) => setForm({ ...form, budget_code: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
@@ -243,13 +243,13 @@ export function PriceListTab({ tenderId }: { tenderId: string }) {
               <div className="space-y-1"><label className="text-xs font-medium">Unit</label><input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Section</label><input value={form.section} onChange={(e) => setForm({ ...form, section: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Sub Section</label><input value={form.sub_section} onChange={(e) => setForm({ ...form, sub_section: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Sub Element</label><input value={form.sub_element} onChange={(e) => setForm({ ...form, sub_element: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Sub element</label><input value={form.sub_element} onChange={(e) => setForm({ ...form, sub_element: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Description *</label><input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Labor Net Cost</label><input type="number" value={form.labor_net_cost} onChange={(e) => setForm({ ...form, labor_net_cost: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Labor net cost</label><input type="number" value={form.labor_net_cost} onChange={(e) => setForm({ ...form, labor_net_cost: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Labor Margin %</label><input type="number" value={form.labor_margin_pct} onChange={(e) => setForm({ ...form, labor_margin_pct: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Material Net Cost</label><input type="number" value={form.material_net_cost} onChange={(e) => setForm({ ...form, material_net_cost: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Material net cost</label><input type="number" value={form.material_net_cost} onChange={(e) => setForm({ ...form, material_net_cost: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Material Margin %</label><input type="number" value={form.material_margin_pct} onChange={(e) => setForm({ ...form, material_margin_pct: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Basis / Source</label><input value={form.basis_source} onChange={(e) => setForm({ ...form, basis_source: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Basis / source</label><input value={form.basis_source} onChange={(e) => setForm({ ...form, basis_source: e.target.value })} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" size="sm" onClick={() => setShowForm(false)}>Cancel</Button>
@@ -322,7 +322,7 @@ export function PriceListTab({ tenderId }: { tenderId: string }) {
                     <td className="px-3 py-1.5 text-right text-sm font-semibold">${fmt(item.total_rate)}</td>
                     <td className="px-3 py-1.5">
                       <div className="flex gap-1">
-                        <button onClick={() => handleSaveEdit(item)} className="text-muted-foreground hover:text-green-600" title="Save">
+                        <button onClick={() => handleSaveEdit(item)} className="text-muted-foreground hover:text-status-ontrack-fg" title="Save">
                           <Save className="h-3.5 w-3.5" />
                         </button>
                         <button onClick={() => setEditingId(null)} className="text-muted-foreground hover:text-foreground" title="Cancel">
@@ -352,7 +352,7 @@ export function PriceListTab({ tenderId }: { tenderId: string }) {
                       </button>
                       )}
                       {can("tender_price_list", "delete") && (
-                      <button onClick={() => handleDelete(item.id)} className="text-muted-foreground hover:text-red-600" disabled={deletingId === item.id}>
+                      <button onClick={() => handleDelete(item.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === item.id}>
                         {deletingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                       </button>
                       )}

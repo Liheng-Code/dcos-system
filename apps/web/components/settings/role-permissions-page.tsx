@@ -35,21 +35,21 @@ interface Permission {
 }
 
 const MODULES: { key: string; label: string }[] = [
-  { key: "task_management", label: "Task Management" },
+  { key: "task_management", label: "Task management" },
   { key: "document_control", label: "Document Control" },
   { key: "procurement", label: "Procurement" },
-  { key: "tender", label: "Pre-Contract / Tendering" },
-  { key: "qs", label: "Quantity Surveying" },
-  { key: "inventory", label: "Inventory / Stock" },
+  { key: "tender", label: "Pre-contract / tendering" },
+  { key: "qs", label: "Quantity surveying" },
+  { key: "inventory", label: "Inventory / stock" },
   { key: "construction", label: "Construction" },
   { key: "qa_qc", label: "QA / QC" },
   { key: "hse", label: "HSE" },
   { key: "hr", label: "HR" },
-  { key: "account_finance", label: "Account / Finance" },
-  { key: "planning", label: "Planning & Scheduling" },
-  { key: "commissioning_handover", label: "Commissioning & Handover" },
+  { key: "account_finance", label: "Account / finance" },
+  { key: "planning", label: "Planning & scheduling" },
+  { key: "commissioning_handover", label: "Commissioning & handover" },
   { key: "reporting_kpi", label: "Reporting & KPI" },
-  { key: "admin_config", label: "Admin Configuration" },
+  { key: "admin_config", label: "Admin configuration" },
 ];
 
 const PERM_COLS: { key: string; label: string }[] = [
@@ -164,8 +164,8 @@ export function RolePermissionsPage() {
     const groups: { label: string; roles: Role[] }[] = [];
     const types = [
       { type: "internal_level", label: "Internal Hierarchy" },
-      { type: "functional", label: "Functional Roles" },
-      { type: "external", label: "External Roles" },
+      { type: "functional", label: "Functional roles" },
+      { type: "external", label: "External roles" },
     ];
     for (const t of types) {
       const filtered = roles.filter((r) => r.type === t.type);
@@ -188,7 +188,7 @@ export function RolePermissionsPage() {
       <div className="w-56 shrink-0 border-r border-border p-3 space-y-4 overflow-y-auto">
         {groupedRoles.map((group) => (
           <div key={group.label}>
-            <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="px-2 pb-1 text-[11px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">
               {group.label}
             </p>
             <div className="space-y-0.5">
@@ -226,7 +226,7 @@ export function RolePermissionsPage() {
                 <p className="text-sm font-semibold">{roles.find((r) => r.code === selectedRole)?.name}</p>
                 <p className="text-xs text-muted-foreground">{selectedRole}</p>
                 {roleCannotApprove(selectedRole) && (
-                  <p className="mt-1 text-xs text-amber-600">
+                  <p className="mt-1 text-xs text-status-atrisk-fg">
                     Configures the system only. Submit (S), Approve (A) and Reject (R) are locked for this role.
                   </p>
                 )}

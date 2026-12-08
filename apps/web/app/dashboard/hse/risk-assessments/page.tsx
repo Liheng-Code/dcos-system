@@ -6,7 +6,7 @@ import { ClipboardList } from "lucide-react";
 
 export default function RiskAssessmentsPage() {
   return (
-    <HsePageShell title="Risk Assessments" description="HIRA, JSA, and risk registers" icon={ClipboardList} iconColor="text-orange-600" iconBg="bg-orange-50">
+    <HsePageShell title="Risk Assessments" description="HIRA, JSA, and risk registers" icon={ClipboardList} iconColor="text-status-atrisk-fg" iconBg="bg-status-atrisk-bg">
       <HseRiskAssessments />
     </HsePageShell>
   );

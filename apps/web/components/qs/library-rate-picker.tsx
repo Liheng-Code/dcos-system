@@ -137,7 +137,7 @@ export function LibraryRatePicker({ open, onOpenChange, onSelect }: LibraryRateP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Add from Cost Library</DialogTitle>
+          <DialogTitle>Add from cost library</DialogTitle>
           <DialogDescription>
             Search the Direct Works Cost Library and pick a Work Item or Assembly to price this line from.
           </DialogDescription>
@@ -158,7 +158,7 @@ export function LibraryRatePicker({ open, onOpenChange, onSelect }: LibraryRateP
         ) : (
           <Tabs defaultValue="work_items">
             <TabsList>
-              <TabsTrigger value="work_items">Work Items</TabsTrigger>
+              <TabsTrigger value="work_items">Work items</TabsTrigger>
               <TabsTrigger value="assemblies">Assemblies</TabsTrigger>
             </TabsList>
 

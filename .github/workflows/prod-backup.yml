@@ -1,0 +1,98 @@
+# Nightly independent backup of PRODUCTION to Cloudflare R2 (outside Supabase).
+# Target design: docs/00-System/00-26-DCOS-System-Design/00-26-05-Infrastructure-and-Deployment/00-26-05-06-*.drawio.svg
+#
+# What it stores in the R2 bucket:
+#   daily/<stamp>/db.tar.gz        Supabase CLI dump: roles.sql, schema.sql, data.sql + row-counts.txt
+#   daily/<stamp>/manifest.json    sizes, sha256, row count per table, file list (checked by the restore test)
+#   monthly/<yyyy-mm>/...          the same, copied on the 1st of each month (Cambodia date)
+#   files/<bucket>/<path>          mirror of Supabase Storage (only new or changed files upload; nothing is deleted)
+#   latest.txt                     the newest <stamp>
+# Retention is set by R2 lifecycle rules on the bucket (daily/ 30 days, monthly/ 365 days), not here.
+#
+# Secrets (repository secrets, set by the owner): PROD_DB_URL (Supabase session pooler connection string),
+# PROD_SUPABASE_URL, PROD_SERVICE_ROLE_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
+# It only READS production. GitHub emails the workflow owner when a run fails.
+
+name: Production backup
+
+on:
+  schedule:
+    - cron: "0 19 * * *" # 02:00 in Cambodia (UTC+7)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prod-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R2_BUCKET: dcos-backups
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      # R2 does not accept the newer default AWS CLI checksum headers on every request.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
+      SUPABASE_URL: ${{ secrets.PROD_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.PROD_SERVICE_ROLE_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secrets are set
+        run: |
+          missing=""
+          for v in PROD_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          [ "$R2_ENDPOINT" != "https://.r2.cloudflarestorage.com" ] || missing="$missing R2_ACCOUNT_ID"
+          if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing"; exit 1; fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Dump the database (Supabase's documented backup format)
+        run: |
+          mkdir -p out/db
+          supabase db dump --db-url "$PROD_DB_URL" -f out/db/roles.sql --role-only
+          supabase db dump --db-url "$PROD_DB_URL" -f out/db/schema.sql
+          supabase db dump --db-url "$PROD_DB_URL" -f out/db/data.sql --use-copy --data-only
+          psql "$PROD_DB_URL" -At -v ON_ERROR_STOP=1 -f scripts/backup/row-counts.sql > out/db/row-counts.txt
+
+      - name: Download the stored files
+        run: node scripts/backup/download-storage.mjs out/files
+
+      - name: Write the manifest
+        run: node scripts/backup/write-manifest.mjs out
+
+      - name: Upload to R2
+        run: |
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          tar -C out -czf db.tar.gz db
+          aws s3 cp db.tar.gz "s3://$R2_BUCKET/daily/$stamp/db.tar.gz" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          aws s3 cp out/manifest.json "s3://$R2_BUCKET/daily/$stamp/manifest.json" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          if [ -d out/files ]; then
+            aws s3 sync out/files "s3://$R2_BUCKET/files/" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          fi
+          if [ "$(TZ=Asia/Phnom_Penh date +%d)" = "01" ]; then
+            month=$(TZ=Asia/Phnom_Penh date +%Y-%m)
+            aws s3 cp db.tar.gz "s3://$R2_BUCKET/monthly/$month/db.tar.gz" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+            aws s3 cp out/manifest.json "s3://$R2_BUCKET/monthly/$month/manifest.json" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          fi
+          echo "$stamp" > latest.txt
+          aws s3 cp latest.txt "s3://$R2_BUCKET/latest.txt" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          echo "### Backup $stamp uploaded" >> "$GITHUB_STEP_SUMMARY"
+          node -e "const m=require('./out/manifest.json');console.log('- '+m.tables+' tables, '+m.total_rows+' rows\n- '+m.storage.files+' files ('+(m.storage.bytes/1048576).toFixed(1)+' MB)')" >> "$GITHUB_STEP_SUMMARY"

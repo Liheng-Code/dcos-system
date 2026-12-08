@@ -80,7 +80,7 @@ export default function NoticesPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Contractual Notices</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Contractual notices</h1>
           <p className="text-sm text-muted-foreground">Time-barred notices with deadline tracking</p>
         </div>
         <Button onClick={() => setShowForm(!showForm)} size="sm">
@@ -109,17 +109,17 @@ export default function NoticesPage() {
                 <label className="text-xs font-medium">Type</label>
                 <select value={form.notice_type} onChange={(e) => setForm({ ...form, notice_type: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                  <option value="notice_of_claim">Notice of Claim</option>
-                  <option value="notice_of_delay">Notice of Delay</option>
-                  <option value="notice_of_additional_cost">Notice of Additional Cost</option>
+                  <option value="notice_of_claim">Notice of claim</option>
+                  <option value="notice_of_delay">Notice of delay</option>
+                  <option value="notice_of_additional_cost">Notice of additional cost</option>
                   <option value="extension_of_time">Extension of Time</option>
-                  <option value="force_majeure">Force Majeure</option>
+                  <option value="force_majeure">Force majeure</option>
                   <option value="default">Default</option>
                   <option value="termination">Termination</option>
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Contract Clause</label>
+                <label className="text-xs font-medium">Contract clause</label>
                 <input value={form.contract_clause} onChange={(e) => setForm({ ...form, contract_clause: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
@@ -134,17 +134,17 @@ export default function NoticesPage() {
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Trigger Event</label>
+                <label className="text-xs font-medium">Trigger event</label>
                 <input value={form.trigger_event} onChange={(e) => setForm({ ...form, trigger_event: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Days from Event</label>
+                <label className="text-xs font-medium">Days from event</label>
                 <input type="number" value={form.days_from_event} onChange={(e) => setForm({ ...form, days_from_event: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium">Deadline Date *</label>
+                <label className="text-xs font-medium">Deadline date *</label>
                 <input type="date" value={form.deadline_date} onChange={(e) => setForm({ ...form, deadline_date: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               </div>
@@ -171,8 +171,8 @@ export default function NoticesPage() {
                   <Link href={`/dashboard/contracts/notices/${n.id}`} className="flex items-center gap-4 flex-1 min-w-0">
                     <div className={cn(
                       "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                      remaining < 0 ? "bg-red-50 text-red-600" :
-                      remaining <= 7 ? "bg-amber-50 text-amber-600" : "bg-blue-50 text-blue-600"
+                      remaining < 0 ? "bg-status-blocked-bg text-status-blocked-fg" :
+                      remaining <= 7 ? "bg-status-atrisk-bg text-status-atrisk-fg" : "bg-surface-info-soft text-text-link"
                     )}>
                       {remaining < 0 ? <AlertTriangle className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
                     </div>
@@ -181,7 +181,7 @@ export default function NoticesPage() {
                       <p className="text-xs text-muted-foreground">{n.notice_type.replace(/_/g, " ")} · Clause {n.contract_clause || "—"}</p>
                     </div>
                     <div className="text-right">
-                      <p className={cn("text-sm font-semibold", remaining < 0 ? "text-red-600" : remaining <= 7 ? "text-amber-600" : "")}>
+                      <p className={cn("text-sm font-semibold", remaining < 0 ? "text-status-blocked-fg" : remaining <= 7 ? "text-status-atrisk-fg" : "")}>
                         {remaining < 0 ? `${Math.abs(remaining)}d overdue` : `${remaining}d remaining`}
                       </p>
                       <p className="text-xs text-muted-foreground">{n.status}</p>
@@ -196,7 +196,7 @@ export default function NoticesPage() {
                     toast.success("Notice deleted");
                     setItems(items.filter((i: any) => i.id !== n.id));
                     setDeletingId(null);
-                  }} className="text-muted-foreground hover:text-red-600" disabled={deletingId === n.id}>
+                  }} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === n.id}>
                     {deletingId === n.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   </button>
                 </CardContent>

@@ -24,7 +24,7 @@ export const planningModule: ModuleManifest = {
     description: "Gantt chart, look-ahead, and resource loading",
     href: "/dashboard/planning",
     icon: CalendarRange,
-    gradient: "from-indigo-500 to-violet-600",
+    gradient: "bg-surface-sunken",
     order: 4,
   },
 };

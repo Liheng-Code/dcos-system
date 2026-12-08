@@ -131,7 +131,7 @@ export function SupplierDeliveryForm({ supplierId }: { supplierId: string }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Purchase Order</Label>
+          <Label>Purchase order</Label>
           <select
             className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
             value={selectedPO}
@@ -144,11 +144,11 @@ export function SupplierDeliveryForm({ supplierId }: { supplierId: string }) {
           </select>
         </div>
         <div>
-          <Label>Delivery Date</Label>
+          <Label>Delivery date</Label>
           <Input type="date" value={deliveryDate} onChange={e => setDeliveryDate(e.target.value)} />
         </div>
         <div>
-          <Label>Delivery Note Reference</Label>
+          <Label>Delivery note reference</Label>
           <Input value={dnRef} onChange={e => setDnRef(e.target.value)} placeholder="e.g. DN-2026-001" />
         </div>
       </div>
@@ -161,8 +161,8 @@ export function SupplierDeliveryForm({ supplierId }: { supplierId: string }) {
                 <th className="text-left px-3 py-2">#</th>
                 <th className="text-left px-3 py-2">Item</th>
                 <th className="text-right px-3 py-2">Ordered</th>
-                <th className="text-right px-3 py-2">Previously Delivered</th>
-                <th className="text-right px-3 py-2">Delivering Now</th>
+                <th className="text-right px-3 py-2">Previously delivered</th>
+                <th className="text-right px-3 py-2">Delivering now</th>
               </tr>
             </thead>
             <tbody>

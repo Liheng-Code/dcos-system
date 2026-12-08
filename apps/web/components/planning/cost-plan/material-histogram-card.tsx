@@ -38,7 +38,7 @@ export function MaterialHistogramCard({ projectId, className }: { projectId: str
 
   return (
     <ChartWrapper
-      title="Material Histogram (BOQ)"
+      title="Material histogram (BOQ)"
       description={
         data && data.materials.length > 0
           ? material
@@ -80,7 +80,7 @@ export function MaterialHistogramCard({ projectId, className }: { projectId: str
               labelFormatter={(v) => `${period === "month" ? "Month" : "Week"} of ${periodLabel(String(v), period)}`}
               formatter={(v) => [`${material ? qty(Number(v)) : money(Number(v))} ${unit}`, material ? "Quantity" : "Material cost"]}
             />
-            <Bar dataKey="value" fill="#d97706" maxBarSize={28} radius={[2, 2, 0, 0]} />
+            <Bar dataKey="value" fill="var(--chart-3)" maxBarSize={28} radius={[2, 2, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
         {data && data.materials.length > 0 && (
@@ -98,7 +98,7 @@ export function MaterialHistogramCard({ projectId, className }: { projectId: str
                   <tr key={m.resource_id} className="cursor-pointer border-t border-border/60 hover:bg-muted/40" onClick={() => setPicked(m.resource_id)}>
                     <td className="px-3 py-1"><span className="font-mono text-muted-foreground">{m.code}</span> {m.description}</td>
                     <td className="px-3 py-1 text-right tabular-nums">{qty(Number(m.quantity))} {m.unit}</td>
-                    <td className="px-3 py-1 text-right tabular-nums">{m.priced ? money(Number(m.cost)) : <span className="text-amber-600">not priced</span>}</td>
+                    <td className="px-3 py-1 text-right tabular-nums">{m.priced ? money(Number(m.cost)) : <span className="text-status-atrisk-fg">not priced</span>}</td>
                   </tr>
                 ))}
               </tbody>

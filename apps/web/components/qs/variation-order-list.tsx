@@ -30,19 +30,19 @@ const fmt = (n: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const VO_TYPES: { value: VoType; label: string }[] = [
-  { value: "client_request",  label: "Client Request" },
-  { value: "design_change",   label: "Design Change"  },
-  { value: "site_condition",  label: "Site Condition" },
+  { value: "client_request",  label: "Client request" },
+  { value: "design_change",   label: "Design change"  },
+  { value: "site_condition",  label: "Site condition" },
   { value: "regulatory",      label: "Regulatory"     },
   { value: "other",           label: "Other"          },
 ];
 
 const STATUS_CLS: Record<QsVariationOrder["status"], string> = {
-  draft:       "bg-slate-100 text-slate-500",
-  submitted:   "bg-blue-100 text-blue-700",
-  approved:    "bg-emerald-100 text-emerald-700",
-  rejected:    "bg-red-100 text-red-700",
-  implemented: "bg-purple-100 text-purple-700",
+  draft:       "bg-status-draft-bg text-status-draft-fg",
+  submitted:   "bg-status-live-bg text-status-live-fg",
+  approved:    "bg-status-complete-bg text-status-complete-fg",
+  rejected:    "bg-status-blocked-bg text-status-blocked-fg",
+  implemented: "bg-status-complete-bg text-status-complete-fg",
 };
 
 const BLANK_FORM = {
@@ -196,7 +196,7 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
   }
 
   if (loading || !permsLoaded) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
 
   const stats = {
@@ -212,18 +212,18 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex flex-wrap gap-3 text-xs text-slate-500">
+        <div className="flex flex-wrap gap-3 text-xs text-text-muted">
           {[
-            { label: "Draft",       val: stats.draft,       cls: "bg-slate-100 text-slate-500"     },
-            { label: "Submitted",   val: stats.submitted,   cls: "bg-blue-100 text-blue-700"       },
-            { label: "Approved",    val: stats.approved,    cls: "bg-emerald-100 text-emerald-700" },
-            { label: "Implemented", val: stats.implemented, cls: "bg-purple-100 text-purple-700"   },
+            { label: "Draft",       val: stats.draft,       cls: "bg-surface-sunken text-text-muted"     },
+            { label: "Submitted",   val: stats.submitted,   cls: "bg-tone-info-bg text-tone-info-fg"       },
+            { label: "Approved",    val: stats.approved,    cls: "bg-status-ontrack-bg text-status-ontrack-fg" },
+            { label: "Implemented", val: stats.implemented, cls: "bg-trade-finishes/10 text-trade-finishes"   },
           ].map((s) => (
             <span key={s.label} className={cn("rounded-full px-2.5 py-1 font-medium", s.cls)}>
               {s.label}: {s.val}
             </span>
           ))}
-          <span className="py-1 font-semibold text-emerald-600">Approved total: ${fmt(stats.total)}</span>
+          <span className="py-1 font-semibold text-status-ontrack-fg">Approved total: ${fmt(stats.total)}</span>
         </div>
         <div className="flex items-center gap-2">
           {can("variation_orders", "export") && (
@@ -257,43 +257,43 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
       {showCreate && (
         <div className="fixed inset-0 z-50 flex">
           <div className="absolute inset-0 bg-black/40" onClick={() => setShowCreate(false)} />
-          <div className="relative ml-auto flex h-full w-full max-w-lg flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <h2 className="text-lg font-semibold">New Variation Order</h2>
-              <button onClick={() => setShowCreate(false)} className="rounded-lg p-1.5 hover:bg-slate-100">
-                <X className="h-5 w-5 text-slate-500" />
+          <div className="relative ml-auto flex h-full w-full max-w-lg flex-col bg-surface-card shadow-ds-overlay">
+            <div className="flex items-center justify-between border-b border-line-hairline px-6 py-4">
+              <h2 className="text-lg font-semibold">New variation order</h2>
+              <button onClick={() => setShowCreate(false)} className="rounded-lg p-1.5 hover:bg-surface-active">
+                <X className="h-5 w-5 text-text-muted" />
               </button>
             </div>
             <div className="flex-1 space-y-4 overflow-y-auto p-6">
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase tracking-wider text-slate-500">Title *</label>
+                <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-muted">Title *</label>
                 <input value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
                   placeholder="Brief description of the variation"
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] uppercase tracking-wider text-slate-500">Type</label>
+                  <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-muted">Type</label>
                   <select value={form.vo_type} onChange={(e) => setForm((p) => ({ ...p, vo_type: e.target.value as VoType }))}
                     className="w-full rounded-lg border border-border bg-background px-2 py-2 text-sm outline-none focus:border-primary">
                     {VO_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10px] uppercase tracking-wider text-slate-500">Schedule Impact (days)</label>
+                  <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-muted">Schedule Impact (days)</label>
                   <input type="number" value={form.schedule_impact_days}
                     onChange={(e) => setForm((p) => ({ ...p, schedule_impact_days: e.target.value }))}
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase tracking-wider text-slate-500">Description</label>
+                <label className="font-mono text-[10px] uppercase tracking-[0.09em] text-text-muted">Description</label>
                 <textarea value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
                   rows={3} placeholder="Detailed scope of variation…"
                   className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
               </div>
             </div>
-            <div className="flex gap-2 border-t border-slate-200 px-6 py-4">
+            <div className="flex gap-2 border-t border-line-hairline px-6 py-4">
               <Button onClick={handleCreate} disabled={saving || !form.title.trim()} className="gap-1.5">
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
                 Create as Draft
@@ -308,8 +308,8 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
       {rejectId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black/40" onClick={() => { setRejectId(null); setRejectStep(null); setRejectReason(""); }} />
-          <div className="relative w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl space-y-4">
-            <h3 className="font-semibold">Reject Variation Order</h3>
+          <div className="relative w-full max-w-sm rounded-xl bg-surface-card p-6 shadow-ds-overlay space-y-4">
+            <h3 className="font-semibold">Reject variation order</h3>
             <textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)}
               rows={3} placeholder="Reason for rejection…"
               className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
@@ -337,9 +337,9 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
 
       {/* VO list */}
       {vos.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-20 text-center">
-          <GitBranch className="mb-2 h-8 w-8 text-slate-300" />
-          <p className="text-sm text-slate-400">No variation orders yet. Use "New VO" to raise the first one.</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-20 text-center">
+          <GitBranch className="mb-2 h-8 w-8 text-text-faint" />
+          <p className="text-sm text-text-faint">No variation orders yet. Use "New VO" to raise the first one.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -353,21 +353,21 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
             const userCanApproveCurrentStep = pendingStep !== null && canActOnStep(pendingStep, roleCodes);
 
             return (
-              <div key={vo.id} className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+              <div key={vo.id} className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
                 {/* Row */}
                 <div
-                  className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50/60"
+                  className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-surface-hover/60"
                   onClick={() => toggle(vo.id)}
                 >
-                  {isExp ? <ChevronDown className="h-4 w-4 text-slate-400" /> : <ChevronRight className="h-4 w-4 text-slate-400" />}
+                  {isExp ? <ChevronDown className="h-4 w-4 text-text-faint" /> : <ChevronRight className="h-4 w-4 text-text-faint" />}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-800">{vo.title}</p>
-                    <p className="text-xs text-slate-400">{vo.vo_number} · {VO_TYPES.find((t) => t.value === vo.vo_type)?.label}</p>
+                    <p className="text-sm font-semibold text-text-body">{vo.title}</p>
+                    <p className="text-xs text-text-faint">{vo.vo_number} · {VO_TYPES.find((t) => t.value === vo.vo_type)?.label}</p>
                   </div>
                   {vo.schedule_impact_days > 0 && (
-                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] text-amber-600">+{vo.schedule_impact_days}d</span>
+                    <span className="rounded-sm bg-status-atrisk-bg px-2 py-0.5 text-[10px] text-status-atrisk-fg">+{vo.schedule_impact_days}d</span>
                   )}
-                  <span className="min-w-24 text-right text-sm font-semibold text-slate-700">${fmt(amount)}</span>
+                  <span className="min-w-24 text-right text-sm font-semibold text-text-body">${fmt(amount)}</span>
                   <span className={cn("rounded-full px-2.5 py-0.5 text-[10px] font-medium capitalize", STATUS_CLS[vo.status])}>
                     {vo.status}
                   </span>
@@ -375,14 +375,14 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
 
                 {/* Expanded detail */}
                 {isExp && (
-                  <div className="border-t border-slate-100">
+                  <div className="border-t border-line-hairline">
                     {vo.description && (
-                      <p className="px-4 py-2 text-xs text-slate-500">{vo.description}</p>
+                      <p className="px-4 py-2 text-xs text-text-muted">{vo.description}</p>
                     )}
 
                     {/* Approval chain */}
-                    <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-3">
-                      <p className="mb-2 text-[10px] uppercase tracking-wider text-slate-400">Approval Chain — {voApprovalThreshold(amount)}</p>
+                    <div className="border-b border-line-hairline bg-surface-page/60 px-4 py-3">
+                      <p className="font-mono mb-2 text-[10px] uppercase tracking-[0.09em] text-text-faint">Approval Chain — {voApprovalThreshold(amount)}</p>
                       <div className="flex items-start gap-3 flex-wrap">
                         {steps.map((s) => {
                           const a = approvals.find((ap) => ap.step === s.step);
@@ -393,10 +393,10 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
                           return (
                             <div key={s.step} className={cn(
                               "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs",
-                              isApproved ? "border-emerald-200 bg-emerald-50 text-emerald-700" :
-                              isRejected ? "border-red-200 bg-red-50 text-red-700" :
-                              isCurrentStep ? "border-blue-200 bg-blue-50 text-blue-700" :
-                              "border-slate-200 bg-white text-slate-500"
+                              isApproved ? "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg" :
+                              isRejected ? "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg" :
+                              isCurrentStep ? "border-status-complete-line bg-surface-info-soft text-tone-info-fg" :
+                              "border-line-hairline bg-surface-card text-text-muted"
                             )}>
                               {isApproved ? <CheckCircle2 className="h-3.5 w-3.5" /> :
                                isRejected ? <XCircle className="h-3.5 w-3.5" /> :
@@ -418,7 +418,7 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
                         })}
                       </div>
                       {vo.rejection_reason && (
-                        <p className="mt-2 text-xs text-red-600">Rejection reason: {vo.rejection_reason}</p>
+                        <p className="mt-2 text-xs text-status-blocked-fg">Rejection reason: {vo.rejection_reason}</p>
                       )}
                     </div>
 
@@ -426,7 +426,7 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
                     {items.length > 0 && (
                       <table className="w-full text-xs">
                         <thead>
-                          <tr className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
+                          <tr className="font-mono bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-faint">
                             <th className="px-4 py-2 text-left">Description</th>
                             <th className="px-3 py-2 text-center">Unit</th>
                             <th className="px-3 py-2 text-right">Qty</th>
@@ -437,25 +437,25 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
                         </thead>
                         <tbody>
                           {items.map((item) => (
-                            <tr key={item.id} className="border-t border-slate-100 hover:bg-slate-50/40">
-                              <td className="px-4 py-2 text-slate-700">{item.description}</td>
-                              <td className="px-3 py-2 text-center text-slate-500">{item.unit}</td>
-                              <td className="px-3 py-2 text-right text-slate-600">{Number(item.quantity).toLocaleString()}</td>
-                              <td className="px-3 py-2 text-right text-slate-600">{fmt(Number(item.unit_rate))}</td>
-                              <td className="px-3 py-2 text-right font-medium text-slate-700">${fmt(Number(item.total_amount ?? 0))}</td>
+                            <tr key={item.id} className="border-t border-line-hairline hover:bg-surface-hover/40">
+                              <td className="px-4 py-2 text-text-body">{item.description}</td>
+                              <td className="px-3 py-2 text-center text-text-muted">{item.unit}</td>
+                              <td className="px-3 py-2 text-right text-text-muted">{Number(item.quantity).toLocaleString()}</td>
+                              <td className="px-3 py-2 text-right text-text-muted">{fmt(Number(item.unit_rate))}</td>
+                              <td className="px-3 py-2 text-right font-medium text-text-body">${fmt(Number(item.total_amount ?? 0))}</td>
                               <td className="px-3 py-2">
                                 {vo.status === "draft" && can("variation_orders", "delete") && (
                                   <button onClick={() => void handleDeleteItem(vo.id, item.id)}
-                                    className="rounded p-1 text-slate-300 hover:bg-red-50 hover:text-red-500">
+                                    className="rounded p-1 text-text-faint hover:bg-status-blocked-bg hover:text-status-blocked-fg">
                                     <Trash2 className="h-3 w-3" />
                                   </button>
                                 )}
                               </td>
                             </tr>
                           ))}
-                          <tr className="border-t border-slate-200 bg-slate-50 font-semibold">
-                            <td colSpan={4} className="px-4 py-2 text-xs text-slate-600">Total</td>
-                            <td className="px-3 py-2 text-right text-sm text-slate-800">${fmt(amount)}</td>
+                          <tr className="border-t border-line-hairline bg-surface-page font-semibold">
+                            <td colSpan={4} className="px-4 py-2 text-xs text-text-muted">Total</td>
+                            <td className="px-3 py-2 text-right text-sm text-text-body">${fmt(amount)}</td>
                             <td />
                           </tr>
                         </tbody>
@@ -464,16 +464,16 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
 
                     {/* Add item form (draft only) */}
                     {vo.status === "draft" && can("variation_orders", "edit") && (
-                      <div className="border-t border-slate-100 bg-slate-50/40 p-3 space-y-2">
+                      <div className="border-t border-line-hairline bg-surface-page/40 p-3 space-y-2">
                         <div className="grid grid-cols-12 gap-2">
                           <input value={itemForm.description} onChange={(e) => setItemForm((p) => ({ ...p, description: e.target.value }))}
-                            placeholder="Description *" className="col-span-5 rounded-lg border border-border bg-white px-3 py-2 text-xs outline-none focus:border-primary" />
+                            placeholder="Description *" className="col-span-5 rounded-lg border border-border bg-surface-card px-3 py-2 text-xs outline-none focus:border-primary" />
                           <input value={itemForm.unit} onChange={(e) => setItemForm((p) => ({ ...p, unit: e.target.value }))}
-                            placeholder="Unit *" className="col-span-2 rounded-lg border border-border bg-white px-3 py-2 text-xs outline-none focus:border-primary" />
+                            placeholder="Unit *" className="col-span-2 rounded-lg border border-border bg-surface-card px-3 py-2 text-xs outline-none focus:border-primary" />
                           <input type="number" min="0" step="any" value={itemForm.quantity} onChange={(e) => setItemForm((p) => ({ ...p, quantity: e.target.value }))}
-                            placeholder="Qty" className="col-span-2 rounded-lg border border-border bg-white px-3 py-2 text-xs outline-none focus:border-primary" />
+                            placeholder="Qty" className="col-span-2 rounded-lg border border-border bg-surface-card px-3 py-2 text-xs outline-none focus:border-primary" />
                           <input type="number" min="0" step="any" value={itemForm.unit_rate} onChange={(e) => setItemForm((p) => ({ ...p, unit_rate: e.target.value }))}
-                            placeholder="Rate" className="col-span-3 rounded-lg border border-border bg-white px-3 py-2 text-xs outline-none focus:border-primary" />
+                            placeholder="Rate" className="col-span-3 rounded-lg border border-border bg-surface-card px-3 py-2 text-xs outline-none focus:border-primary" />
                         </div>
                         <Button size="sm" onClick={() => void handleAddItem(vo.id)} disabled={addingItem || !itemForm.description.trim()} className="gap-1">
                           {addingItem ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
@@ -483,10 +483,10 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
                     )}
 
                     {/* Action buttons */}
-                    <div className="flex flex-wrap gap-2 border-t border-slate-100 px-4 py-3">
+                    <div className="flex flex-wrap gap-2 border-t border-line-hairline px-4 py-3">
                       {vo.status === "draft" && can("variation_orders", "submit") && (
                         <Button size="sm" onClick={() => void handleSimpleStatus(vo.id, "submitted")} className="gap-1.5">
-                          Submit for Approval
+                          Submit for approval
                         </Button>
                       )}
 
@@ -496,7 +496,7 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
                           <Button
                             size="sm"
                             onClick={() => void handleApprovalDecision(vo.id, amount, pendingStep, "approved")}
-                            className="gap-1.5 bg-emerald-600 hover:bg-emerald-700"
+                            className="gap-1.5"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Approve (Step {pendingStep})
@@ -513,14 +513,14 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
 
                       {/* Waiting indicator when user can't act on current step */}
                       {vo.status === "submitted" && pendingStep !== null && !userCanApproveCurrentStep && (
-                        <span className="flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs text-blue-600">
+                        <span className="flex items-center gap-1.5 rounded-lg bg-surface-info-soft px-3 py-1.5 text-xs text-text-link">
                           <Clock className="h-3.5 w-3.5" />
                           Awaiting Step {pendingStep} approval ({steps.find((s) => s.step === pendingStep)?.label})
                         </span>
                       )}
 
                       {vo.status === "approved" && can("variation_orders", "edit") && (
-                        <Button size="sm" onClick={() => void handleSimpleStatus(vo.id, "implemented")} className="gap-1.5 bg-purple-600 hover:bg-purple-700">
+                        <Button size="sm" onClick={() => void handleSimpleStatus(vo.id, "implemented")} className="gap-1.5">
                           Implement VO
                         </Button>
                       )}

@@ -118,7 +118,7 @@ export function PlanActivityScenarios({
   ];
 
   const tone = (d: number | null, good: "low" | "high" | "none") =>
-    d == null || d === 0 || good === "none" ? "text-muted-foreground" : (d < 0) === (good === "low") ? "text-emerald-500" : "text-red-500";
+    d == null || d === 0 || good === "none" ? "text-muted-foreground" : (d < 0) === (good === "low") ? "text-status-ontrack-fg" : "text-status-blocked-fg";
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -185,7 +185,7 @@ export function PlanActivityScenarios({
                       Link consecutive levels
                     </label>
                   )}
-                  {variantIsBase(s.variant) && <p className="text-[11px] text-amber-500">Same as the reference: change something.</p>}
+                  {variantIsBase(s.variant) && <p className="text-[11px] text-status-atrisk-fg">Same as the reference: change something.</p>}
                 </>
               )}
             </div>
@@ -237,7 +237,7 @@ export function PlanActivityScenarios({
                           </Button>
                         </div>
                       )}
-                      {o.metrics.loop && <span className="text-xs text-red-500">Circular links: {o.metrics.loop.join(" → ")}</span>}
+                      {o.metrics.loop && <span className="text-xs text-status-blocked-fg">Circular links: {o.metrics.loop.join(" → ")}</span>}
                     </td>
                   ))}
                 </tr>

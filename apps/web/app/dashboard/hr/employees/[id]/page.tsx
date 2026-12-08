@@ -61,25 +61,25 @@ export default function EmployeeDetailPage() {
       <Tabs defaultValue="personal">
         <TabsList className="flex h-auto flex-wrap gap-1 bg-muted/40 p-1.5 rounded-xl border border-border">
           {[
-            { value: "personal", icon: User, label: "Personal Info" },
+            { value: "personal", icon: User, label: "Personal info" },
             { value: "employment", icon: Briefcase, label: "Employment" },
-            { value: "system-access", icon: KeyRound, label: "System Access" },
+            { value: "system-access", icon: KeyRound, label: "System access" },
             { value: "compliance", icon: Shield, label: "Compliance" },
             { value: "documents", icon: ClipboardCheck, label: "Documents" },
             { value: "assignments", icon: FolderTree, label: "Assignments" },
-            { value: "attendance-assets", icon: MapPin, label: "Leave / Assets" },
-            { value: "payroll", icon: DollarSign, label: "Payroll Profile" },
-            { value: "tax", icon: Receipt, label: "Tax Profile" },
-            { value: "nssf", icon: Shield, label: "NSSF Profile" },
-            { value: "bank", icon: Building2, label: "Bank Info" },
-            { value: "salary-history", icon: Clock, label: "Salary History" },
+            { value: "attendance-assets", icon: MapPin, label: "Leave / assets" },
+            { value: "payroll", icon: DollarSign, label: "Payroll profile" },
+            { value: "tax", icon: Receipt, label: "Tax profile" },
+            { value: "nssf", icon: Shield, label: "NSSF profile" },
+            { value: "bank", icon: Building2, label: "Bank info" },
+            { value: "salary-history", icon: Clock, label: "Salary history" },
             { value: "payslips", icon: FileText, label: "Payslips" },
-            { value: "audit", icon: History, label: "Audit History" },
+            { value: "audit", icon: History, label: "Audit history" },
           ].map(({ value, icon: Icon, label }) => (
             <TabsTrigger
               key={value}
               value={value}
-              className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium text-muted-foreground transition-all hover:bg-muted-foreground/10 data-[active]:bg-emerald-50 data-[active]:text-emerald-700 data-[active]:shadow-sm data-[active]:ring-1 data-[active]:ring-emerald-200"
+              className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium text-muted-foreground transition-all hover:bg-muted-foreground/10 data-[active]:bg-status-ontrack-bg data-[active]:text-status-ontrack-fg data-[active]:shadow-ds-1 data-[active]:ring-1 data-[active]:ring-status-ontrack-line"
             >
               <Icon className="h-3.5 w-3.5" />
               {label}

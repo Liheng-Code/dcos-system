@@ -102,7 +102,7 @@ function SubVariationList({ projectId }: { projectId: string }) {
   }
 
   if (loading) {
-    return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-12"><Loader2 className="h-5 w-5 animate-spin text-text-faint" /></div>;
   }
 
   const netChange = items.filter(isCounted).reduce((s, v) => s + signedAmount(v), 0);
@@ -114,7 +114,7 @@ function SubVariationList({ projectId }: { projectId: string }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card>
           <CardContent className="flex items-center gap-3 p-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600"><FileText className="h-4 w-4" /></div>
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-info-soft text-text-link"><FileText className="h-4 w-4" /></div>
             <div>
               <p className="text-xl font-bold">{items.length}</p>
               <p className="text-xs text-muted-foreground">Total</p>
@@ -123,11 +123,11 @@ function SubVariationList({ projectId }: { projectId: string }) {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg text-status-ontrack-fg">
               {netChange >= 0 ? <CheckCircle className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
             </div>
             <div>
-              <p className={cn("text-xl font-bold", netChange >= 0 ? "text-emerald-600" : "text-red-600")}>
+              <p className={cn("text-xl font-bold", netChange >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg")}>
                 {netChange >= 0 ? "+" : ""}{netChange.toLocaleString()}
               </p>
               <p className="text-xs text-muted-foreground">Net Change (approved)</p>
@@ -136,7 +136,7 @@ function SubVariationList({ projectId }: { projectId: string }) {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><Clock className="h-4 w-4" /></div>
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-atrisk-bg text-status-atrisk-fg"><Clock className="h-4 w-4" /></div>
             <div>
               <p className="text-xl font-bold">{pendingCount}</p>
               <p className="text-xs text-muted-foreground">Pending</p>
@@ -145,7 +145,7 @@ function SubVariationList({ projectId }: { projectId: string }) {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-50 text-gray-600"><Clock className="h-4 w-4" /></div>
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-page text-text-muted"><Clock className="h-4 w-4" /></div>
             <div>
               <p className="text-xl font-bold">{scheduleDays}</p>
               <p className="text-xs text-muted-foreground">Schedule Impact (days)</p>
@@ -185,7 +185,7 @@ function SubVariationList({ projectId }: { projectId: string }) {
                   <option value="addition">Addition</option>
                   <option value="deduction">Deduction</option>
                   <option value="omission">Omission</option>
-                  <option value="change_of_method">Change of Method</option>
+                  <option value="change_of_method">Change of method</option>
                 </select>
               </div>
               <div className="col-span-2 space-y-1">
@@ -219,9 +219,9 @@ function SubVariationList({ projectId }: { projectId: string }) {
       )}
 
       {items.length === 0 && !showForm ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-center">
-          <GitBranch className="mb-2 h-8 w-8 text-slate-300" />
-          <p className="text-sm text-slate-400">No subcontractor variations</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-16 text-center">
+          <GitBranch className="mb-2 h-8 w-8 text-text-faint" />
+          <p className="text-sm text-text-faint">No subcontractor variations</p>
         </div>
       ) : (
         items.map((v) => (
@@ -230,10 +230,10 @@ function SubVariationList({ projectId }: { projectId: string }) {
               <div className="flex items-center gap-3">
                 <div className={cn(
                   "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                  v.type === "addition" ? "bg-emerald-50 text-emerald-600" :
-                  v.type === "deduction" ? "bg-red-50 text-red-600" :
-                  v.type === "omission" ? "bg-amber-50 text-amber-600" :
-                  "bg-blue-50 text-blue-600"
+                  v.type === "addition" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                  v.type === "deduction" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                  v.type === "omission" ? "bg-status-atrisk-bg text-status-atrisk-fg" :
+                  "bg-surface-info-soft text-text-link"
                 )}>{v.type === "addition" ? "+" : v.type === "deduction" ? "−" : "△"}</div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">
@@ -245,21 +245,21 @@ function SubVariationList({ projectId }: { projectId: string }) {
                   <p className="truncate text-xs text-muted-foreground">{v.description} · {v.type.replace(/_/g, " ")}</p>
                 </div>
                 <div className="text-right">
-                  <p className={cn("text-sm font-semibold", v.type === "addition" ? "text-emerald-600" : "text-red-600")}>
+                  <p className={cn("text-sm font-semibold", v.type === "addition" ? "text-status-ontrack-fg" : "text-status-blocked-fg")}>
                     {v.type === "addition" ? "+" : "−"}{Number(v.amount).toLocaleString()}
                   </p>
                   <p className="text-xs text-muted-foreground">{v.schedule_impact_days ? `${v.schedule_impact_days} days` : "—"}</p>
                 </div>
                 <span className={cn(
                   "rounded-full px-2 py-0.5 text-xs font-medium",
-                  v.status === "approved" ? "bg-emerald-50 text-emerald-700" :
-                  v.status === "implemented" ? "bg-blue-50 text-blue-700" :
-                  v.status === "rejected" ? "bg-red-50 text-red-700" :
-                  v.status === "submitted" ? "bg-amber-50 text-amber-700" :
-                  "bg-gray-50 text-gray-700"
+                  v.status === "approved" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                  v.status === "implemented" ? "bg-surface-info-soft text-tone-info-fg" :
+                  v.status === "rejected" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                  v.status === "submitted" ? "bg-status-atrisk-bg text-status-atrisk-fg" :
+                  "bg-surface-page text-text-body"
                 )}>{v.status}</span>
                 {v.status === "draft" && (
-                  <button onClick={() => handleDelete(v.id)} className="text-muted-foreground hover:text-red-600" aria-label="Delete draft variation">
+                  <button onClick={() => handleDelete(v.id)} className="text-muted-foreground hover:text-status-blocked-fg" aria-label="Delete draft variation">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 )}
@@ -270,8 +270,8 @@ function SubVariationList({ projectId }: { projectId: string }) {
                 )}
                 {v.status === "submitted" && (
                   <>
-                    <Button size="sm" variant="outline" className="h-7 text-xs text-emerald-600" onClick={() => handleStatusUpdate(v.id, "approved")}>Approve</Button>
-                    <Button size="sm" variant="outline" className="h-7 text-xs text-red-600" onClick={() => handleStatusUpdate(v.id, "rejected")}>Reject</Button>
+                    <Button size="sm" variant="outline" className="h-7 text-xs text-status-ontrack-fg" onClick={() => handleStatusUpdate(v.id, "approved")}>Approve</Button>
+                    <Button size="sm" variant="outline" className="h-7 text-xs text-status-blocked-fg" onClick={() => handleStatusUpdate(v.id, "rejected")}>Reject</Button>
                   </>
                 )}
                 {v.status === "approved" && (

@@ -30,10 +30,10 @@ const V_COLUMNS =
   "accommodation_per_day, ppe_tools_per_day, all_in_daily_rate, costing_rate";
 
 const SKILL_BADGE_CLASS: Record<string, string> = {
-  "General Helper": "bg-slate-50 text-slate-700 border-slate-200",
-  Skilled: "bg-blue-50 text-blue-700 border-blue-200",
-  Master: "bg-violet-50 text-violet-700 border-violet-200",
-  Foreman: "bg-amber-50 text-amber-700 border-amber-200",
+  "General Helper": "bg-surface-page text-text-body border-line-hairline",
+  Skilled: "bg-tone-neutral-bg text-tone-neutral-fg border-line-hairline",
+  Master: "bg-tone-neutral-bg text-tone-neutral-fg border-line-hairline",
+  Foreman: "bg-tone-neutral-bg text-tone-neutral-fg border-line-hairline",
 };
 
 function formatMoney(value: number | null, currency: string | null) {
@@ -177,7 +177,7 @@ export default function DwlLaborRatesListPage() {
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
             <Wrench className="h-5 w-5 text-muted-foreground" /> Direct Labor Wages &amp; Productivity Library
-            <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700" variant="outline">Standard Productivity Base</Badge>
+            <Badge className="border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg" variant="outline">Standard productivity base</Badge>
           </h1>
           <p className="text-sm text-muted-foreground">
             Trade labor wage constants, standard output rates, and overtime multipliers for unit rate analysis.
@@ -200,7 +200,7 @@ export default function DwlLaborRatesListPage() {
           )}
           <Button
             size="sm"
-            className="bg-emerald-600 hover:bg-emerald-700"
+            
             onClick={() => { setEditRow(null); setShowForm(true); }}
             disabled={!tenantId || !canCreate}
             title={!canCreate ? "You do not have permission to add labor rates" : undefined}
@@ -213,7 +213,7 @@ export default function DwlLaborRatesListPage() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <div className="rounded-lg border border-border p-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">Total Trades</p>
+            <p className="text-xs text-muted-foreground">Total trades</p>
             <Wrench className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
           <p className="mt-1 text-xl font-semibold">{rows.length}</p>
@@ -221,7 +221,7 @@ export default function DwlLaborRatesListPage() {
         </div>
         <div className="rounded-lg border border-border p-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">Skilled Craftsmen</p>
+            <p className="text-xs text-muted-foreground">Skilled craftsmen</p>
             <Users className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
           <p className="mt-1 text-xl font-semibold">{skilledCount}</p>
@@ -229,15 +229,15 @@ export default function DwlLaborRatesListPage() {
         </div>
         <div className="rounded-lg border border-border p-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">Avg Daily Wage</p>
+            <p className="text-xs text-muted-foreground">Avg daily wage</p>
             <Wallet className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
-          <p className="mt-1 text-xl font-semibold text-emerald-700">{avgDailyWage != null ? formatMoney(avgDailyWage, "USD") : "—"}</p>
+          <p className="mt-1 text-xl font-semibold text-status-ontrack-fg">{avgDailyWage != null ? formatMoney(avgDailyWage, "USD") : "—"}</p>
           <p className="text-xs text-muted-foreground">8-hour standard shift</p>
         </div>
         <div className="rounded-lg border border-border p-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">All-in Costing</p>
+            <p className="text-xs text-muted-foreground">All-in costing</p>
             <Calculator className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
           <p className="mt-1 text-xl font-semibold">{allInCount}</p>
@@ -278,7 +278,7 @@ export default function DwlLaborRatesListPage() {
                 <TableHead className="w-28">Shift Unit</TableHead>
                 <TableHead className="w-28 text-right">Daily Basic Rate</TableHead>
                 <TableHead className="w-28 text-right">Overtime Rate / hr</TableHead>
-                <TableHead className="w-28 text-right" title="Rate cost items use: all-in when the build-up is on, else basic">Costing Rate</TableHead>
+                <TableHead className="w-28 text-right" title="Rate cost items use: all-in when the build-up is on, else basic">Costing rate</TableHead>
                 <TableHead>Standard Productivity</TableHead>
                 <TableHead className="w-24">Status</TableHead>
                 <TableHead className="w-16 text-center">Actions</TableHead>
@@ -300,13 +300,13 @@ export default function DwlLaborRatesListPage() {
                   <TableCell className="text-right font-mono text-xs font-medium">{formatMoney(r.daily_basic_rate, r.currency)}</TableCell>
                   <TableCell className="text-right font-mono text-xs text-muted-foreground">{formatMoney(r.overtime_rate_per_hr, r.currency)}</TableCell>
                   <TableCell className="text-right font-mono text-xs">
-                    <span className={cn(r.all_in_enabled && "font-medium text-emerald-700")}>{formatMoney(r.costing_rate, r.currency)}</span>
+                    <span className={cn(r.all_in_enabled && "font-medium text-status-ontrack-fg")}>{formatMoney(r.costing_rate, r.currency)}</span>
                     <span className="block text-[10px] text-muted-foreground">{r.all_in_enabled ? "all-in" : "basic"}</span>
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">{r.standard_productivity_note ?? "—"}</TableCell>
                   <TableCell>
                     {r.price_status ? (
-                      <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700 capitalize">{r.price_status}</Badge>
+                      <Badge variant="outline" className="border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg capitalize">{r.price_status}</Badge>
                     ) : "—"}
                   </TableCell>
                   <TableCell className="text-center">

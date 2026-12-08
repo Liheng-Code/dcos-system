@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { deleteTenderAddendaById, deleteTenderInvitationById, insertTenderAddenda, insertTenderInvitation, listTenderAddendaByTenderId, listTenderInvitationsByTenderIdOrderedByInvitedDate, listTenderRegister, updateTenderInvitationById } from "@/lib/qs/qs-queries";
+import { createTenderAddendum } from "@/lib/qs/tender-workstream-service";
+import { deleteTenderAddendaById, deleteTenderInvitationById, insertTenderInvitation, listTenderAddendaByTenderId, listTenderInvitationsByTenderIdOrderedByInvitedDate, listTenderRegister, updateTenderInvitationById } from "@/lib/qs/qs-queries";
 import { useProject } from "@/components/dashboard/project-context";
 import { Loader2, Plus, Trash2, Send, FileWarning, Check, X, Clock } from "lucide-react";
 import { ClarificationsRegister } from "@/components/project/projects/precontract-bid-prep";
@@ -120,7 +121,7 @@ export default function TenderManagementPage() {
   async function handleCreateAddendum() {
     if (!selectedTenderId) return;
     setSaving(true);
-    const { error } = await insertTenderAddenda({
+    const { error } = await createTenderAddendum({
       tender_id: selectedTenderId,
       addendum_no: addForm.addendum_no,
       title: addForm.title,
@@ -128,7 +129,7 @@ export default function TenderManagementPage() {
       issue_date: addForm.issue_date || null,
       attachment_url: addForm.attachment_url || null,
     });
-    if (error) { toast.error(error.message); setSaving(false); return; }
+    if (error) { toast.error(error); setSaving(false); return; }
     toast.success("Addendum added");
     setShowAddForm(false);
     setAddForm({ addendum_no: "", title: "", description: "", issue_date: new Date().toISOString().split("T")[0], attachment_url: "" });
@@ -152,12 +153,12 @@ export default function TenderManagementPage() {
 
   function ResponseBadge(response: string) {
     const map: Record<string, string> = {
-      accepted: "bg-green-50 text-green-600",
-      declined: "bg-red-50 text-red-600",
-      no_response: "bg-gray-50 text-gray-500",
+      accepted: "bg-status-complete-bg text-status-complete-fg",
+      declined: "bg-status-blocked-bg text-status-blocked-fg",
+      no_response: "bg-surface-page text-text-muted",
     };
     return (
-      <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium", map[response] || "bg-gray-50 text-gray-500")}>
+      <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium", map[response] || "bg-surface-page text-text-muted")}>
         {response === "accepted" ? <Check className="h-3 w-3" /> : response === "declined" ? <X className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
         {response === "no_response" ? "No Response" : response.charAt(0).toUpperCase() + response.slice(1)}
       </span>
@@ -176,7 +177,7 @@ export default function TenderManagementPage() {
       </div>
 
       <div className="flex items-center gap-3">
-        <label className="text-xs font-medium shrink-0">Select Tender:</label>
+        <label className="text-xs font-medium shrink-0">Select tender:</label>
         <select value={selectedTenderId} onChange={(e) => loadData(e.target.value)}
           className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm max-w-md">
           <option value="">Choose a tender...</option>
@@ -212,11 +213,11 @@ export default function TenderManagementPage() {
                   <CardContent className="p-4 space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="text-xs font-medium">Company Name *</label>
+                        <label className="text-xs font-medium">Company name *</label>
                         <input value={invForm.company_name} onChange={e => setInvForm({...invForm, company_name: e.target.value})} className={ROW_CLASS} />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-medium">Contact Person</label>
+                        <label className="text-xs font-medium">Contact person</label>
                         <input value={invForm.contact_person} onChange={e => setInvForm({...invForm, contact_person: e.target.value})} className={ROW_CLASS} />
                       </div>
                       <div className="space-y-1">
@@ -224,7 +225,7 @@ export default function TenderManagementPage() {
                         <input type="email" value={invForm.email} onChange={e => setInvForm({...invForm, email: e.target.value})} className={ROW_CLASS} />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-medium">Invited Date</label>
+                        <label className="text-xs font-medium">Invited date</label>
                         <input type="date" value={invForm.invited_date} onChange={e => setInvForm({...invForm, invited_date: e.target.value})} className={ROW_CLASS} />
                       </div>
                       <div className="flex items-center gap-2 pt-5">
@@ -249,7 +250,7 @@ export default function TenderManagementPage() {
                 invitations.map((inv) => (
                   <Card key={inv.id}>
                     <CardContent className="flex items-center gap-4 p-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-info-soft text-text-link">
                         <Send className="h-4 w-4" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -266,9 +267,9 @@ export default function TenderManagementPage() {
                           {RESPONSE_OPTIONS.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}
                         </select>
                         {ResponseBadge(inv.response)}
-                        {inv.bid_submitted && <span className="text-[10px] bg-emerald-50 text-emerald-600 rounded-full px-1.5 py-0.5 font-medium">Bid In</span>}
+                        {inv.bid_submitted && <span className="text-[10px] bg-status-ontrack-bg text-status-ontrack-fg rounded-sm px-1.5 py-0.5 font-medium">Bid in</span>}
                       </div>
-                      <button onClick={() => handleDeleteInvitation(inv.id)} className="text-muted-foreground hover:text-red-600" disabled={deletingId === inv.id}>
+                      <button onClick={() => handleDeleteInvitation(inv.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === inv.id}>
                         {deletingId === inv.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                       </button>
                     </CardContent>
@@ -297,7 +298,7 @@ export default function TenderManagementPage() {
                         <input value={addForm.addendum_no} onChange={e => setAddForm({...addForm, addendum_no: e.target.value})} className={ROW_CLASS} />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-medium">Issue Date</label>
+                        <label className="text-xs font-medium">Issue date</label>
                         <input type="date" value={addForm.issue_date} onChange={e => setAddForm({...addForm, issue_date: e.target.value})} className={ROW_CLASS} />
                       </div>
                       <div className="col-span-2 space-y-1">
@@ -331,7 +332,7 @@ export default function TenderManagementPage() {
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-3 min-w-0">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-status-atrisk-bg text-status-atrisk-fg">
                             <FileWarning className="h-4 w-4" />
                           </div>
                           <div className="min-w-0">
@@ -341,12 +342,12 @@ export default function TenderManagementPage() {
                               {a.issue_date && <span className="text-[10px] text-muted-foreground">Issued: {a.issue_date}</span>}
                               {a.attachment_url && (
                                 <a href={a.attachment_url} target="_blank" rel="noopener noreferrer"
-                                  className="text-[10px] text-blue-600 hover:underline">View Attachment</a>
+                                  className="text-[10px] text-text-link hover:underline">View attachment</a>
                               )}
                             </div>
                           </div>
                         </div>
-                        <button onClick={() => handleDeleteAddendum(a.id)} className="text-muted-foreground hover:text-red-600 shrink-0 ml-2" disabled={deletingId === a.id}>
+                        <button onClick={() => handleDeleteAddendum(a.id)} className="text-muted-foreground hover:text-status-blocked-fg shrink-0 ml-2" disabled={deletingId === a.id}>
                           {deletingId === a.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                         </button>
                       </div>

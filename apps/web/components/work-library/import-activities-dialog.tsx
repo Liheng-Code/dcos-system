@@ -154,14 +154,14 @@ export function ImportActivitiesDialog({
               </div>
 
               {preview.unknownWorkItemCodes.length > 0 && (
-                <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
+                <p className="rounded-md border border-status-atrisk-dot/40 bg-status-atrisk-dot/10 px-3 py-2 text-sm">
                   {preview.unknownWorkItemCodes.length} work item code{preview.unknownWorkItemCodes.length === 1 ? " is" : "s are"} not in the cost library and will be skipped:{" "}
                   <span className="font-mono text-xs">{preview.unknownWorkItemCodes.slice(0, 20).join(", ")}{preview.unknownWorkItemCodes.length > 20 ? ", ..." : ""}</span>
                 </p>
               )}
 
               {preview.unknownChipCodes.length > 0 && (
-                <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
+                <p className="rounded-md border border-status-atrisk-dot/40 bg-status-atrisk-dot/10 px-3 py-2 text-sm">
                   {preview.unknownChipCodes.length} chip code{preview.unknownChipCodes.length === 1 ? " is" : "s are"} not in their library and will be skipped:{" "}
                   <span className="font-mono text-xs">{preview.unknownChipCodes.slice(0, 20).join(", ")}{preview.unknownChipCodes.length > 20 ? ", ..." : ""}</span>
                 </p>

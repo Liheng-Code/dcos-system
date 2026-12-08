@@ -15,9 +15,9 @@ export interface ActivityItem {
 }
 
 const KIND_CONFIG = {
-  approved: { icon: CheckCircle2, color: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500" },
-  rejected: { icon: Ban, color: "bg-red-50 text-red-700", dot: "bg-red-500" },
-  submitted: { icon: Send, color: "bg-blue-50 text-blue-700", dot: "bg-blue-500" },
+  approved: { icon: CheckCircle2, color: "bg-status-complete-bg text-status-complete-fg", dot: "bg-status-complete-dot" },
+  rejected: { icon: Ban, color: "bg-status-blocked-bg text-status-blocked-fg", dot: "bg-status-blocked-dot" },
+  submitted: { icon: Send, color: "bg-status-live-bg text-status-live-fg", dot: "bg-status-live-dot" },
 } as const;
 
 function timeAgo(iso: string): string {
@@ -36,7 +36,6 @@ export function TraceabilityFeed({ items }: { items: ActivityItem[] }) {
     <ChartCard
       title="Activity"
       description="Approvals, rejections and submissions · last 14 days"
-      gradient="from-blue-500 to-cyan-500"
       empty={items.length === 0}
       emptyText="No activity in the last 14 days"
       className="h-full"

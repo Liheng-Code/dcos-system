@@ -13,7 +13,7 @@ export function YearEndSection({ c }: { c: LeaveAdminController }) {
         <div className="space-y-6">
           <Card>
             <CardHeader className="grid grid-cols-[1fr_auto] items-center gap-4">
-              <CardTitle className="text-base">Year-End Run</CardTitle>
+              <CardTitle className="text-base">Year-end run</CardTitle>
               <div className="flex flex-wrap justify-end gap-3">
                 <Button onClick={loadYearEndPreview} disabled={yearEndPreviewLoading} variant="outline" size="sm">
                   {yearEndPreviewLoading ? "Loading Preview..." : "Refresh Preview"}
@@ -30,7 +30,7 @@ export function YearEndSection({ c }: { c: LeaveAdminController }) {
             </CardHeader>
             <CardContent className="space-y-4">
               {yearEndMsg && (
-                <div className={`rounded-md px-4 py-3 text-sm ${yearEndMsg.startsWith("Error") ? "bg-red-50 border border-red-200 text-red-700" : "bg-green-50 border border-green-200 text-green-700"}`}>
+                <div className={`rounded-md px-4 py-3 text-sm ${yearEndMsg.startsWith("Error") ? "bg-status-blocked-bg border border-status-blocked-line text-status-blocked-fg" : "bg-status-ontrack-bg border border-status-ontrack-line text-status-ontrack-fg"}`}>
                   {yearEndMsg}
                 </div>
               )}
@@ -52,12 +52,12 @@ export function YearEndSection({ c }: { c: LeaveAdminController }) {
                   <p className="text-lg font-semibold">{yearEndPreview?.totals.expiredDays ?? 0}</p>
                 </div>
                 <div className="rounded-md border border-border px-3 py-2">
-                  <p className="text-xs text-muted-foreground">Bring Forward</p>
+                  <p className="text-xs text-muted-foreground">Bring forward</p>
                   <p className="text-lg font-semibold">{yearEndPreview?.totals.openingBalance ?? 0}</p>
                 </div>
               </div>
               {yearEndPreview && !yearEndPreview.canRun && (
-                <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-4 py-3 text-sm text-status-blocked-fg">
                   {yearEndPreview.rows.length === 0
                     ? "No eligible employees or leave types were found for the year-end preview."
                     : yearEndPreview.runnableRows === 0
@@ -83,7 +83,7 @@ export function YearEndSection({ c }: { c: LeaveAdminController }) {
                   onChange={(e) => setYearEndPreviewDepartment(e.target.value)}
                   className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                 >
-                  <option value="">All Departments</option>
+                  <option value="">All departments</option>
                   {yearEndPreviewDepartments.map((department) => (
                     <option key={department} value={department}>{department}</option>
                   ))}
@@ -93,7 +93,7 @@ export function YearEndSection({ c }: { c: LeaveAdminController }) {
                   onChange={(e) => setYearEndPreviewLeaveType(e.target.value)}
                   className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                 >
-                  <option value="">All Leave Types</option>
+                  <option value="">All leave types</option>
                   {yearEndPreviewLeaveTypes.map((leaveType) => (
                     <option key={leaveType} value={leaveType}>{leaveType}</option>
                   ))}
@@ -103,7 +103,7 @@ export function YearEndSection({ c }: { c: LeaveAdminController }) {
                   onChange={(e) => setYearEndPreviewStatus(e.target.value)}
                   className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                 >
-                  <option value="">All Status</option>
+                  <option value="">All status</option>
                   <option value="ready">Ready</option>
                   <option value="warning">Warning</option>
                   <option value="skipped">Skipped</option>
@@ -130,13 +130,13 @@ export function YearEndSection({ c }: { c: LeaveAdminController }) {
                   <tr>
                     <th className="text-left font-medium py-3 px-4">Employee</th>
                     <th className="text-left font-medium py-3 px-4">Department</th>
-                    <th className="text-left font-medium py-3 px-4">Leave Type</th>
+                    <th className="text-left font-medium py-3 px-4">Leave type</th>
                     <th className="text-center font-medium py-3 px-4">Service</th>
                     <th className="text-center font-medium py-3 px-4">Entitlement</th>
                     <th className="text-center font-medium py-3 px-4">Remaining</th>
                     <th className="text-center font-medium py-3 px-4">Carryover</th>
                     <th className="text-center font-medium py-3 px-4">Expired</th>
-                    <th className="text-center font-medium py-3 px-4">Bring Forward</th>
+                    <th className="text-center font-medium py-3 px-4">Bring forward</th>
                     <th className="text-left font-medium py-3 px-4">Status</th>
                   </tr>
                 </thead>
@@ -155,18 +155,18 @@ export function YearEndSection({ c }: { c: LeaveAdminController }) {
                       <td className="py-3 px-4 text-center">{row.service_years ?? "-"}</td>
                       <td className="py-3 px-4 text-center font-medium">{row.entitlement_days}</td>
                       <td className="py-3 px-4 text-center">{row.current_remaining}</td>
-                      <td className="py-3 px-4 text-center text-green-700 font-medium">{row.carry_forward}</td>
-                      <td className="py-3 px-4 text-center text-red-600 font-medium">{row.expired_days}</td>
+                      <td className="py-3 px-4 text-center text-status-ontrack-fg font-medium">{row.carry_forward}</td>
+                      <td className="py-3 px-4 text-center text-status-blocked-fg font-medium">{row.expired_days}</td>
                       <td className="py-3 px-4 text-center font-semibold">{row.opening_balance}</td>
                       <td className="py-3 px-4 text-sm">
                         {row.blocking_reason ? (
-                          <span className="text-red-600">{row.blocking_reason}</span>
+                          <span className="text-status-blocked-fg">{row.blocking_reason}</span>
                         ) : row.existing_next_year_balance ? (
-                          <span className="text-amber-700">Skipped; next-year balance already exists</span>
+                          <span className="text-status-atrisk-fg">Skipped; next-year balance already exists</span>
                         ) : row.warning_reason ? (
-                          <span className="text-amber-700">{row.warning_reason}; fixed entitlement used</span>
+                          <span className="text-status-atrisk-fg">{row.warning_reason}; fixed entitlement used</span>
                         ) : (
-                          <span className="text-green-700">Ready</span>
+                          <span className="text-status-ontrack-fg">Ready</span>
                         )}
                       </td>
                     </tr>
@@ -178,13 +178,13 @@ export function YearEndSection({ c }: { c: LeaveAdminController }) {
           </div>
 
           <div>
-            <h3 className="text-base font-semibold mb-3">Processing History</h3>
+            <h3 className="text-base font-semibold mb-3">Processing history</h3>
             <div className="rounded-lg border border-border overflow-hidden">
               <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-muted/50 border-b border-border">
                   <tr>
-                    <th className="text-left font-medium py-3 px-4">Date Run</th>
+                    <th className="text-left font-medium py-3 px-4">Date run</th>
                     <th className="text-left font-medium py-3 px-4">Period</th>
                     <th className="text-left font-medium py-3 px-4">Employee</th>
                     <th className="text-center font-medium py-3 px-4">Carried</th>
@@ -199,8 +199,8 @@ export function YearEndSection({ c }: { c: LeaveAdminController }) {
                       <td className="py-3 px-4 text-muted-foreground">{new Date(log.run_date).toLocaleDateString()}</td>
                       <td className="py-3 px-4">{log.from_year} → {log.to_year}</td>
                       <td className="py-3 px-4">{log.profiles?.full_name || "—"}</td>
-                      <td className="py-3 px-4 text-center text-green-700 font-medium">{log.days_carried}</td>
-                      <td className="py-3 px-4 text-center text-red-600 font-medium">{log.days_expired}</td>
+                      <td className="py-3 px-4 text-center text-status-ontrack-fg font-medium">{log.days_carried}</td>
+                      <td className="py-3 px-4 text-center text-status-blocked-fg font-medium">{log.days_expired}</td>
                     </tr>
                   ))}
                 </tbody>

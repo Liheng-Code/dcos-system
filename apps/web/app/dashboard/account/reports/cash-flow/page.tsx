@@ -21,11 +21,11 @@ export default function CashFlowPage() {
     <div className="flex h-full flex-col">
       <div className="shrink-0 border-b border-border px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50">
-            <DollarSign className="h-5 w-5 text-emerald-600" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg">
+            <DollarSign className="h-5 w-5 text-status-ontrack-fg" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold">Cash Flow Forecast</h1>
+            <h1 className="text-xl font-semibold">Cash flow forecast</h1>
             <p className="text-sm text-muted-foreground">Projected inflows and outflows with probability weighting</p>
           </div>
         </div>

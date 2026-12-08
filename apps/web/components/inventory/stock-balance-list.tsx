@@ -72,8 +72,8 @@ export function StockBalanceList() {
 
   function rowClass(row: StockRow) {
     const reorder = row.inv_items?.reorder_quantity ?? 0
-    if (row.quantity_available === 0) return "bg-red-50/60"
-    if (reorder > 0 && row.quantity_available <= reorder) return "bg-orange-50/60"
+    if (row.quantity_available === 0) return "bg-status-blocked-bg/60"
+    if (reorder > 0 && row.quantity_available <= reorder) return "bg-status-atrisk-bg/60"
     return ""
   }
 
@@ -96,7 +96,7 @@ export function StockBalanceList() {
           value={storeId}
           onChange={(e) => setStoreId(e.target.value)}
         >
-          <option value="">All Stores</option>
+          <option value="">All stores</option>
           {stores.map((s) => (
             <option key={s.id} value={s.id}>{s.name}</option>
           ))}
@@ -107,7 +107,7 @@ export function StockBalanceList() {
           value={category}
           onChange={(e) => setCategory(e.target.value)}
         >
-          <option value="">All Categories</option>
+          <option value="">All categories</option>
           {CATEGORIES.map((c) => (
             <option key={c.value} value={c.value}>{c.label}</option>
           ))}
@@ -118,12 +118,12 @@ export function StockBalanceList() {
           className={cn(
             "flex h-10 items-center gap-2 rounded-md border px-3 text-sm transition-colors",
             lowStockOnly
-              ? "border-orange-400 bg-orange-50 text-orange-700"
+              ? "border-status-atrisk-dot bg-status-atrisk-bg text-status-atrisk-fg"
               : "border-input text-muted-foreground hover:bg-muted",
           )}
         >
           <AlertIcon className="h-4 w-4" />
-          Low Stock Only
+          Low stock only
         </button>
 
         <Button variant="default" asChild className="ml-auto">
@@ -133,8 +133,8 @@ export function StockBalanceList() {
 
       {/* Legend */}
       <div className="flex items-center gap-4 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-red-100 border border-red-200" /> Zero stock</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-orange-100 border border-orange-200" /> Below reorder point</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-status-blocked-bg border border-status-blocked-line" /> Zero stock</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-status-atrisk-bg border border-status-atrisk-line" /> Below reorder point</span>
       </div>
 
       {/* Table */}
@@ -172,14 +172,14 @@ export function StockBalanceList() {
             <thead>
               <tr className="border-b border-border bg-muted/40">
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Item Code</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Item Name</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Item name</th>
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Category</th>
                 <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">UoM</th>
                 <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Available</th>
                 <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Reserved</th>
                 <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Inspection</th>
-                <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Reorder Pt.</th>
-                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Last Movement</th>
+                <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Reorder pt.</th>
+                <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Last movement</th>
                 <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Actions</th>
               </tr>
             </thead>
@@ -195,14 +195,14 @@ export function StockBalanceList() {
                     <td className="px-4 py-2.5 font-mono text-xs">{item?.item_code ?? "—"}</td>
                     <td className="px-4 py-2.5 font-medium">
                       {item?.name ?? "—"}
-                      {isZero && <Badge variant="outline" className="ml-2 text-xs border-red-300 text-red-700 bg-red-50">No Stock</Badge>}
-                      {!isZero && isBelowReorder && <Badge variant="outline" className="ml-2 text-xs border-orange-300 text-orange-700 bg-orange-50">Low Stock</Badge>}
+                      {isZero && <Badge variant="outline" className="ml-2 text-xs border-status-blocked-line text-status-blocked-fg bg-status-blocked-bg">No stock</Badge>}
+                      {!isZero && isBelowReorder && <Badge variant="outline" className="ml-2 text-xs border-status-atrisk-line text-status-atrisk-fg bg-status-atrisk-bg">Low stock</Badge>}
                     </td>
                     <td className="px-4 py-2.5 text-xs capitalize text-muted-foreground">{item?.category ?? "—"}</td>
                     <td className="px-4 py-2.5 text-xs text-muted-foreground">{item?.unit_of_measure ?? "—"}</td>
                     <td className={cn(
                       "px-4 py-2.5 text-right font-mono tabular-nums font-medium",
-                      isZero ? "text-red-700" : isBelowReorder ? "text-orange-700" : "",
+                      isZero ? "text-status-blocked-fg" : isBelowReorder ? "text-status-atrisk-fg" : "",
                     )}>
                       {row.quantity_available.toFixed(2)}
                     </td>

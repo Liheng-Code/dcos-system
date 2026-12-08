@@ -141,7 +141,7 @@ export default function PrelimTree({ tree, onSelectItem }: PrelimTreeProps) {
   return (
     <div className="rounded-lg border border-border overflow-hidden">
       <div className="flex items-center justify-between bg-muted/50 px-4 py-2">
-        <h3 className="text-sm font-semibold">Calculated Preliminaries</h3>
+        <h3 className="text-sm font-semibold">Calculated preliminaries</h3>
         <div className="flex items-center gap-3">
           <span className="text-xs text-muted-foreground">
             {tree.sections.length} sections
@@ -149,7 +149,7 @@ export default function PrelimTree({ tree, onSelectItem }: PrelimTreeProps) {
           <button
             type="button"
             onClick={handleToggleExpandAll}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-sm hover:bg-muted transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-ds-1 hover:bg-muted transition-colors"
           >
             <ChevronsUpDown className="h-3.5 w-3.5" />
             <span>{allExpanded ? "Collapse All" : "Expand All"}</span>

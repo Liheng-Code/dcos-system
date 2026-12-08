@@ -130,7 +130,7 @@ function buildEngineerSvgDataUrl(s: AvatarSpec): string {
 const AVATAR_SPECS: AvatarSpec[] = [
   {
     id: "civil-male",
-    label: "Civil Engineer (M)",
+    label: "Civil engineer (M)",
     discipline: "Civil / Structural",
     gender: "male",
     bgFrom: "#dbeafe",
@@ -147,7 +147,7 @@ const AVATAR_SPECS: AvatarSpec[] = [
   },
   {
     id: "civil-female",
-    label: "Civil Engineer (F)",
+    label: "Civil engineer (F)",
     discipline: "Civil / Structural",
     gender: "female",
     bgFrom: "#dbeafe",
@@ -164,7 +164,7 @@ const AVATAR_SPECS: AvatarSpec[] = [
   },
   {
     id: "mep-male",
-    label: "MEP Engineer (M)",
+    label: "MEP engineer (M)",
     discipline: "MEP",
     gender: "male",
     bgFrom: "#cffafe",
@@ -181,7 +181,7 @@ const AVATAR_SPECS: AvatarSpec[] = [
   },
   {
     id: "mep-female",
-    label: "MEP Engineer (F)",
+    label: "MEP engineer (F)",
     discipline: "MEP",
     gender: "female",
     bgFrom: "#cffafe",
@@ -234,7 +234,7 @@ const AVATAR_SPECS: AvatarSpec[] = [
   },
   {
     id: "qs-male",
-    label: "Quantity Surveyor (M)",
+    label: "Quantity surveyor (M)",
     discipline: "QS / Commercial",
     gender: "male",
     bgFrom: "#d1fae5",
@@ -252,7 +252,7 @@ const AVATAR_SPECS: AvatarSpec[] = [
   },
   {
     id: "qs-female",
-    label: "Quantity Surveyor (F)",
+    label: "Quantity surveyor (F)",
     discipline: "QS / Commercial",
     gender: "female",
     bgFrom: "#d1fae5",
@@ -270,7 +270,7 @@ const AVATAR_SPECS: AvatarSpec[] = [
   },
   {
     id: "pm-male",
-    label: "Project Manager (M)",
+    label: "Project manager (M)",
     discipline: "Project Management",
     gender: "male",
     bgFrom: "#e2e8f0",
@@ -287,7 +287,7 @@ const AVATAR_SPECS: AvatarSpec[] = [
   },
   {
     id: "pm-female",
-    label: "Project Manager (F)",
+    label: "Project manager (F)",
     discipline: "Project Management",
     gender: "female",
     bgFrom: "#e2e8f0",

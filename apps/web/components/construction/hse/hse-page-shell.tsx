@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export function HsePageShell({ title, description, icon: Icon, children, iconBg = "bg-red-50", iconColor = "text-red-600" }: {
+export function HsePageShell({ title, description, icon: Icon, children, iconBg = "bg-status-blocked-bg", iconColor = "text-status-blocked-fg" }: {
   title: string; description: string; icon: React.ComponentType<{ className?: string }>; children: React.ReactNode;
   iconBg?: string; iconColor?: string;
 }) {

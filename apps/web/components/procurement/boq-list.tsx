@@ -228,7 +228,7 @@ export function BoqList() {
                 <Pencil className="h-3 w-3" />
               </Button>
               <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={e => { e.stopPropagation(); handleDeleteSection(section.id); }}>
-                <Trash2 className="h-3 w-3 text-red-500" />
+                <Trash2 className="h-3 w-3 text-status-blocked-fg" />
               </Button>
             </div>
 
@@ -236,7 +236,7 @@ export function BoqList() {
             {isExpanded && (
               <table className="w-full">
                 <thead>
-                  <tr className="border-b bg-muted/20 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <tr className="border-b bg-muted/20 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">
                     <th className="text-left px-4 py-2 w-20">Item No</th>
                     <th className="text-left px-4 py-2 w-24">Code</th>
                     <th className="text-left px-4 py-2">Description</th>
@@ -265,7 +265,7 @@ export function BoqList() {
                             <Pencil className="h-3 w-3" />
                           </Button>
                           <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => handleDeleteItem(i.id)}>
-                            <Trash2 className="h-3 w-3 text-red-500" />
+                            <Trash2 className="h-3 w-3 text-status-blocked-fg" />
                           </Button>
                         </div>
                       </td>

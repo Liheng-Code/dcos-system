@@ -28,12 +28,12 @@ const V_COLUMNS =
   "supplier_code, trading_name, supplier_type, contact_person, position, phone, email, address, " +
   "country, province_city, website, product_categories, payment_terms, delivery_terms, credit_terms, " +
   "lead_time_days, moq, overall_rating, reliability_rating, quality_rating, price_competitiveness, " +
-  "lifecycle_status, notes, updated_at, materials_linked";
+  "lifecycle_status, notes, updated_at, materials_linked, procurement_supplier_id";
 
 const RATING_BADGE: Record<string, string> = {
-  A: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  B: "border-sky-200 bg-sky-50 text-sky-700",
-  C: "border-amber-200 bg-amber-50 text-amber-700",
+  A: "border-line-hairline bg-tone-neutral-bg text-tone-neutral-fg",
+  B: "border-line-hairline bg-tone-neutral-bg text-tone-neutral-fg",
+  C: "border-line-hairline bg-tone-neutral-bg text-tone-neutral-fg",
 };
 
 export default function DwlSuppliersListPage() {
@@ -244,15 +244,15 @@ export default function DwlSuppliersListPage() {
           />
         </div>
         <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
-          <option value="all">All Types</option>
+          <option value="all">All types</option>
           {types.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
         <select value={countryFilter} onChange={(e) => setCountryFilter(e.target.value)} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
-          <option value="all">All Countries</option>
+          <option value="all">All countries</option>
           {countries.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         <select value={ratingFilter} onChange={(e) => setRatingFilter(e.target.value)} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
-          <option value="all">All Ratings</option>
+          <option value="all">All ratings</option>
           <option value="A">A</option>
           <option value="B">B</option>
           <option value="C">C</option>
@@ -260,7 +260,7 @@ export default function DwlSuppliersListPage() {
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
-          <option value="all">All Status</option>
+          <option value="all">All status</option>
         </select>
       </div>
 
@@ -299,7 +299,7 @@ export default function DwlSuppliersListPage() {
                 <TableHead className="w-32">Contact</TableHead>
                 <TableHead className="w-28">Phone</TableHead>
                 <TableHead className="w-32">Terms</TableHead>
-                <TableHead className="w-20 text-right">Lead Time</TableHead>
+                <TableHead className="w-20 text-right">Lead time</TableHead>
                 <TableHead className="w-16 text-right">Rating</TableHead>
                 <TableHead className="w-24">Competitiveness</TableHead>
                 <TableHead className="w-16 text-right">Materials</TableHead>
@@ -334,7 +334,7 @@ export default function DwlSuppliersListPage() {
                   <TableCell className="text-right text-xs text-muted-foreground">{r.materials_linked}</TableCell>
                   <TableCell>
                     {r.is_active ? (
-                      <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">Active</Badge>
+                      <Badge variant="outline" className="border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg">Active</Badge>
                     ) : (
                       <Badge variant="secondary">Inactive</Badge>
                     )}
@@ -388,9 +388,9 @@ export default function DwlSuppliersListPage() {
 
       {confirmDeleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-sm rounded-lg border border-border bg-background p-6 shadow-lg">
+          <div className="w-full max-w-sm rounded-lg border border-border bg-background p-6 shadow-ds-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">Delete Supplier</h3>
+              <h3 className="text-lg font-semibold">Delete supplier</h3>
               <button type="button" onClick={() => setConfirmDeleteId(null)} className="text-muted-foreground hover:text-foreground">
                 <X className="h-4 w-4" />
               </button>

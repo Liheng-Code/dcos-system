@@ -84,7 +84,7 @@ export function HseToolboxTalks() {
               <div className="space-y-1.5"><Label>Presenter</Label><Input value={presenter} onChange={e => setPresenter(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>Attendees</Label><Input type="number" value={attendees} onChange={e => setAttendees(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>Duration (min)</Label><Input type="number" value={duration} onChange={e => setDuration(e.target.value)} /></div>
-              <div className="col-span-2 space-y-1.5"><Label>Topics Covered</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={topicsCovered} onChange={e => setTopicsCovered(e.target.value)} /></div>
+              <div className="col-span-2 space-y-1.5"><Label>Topics covered</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={topicsCovered} onChange={e => setTopicsCovered(e.target.value)} /></div>
               <div className="col-span-2 space-y-1.5"><Label>Notes</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={notes} onChange={e => setNotes(e.target.value)} /></div>
             </div>
             <div className="flex justify-end gap-2">

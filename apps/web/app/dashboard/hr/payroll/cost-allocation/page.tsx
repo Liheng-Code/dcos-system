@@ -71,9 +71,9 @@ function totalPercent(allocations: Allocation[]) {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "border-gray-200 bg-gray-50 text-gray-600",
-  confirmed: "border-blue-200 bg-blue-50 text-blue-700",
-  locked: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  pending: "border-line-hairline bg-surface-page text-text-body",
+  confirmed: "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  locked: "border-status-live-line bg-status-live-bg text-status-live-fg",
 };
 
 const PERIOD_STATUS_LOCKED = new Set(["locked", "exported", "paid"]);
@@ -291,7 +291,7 @@ export default function CostAllocationPage() {
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h2 className="text-2xl font-bold tracking-tight">Payroll Cost Allocation</h2>
+        <h2 className="text-2xl font-bold tracking-tight">Payroll cost allocation</h2>
         <p className="text-muted-foreground text-sm">Allocate payroll cost to projects, WBS, and departments</p>
       </div>
 
@@ -300,7 +300,7 @@ export default function CostAllocationPage() {
         <CardContent className="pt-5 pb-5">
           <div className="flex items-end gap-4 flex-wrap">
             <div className="flex-1 min-w-48">
-              <label className="text-xs font-medium text-muted-foreground block mb-1.5">Payroll Period</label>
+              <label className="text-xs font-medium text-muted-foreground block mb-1.5">Payroll period</label>
               <select
                 value={selectedPeriodId}
                 onChange={(e) => {
@@ -331,7 +331,7 @@ export default function CostAllocationPage() {
               </select>
             </div>
             {selectedPeriod && (
-              <Badge variant="outline" className={cn("capitalize", selectedPeriod.status === "paid" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-gray-200 text-gray-600")}>
+              <Badge variant="outline" className={cn("capitalize", selectedPeriod.status === "paid" ? "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg" : "border-line-hairline text-text-body")}>
                 Period: {selectedPeriod.status.replace(/_/g, " ")}
               </Badge>
             )}
@@ -346,7 +346,7 @@ export default function CostAllocationPage() {
       </Card>
 
       {isLocked && (
-        <div className="flex items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800">
+        <div className="flex items-center gap-2 rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3 text-sm text-status-atrisk-fg">
           <Lock className="h-4 w-4 shrink-0" /> Payroll is locked. Allocations are read-only.
         </div>
       )}
@@ -367,7 +367,7 @@ export default function CostAllocationPage() {
             const isFull = Math.abs(total - 100) < 0.01;
             const isOver = total > 100;
             return (
-              <Card key={row.entry_id} className={cn(isOver && "border-red-200")}>
+              <Card key={row.entry_id} className={cn(isOver && "border-status-blocked-line")}>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <div className="flex items-center gap-3">
                     <div>
@@ -377,10 +377,10 @@ export default function CostAllocationPage() {
                     <Badge variant="outline" className="text-xs">
                       Total Cost: {fmt(row.total_cost)}
                     </Badge>
-                    {isFull && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
-                    {isOver && <AlertTriangle className="h-4 w-4 text-red-500" />}
+                    {isFull && <CheckCircle2 className="h-4 w-4 text-status-ontrack-fg" />}
+                    {isOver && <AlertTriangle className="h-4 w-4 text-status-blocked-fg" />}
                     {!isFull && !isOver && total > 0 && (
-                      <span className="text-xs text-amber-600">{total.toFixed(1)}% / 100%</span>
+                      <span className="text-xs text-status-atrisk-fg">{total.toFixed(1)}% / 100%</span>
                     )}
                     {total === 0 && (
                       <span className="text-xs text-muted-foreground">Not allocated</span>
@@ -404,7 +404,7 @@ export default function CostAllocationPage() {
                     <table className="w-full text-xs">
                       <thead>
                         <tr className="border-b text-muted-foreground">
-                          <th className="py-1.5 text-left font-medium">Project / Dept</th>
+                          <th className="py-1.5 text-left font-medium">Project / dept</th>
                           <th className="py-1.5 text-left font-medium">Method</th>
                           <th className="py-1.5 text-right font-medium">%</th>
                           <th className="py-1.5 text-right font-medium">Amount</th>
@@ -422,7 +422,7 @@ export default function CostAllocationPage() {
                                   onChange={(e) => updateAllocation(row.entry_id, idx, "project_id", e.target.value === "overhead" ? null : e.target.value)}
                                   className="h-7 w-full rounded border border-input bg-background px-1.5 text-xs"
                                 >
-                                  <option value="overhead">Overhead / Dept</option>
+                                  <option value="overhead">Overhead / dept</option>
                                   {projects.map((p) => <option key={p.id} value={p.id}>{p.project_name}</option>)}
                                 </select>
                               ) : (
@@ -438,7 +438,7 @@ export default function CostAllocationPage() {
                                 >
                                   <option value="manual">Manual</option>
                                   <option value="timesheet">Timesheet</option>
-                                  <option value="department_default">Dept Default</option>
+                                  <option value="department_default">Dept default</option>
                                   <option value="project">Project</option>
                                 </select>
                               ) : <span className="capitalize">{alloc.allocation_method}</span>}
@@ -476,7 +476,7 @@ export default function CostAllocationPage() {
                         {/* Total row */}
                         <tr className="border-t font-semibold">
                           <td colSpan={2} className="py-1.5 text-muted-foreground">Total</td>
-                          <td className={cn("py-1.5 text-right tabular-nums", isOver ? "text-red-600" : isFull ? "text-emerald-600" : "text-amber-600")}>
+                          <td className={cn("py-1.5 text-right tabular-nums", isOver ? "text-status-blocked-fg" : isFull ? "text-status-ontrack-fg" : "text-status-atrisk-fg")}>
                             {total.toFixed(1)}%
                           </td>
                           <td className="py-1.5 text-right tabular-nums">

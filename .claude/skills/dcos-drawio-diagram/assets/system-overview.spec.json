@@ -1,0 +1,668 @@
+{
+ "theme": "dark",
+ "canvas": {
+  "width": 1600,
+  "height": 1150,
+  "margin": 40
+ },
+ "title": "CONSTRUCTION-DCOS — System Overview",
+ "subtitle": "Target architecture · 02.01 Overall System Architecture · V1.0 Draft · 2026-12-08",
+ "title_bar": {
+  "x": 40,
+  "y": 12,
+  "width": 1200,
+  "height": 64
+ },
+ "diagram_name": "System Overview",
+ "aria": "CONSTRUCTION-DCOS system overview: users reach the Next.js web app through Cloudflare; requests pass application entry into eleven business modules, which use shared platform services and the Supabase database and R2 file storage.",
+ "nodes": [
+  {
+   "id": "users",
+   "role": "box",
+   "color": "neutral",
+   "x": 250,
+   "y": 90,
+   "w": 560,
+   "h": 56,
+   "title": "Users & stakeholders",
+   "sub": [
+    "Management · Project Managers · Engineers · QS · Procurement · Finance · Site teams"
+   ]
+  },
+  {
+   "id": "c_access",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 196,
+   "w": 1200,
+   "h": 96,
+   "title": "ACCESS"
+  },
+  {
+   "id": "cf",
+   "role": "box",
+   "color": "neutral",
+   "x": 400,
+   "y": 218,
+   "w": 260,
+   "h": 52,
+   "title": "Cloudflare",
+   "sub": [
+    "DNS · WAF · CDN"
+   ]
+  },
+  {
+   "id": "web",
+   "role": "box",
+   "color": "neutral",
+   "x": 780,
+   "y": 218,
+   "w": 300,
+   "h": 52,
+   "title": "DCOS Web Application",
+   "sub": [
+    "Next.js · desktop · tablet · mobile"
+   ]
+  },
+  {
+   "id": "c_entry",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 342,
+   "w": 1200,
+   "h": 80,
+   "title": "APPLICATION ENTRY"
+  },
+  {
+   "id": "entry",
+   "role": "box",
+   "color": "neutral",
+   "x": 780,
+   "y": 356,
+   "w": 300,
+   "h": 52,
+   "title": "Application entry",
+   "sub": [
+    "sign-in · validation · permission check"
+   ]
+  },
+  {
+   "id": "c_mod",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 472,
+   "w": 1200,
+   "h": 250,
+   "title": "BUSINESS MODULES — modular monolith (one application, one database)"
+  },
+  {
+   "id": "g_corp",
+   "role": "group",
+   "color": "blue",
+   "x": 60,
+   "y": 505,
+   "w": 275,
+   "h": 200,
+   "title": "Project & corporate"
+  },
+  {
+   "id": "g_corp_0",
+   "role": "module",
+   "color": "blue",
+   "x": 75,
+   "y": 540,
+   "w": 245,
+   "h": 34,
+   "title": "Project"
+  },
+  {
+   "id": "g_corp_1",
+   "role": "module",
+   "color": "blue",
+   "x": 75,
+   "y": 582,
+   "w": 245,
+   "h": 34,
+   "title": "Administration"
+  },
+  {
+   "id": "g_corp_2",
+   "role": "module",
+   "color": "blue",
+   "x": 75,
+   "y": 624,
+   "w": 245,
+   "h": 34,
+   "title": "HR Management"
+  },
+  {
+   "id": "g_tech",
+   "role": "group",
+   "color": "green",
+   "x": 355,
+   "y": 505,
+   "w": 275,
+   "h": 200,
+   "title": "Technical"
+  },
+  {
+   "id": "g_tech_0",
+   "role": "module",
+   "color": "green",
+   "x": 370,
+   "y": 540,
+   "w": 245,
+   "h": 34,
+   "title": "Planning"
+  },
+  {
+   "id": "g_tech_1",
+   "role": "module",
+   "color": "green",
+   "x": 370,
+   "y": 582,
+   "w": 245,
+   "h": 34,
+   "title": "Design"
+  },
+  {
+   "id": "g_tech_2",
+   "role": "module",
+   "color": "green",
+   "x": 370,
+   "y": 624,
+   "w": 245,
+   "h": 34,
+   "title": "Construction"
+  },
+  {
+   "id": "g_tech_3",
+   "role": "module",
+   "color": "green",
+   "x": 370,
+   "y": 666,
+   "w": 245,
+   "h": 34,
+   "title": "Document Control"
+  },
+  {
+   "id": "g_comm",
+   "role": "group",
+   "color": "amber",
+   "x": 650,
+   "y": 505,
+   "w": 275,
+   "h": 200,
+   "title": "Commercial"
+  },
+  {
+   "id": "g_comm_0",
+   "role": "module",
+   "color": "amber",
+   "x": 665,
+   "y": 540,
+   "w": 245,
+   "h": 34,
+   "title": "Quantity Surveying"
+  },
+  {
+   "id": "g_comm_1",
+   "role": "module",
+   "color": "amber",
+   "x": 665,
+   "y": 582,
+   "w": 245,
+   "h": 34,
+   "title": "Procurement"
+  },
+  {
+   "id": "g_comm_2",
+   "role": "module",
+   "color": "amber",
+   "x": 665,
+   "y": 624,
+   "w": 245,
+   "h": 34,
+   "title": "Account"
+  },
+  {
+   "id": "g_rep",
+   "role": "group",
+   "color": "purple",
+   "x": 945,
+   "y": 505,
+   "w": 275,
+   "h": 200,
+   "title": "Reporting"
+  },
+  {
+   "id": "rep",
+   "role": "module",
+   "color": "purple",
+   "x": 960,
+   "y": 540,
+   "w": 245,
+   "h": 160,
+   "title": "Central Reporting",
+   "sub": [
+    "dashboards · KPIs · management reports",
+    "reads from all modules"
+   ]
+  },
+  {
+   "id": "c_shared",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 772,
+   "w": 1200,
+   "h": 110,
+   "title": "SHARED PLATFORM SERVICES — used by every module"
+  },
+  {
+   "id": "s_id",
+   "role": "box",
+   "color": "slate",
+   "x": 62,
+   "y": 810,
+   "w": 148,
+   "h": 52,
+   "title": "Identity",
+   "sub": [
+    "sign-in · permissions"
+   ]
+  },
+  {
+   "id": "s_wf",
+   "role": "box",
+   "color": "slate",
+   "x": 230,
+   "y": 810,
+   "w": 148,
+   "h": 52,
+   "title": "Workflow",
+   "sub": [
+    "approvals · routing"
+   ]
+  },
+  {
+   "id": "s_nt",
+   "role": "box",
+   "color": "slate",
+   "x": 398,
+   "y": 810,
+   "w": 148,
+   "h": 52,
+   "title": "Notification",
+   "sub": [
+    "e-mail · Telegram"
+   ]
+  },
+  {
+   "id": "s_au",
+   "role": "box",
+   "color": "slate",
+   "x": 566,
+   "y": 810,
+   "w": 148,
+   "h": 52,
+   "title": "Audit Trail",
+   "sub": [
+    "who changed what"
+   ]
+  },
+  {
+   "id": "s_md",
+   "role": "box",
+   "color": "slate",
+   "x": 734,
+   "y": 810,
+   "w": 148,
+   "h": 52,
+   "title": "Master Data",
+   "sub": [
+    "companies · codes"
+   ]
+  },
+  {
+   "id": "s_int",
+   "role": "box",
+   "color": "slate",
+   "x": 902,
+   "y": 810,
+   "w": 148,
+   "h": 52,
+   "title": "Integration",
+   "sub": [
+    "API · events · outbox"
+   ]
+  },
+  {
+   "id": "s_ai",
+   "role": "box",
+   "color": "slate",
+   "x": 1070,
+   "y": 810,
+   "w": 148,
+   "h": 52,
+   "title": "AI Orchestration",
+   "sub": [
+    "agents · assistants"
+   ]
+  },
+  {
+   "id": "c_data",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 932,
+   "w": 1200,
+   "h": 110,
+   "title": "DATA"
+  },
+  {
+   "id": "db",
+   "role": "box",
+   "color": "teal",
+   "x": 90,
+   "y": 962,
+   "w": 300,
+   "h": 64,
+   "title": "Supabase PostgreSQL",
+   "sub": [
+    "central database · row-level security"
+   ],
+   "shape": "cylinder"
+  },
+  {
+   "id": "r2",
+   "role": "box",
+   "color": "teal",
+   "x": 490,
+   "y": 962,
+   "w": 300,
+   "h": 64,
+   "title": "Cloudflare R2",
+   "sub": [
+    "documents · drawings · BIM files"
+   ],
+   "shape": "cylinder"
+  },
+  {
+   "id": "jobs",
+   "role": "box",
+   "color": "teal",
+   "x": 890,
+   "y": 966,
+   "w": 300,
+   "h": 56,
+   "title": "Cache & background jobs",
+   "sub": [
+    "as required"
+   ]
+  },
+  {
+   "id": "c_side",
+   "role": "layer",
+   "color": "layer",
+   "x": 1290,
+   "y": 90,
+   "w": 270,
+   "h": 952,
+   "title": "PLATFORM & EXTERNAL"
+  },
+  {
+   "id": "gh",
+   "role": "box",
+   "color": "external",
+   "x": 1310,
+   "y": 120,
+   "w": 230,
+   "h": 52,
+   "title": "GitHub",
+   "sub": [
+    "source code · CI/CD"
+   ]
+  },
+  {
+   "id": "vercel",
+   "role": "box",
+   "color": "external",
+   "x": 1310,
+   "y": 218,
+   "w": 230,
+   "h": 52,
+   "title": "Vercel",
+   "sub": [
+    "application hosting"
+   ]
+  },
+  {
+   "id": "mon",
+   "role": "box",
+   "color": "external",
+   "x": 1310,
+   "y": 571,
+   "w": 230,
+   "h": 52,
+   "title": "Monitoring & logs",
+   "sub": [
+    "errors · uptime · performance"
+   ]
+  },
+  {
+   "id": "llm",
+   "role": "box",
+   "color": "external",
+   "x": 1310,
+   "y": 810,
+   "w": 230,
+   "h": 52,
+   "title": "External AI / LLM providers"
+  },
+  {
+   "id": "extsys",
+   "role": "box",
+   "color": "external",
+   "x": 1310,
+   "y": 966,
+   "w": 230,
+   "h": 56,
+   "title": "External systems",
+   "sub": [
+    "partners · messaging · files"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "users",
+   "to": "cf",
+   "from_pt": [
+    530,
+    146
+   ],
+   "to_pt": [
+    530,
+    218
+   ],
+   "label": "HTTPS"
+  },
+  {
+   "from": "cf",
+   "to": "web",
+   "from_pt": [
+    660,
+    244
+   ],
+   "to_pt": [
+    780,
+    244
+   ],
+   "label": "protects & routes"
+  },
+  {
+   "from": "vercel",
+   "to": "web",
+   "from_pt": [
+    1310,
+    244
+   ],
+   "to_pt": [
+    1080,
+    244
+   ],
+   "label": "hosts"
+  },
+  {
+   "from": "gh",
+   "to": "vercel",
+   "from_pt": [
+    1425,
+    172
+   ],
+   "to_pt": [
+    1425,
+    218
+   ],
+   "label": "deploys"
+  },
+  {
+   "from": "web",
+   "to": "entry",
+   "from_pt": [
+    930,
+    270
+   ],
+   "to_pt": [
+    930,
+    356
+   ],
+   "label": "requests"
+  },
+  {
+   "from": "entry",
+   "to": "c_mod",
+   "from_pt": [
+    930,
+    408
+   ],
+   "to_pt": [
+    930,
+    472
+   ],
+   "label": "authorised requests"
+  },
+  {
+   "from": "c_mod",
+   "to": "mon",
+   "from_pt": [
+    1240,
+    597
+   ],
+   "to_pt": [
+    1310,
+    597
+   ],
+   "label": "logs"
+  },
+  {
+   "from": "c_mod",
+   "to": "c_shared",
+   "from_pt": [
+    640,
+    722
+   ],
+   "to_pt": [
+    640,
+    772
+   ],
+   "label": "use common services"
+  },
+  {
+   "from": "c_shared",
+   "to": "c_data",
+   "from_pt": [
+    640,
+    882
+   ],
+   "to_pt": [
+    640,
+    932
+   ],
+   "label": "read / write data & files"
+  },
+  {
+   "from": "s_ai",
+   "to": "llm",
+   "from_pt": [
+    1218,
+    836
+   ],
+   "to_pt": [
+    1310,
+    836
+   ],
+   "label": "calls"
+  },
+  {
+   "from": "s_int",
+   "to": "extsys",
+   "from_pt": [
+    976,
+    862
+   ],
+   "to_pt": [
+    1425,
+    966
+   ],
+   "label": "API & events",
+   "via": [
+    [
+     976,
+     907
+    ],
+    [
+     1425,
+     907
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  {
+   "color": "blue",
+   "label": "Project & corporate"
+  },
+  {
+   "color": "green",
+   "label": "Technical"
+  },
+  {
+   "color": "amber",
+   "label": "Commercial"
+  },
+  {
+   "color": "purple",
+   "label": "Reporting"
+  },
+  {
+   "color": "slate",
+   "label": "Shared platform"
+  },
+  {
+   "color": "teal",
+   "label": "Data"
+  },
+  {
+   "color": "external",
+   "label": "Platform & external (dashed)"
+  }
+ ],
+ "legend_y": 1068,
+ "note": "Target architecture: some parts are planned, not built yet (e.g. Cloudflare R2 file storage, event outbox). Arrows show the main flow; details live in the 02.xx architecture documents.",
+ "note_y": 1098
+}

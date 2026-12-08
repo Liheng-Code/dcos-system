@@ -71,7 +71,7 @@ describe("module registry", () => {
       "/dashboard/tasks": "project",
       "/dashboard/my-tasks": "project",
       "/dashboard/department": "project",
-      "/dashboard/stakeholders": "project",
+      "/dashboard/stakeholders": "administration",
       "/dashboard/reports": "reporting",
       "/dashboard/insights": "reporting",
       "/dashboard/documents": "document_control",

@@ -21,11 +21,11 @@ export default function TrialBalancePage() {
     <div className="flex h-full flex-col">
       <div className="shrink-0 border-b border-border px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50">
-            <Scale className="h-5 w-5 text-emerald-600" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg">
+            <Scale className="h-5 w-5 text-status-ontrack-fg" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold">Trial Balance</h1>
+            <h1 className="text-xl font-semibold">Trial balance</h1>
             <p className="text-sm text-muted-foreground">Account balances with debit and credit totals</p>
           </div>
         </div>

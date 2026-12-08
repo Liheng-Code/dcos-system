@@ -173,7 +173,7 @@ function LayerGroup({ layer, x, z, width, opacity, selected, onSelect }: LayerGr
       </mesh>
       {(hovered || selected) && (
         <Html position={[0, PANEL_HEIGHT / 2 + 0.16, 0]} center distanceFactor={6} occlude={false}>
-          <div className="pointer-events-none whitespace-nowrap rounded bg-slate-900/90 px-1.5 py-0.5 text-[10px] font-medium text-white">
+          <div className="pointer-events-none whitespace-nowrap rounded bg-surface-inverse/90 px-1.5 py-0.5 text-[10px] font-medium text-white">
             {layer.layer_name} ({layer.thickness_mm}mm)
           </div>
         </Html>

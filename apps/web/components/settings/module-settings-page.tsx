@@ -82,7 +82,7 @@ export function ModuleSettingsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">Module Visibility</h2>
+          <h2 className="text-lg font-semibold tracking-tight">Module visibility</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Toggle modules on or off globally. Disabled modules are hidden from the sidebar
             and the module hub for all users, and their pages cannot be opened by direct URL.
@@ -164,12 +164,12 @@ export function ModuleSettingsPage() {
                     onClick={() => handleToggle(mod.module_key, isActive)}
                     className={cn(
                       "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-                      isActive ? "bg-orange-500" : "bg-input"
+                      isActive ? "bg-status-atrisk-dot" : "bg-input"
                     )}
                   >
                     <span
                       className={cn(
-                        "pointer-events-none block h-4 w-4 rounded-full bg-white shadow-lg ring-0 transition-transform duration-200",
+                        "pointer-events-none block h-4 w-4 rounded-full bg-surface-card shadow-ds-3 ring-0 transition-transform duration-200",
                         isActive ? "translate-x-6" : "translate-x-1"
                       )}
                     />
@@ -197,7 +197,7 @@ export function ModuleSettingsPage() {
         })}
       </div>
 
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+      <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-4 text-sm text-status-atrisk-fg">
         <strong>Note:</strong> Disabling a module, or a navigation item inside it, hides it from the sidebar and the module hub and blocks its pages for every user, including by direct URL. This is a release switch, not a permission: who may use an enabled module is still set under Roles &amp; Permissions. Items marked &quot;In development&quot; stay off until you switch them on. The Administration module is always active and cannot be turned off.
       </div>
     </div>
@@ -317,12 +317,12 @@ function NavItemsDialogContent({ moduleKey, displayName }: { moduleKey: string; 
                 onClick={() => handleNavToggle(entry)}
                 className={cn(
                   "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-                  active ? "bg-orange-500" : "bg-input",
+                  active ? "bg-status-atrisk-dot" : "bg-input",
                 )}
               >
                 <span
                   className={cn(
-                    "pointer-events-none block h-3.5 w-3.5 rounded-full bg-white shadow-lg ring-0 transition-transform duration-200",
+                    "pointer-events-none block h-3.5 w-3.5 rounded-full bg-surface-card shadow-ds-3 ring-0 transition-transform duration-200",
                     active ? "translate-x-4" : "translate-x-1",
                   )}
                 />

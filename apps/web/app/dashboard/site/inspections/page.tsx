@@ -6,7 +6,7 @@ import { ClipboardCheck } from "lucide-react";
 
 export default function InspectionsPage() {
   return (
-    <SitePageShell title="Inspections" description="Inspection requests and quality control" icon={ClipboardCheck} iconColor="text-indigo-600" iconBg="bg-indigo-50">
+    <SitePageShell title="Inspections" description="Inspection requests and quality control" icon={ClipboardCheck} iconColor="text-text-link" iconBg="bg-surface-info-soft">
       <SiteInspections />
     </SitePageShell>
   );

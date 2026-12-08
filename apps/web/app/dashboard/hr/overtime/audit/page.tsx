@@ -49,16 +49,16 @@ const ACTION_ICONS: Record<string, typeof Clock> = {
 };
 
 const ACTION_COLORS: Record<string, string> = {
-  created:        "border-blue-200 bg-blue-50 text-blue-700",
-  edited:         "border-gray-200 bg-gray-50 text-gray-600",
-  submitted:      "border-yellow-200 bg-yellow-50 text-yellow-700",
-  approved:       "border-green-200 bg-green-50 text-green-700",
-  rejected:       "border-red-200 bg-red-50 text-red-700",
-  verified:       "border-purple-200 bg-purple-50 text-purple-700",
-  completed:      "border-emerald-200 bg-emerald-50 text-emerald-700",
-  paid:           "border-cyan-200 bg-cyan-50 text-cyan-700",
-  cancelled:      "border-gray-200 bg-gray-50 text-gray-600",
-  cost_allocated: "border-orange-200 bg-orange-50 text-orange-700",
+  created:        "border-line-hairline bg-tone-neutral-bg text-tone-neutral-fg",
+  edited:         "border-line-hairline bg-surface-page text-text-body",
+  submitted:      "border-status-live-line bg-status-live-bg text-status-live-fg",
+  approved:       "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  rejected:       "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg",
+  verified:       "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  completed:      "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  paid:           "border-status-complete-line bg-status-complete-bg text-status-complete-fg",
+  cancelled:      "border-line-hairline bg-surface-page text-text-body",
+  cost_allocated: "border-line-hairline bg-tone-neutral-bg text-tone-neutral-fg",
 };
 
 export default function OtAuditPage() {
@@ -106,13 +106,13 @@ export default function OtAuditPage() {
   return (
     <div className="space-y-6">
       <div className="-ml-56">
-        <h2 className="text-2xl font-bold tracking-tight">OT Audit Log</h2>
+        <h2 className="text-2xl font-bold tracking-tight">OT audit log</h2>
         <p className="text-muted-foreground text-sm">Complete record of all overtime workflow events</p>
       </div>
 
       <Card>
         <CardHeader className="pb-3 flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-sm font-semibold">Audit Timeline</CardTitle>
+          <CardTitle className="text-sm font-semibold">Audit timeline</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -161,7 +161,7 @@ export default function OtAuditPage() {
                 <tbody className="divide-y divide-border">
                   {filtered.map((event) => {
                     const Icon = ACTION_ICONS[event.action] ?? Clock;
-                    const colorClass = ACTION_COLORS[event.action] ?? "border-gray-200 bg-gray-50 text-gray-600";
+                    const colorClass = ACTION_COLORS[event.action] ?? "border-line-hairline bg-surface-page text-text-body";
                     const detailStr = event.details ? JSON.stringify(event.details) : null;
                     return (
                       <tr key={event.id} className="hover:bg-muted/20">

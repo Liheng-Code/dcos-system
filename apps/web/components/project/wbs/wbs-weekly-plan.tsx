@@ -56,11 +56,11 @@ function mondayOfWeek(offset = 0): string {
 
 function statusBadge(status: string) {
   const map: Record<string, string> = {
-    draft:     "bg-slate-100 text-slate-600",
-    submitted: "bg-blue-50 text-blue-700",
-    approved:  "bg-emerald-50 text-emerald-700",
+    draft:     "bg-status-draft-bg text-status-draft-fg",
+    submitted: "bg-status-live-bg text-status-live-fg",
+    approved:  "bg-status-complete-bg text-status-complete-fg",
   };
-  return cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", map[status] ?? "bg-slate-100 text-slate-600");
+  return cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", map[status] ?? "bg-surface-sunken text-text-body");
 }
 
 export function WbsWeeklyPlan() {
@@ -233,9 +233,9 @@ export function WbsWeeklyPlan() {
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+        <div className="flex items-center gap-2 text-sm font-semibold text-text-body">
           <ClipboardList className="h-4 w-4" />
-          Weekly Work Plans
+          Weekly work plans
         </div>
         <Button
           size="sm"
@@ -244,27 +244,27 @@ export function WbsWeeklyPlan() {
           onClick={() => setShowCreateForm((o) => !o)}
         >
           <Plus className="mr-1 h-3.5 w-3.5" />
-          New Plan
+          New plan
         </Button>
       </div>
 
       {pcrTrend.length > 0 && (
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5">
-          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-slate-400">PCR Trend</span>
+        <div className="flex items-center gap-3 rounded-xl border border-line-hairline bg-surface-card px-4 py-2.5">
+          <span className="shrink-0 text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-text-faint">PCR trend</span>
           <div className="flex flex-1 items-end gap-1.5">
             {pcrTrend.map((p) => (
               <div key={p.id} className="flex flex-col items-center gap-1" title={`${new Date(p.week_start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${p.pcr}%`}>
                 <div
                   className={cn(
                     "w-4 rounded-sm",
-                    (p.pcr ?? 0) >= 80 ? "bg-emerald-400" : (p.pcr ?? 0) >= 60 ? "bg-amber-400" : "bg-red-400",
+                    (p.pcr ?? 0) >= 80 ? "bg-status-ontrack-dot" : (p.pcr ?? 0) >= 60 ? "bg-status-atrisk-dot" : "bg-status-blocked-dot",
                   )}
                   style={{ height: `${Math.max(4, ((p.pcr ?? 0) / 100) * 32)}px` }}
                 />
               </div>
             ))}
           </div>
-          <span className="shrink-0 text-xs font-semibold text-slate-600">
+          <span className="shrink-0 text-xs font-semibold text-text-body">
             {pcrTrend[pcrTrend.length - 1]?.pcr}% latest
           </span>
         </div>
@@ -272,8 +272,8 @@ export function WbsWeeklyPlan() {
 
       {/* Create form */}
       {showCreateForm && (
-        <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-4">
-          <h3 className="text-xs font-semibold text-blue-800">New Weekly Work Plan</h3>
+        <div className="rounded-xl border border-status-complete-line bg-surface-info-soft/40 p-4 space-y-4">
+          <h3 className="text-xs font-semibold text-tone-info-fg">New weekly work plan</h3>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
@@ -286,7 +286,7 @@ export function WbsWeeklyPlan() {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px]">Plan Title</Label>
+              <Label className="text-[11px]">Plan title</Label>
               <input
                 type="text"
                 value={newPlan.title}
@@ -312,7 +312,7 @@ export function WbsWeeklyPlan() {
             <Label className="text-[11px]">Select Tasks for this Week ({selectedTaskIds.size} selected)</Label>
             <div className="max-h-64 overflow-y-auto rounded-lg border border-border bg-background">
               {availableTasks.length === 0 && (
-                <p className="px-3 py-4 text-center text-[10px] text-slate-400">No active tasks found</p>
+                <p className="px-3 py-4 text-center text-[10px] text-text-faint">No active tasks found</p>
               )}
               {availableTasks.map((t) => {
                 const selected = selectedTaskIds.has(t.id);
@@ -320,8 +320,8 @@ export function WbsWeeklyPlan() {
                   <div
                     key={t.id}
                     className={cn(
-                      "flex items-center gap-3 border-b border-slate-100 px-3 py-2 last:border-0 cursor-pointer hover:bg-slate-50 transition-colors",
-                      selected && "bg-blue-50",
+                      "flex items-center gap-3 border-b border-line-hairline px-3 py-2 last:border-0 cursor-pointer hover:bg-surface-hover transition-colors",
+                      selected && "bg-surface-info-soft",
                     )}
                     onClick={() => {
                       setSelectedTaskIds((prev) => {
@@ -334,28 +334,28 @@ export function WbsWeeklyPlan() {
                   >
                     <div className={cn(
                       "flex h-4 w-4 shrink-0 items-center justify-center rounded border",
-                      selected ? "border-primary bg-primary" : "border-slate-300",
+                      selected ? "border-primary bg-primary" : "border-line-strong",
                     )}>
                       {selected && <Check className="h-2.5 w-2.5 text-white" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <span className="font-mono text-[10px] font-medium text-slate-700">{t.task_code}</span>
-                      <span className="ml-1.5 text-[10px] text-slate-600 truncate">{t.task_name}</span>
+                      <span className="font-mono text-[10px] font-medium text-text-body">{t.task_code}</span>
+                      <span className="ml-1.5 text-[10px] text-text-body truncate">{t.task_name}</span>
                     </div>
-                    <span className="text-[10px] text-slate-400">{t.progress}%</span>
+                    <span className="text-[10px] text-text-faint">{t.progress}%</span>
                     {selected && (
                       <div
                         className="flex items-center gap-1 ml-2"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <label className="text-[9px] text-slate-500">Target%</label>
+                        <label className="text-[9px] text-text-muted">Target%</label>
                         <input
                           type="number"
                           min={0}
                           max={100}
                           value={targetProgress[t.id] ?? 100}
                           onChange={(e) => setTargetProgress((prev) => ({ ...prev, [t.id]: Number(e.target.value) }))}
-                          className="w-12 rounded border border-border bg-white px-1 py-0.5 text-[10px] text-center outline-hidden focus:border-primary"
+                          className="w-12 rounded border border-border bg-surface-card px-1 py-0.5 text-[10px] text-center outline-hidden focus:border-primary"
                         />
                       </div>
                     )}
@@ -390,12 +390,12 @@ export function WbsWeeklyPlan() {
       {/* Plan list */}
       {loading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+          <Loader2 className="h-5 w-5 animate-spin text-text-faint" />
         </div>
       ) : plans.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center">
-          <ClipboardList className="mx-auto mb-2 h-8 w-8 text-slate-300" />
-          <p className="text-xs text-slate-400">No weekly plans yet. Create one to track planned work.</p>
+        <div className="rounded-xl border border-dashed border-line-hairline py-10 text-center">
+          <ClipboardList className="mx-auto mb-2 h-8 w-8 text-text-faint" />
+          <p className="text-xs text-text-faint">No weekly plans yet. Create one to track planned work.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -405,18 +405,18 @@ export function WbsWeeklyPlan() {
             weekEnd.setDate(weekEnd.getDate() + 6);
 
             return (
-              <div key={plan.id} className="rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div key={plan.id} className="rounded-xl border border-line-hairline bg-surface-card shadow-ds-1">
                 <div
                   className="flex cursor-pointer items-center gap-3 px-4 py-3"
                   onClick={() => toggleExpand(plan.id)}
                 >
                   {isExpanded
-                    ? <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
-                    : <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                    ? <ChevronDown className="h-4 w-4 shrink-0 text-text-faint" />
+                    : <ChevronRight className="h-4 w-4 shrink-0 text-text-faint" />
                   }
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-slate-800">
+                      <span className="text-xs font-semibold text-text-strong">
                         {plan.title ?? `Week of ${new Date(plan.week_start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
                       </span>
                       <span className={statusBadge(plan.status)}>{plan.status}</span>
@@ -424,7 +424,7 @@ export function WbsWeeklyPlan() {
                         <span
                           className={cn(
                             "rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                            plan.pcr >= 80 ? "bg-emerald-50 text-emerald-700" : plan.pcr >= 60 ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700",
+                            plan.pcr >= 80 ? "bg-status-ontrack-bg text-status-ontrack-fg" : plan.pcr >= 60 ? "bg-status-atrisk-bg text-status-atrisk-fg" : "bg-status-blocked-bg text-status-blocked-fg",
                           )}
                           title="Plan Completion Rate — % of planned tasks that met their target progress"
                         >
@@ -432,7 +432,7 @@ export function WbsWeeklyPlan() {
                         </span>
                       )}
                     </div>
-                    <div className="mt-0.5 text-[10px] text-slate-500">
+                    <div className="mt-0.5 text-[10px] text-text-muted">
                       {new Date(plan.week_start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                       {" "}&ndash;{" "}
                       {weekEnd.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
@@ -454,18 +454,18 @@ export function WbsWeeklyPlan() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-6 rounded-lg border-emerald-200 px-2 text-[10px] text-emerald-700 hover:bg-emerald-50"
+                        className="h-6 rounded-lg border-status-ontrack-line px-2 text-[10px] text-status-ontrack-fg hover:bg-status-ontrack-bg"
                         disabled={saving}
                         title="Freeze actual progress against target and compute this week's Plan Completion Rate"
                         onClick={(e) => { e.stopPropagation(); void handleCloseWeek(plan.id); }}
                       >
-                        Close Week
+                        Close week
                       </Button>
                     )}
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-6 w-6 rounded-lg p-0 text-slate-400 hover:text-red-500"
+                      className="h-6 w-6 rounded-lg p-0 text-text-faint hover:text-status-blocked-fg"
                       disabled={saving}
                       onClick={(e) => { e.stopPropagation(); void handleDeletePlan(plan.id); }}
                     >
@@ -475,20 +475,20 @@ export function WbsWeeklyPlan() {
                 </div>
 
                 {isExpanded && (
-                  <div className="border-t border-slate-100 px-4 pb-3">
+                  <div className="border-t border-line-hairline px-4 pb-3">
                     {plan.notes && (
-                      <p className="mb-3 mt-2 text-[10px] text-slate-500 italic">{plan.notes}</p>
+                      <p className="mb-3 mt-2 text-[10px] text-text-muted italic">{plan.notes}</p>
                     )}
                     {!planTasks[plan.id] ? (
                       <div className="flex justify-center py-4">
-                        <Loader2 className="h-4 w-4 animate-spin text-slate-300" />
+                        <Loader2 className="h-4 w-4 animate-spin text-text-faint" />
                       </div>
                     ) : planTasks[plan.id].length === 0 ? (
-                      <p className="py-3 text-center text-[10px] text-slate-400">No tasks in this plan</p>
+                      <p className="py-3 text-center text-[10px] text-text-faint">No tasks in this plan</p>
                     ) : (
                       <table className="w-full text-[10px]">
                         <thead>
-                          <tr className="border-b text-[9px] uppercase text-slate-400">
+                          <tr className="border-b text-[9px] uppercase text-text-faint">
                             <th className="py-1.5 text-left">Task</th>
                             <th className="py-1.5 text-center">Target %</th>
                             <th className="py-1.5 text-center">{plan.status === "approved" ? "Actual % (frozen)" : "Current %"}</th>
@@ -500,15 +500,15 @@ export function WbsWeeklyPlan() {
                             const displayed = pt.actual_progress ?? pt.current_progress ?? 0;
                             const variance = displayed - pt.target_progress;
                             return (
-                              <tr key={pt.id} className="border-b border-slate-50 last:border-0">
+                              <tr key={pt.id} className="border-b border-line-hairline last:border-0">
                                 <td className="py-1.5 pr-2">
-                                  <span className="font-mono font-medium text-slate-700">{pt.task_code}</span>
-                                  <span className="ml-1 text-slate-500 truncate max-w-[140px] inline-block align-bottom">{pt.task_name}</span>
+                                  <span className="font-mono font-medium text-text-body">{pt.task_code}</span>
+                                  <span className="ml-1 text-text-muted truncate max-w-[140px] inline-block align-bottom">{pt.task_name}</span>
                                 </td>
                                 <td className="py-1.5 text-center font-medium">{pt.target_progress}%</td>
                                 <td className="py-1.5 text-center">{displayed}%</td>
                                 <td className={cn("py-1.5 text-center font-semibold",
-                                  variance >= 0 ? "text-emerald-600" : "text-red-600"
+                                  variance >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"
                                 )}>
                                   {variance >= 0 ? "+" : ""}{variance}%
                                 </td>

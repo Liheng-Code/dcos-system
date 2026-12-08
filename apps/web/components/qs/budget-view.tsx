@@ -8,6 +8,8 @@ import { printBudgetReport } from "@/lib/print-service";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { type BudgetSummary, getBudgetSummary } from "@/lib/qs/qs-service";
+import { CostSummaryCards } from "@/components/qs/cost-summary-cards";
+import { StatusPill } from "@/components/ui/status-pill";
 
 const fmt = (n: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -15,10 +17,10 @@ const fmt = (n: number) =>
 function VariancePill({ pct }: { pct: number }) {
   const cls =
     Math.abs(pct) < 5
-      ? "bg-emerald-100 text-emerald-700"
+      ? "bg-status-ontrack-bg text-status-ontrack-fg"
       : pct >= 0
-      ? "bg-amber-100 text-amber-700"
-      : "bg-red-100 text-red-700";
+      ? "bg-status-atrisk-bg text-status-atrisk-fg"
+      : "bg-status-blocked-bg text-status-blocked-fg";
   const label = pct >= 0 ? `+${pct.toFixed(1)}% under` : `${pct.toFixed(1)}% over`;
   return (
     <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", cls)}>
@@ -59,7 +61,7 @@ export function BudgetView({ projectId, projectName = projectId }: Props) {
   useEffect(() => { void Promise.resolve().then(() => load()); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-text-faint" /></div>;
   }
   if (!summary) return null;
 
@@ -70,10 +72,6 @@ export function BudgetView({ projectId, projectName = projectId }: Props) {
       else n.add(id);
       return n;
     });
-
-  const spentPct = summary.totalBudget > 0
-    ? ((summary.totalActual / summary.totalBudget) * 100).toFixed(1)
-    : "0.0";
 
   return (
     <div className="space-y-6">
@@ -96,52 +94,23 @@ export function BudgetView({ projectId, projectName = projectId }: Props) {
         </Button>
       </div>
 
-      {/* KPI cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-[10px] uppercase tracking-wider text-slate-400">Total Budget</p>
-          <p className="mt-1 text-xl font-semibold text-slate-800">${fmt(summary.totalBudget)}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-[10px] uppercase tracking-wider text-slate-400">Committed</p>
-          <p className="mt-1 text-xl font-semibold text-slate-800">${fmt(summary.totalCommitted)}</p>
-          <p className="mt-1 text-[10px] text-slate-400">{summary.committedPct.toFixed(1)}% of budget</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-[10px] uppercase tracking-wider text-slate-400">Actual Cost</p>
-          <p className="mt-1 text-xl font-semibold text-slate-800">${fmt(summary.totalActual)}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-[10px] uppercase tracking-wider text-slate-400">Forecast / Spent</p>
-          <p className={cn("mt-1 text-xl font-semibold", summary.variance >= 0 ? "text-emerald-600" : "text-red-600")}>
-            ${fmt(summary.totalForecast)}
-          </p>
-          <p className="mt-1 text-xl font-semibold text-primary">{spentPct}%</p>
-          {/* Progress bar */}
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div
-              className={cn("h-full rounded-full transition-all", parseFloat(spentPct) > 100 ? "bg-red-500" : "bg-emerald-500")}
-              style={{ width: `${Math.min(parseFloat(spentPct), 100)}%` }}
-            />
-          </div>
-        </div>
-      </div>
+      <CostSummaryCards summary={summary} />
 
       {/* Cost Category Breakdown */}
       {summary.totalActual > 0 && (() => {
         const cats = summary.costByCategory;
         const total = summary.totalActual;
         const entries = [
-          { key: "labor",       label: "Labor",       color: "bg-blue-500"   },
-          { key: "material",    label: "Material",    color: "bg-emerald-500" },
-          { key: "equipment",   label: "Equipment",   color: "bg-amber-500"  },
-          { key: "subcontract", label: "Subcontract", color: "bg-purple-500" },
-          { key: "other",       label: "Other",       color: "bg-slate-400"  },
+          { key: "labor",       label: "Labor",       color: "bg-blueprint-50"   },
+          { key: "material",    label: "Material",    color: "bg-status-ontrack-dot" },
+          { key: "equipment",   label: "Equipment",   color: "bg-status-atrisk-dot"  },
+          { key: "subcontract", label: "Subcontract", color: "bg-trade-finishes" },
+          { key: "other",       label: "Other",       color: "bg-graphite-40"  },
         ] as const;
         return (
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Actual Cost by Category
+          <div className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
+            <p className="font-mono mb-3 text-[10px] font-medium uppercase tracking-[0.09em] text-text-muted">
+              Actual cost by category
             </p>
             <div className="flex h-3 w-full overflow-hidden rounded-full">
               {entries.map(({ key, color }) => {
@@ -159,9 +128,9 @@ export function BudgetView({ projectId, projectName = projectId }: Props) {
                   <div key={key} className="flex items-center gap-2">
                     <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", color)} />
                     <div>
-                      <p className="text-[10px] text-slate-500">{label}</p>
-                      <p className="text-xs font-semibold text-slate-700">${fmt(amount)}</p>
-                      <p className="text-[10px] text-slate-400">{pct.toFixed(1)}%</p>
+                      <p className="text-[10px] text-text-muted">{label}</p>
+                      <p className="text-xs font-semibold text-text-body">${fmt(amount)}</p>
+                      <p className="text-[10px] text-text-faint">{pct.toFixed(1)}%</p>
                     </div>
                   </div>
                 );
@@ -173,15 +142,15 @@ export function BudgetView({ projectId, projectName = projectId }: Props) {
 
       {/* Section table */}
       {summary.sections.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-center">
-          <p className="text-sm text-slate-400">No BOQ data yet. Add sections and items in the BOQ builder.</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-hairline py-16 text-center">
+          <p className="text-sm text-text-faint">No BOQ data yet. Add sections and items in the BOQ builder.</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
-                <th className="px-3 py-2 text-left">Section / Item</th>
+              <tr className="font-mono bg-surface-page text-[10px] uppercase tracking-[0.09em] text-text-faint">
+                <th className="px-3 py-2 text-left">Section / item</th>
                 <th className="px-3 py-2 text-right">Budget</th>
                 <th className="px-3 py-2 text-right">Committed</th>
                 <th className="px-3 py-2 text-right">Actual</th>
@@ -196,50 +165,59 @@ export function BudgetView({ projectId, projectName = projectId }: Props) {
                 const rows = [
                   <tr
                     key={sec.id}
-                    className="cursor-pointer border-t border-slate-200 bg-slate-50/80 hover:bg-slate-100/60"
+                    className="cursor-pointer border-t border-line-hairline bg-surface-page/80 hover:bg-surface-active/60"
                     onClick={() => toggle(sec.id)}
                   >
-                    <td className="px-3 py-2.5 font-semibold text-slate-700">
+                    <td className="px-3 py-2.5 font-semibold text-text-body">
                       <span className="flex items-center gap-2">
                         {isExp
-                          ? <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
-                          : <ChevronRight className="h-3.5 w-3.5 text-slate-400" />}
+                          ? <ChevronDown className="h-3.5 w-3.5 text-text-faint" />
+                          : <ChevronRight className="h-3.5 w-3.5 text-text-faint" />}
                         {sec.title}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-right font-medium text-slate-700">${fmt(sec.budget)}</td>
-                    <td className="px-3 py-2.5 text-right text-slate-600">${fmt(sec.committed)}</td>
-                    <td className="px-3 py-2.5 text-right text-slate-600">${fmt(sec.actual)}</td>
-                    <td className="px-3 py-2.5 text-right text-slate-600">${fmt(sec.forecast)}</td>
-                    <td className={cn("px-3 py-2.5 text-right font-medium", sec.variance >= 0 ? "text-emerald-600" : "text-red-600")}>
+                    <td className="px-3 py-2.5 text-right font-medium text-text-body">${fmt(sec.budget)}</td>
+                    <td className="px-3 py-2.5 text-right text-text-muted">${fmt(sec.committed)}</td>
+                    <td className="px-3 py-2.5 text-right text-text-muted">${fmt(sec.actual)}</td>
+                    <td className="px-3 py-2.5 text-right text-text-muted">${fmt(sec.forecast)}</td>
+                    <td className={cn("px-3 py-2.5 text-right font-medium", sec.variance >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg")}>
                       {sec.variance >= 0 ? "+" : ""}{fmt(sec.variance)}
                     </td>
                     <td className="px-3 py-2.5 text-center">
-                      {sec.budget > 0 ? <VariancePill pct={sec.variancePct} /> : <span className="text-slate-300">—</span>}
+                      {sec.budget > 0 ? <VariancePill pct={sec.variancePct} /> : <span className="text-text-faint">—</span>}
                     </td>
                   </tr>,
                 ];
                 if (isExp) {
                   sec.items.forEach((item, idx) => {
                     rows.push(
-                      <tr key={item.id} className="border-t border-slate-100 hover:bg-slate-50/40">
-                        <td className="py-2 pl-10 pr-3 text-slate-600">
-                          <span className="mr-2 text-slate-300">{idx + 1}.</span>
+                      <tr key={item.id} className="border-t border-line-hairline hover:bg-surface-hover/40">
+                        <td className="py-2 pl-10 pr-3 text-text-muted">
+                          <span className="mr-2 text-text-faint">{idx + 1}.</span>
                           {item.description}
-                          <span className="ml-2 text-slate-300">
+                          {!item.in_baseline && (
+                            <StatusPill
+                              status="draft"
+                              size="sm"
+                              label="Not in baseline"
+                              className="ml-2"
+                              title={`BOQ amount ${fmt(item.boq_amount)} · not approved or locked, so not counted in the budget`}
+                            />
+                          )}
+                          <span className="ml-2 text-text-faint">
                             ({Number(item.quantity).toLocaleString()} {item.unit} × ${fmt(Number(item.unit_rate))})
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-right text-slate-600">${fmt(item.total_amount)}</td>
-                        <td className="px-3 py-2 text-right text-slate-500">${fmt(item.committed)}</td>
-                        <td className="px-3 py-2 text-right text-slate-500">${fmt(item.actual)}</td>
-                        <td className="px-3 py-2 text-right text-slate-500">${fmt(item.forecast)}</td>
-                        <td className={cn("px-3 py-2 text-right", item.variance >= 0 ? "text-emerald-500" : "text-red-500")}>
+                        <td className="px-3 py-2 text-right text-text-muted">${fmt(item.total_amount)}</td>
+                        <td className="px-3 py-2 text-right text-text-muted">${fmt(item.committed)}</td>
+                        <td className="px-3 py-2 text-right text-text-muted">${fmt(item.actual)}</td>
+                        <td className="px-3 py-2 text-right text-text-muted">${fmt(item.forecast)}</td>
+                        <td className={cn("px-3 py-2 text-right", item.variance >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg")}>
                           {item.variance >= 0 ? "+" : ""}{fmt(item.variance)}
                         </td>
                         <td className="px-3 py-2 text-center">
                           {item.actual === 0
-                            ? <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-400">No cost</span>
+                            ? <span className="rounded-sm bg-surface-sunken px-2 py-0.5 text-[10px] text-text-faint">No cost</span>
                             : <VariancePill pct={item.total_amount > 0 ? ((item.total_amount - item.actual) / item.total_amount) * 100 : 0} />}
                         </td>
                       </tr>,
@@ -250,13 +228,13 @@ export function BudgetView({ projectId, projectName = projectId }: Props) {
               })}
 
               {/* Totals */}
-              <tr className="border-t-2 border-slate-300 bg-slate-50">
-                <td className="px-3 py-3 font-bold text-slate-800">TOTAL</td>
-                <td className="px-3 py-3 text-right font-bold text-slate-800">${fmt(summary.totalBudget)}</td>
-                <td className="px-3 py-3 text-right font-bold text-slate-700">${fmt(summary.totalCommitted)}</td>
-                <td className="px-3 py-3 text-right font-bold text-slate-700">${fmt(summary.totalActual)}</td>
-                <td className="px-3 py-3 text-right font-bold text-slate-700">${fmt(summary.totalForecast)}</td>
-                <td className={cn("px-3 py-3 text-right font-bold", summary.variance >= 0 ? "text-emerald-600" : "text-red-600")}>
+              <tr className="border-t-2 border-line-strong bg-surface-page">
+                <td className="px-3 py-3 font-bold text-text-body">TOTAL</td>
+                <td className="px-3 py-3 text-right font-bold text-text-body">${fmt(summary.totalBudget)}</td>
+                <td className="px-3 py-3 text-right font-bold text-text-body">${fmt(summary.totalCommitted)}</td>
+                <td className="px-3 py-3 text-right font-bold text-text-body">${fmt(summary.totalActual)}</td>
+                <td className="px-3 py-3 text-right font-bold text-text-body">${fmt(summary.totalForecast)}</td>
+                <td className={cn("px-3 py-3 text-right font-bold", summary.variance >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg")}>
                   {summary.variance >= 0 ? "+" : ""}{fmt(summary.variance)}
                 </td>
                 <td className="px-3 py-3 text-center">

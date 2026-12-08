@@ -78,7 +78,7 @@ export function ReasonDialog({
             disabled={submitting}
           />
           {minLength != null && (
-            <p className={valid ? "text-xs text-muted-foreground" : "text-xs text-amber-600"}>
+            <p className={valid ? "text-xs text-muted-foreground" : "text-xs text-status-atrisk-fg"}>
               {trimmed.length} / {minLength} characters minimum
             </p>
           )}

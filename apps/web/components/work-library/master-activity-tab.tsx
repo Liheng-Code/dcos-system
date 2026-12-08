@@ -81,7 +81,7 @@ export function DivisionPane({
             {row("all", "All", total, selectedCode === null, () => onSelect(null))}
             {groups.map((g) => (
               <div key={g.name}>
-                <div className="sticky top-0 z-10 border-b border-border/60 bg-muted px-4 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{g.name}</div>
+                <div className="sticky top-0 z-10 border-b border-border/60 bg-muted px-4 py-1 text-[11px] font-medium font-mono uppercase tracking-[0.09em] text-muted-foreground">{g.name}</div>
                 {g.items.map((d) => row(d.code, `${d.code} - ${d.name}`, d.activityCount, selectedCode === d.code, () => onSelect(d.code), !d.is_active))}
               </div>
             ))}
@@ -106,7 +106,7 @@ const ACTIVITY_FLAGS = [
   ["noNorm", "No norm", "Duration comes from quantity but there is no productivity norm, so Generate cannot schedule it. Add one in Planning > Productivity > Norm Library."],
   ["noPackage", "No package", "No procurement package: add one on the activity (PD Package), or tick Self-performed if the main contractor does this work."],
 ] as const;
-const FLAG_CLS = "bg-amber-500/15 text-amber-700 dark:text-amber-400";
+const FLAG_CLS = "bg-status-atrisk-dot/15 text-status-atrisk-fg";
 
 export function ActivityPane({
   activities, loading, error, onRetry, searching, selectedId, onOpen, onFocus,

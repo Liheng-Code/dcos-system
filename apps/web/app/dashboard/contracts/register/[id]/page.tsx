@@ -73,7 +73,7 @@ export default function ContractDetailPage() {
           <Button variant={editMode ? "default" : "outline"} size="sm" onClick={() => setEditMode(!editMode)}>
             <Save className="mr-1 h-4 w-4" /> {editMode ? "Cancel" : "Edit"}
           </Button>
-          <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700" onClick={handleDelete} disabled={deleting}>
+          <Button variant="outline" size="sm" className="text-status-blocked-fg hover:text-status-blocked-fg" onClick={handleDelete} disabled={deleting}>
             {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
           </Button>
         </div>
@@ -83,7 +83,7 @@ export default function ContractDetailPage() {
         <Card><CardContent className="p-4 text-center">
           <FileSignature className="mx-auto h-5 w-5 text-muted-foreground mb-1" />
           <p className="text-lg font-bold">{c.currency} {Number(c.contract_value).toLocaleString()}</p>
-          <p className="text-xs text-muted-foreground">Contract Value</p>
+          <p className="text-xs text-muted-foreground">Contract value</p>
         </CardContent></Card>
         <Card><CardContent className="p-4 text-center">
           <p className="text-lg font-bold capitalize">{c.status}</p>
@@ -105,22 +105,22 @@ export default function ContractDetailPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1"><label className="text-xs font-medium">Contract No</label><input value={form.contract_no} onChange={e => setForm({...form, contract_no: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Title</label><input value={form.title} onChange={e => setForm({...form, title: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Party Name</label><input value={form.party_name} onChange={e => setForm({...form, party_name: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Party Contact</label><input value={form.party_contact} onChange={e => setForm({...form, party_contact: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Party name</label><input value={form.party_name} onChange={e => setForm({...form, party_name: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Party contact</label><input value={form.party_contact} onChange={e => setForm({...form, party_contact: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Type</label><select value={form.contract_type} onChange={e => setForm({...form, contract_type: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                <option value="head_contract">Head Contract</option><option value="subcontract">Subcontract</option><option value="consultant">Consultant</option><option value="supplier">Supplier</option><option value="other">Other</option>
+                <option value="head_contract">Head contract</option><option value="subcontract">Subcontract</option><option value="consultant">Consultant</option><option value="supplier">Supplier</option><option value="other">Other</option>
               </select></div>
               <div className="space-y-1"><label className="text-xs font-medium">Status</label><select value={form.status} onChange={e => setForm({...form, status: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
                 <option value="draft">Draft</option><option value="active">Active</option><option value="completed">Completed</option><option value="terminated">Terminated</option><option value="expired">Expired</option>
               </select></div>
               <div className="space-y-1"><label className="text-xs font-medium">Value</label><input type="number" value={form.contract_value} onChange={e => setForm({...form, contract_value: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="space-y-1"><label className="text-xs font-medium">Currency</label><input value={form.currency} onChange={e => setForm({...form, currency: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Start Date</label><input type="date" value={form.start_date} onChange={e => setForm({...form, start_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">End Date</label><input type="date" value={form.end_date} onChange={e => setForm({...form, end_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Signed Date</label><input type="date" value={form.signed_date} onChange={e => setForm({...form, signed_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="space-y-1"><label className="text-xs font-medium">Termination Date</label><input type="date" value={form.termination_date} onChange={e => setForm({...form, termination_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Governing Law</label><input value={form.governing_law} onChange={e => setForm({...form, governing_law: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
-              <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Dispute Resolution</label><input value={form.dispute_resolution} onChange={e => setForm({...form, dispute_resolution: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Start date</label><input type="date" value={form.start_date} onChange={e => setForm({...form, start_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">End date</label><input type="date" value={form.end_date} onChange={e => setForm({...form, end_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Signed date</label><input type="date" value={form.signed_date} onChange={e => setForm({...form, signed_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="space-y-1"><label className="text-xs font-medium">Termination date</label><input type="date" value={form.termination_date} onChange={e => setForm({...form, termination_date: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Governing law</label><input value={form.governing_law} onChange={e => setForm({...form, governing_law: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
+              <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Dispute resolution</label><input value={form.dispute_resolution} onChange={e => setForm({...form, dispute_resolution: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Payment Terms</label><textarea value={form.payment_terms || ""} onChange={e => setForm({...form, payment_terms: e.target.value})} placeholder="e.g. Net 30 days from certification, retention 5%, advance 10% recovered pro-rata" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
               <div className="col-span-2 space-y-1"><label className="text-xs font-medium">Notes</label><textarea value={form.notes || ""} onChange={e => setForm({...form, notes: e.target.value})} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></div>
             </div>
@@ -144,8 +144,8 @@ export default function ContractDetailPage() {
               <div><dt className="text-muted-foreground">Period</dt><dd className="font-medium">{c.start_date || "—"} → {c.end_date || "—"}</dd></div>
               {c.signed_date && <div><dt className="text-muted-foreground">Signed</dt><dd className="font-medium">{c.signed_date}</dd></div>}
               {c.termination_date && <div><dt className="text-muted-foreground">Terminated</dt><dd className="font-medium">{c.termination_date}</dd></div>}
-              {c.governing_law && <div className="col-span-2"><dt className="text-muted-foreground">Governing Law</dt><dd className="font-medium">{c.governing_law}</dd></div>}
-              {c.dispute_resolution && <div className="col-span-2"><dt className="text-muted-foreground">Dispute Resolution</dt><dd className="font-medium">{c.dispute_resolution}</dd></div>}
+              {c.governing_law && <div className="col-span-2"><dt className="text-muted-foreground">Governing law</dt><dd className="font-medium">{c.governing_law}</dd></div>}
+              {c.dispute_resolution && <div className="col-span-2"><dt className="text-muted-foreground">Dispute resolution</dt><dd className="font-medium">{c.dispute_resolution}</dd></div>}
               {c.payment_terms && <div className="col-span-2"><dt className="text-muted-foreground">Payment Terms</dt><dd className="font-medium whitespace-pre-wrap">{c.payment_terms}</dd></div>}
               {c.notes && <div className="col-span-2"><dt className="text-muted-foreground">Notes</dt><dd className="font-medium">{c.notes}</dd></div>}
             </dl>

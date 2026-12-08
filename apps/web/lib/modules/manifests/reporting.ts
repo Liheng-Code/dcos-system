@@ -19,7 +19,7 @@ export const reportingModule: ModuleManifest = {
     description: "Reports hub, scheduled reports, and insights",
     href: "/dashboard/reports",
     icon: BarChart2,
-    gradient: "from-emerald-500 to-teal-600",
+    gradient: "bg-surface-sunken",
     order: 2,
   },
 };

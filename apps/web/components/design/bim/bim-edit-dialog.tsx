@@ -91,7 +91,7 @@ export function BimEditDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Edit Model</DialogTitle>
+          <DialogTitle>Edit model</DialogTitle>
           <DialogDescription>
             Update the metadata for &quot;{model.model_name}&quot; ({model.revision}).
           </DialogDescription>
@@ -99,13 +99,13 @@ export function BimEditDialog({
 
         <div className="space-y-4 py-2">
           {error && (
-            <div className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+            <div className="rounded-md bg-status-blocked-bg border border-status-blocked-line px-3 py-2 text-sm text-status-blocked-fg">
               {error}
             </div>
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="edit-model-name">Model Name</Label>
+            <Label htmlFor="edit-model-name">Model name</Label>
             <Input
               id="edit-model-name"
               value={modelName}
@@ -131,7 +131,7 @@ export function BimEditDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>IFC Schema</Label>
+            <Label>IFC schema</Label>
             <Select value={ifcSchema} onValueChange={(v) => { if (v) setIfcSchema(v); }}>
               <SelectTrigger>
                 <SelectValue />
@@ -176,7 +176,7 @@ export function BimEditDialog({
             ) : (
               <>
                 <Save className="mr-2 h-4 w-4" />
-                Save Changes
+                Save changes
               </>
             )}
           </Button>

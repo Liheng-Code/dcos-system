@@ -7,8 +7,8 @@ export default function Page() {
     <DesignPageShell
       title="BIM Viewer"
       description="IFC model import, 3D visualization, and element property inspection"
-      icon={<Box className="h-5 w-5 text-blue-600" />}
-      iconBg="bg-blue-50"
+      icon={<Box className="h-5 w-5 text-text-link" />}
+      iconBg="bg-surface-info-soft"
     >
       <BimModelRegister />
     </DesignPageShell>

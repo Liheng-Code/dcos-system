@@ -1,15 +1,12 @@
 {
 	"dependencies": {
-		"date-fns": "^4.3.0",
 		"playwright": "^1.57.0"
 	},
 	"name": "dcos-system",
+	"private": true,
+	"packageManager": "pnpm@10.33.2",
 	"version": "1.0.0",
-	"description": "",
-	"main": "index.js",
-	"directories": {
-		"doc": "docs"
-	},
+	"description": "DCOS monorepo workspace",
 	"scripts": {
 		"dev": "pnpm --dir apps/web dev",
 		"build": "pnpm --dir apps/web build",
@@ -17,6 +14,9 @@
 		"typecheck": "pnpm --dir apps/web typecheck",
 		"test": "pnpm --dir apps/web test",
 		"dev:hq": "pnpm --dir apps/hq dev",
+		"build:hq": "pnpm --dir apps/hq build",
+		"typecheck:hq": "pnpm --dir apps/hq typecheck",
+		"test:hq": "pnpm --dir apps/hq test",
 		"hq:db:start": "supabase start --workdir apps/hq",
 		"hq:db:stop": "supabase stop --workdir apps/hq"
 	},

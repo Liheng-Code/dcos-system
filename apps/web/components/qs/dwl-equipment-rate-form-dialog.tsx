@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { nativeSelectClass } from "@/components/ui/native-select";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -161,7 +162,7 @@ export function DwlEquipmentRateFormDialog({ open, onOpenChange, tenantId, userI
     onOpenChange(false);
   }
 
-  const selectClass = "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm";
+  const selectClass = nativeSelectClass;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -178,7 +179,7 @@ export function DwlEquipmentRateFormDialog({ open, onOpenChange, tenantId, userI
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="code">Equipment Code *</Label>
+              <Label htmlFor="code">Equipment code *</Label>
               <Input
                 id="code"
                 placeholder="E-EXC-001"
@@ -205,14 +206,14 @@ export function DwlEquipmentRateFormDialog({ open, onOpenChange, tenantId, userI
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1">
-              <Label htmlFor="rate_basis">Rate Basis *</Label>
+              <Label htmlFor="rate_basis">Rate basis *</Label>
               <select id="rate_basis" {...register("rate_basis")} className={selectClass}>
                 {DWL_EQUIPMENT_RATE_BASES.map((b) => <option key={b} value={b}>{DWL_EQUIPMENT_RATE_BASIS_LABEL[b]}</option>)}
               </select>
             </div>
             {rateBasis === "unit_output" ? (
               <div className="space-y-1">
-                <Label htmlFor="output_unit">Unit of Output *</Label>
+                <Label htmlFor="output_unit">Unit of output *</Label>
                 <select id="output_unit" {...register("output_unit")} className={selectClass}>
                   <option value="">Select…</option>
                   {DWL_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
@@ -266,7 +267,7 @@ export function DwlEquipmentRateFormDialog({ open, onOpenChange, tenantId, userI
 
           <DialogFooter className="pt-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={isSubmitting}>
+            <Button type="submit"  disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Save Equipment Rate
             </Button>

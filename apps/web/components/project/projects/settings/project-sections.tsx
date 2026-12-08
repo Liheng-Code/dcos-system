@@ -2,7 +2,9 @@
 
 import { LocationPicker } from "@/components/ui/location-picker";
 import { cn } from "@/lib/utils";
-import { updateProjectByIdReturning } from "@/lib/project/projects/projects-queries";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { getHeadContractByProjectId, updateProjectByIdReturning } from "@/lib/project/projects/projects-queries";
 import type { Project } from "@/lib/project/projects/project-types";
 import { calcMonths } from "@/lib/project/projects/project-dates";
 import { ClientField, Field, SectorFields, StaffSelect, inputClass, useStaff } from "@/components/project/projects/fields/project-fields";
@@ -16,10 +18,10 @@ const TIME_ZONES = [
   "Asia/Tokyo", "Asia/Seoul", "Asia/Shanghai", "Asia/Dubai", "Europe/London", "America/New_York", "America/Los_Angeles", "UTC",
 ];
 const CONTRACT_TYPES = [
-  { value: "lump_sum", label: "Lump Sum" },
+  { value: "lump_sum", label: "Lump sum" },
   { value: "unit_rate", label: "Unit Rate" },
-  { value: "cost_plus", label: "Cost Plus" },
-  { value: "design_build", label: "Design & Build" },
+  { value: "cost_plus", label: "Cost plus" },
+  { value: "design_build", label: "Design & build" },
   { value: "turnkey", label: "Turnkey" },
   { value: "reimbursable", label: "Reimbursable" },
 ];
@@ -103,8 +105,22 @@ export function GeneralSection({ project, onProjectUpdated, mode }: ProjectSecti
   );
 }
 
+/** The project's head contract, if any: it owns the contract value (ADR-QS-001 D2). */
+function useHeadContract(projectId: string) {
+  const [head, setHead] = useState<{ id: string; contract_no: string | null } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getHeadContractByProjectId(projectId).then(({ data }) => {
+      if (!cancelled) setHead(data ? { id: data.id, contract_no: data.contract_no } : null);
+    });
+    return () => { cancelled = true; };
+  }, [projectId]);
+  return head;
+}
+
 export function ContractSection({ project, onProjectUpdated, mode }: ProjectSectionProps) {
   const staff = useStaff();
+  const headContract = useHeadContract(project.id);
   const s = useSection(
     async () => ({
       client_id: text(project.client_id),
@@ -132,7 +148,8 @@ export function ContractSection({ project, onProjectUpdated, mode }: ProjectSect
         contract_number: v.contract_number || null,
         contract_type: v.contract_type || null,
         currency: v.currency,
-        contract_value: toNum(v.contract_value),
+        // Once a head contract exists the register owns the value (a database trigger copies it here).
+        ...(headContract ? {} : { contract_value: toNum(v.contract_value) }),
         start_date: v.start_date || null,
         end_date: v.end_date || null,
         duration: (v.duration_manual ? v.duration : calcMonths(v.start_date, v.end_date)) || null,
@@ -156,7 +173,7 @@ export function ContractSection({ project, onProjectUpdated, mode }: ProjectSect
           <div className="grid gap-4 md:grid-cols-3">
             <Field label="Client" htmlFor="st_client"><ClientField id="st_client" value={v.client_id} onChange={(id) => s.patch({ client_id: id })} /></Field>
             <Field label="Contract number" htmlFor="st_cno"><input id="st_cno" value={v.contract_number} onChange={(e) => s.patch({ contract_number: e.target.value })} className={cn(inputClass, "font-mono")} /></Field>
-            <Field label="Contract type" htmlFor="st_ctype">
+            <Field label="Pricing basis" htmlFor="st_ctype">
               <select id="st_ctype" value={v.contract_type} onChange={(e) => s.patch({ contract_type: e.target.value })} className={inputClass}>
                 <option value="">—</option>
                 {CONTRACT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
@@ -168,7 +185,26 @@ export function ContractSection({ project, onProjectUpdated, mode }: ProjectSect
               </select>
             </Field>
             <Field label={`Contract value (${v.currency})`} htmlFor="st_cval">
-              <input id="st_cval" inputMode="decimal" value={v.contract_value} onChange={(e) => s.patch({ contract_value: e.target.value.replace(/,/g, "") })} className={cn(inputClass, "tabular-nums")} />
+              {/* DCOS Design System: numbers in mono; a locked field is sunken (graphite 10), not faded. */}
+              <input
+                id="st_cval"
+                inputMode="decimal"
+                value={v.contract_value}
+                readOnly={!!headContract}
+                aria-describedby={headContract ? "st_cval_hint" : undefined}
+                onChange={(e) => s.patch({ contract_value: e.target.value.replace(/,/g, "") })}
+                className={cn(inputClass, "font-mono tabular-nums", headContract && "cursor-default bg-surface-sunken text-card-foreground")}
+              />
+              {headContract && (
+                <p id="st_cval_hint" className="mt-1 text-xs leading-[1.35] text-muted-foreground">
+                  Set by head contract
+                  {headContract.contract_no && <> <span className="font-mono">{headContract.contract_no}</span></>}
+                  {" · "}
+                  <Link href={`/dashboard/contracts/register/${headContract.id}`} className="text-link underline-offset-2 hover:text-link-hover hover:underline">
+                    Edit in contract admin
+                  </Link>
+                </p>
+              )}
             </Field>
             <Field label="DLP period (months)" htmlFor="st_dlp"><input id="st_dlp" value={v.dlp_period} onChange={(e) => s.patch({ dlp_period: e.target.value })} className={inputClass} /></Field>
             <Field label="Start date" htmlFor="st_start"><input id="st_start" type="date" value={v.start_date} onChange={(e) => s.patch({ start_date: e.target.value })} className={inputClass} /></Field>

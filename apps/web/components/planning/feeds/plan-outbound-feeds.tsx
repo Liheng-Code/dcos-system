@@ -82,8 +82,8 @@ const COLS: Record<FeedKey, Col[]> = {
 };
 
 const FLAG_CLS: Record<Exclude<RowFlag, null>, string> = {
-  overdue: "bg-red-50/70 dark:bg-red-950/30",
-  warn: "bg-amber-50/70 dark:bg-amber-950/30",
+  overdue: "bg-status-blocked-bg",
+  warn: "bg-status-atrisk-bg",
   done: "text-muted-foreground",
 };
 
@@ -209,7 +209,7 @@ export function PlanOutboundFeeds() {
       {feed === "cost" && rows.length > 0 && <CostTotals rows={rows as CostRow[]} />}
 
       {!current ? <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin" /></div>
-        : current.error ? <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{current.error}</p>
+        : current.error ? <p className="rounded-md border border-status-blocked-line bg-status-blocked-bg px-3 py-2 text-sm text-status-blocked-fg">{current.error}</p>
           : rows.length === 0 ? <p className="rounded-md border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">Nothing to send: {emptyHint(feed)}</p>
             : (
               <>

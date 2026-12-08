@@ -92,29 +92,29 @@ export default function BackChargesPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50 text-red-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-blocked-bg text-status-blocked-fg">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">{items.length}</p>
-              <p className="text-xs text-muted-foreground">Total Charges</p>
+              <p className="text-xs text-muted-foreground">Total charges</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-status-atrisk-bg text-status-atrisk-fg">
               <DollarSign className="h-5 w-5" />
             </div>
             <div>
               <p className="text-2xl font-bold">${items.reduce((s, i) => s + Number(i.amount), 0).toLocaleString()}</p>
-              <p className="text-xs text-muted-foreground">Total Amount</p>
+              <p className="text-xs text-muted-foreground">Total amount</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-info-soft text-text-link">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
@@ -146,10 +146,10 @@ export default function BackChargesPage() {
                 <label className="text-xs font-medium">Category</label>
                 <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm">
-                  <option value="defect_rectification">Defect Rectification</option>
+                  <option value="defect_rectification">Defect rectification</option>
                   <option value="rework">Rework</option>
                   <option value="damage">Damage</option>
-                  <option value="extra_service">Extra Service</option>
+                  <option value="extra_service">Extra service</option>
                   <option value="penalty">Penalty</option>
                   <option value="other">Other</option>
                 </select>
@@ -186,22 +186,22 @@ export default function BackChargesPage() {
               <CardContent className="flex items-center gap-4 p-3">
                 <div className={cn(
                   "flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium",
-                  bc.status === "deducted" ? "bg-red-50 text-red-600" :
-                  bc.status === "accepted" ? "bg-emerald-50 text-emerald-600" :
-                  bc.status === "disputed" ? "bg-amber-50 text-amber-600" : "bg-gray-50 text-gray-600"
+                  bc.status === "deducted" ? "bg-status-blocked-bg text-status-blocked-fg" :
+                  bc.status === "accepted" ? "bg-status-ontrack-bg text-status-ontrack-fg" :
+                  bc.status === "disputed" ? "bg-status-atrisk-bg text-status-atrisk-fg" : "bg-surface-page text-text-body"
                 )}>{bc.status.charAt(0).toUpperCase()}</div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-semibold">{bc.charge_no}</p>
                     {bc.ncrs?.ncr_number && (
-                      <span className="inline-flex items-center rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
+                      <span className="inline-flex items-center rounded border border-status-blocked-line bg-status-blocked-bg px-1.5 py-0.5 text-[10px] font-semibold text-status-blocked-fg">
                         From {bc.ncrs.ncr_number}
                       </span>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground truncate">{bc.description} · {bc.category.replace(/_/g, " ")}</p>
                 </div>
-                <p className="text-sm font-semibold text-red-600">-${Number(bc.amount).toLocaleString()}</p>
+                <p className="text-sm font-semibold text-status-blocked-fg">-${Number(bc.amount).toLocaleString()}</p>
               </CardContent>
             </Card>
           ))}

@@ -19,13 +19,13 @@ interface RFQRecord {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-500/10 text-gray-500 border-gray-200",
-  issued: "bg-blue-500/10 text-blue-600 border-blue-200",
-  quotations_received: "bg-amber-500/10 text-amber-600 border-amber-200",
-  under_evaluation: "bg-purple-500/10 text-purple-600 border-purple-200",
-  awarded: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  rejected_all: "bg-red-500/10 text-red-600 border-red-200",
-  cancelled: "bg-gray-500/10 text-gray-500 border-gray-200",
+  draft: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
+  issued: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  quotations_received: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  under_evaluation: "bg-status-live-bg text-status-live-fg border-status-live-line",
+  awarded: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
+  rejected_all: "bg-status-blocked-dot/10 text-status-blocked-fg border-status-blocked-line",
+  cancelled: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
 };
 
 export function RFQList() {
@@ -64,13 +64,13 @@ export function RFQList() {
             <Input placeholder="Search RFQs..." className="pl-8" value={search} onChange={e => setSearch(e.target.value)} />
           </div>
           <select className="flex h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-            <option value="">All Statuses</option>
+            <option value="">All statuses</option>
             <option value="draft">Draft</option>
             <option value="issued">Issued</option>
-            <option value="quotations_received">Quotations Received</option>
-            <option value="under_evaluation">Under Evaluation</option>
+            <option value="quotations_received">Quotations received</option>
+            <option value="under_evaluation">Under evaluation</option>
             <option value="awarded">Awarded</option>
-            <option value="rejected_all">Rejected All</option>
+            <option value="rejected_all">Rejected all</option>
             <option value="cancelled">Cancelled</option>
           </select>
         </div>
@@ -83,7 +83,7 @@ export function RFQList() {
         <table className="w-full">
           <thead>
             <tr className="border-b bg-muted/50">
-              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">RFQ Number</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">RFQ number</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Source PR</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Status</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Deadline</th>

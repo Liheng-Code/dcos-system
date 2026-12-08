@@ -20,7 +20,7 @@ interface CoordItem {
   due_date: string | null; coordination_item_id: string | null;
 }
 
-const statusColors: Record<string, string> = { open: "bg-blue-100 text-blue-700", in_progress: "bg-yellow-100 text-yellow-700", resolved: "bg-green-100 text-green-700", closed: "bg-gray-100 text-gray-500", cancelled: "bg-red-100 text-red-700" };
+const statusColors: Record<string, string> = { open: "bg-status-ontrack-bg text-status-ontrack-fg", in_progress: "bg-status-ontrack-bg text-status-ontrack-fg", resolved: "bg-status-complete-bg text-status-complete-fg", closed: "bg-status-complete-bg text-status-complete-fg", cancelled: "bg-status-draft-bg text-status-draft-fg" };
 const STATUSES = [["open", "Open"], ["in_progress", "In Progress"], ["resolved", "Resolved"], ["closed", "Closed"], ["cancelled", "Cancelled"]] as const;
 const SELECT_CLS = "flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm";
 
@@ -30,7 +30,7 @@ const DISCIPLINE_CODE: Record<string, string> = { Architectural: "arc", Structur
 /** Planning coordination item (Construction Work Library) a log entry addresses. */
 const COORDINATION_LINK: ScheduleLink = {
   key: "coordination_item_id",
-  label: "Planning Coordination Item",
+  label: "Planning coordination item",
   source: "From the Construction Work Library (Coordination). Picking one fills an empty subject.",
   search: async (q) => (await searchCoordinationItems(createClient(), q, 30)).map((c) => ({
     id: c.id, label: `${c.code} — ${c.name}`, detail: c.discipline ?? undefined,
@@ -86,14 +86,14 @@ export function DesignCoordinationLog() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <Button size="sm" onClick={() => setEditing("new")} className="gap-2"><Plus className="h-4 w-4" /> New Item</Button>
+        <Button size="sm" onClick={() => setEditing("new")} className="gap-2"><Plus className="h-4 w-4" /> New item</Button>
       </div>
       <div className="overflow-x-auto rounded-lg border">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/20 text-xs font-semibold uppercase text-muted-foreground">
               <th className="px-4 py-2 text-left">Subject</th>
-              <th className="px-4 py-2 text-left">Planning Item</th>
+              <th className="px-4 py-2 text-left">Planning item</th>
               <th className="px-4 py-2 text-center">From</th>
               <th className="px-4 py-2 text-center">To</th>
               <th className="px-4 py-2 text-center">Priority</th>
@@ -181,13 +181,13 @@ function CoordinationForm({ projectId, item, labels, onSaved, onCancel }: {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>From Discipline</Label>
+              <Label>From discipline</Label>
               <select className={SELECT_CLS} value={form.discipline_from} onChange={(e) => set("discipline_from", e.target.value)}>
                 <option value="arc">Architecture</option><option value="str">Structure</option><option value="mep">MEP</option>
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label>To Discipline</Label>
+              <Label>To discipline</Label>
               <select className={SELECT_CLS} value={form.discipline_to} onChange={(e) => set("discipline_to", e.target.value)}>
                 <option value="arc">Architecture</option><option value="str">Structure</option><option value="mep">MEP</option>
               </select>
@@ -200,7 +200,7 @@ function CoordinationForm({ projectId, item, labels, onSaved, onCancel }: {
                 <option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="critical">Critical</option>
               </select>
             </div>
-            <div className="space-y-1.5"><Label>Due Date</Label><Input type="date" value={form.due_date} onChange={(e) => set("due_date", e.target.value)} /></div>
+            <div className="space-y-1.5"><Label>Due date</Label><Input type="date" value={form.due_date} onChange={(e) => set("due_date", e.target.value)} /></div>
             <div className="space-y-1.5">
               <Label>Status</Label>
               <select className={SELECT_CLS} value={form.status} onChange={(e) => set("status", e.target.value)}>

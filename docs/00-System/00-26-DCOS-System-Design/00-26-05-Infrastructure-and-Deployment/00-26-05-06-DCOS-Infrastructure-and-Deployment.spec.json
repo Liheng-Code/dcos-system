@@ -1,0 +1,419 @@
+{
+ "theme": "dark",
+ "canvas": {
+  "width": 1280,
+  "height": 820,
+  "margin": 40
+ },
+ "title": "CONSTRUCTION-DCOS — Infrastructure & Deployment",
+ "subtitle": "Target design with build status · 02.06 Infrastructure Architecture · V1.1 Draft · 2026-12-08",
+ "title_bar": {
+  "x": 40,
+  "y": 12,
+  "width": 1200,
+  "height": 64
+ },
+ "diagram_name": "Infrastructure & Deployment",
+ "aria": "Target infrastructure with build status: the CI pipeline, development and production exist today; the staging environment, independent backup, restore verification and disaster recovery environment are planned (dashed).",
+ "nodes": [
+  {
+   "id": "l_pipe",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 89,
+   "w": 1200,
+   "h": 107,
+   "title": "BUILD & RELEASE PIPELINE"
+  },
+  {
+   "id": "l_env",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 246,
+   "w": 1200,
+   "h": 270,
+   "title": "ENVIRONMENTS"
+  },
+  {
+   "id": "l_bak",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 566,
+   "w": 1200,
+   "h": 130,
+   "title": "BACKUP & RECOVERY (planned)"
+  },
+  {
+   "id": "dev",
+   "role": "box",
+   "color": "neutral",
+   "x": 118,
+   "y": 122,
+   "w": 260,
+   "h": 52,
+   "title": "Developer + GitHub",
+   "sub": [
+    "code · migrations · pull request"
+   ]
+  },
+  {
+   "id": "ci",
+   "role": "box",
+   "color": "neutral",
+   "x": 510,
+   "y": 122,
+   "w": 260,
+   "h": 52,
+   "title": "CI checks",
+   "sub": [
+    "GitHub Actions: lint · types · tests"
+   ]
+  },
+  {
+   "id": "appr",
+   "role": "box",
+   "color": "red",
+   "x": 902,
+   "y": 122,
+   "w": 260,
+   "h": 52,
+   "title": "Release approval",
+   "sub": [
+    "owner review · /dbpush for DB"
+   ]
+  },
+  {
+   "id": "g_d",
+   "role": "group",
+   "color": "slate",
+   "x": 62,
+   "y": 280,
+   "w": 372,
+   "h": 210,
+   "title": "Development"
+  },
+  {
+   "id": "d_app",
+   "role": "module",
+   "color": "slate",
+   "x": 78,
+   "y": 320,
+   "w": 340,
+   "h": 52,
+   "title": "Local app",
+   "sub": [
+    "developer machine"
+   ]
+  },
+  {
+   "id": "d_db",
+   "role": "box",
+   "color": "teal",
+   "shape": "cylinder",
+   "x": 78,
+   "y": 404,
+   "w": 160,
+   "h": 64,
+   "title": "Development DB",
+   "sub": [
+    "Supabase · daily dump"
+   ]
+  },
+  {
+   "id": "d_st",
+   "role": "box",
+   "color": "teal",
+   "shape": "cylinder",
+   "x": 258,
+   "y": 404,
+   "w": 160,
+   "h": 64,
+   "title": "Dev storage",
+   "sub": [
+    "Supabase Storage"
+   ]
+  },
+  {
+   "id": "g_s",
+   "role": "group",
+   "color": "slate",
+   "x": 454,
+   "y": 280,
+   "w": 372,
+   "h": 210,
+   "title": "Staging / UAT (planned)",
+   "planned": true
+  },
+  {
+   "id": "s_app",
+   "role": "module",
+   "color": "slate",
+   "x": 470,
+   "y": 320,
+   "w": 340,
+   "h": 52,
+   "title": "Preview app",
+   "sub": [
+    "Vercel preview"
+   ],
+   "planned": true
+  },
+  {
+   "id": "s_db",
+   "role": "box",
+   "color": "teal",
+   "shape": "cylinder",
+   "x": 470,
+   "y": 404,
+   "w": 160,
+   "h": 64,
+   "title": "Staging DB",
+   "sub": [
+    "Supabase"
+   ],
+   "planned": true
+  },
+  {
+   "id": "s_st",
+   "role": "box",
+   "color": "teal",
+   "shape": "cylinder",
+   "x": 650,
+   "y": 404,
+   "w": 160,
+   "h": 64,
+   "title": "Staging storage",
+   "sub": [
+    "R2 bucket"
+   ],
+   "planned": true
+  },
+  {
+   "id": "g_p",
+   "role": "group",
+   "color": "slate",
+   "x": 846,
+   "y": 280,
+   "w": 372,
+   "h": 210,
+   "title": "Production"
+  },
+  {
+   "id": "p_app",
+   "role": "module",
+   "color": "slate",
+   "x": 862,
+   "y": 320,
+   "w": 340,
+   "h": 52,
+   "title": "Production app",
+   "sub": [
+    "Vercel · Cloudflare edge"
+   ]
+  },
+  {
+   "id": "p_db",
+   "role": "box",
+   "color": "teal",
+   "shape": "cylinder",
+   "x": 862,
+   "y": 404,
+   "w": 160,
+   "h": 64,
+   "title": "Production DB",
+   "sub": [
+    "Supabase PostgreSQL"
+   ]
+  },
+  {
+   "id": "p_st",
+   "role": "box",
+   "color": "teal",
+   "shape": "cylinder",
+   "x": 1042,
+   "y": 404,
+   "w": 160,
+   "h": 64,
+   "title": "Production storage",
+   "sub": [
+    "Supabase Storage → R2"
+   ]
+  },
+  {
+   "id": "dr",
+   "role": "box",
+   "color": "neutral",
+   "x": 118,
+   "y": 600,
+   "w": 260,
+   "h": 60,
+   "title": "Disaster recovery env.",
+   "sub": [
+    "used if production cannot recover"
+   ],
+   "planned": true
+  },
+  {
+   "id": "verify",
+   "role": "box",
+   "color": "neutral",
+   "x": 510,
+   "y": 600,
+   "w": 260,
+   "h": 60,
+   "title": "Restore verification",
+   "sub": [
+    "scheduled test restores"
+   ],
+   "planned": true
+  },
+  {
+   "id": "bak",
+   "role": "box",
+   "color": "teal",
+   "shape": "cylinder",
+   "x": 902,
+   "y": 596,
+   "w": 260,
+   "h": 68,
+   "title": "Independent backup",
+   "sub": [
+    "DB dumps · file copies · logs"
+   ],
+   "planned": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "dev",
+   "to": "ci",
+   "from_pt": [
+    378,
+    148
+   ],
+   "to_pt": [
+    510,
+    148
+   ],
+   "label": "pull request"
+  },
+  {
+   "from": "ci",
+   "to": "appr",
+   "from_pt": [
+    770,
+    148
+   ],
+   "to_pt": [
+    902,
+    148
+   ],
+   "label": "checks pass"
+  },
+  {
+   "from": "dev",
+   "to": "g_d",
+   "from_pt": [
+    248,
+    174
+   ],
+   "to_pt": [
+    248,
+    280
+   ],
+   "label": "run & test locally"
+  },
+  {
+   "from": "ci",
+   "to": "g_s",
+   "from_pt": [
+    640,
+    174
+   ],
+   "to_pt": [
+    640,
+    280
+   ],
+   "label": "checks pass → deploy",
+   "planned": true
+  },
+  {
+   "from": "appr",
+   "to": "g_p",
+   "from_pt": [
+    1032,
+    174
+   ],
+   "to_pt": [
+    1032,
+    280
+   ],
+   "label": "approved release"
+  },
+  {
+   "from": "g_p",
+   "to": "bak",
+   "from_pt": [
+    1032,
+    490
+   ],
+   "to_pt": [
+    1032,
+    596
+   ],
+   "label": "scheduled backup",
+   "planned": true
+  },
+  {
+   "from": "bak",
+   "to": "verify",
+   "from_pt": [
+    902,
+    630
+   ],
+   "to_pt": [
+    770,
+    630
+   ],
+   "label": "test restore",
+   "planned": true
+  },
+  {
+   "from": "verify",
+   "to": "dr",
+   "from_pt": [
+    510,
+    630
+   ],
+   "to_pt": [
+    378,
+    630
+   ],
+   "label": "restore into",
+   "planned": true
+  }
+ ],
+ "legend": [
+  {
+   "color": "neutral",
+   "label": "Application & process"
+  },
+  {
+   "color": "teal",
+   "label": "Data & storage"
+  },
+  {
+   "color": "red",
+   "label": "Control gate"
+  },
+  {
+   "color": "layer",
+   "planned": true,
+   "label": "Planned, not built yet"
+  }
+ ],
+ "note": "Solid = built today, dashed = planned. Until the backup is built, production relies on Supabase platform backups. Files move to R2 later. DR steps: 00-26-05-05."
+}

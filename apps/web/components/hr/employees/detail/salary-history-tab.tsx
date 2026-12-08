@@ -13,9 +13,9 @@ export function SalaryHistoryTab({ c }: { c: LoadedEmployeeDetail }) {
     <TabsContent value="salary-history" className="mt-6">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-3">
-          <CardTitle className="text-sm font-semibold">Salary History</CardTitle>
+          <CardTitle className="text-sm font-semibold">Salary history</CardTitle>
           <Button size="sm" variant="outline" asChild>
-            <Link href={`/dashboard/hr/payroll/setup`}>Edit Salary Structure</Link>
+            <Link href={`/dashboard/hr/payroll/setup`}>Edit salary structure</Link>
           </Button>
         </CardHeader>
         <CardContent className="p-0">

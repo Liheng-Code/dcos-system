@@ -3,6 +3,8 @@
 // This module is the single owner of project_precontract_details.tender_stage transitions and keeps
 // the legacy award_status column in sync for readers that still use it (precontract-dashboard,
 // project-list-page). Schema: supabase/migrations/20260928000001_tender_lifecycle.sql.
+// The linked tender_register.status follows the stage by database trigger, whatever moves it
+// (ADR-QS-001 D3, migration 20261207130000); do not write it here.
 
 import { createClient } from "@/lib/supabase/client";
 

@@ -89,37 +89,37 @@ export default function AssetsPage() {
   const getAssetStatusColor = (status: string) => {
     switch (status) {
       case "assigned":
-        return "bg-green-50 text-green-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "in_stock":
-        return "bg-blue-50 text-blue-700";
+        return "bg-status-complete-bg text-status-complete-fg";
       case "maintenance":
-        return "bg-amber-50 text-amber-700";
+        return "bg-status-atrisk-bg text-status-atrisk-fg";
       case "retired":
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
       default:
-        return "bg-gray-50 text-gray-700";
+        return "bg-surface-page text-text-body";
     }
   };
 
   const getAssetTypeColor = (type: string) => {
     const colors: Record<string, string> = {
-      laptop: "bg-purple-50 text-purple-700",
-      phone: "bg-blue-50 text-blue-700",
-      tablet: "bg-cyan-50 text-cyan-700",
-      access_card: "bg-red-50 text-red-700",
-      vehicle: "bg-orange-50 text-orange-700",
-      ppe: "bg-yellow-50 text-yellow-700",
-      equipment: "bg-green-50 text-green-700",
-      other: "bg-gray-50 text-gray-700",
+      laptop: "bg-tone-neutral-bg text-tone-neutral-fg",
+      phone: "bg-tone-neutral-bg text-tone-neutral-fg",
+      tablet: "bg-tone-neutral-bg text-tone-neutral-fg",
+      access_card: "bg-tone-neutral-bg text-tone-neutral-fg",
+      vehicle: "bg-tone-neutral-bg text-tone-neutral-fg",
+      ppe: "bg-tone-neutral-bg text-tone-neutral-fg",
+      equipment: "bg-status-ontrack-bg text-status-ontrack-fg",
+      other: "bg-surface-page text-text-body",
     };
-    return colors[type] || "bg-gray-50 text-gray-700";
+    return colors[type] || "bg-surface-page text-text-body";
   };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Asset Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Asset management</h2>
           <p className="text-muted-foreground">Track equipment and asset assignments</p>
         </div>
         <Button className="gap-2">
@@ -130,7 +130,7 @@ export default function AssetsPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Assets</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total assets</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.total_assets}</p>
@@ -146,7 +146,7 @@ export default function AssetsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">In Stock</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">In stock</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{stats.in_stock}</p>
@@ -154,10 +154,10 @@ export default function AssetsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">In Maintenance</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">In maintenance</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-amber-600">{stats.in_maintenance}</p>
+            <p className="text-2xl font-bold text-status-atrisk-fg">{stats.in_maintenance}</p>
           </CardContent>
         </Card>
       </div>
@@ -165,7 +165,7 @@ export default function AssetsPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Asset Inventory</CardTitle>
+            <CardTitle>Asset inventory</CardTitle>
             <CardDescription>All registered equipment and assets</CardDescription>
           </CardHeader>
           <CardContent>
@@ -210,7 +210,7 @@ export default function AssetsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Current Assignments</CardTitle>
+            <CardTitle>Current assignments</CardTitle>
             <CardDescription>Active asset assignments to employees</CardDescription>
           </CardHeader>
           <CardContent>
@@ -256,7 +256,7 @@ export default function AssetsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Asset Summary by Type</CardTitle>
+          <CardTitle>Asset summary by type</CardTitle>
           <CardDescription>Distribution of assets across categories</CardDescription>
         </CardHeader>
         <CardContent>

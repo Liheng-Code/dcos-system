@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { type LucideIcon, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { type LucideIcon } from "lucide-react";
+
+// Styled to the DCOS Design System MetricTile (components/ui/metric-tile.tsx):
+// mono uppercase eyebrow, 30px mono value, mono trend line, hairline card,
+// 4px radius, shadow-1. Props are unchanged for existing callers:
+// - `icon` renders as a 14px monochrome glyph beside the label (icons never
+//   carry status in the system), so `iconColor`/`iconBg` are ignored.
+// - `gradient`/`accentClass` draw the 3px top marker the system allows; module
+//   sweeps should replace gradients with a single status colour.
+// - A linked card raises shadow-1 → shadow-2 on hover and never moves.
 
 interface KPICardProps {
   label: string;
@@ -19,12 +28,18 @@ interface KPICardProps {
   className?: string;
 }
 
+const TREND_TONE = {
+  up: "text-status-ontrack-fg",
+  down: "text-status-blocked-fg",
+  flat: "text-muted-foreground",
+} as const;
+
+const TREND_SIGN = { up: "▲", down: "▼", flat: "–" } as const;
+
 export function KPICard({
   label,
   value,
   icon: Icon,
-  iconColor,
-  iconBg,
   trend,
   trendLabel,
   subtitle,
@@ -36,78 +51,47 @@ export function KPICard({
   const body = (
     <>
       {gradient ? (
-        <div className={cn("h-1 shrink-0 rounded-t-xl bg-gradient-to-r", gradient)} />
+        <div aria-hidden className={cn("h-[3px] shrink-0", gradient)} />
       ) : (
-        accentClass && <div className={cn("h-1 shrink-0 rounded-t-xl", accentClass)} />
+        accentClass && <div aria-hidden className={cn("h-[3px] shrink-0", accentClass)} />
       )}
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
-          {Icon && (
-            <div
-              className={cn(
-                "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg shadow-sm",
-                gradient
-                  ? cn("bg-gradient-to-br", gradient)
-                  : cn("ring-1 ring-inset ring-black/5", iconBg ?? "bg-primary/10")
-              )}
-            >
-              <Icon className={cn("h-[18px] w-[18px]", gradient ? "text-white" : cn(iconColor ?? "text-primary"))} />
-            </div>
-          )}
-        </div>
+      <div className="flex flex-1 flex-col gap-1.5 px-4 py-3">
+        <p className="ds-eyebrow flex items-center gap-1.5">
+          {Icon && <Icon aria-hidden className="size-3.5 shrink-0" />}
+          <span className="truncate">{label}</span>
+        </p>
 
-        <p className="mt-3 text-[28px] font-bold leading-none tracking-tight tabular-nums">{value}</p>
+        <p className="font-mono text-[30px] font-semibold leading-[1.05] tracking-[-0.01em] tabular-nums text-foreground">{value}</p>
 
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/70 pt-2.5">
-          {trend ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium">
-              {trend === "up" && <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />}
-              {trend === "down" && <TrendingDown className="h-3.5 w-3.5 text-red-500" />}
-              {trend === "flat" && <Minus className="h-3.5 w-3.5 text-muted-foreground" />}
-              <span
-                className={cn(
-                  trend === "up" && "text-emerald-600",
-                  trend === "down" && "text-red-600",
-                  trend === "flat" && "text-muted-foreground"
-                )}
-              >
+        {(trend || subtitle) && (
+          <div className="mt-auto flex items-center justify-between gap-2 text-xs leading-[1.35]">
+            {trend ? (
+              <span className={cn("inline-flex items-center gap-1 font-mono text-[11px] font-medium tabular-nums", TREND_TONE[trend])}>
+                <span aria-hidden className="text-[9px]">{TREND_SIGN[trend]}</span>
                 {trendLabel}
               </span>
-            </span>
-          ) : (
-            <span className="text-[11px] text-muted-foreground">{subtitle}</span>
-          )}
-          {trend && subtitle && (
-            <span className="truncate text-[11px] text-muted-foreground">{subtitle}</span>
-          )}
-        </div>
+            ) : (
+              <span className="truncate text-muted-foreground">{subtitle}</span>
+            )}
+            {trend && subtitle && <span className="truncate text-muted-foreground">{subtitle}</span>}
+          </div>
+        )}
       </div>
     </>
   );
+
+  const frame = "flex flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-ds-1";
 
   if (href) {
     return (
       <Link
         href={href}
-        className={cn(
-          "group flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground transition-all hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg hover:shadow-black/5",
-          className
-        )}
+        className={cn(frame, "transition-shadow duration-[90ms] hover:shadow-ds-2 focus-visible:outline-none focus-visible:shadow-ds-focus", className)}
       >
         {body}
       </Link>
     );
   }
 
-  return (
-    <div
-      className={cn(
-        "flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm transition-shadow hover:shadow-md hover:shadow-black/5",
-        className
-      )}
-    >
-      {body}
-    </div>
-  );
+  return <div className={cn(frame, className)}>{body}</div>;
 }

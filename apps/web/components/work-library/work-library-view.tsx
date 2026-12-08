@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2, RefreshCw, Search, Sparkles, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createClient } from "@/lib/supabase/client";
+import { useModuleSettings } from "@/contexts/module-settings-context";
+import { isRouteBlocked } from "@/lib/module-settings-service";
 import {
   listDivisionsWithCounts, listMastersForDivision, searchBank, type BankSearchResult, type DivisionWithCounts,
 } from "@/lib/work-library/work-library-service";
@@ -101,7 +104,19 @@ export function WorkLibraryView() {
   const activitiesLoading = searchActive ? !foundLoaded : !mastersLoaded;
   const activitiesError = searchActive ? foundLoaded?.error ?? null : mastersLoaded?.error ?? null;
 
-  const openFromLibrary = (id: string) => { setSelectedActivityId(id); setDialogId(id); };
+  // One activity, one page: open the activity page on "What it needs". Users who cannot open Planning keep the dialog.
+  const router = useRouter();
+  const { loading: settingsLoading, permittedModuleKeys, permittedLoading, activeKeys, navItemSettings, navLoading } = useModuleSettings();
+  const activityPageOpen = !isRouteBlocked(
+    "/dashboard/planning/activity-library",
+    permittedLoading ? undefined : permittedModuleKeys,
+    settingsLoading || navLoading ? undefined : { activeModuleKeys: activeKeys, navItemSettings },
+  );
+  const openFromLibrary = (id: string) => {
+    setSelectedActivityId(id);
+    if (activityPageOpen) router.push(`/dashboard/planning/activity-library/${id}?tab=needs`);
+    else setDialogId(id);
+  };
   const refresh = () => setRefreshKey((n) => n + 1);
   const reload = () => setReloadTick((n) => n + 1);
 
@@ -110,7 +125,7 @@ export function WorkLibraryView() {
       <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList>
-            <TabsTrigger value="master">Master Activity</TabsTrigger>
+            <TabsTrigger value="master">Master activity</TabsTrigger>
             <TabsTrigger value="boq">BOQ</TabsTrigger>
             <TabsTrigger value="method_statement">Method Statement</TabsTrigger>
             <TabsTrigger value="material">Material</TabsTrigger>
@@ -153,12 +168,12 @@ export function WorkLibraryView() {
             activities={activities} activitiesLoading={activitiesLoading} activitiesError={activitiesError} onRetryActivities={reload}
             searchActive={searchActive} searchWorkItems={searchActive ? foundLoaded?.data.workItems ?? null : null}
             selectedActivityId={selectedActivityId}
-            onOpenActivity={(id) => { setSelectedActivityId(id); setDialogId(id); }}
+            onOpenActivity={openFromLibrary}
             refreshKey={refreshKey} onOpenBoq={(id, list) => setBoqDialog({ id, list })}
           />
         </TabsContent>
         <TabsContent value="boq" className="pt-2">
-          <BoqLibraryTab db={db} divisions={divisionsLoaded?.data ?? []} query={query} refreshKey={refreshKey} onOpenActivity={(id) => { setSelectedActivityId(id); setDialogId(id); }} onOpenBoq={(id, list) => setBoqDialog({ id, list })}
+          <BoqLibraryTab db={db} divisions={divisionsLoaded?.data ?? []} query={query} refreshKey={refreshKey} onOpenActivity={openFromLibrary} onOpenBoq={(id, list) => setBoqDialog({ id, list })}
             onSuggest={(division) => { setSuggestDivision(division); setSuggesting(true); }}
           />
         </TabsContent>

@@ -115,7 +115,7 @@ export function ToolDetailPage({ id }: { id: string }) {
               <h1 className="text-xl font-semibold font-mono">{tool.tool_code}</h1>
               <InvStatusBadge status={tool.status} />
               {tool.is_restricted && (
-                <Badge variant="outline" className="text-xs border-amber-300 text-amber-700 bg-amber-50 gap-1">
+                <Badge variant="outline" className="text-xs border-status-atrisk-line text-status-atrisk-fg bg-status-atrisk-bg gap-1">
                   <Lock className="h-3 w-3" />Restricted
                 </Badge>
               )}
@@ -144,7 +144,7 @@ export function ToolDetailPage({ id }: { id: string }) {
 
       {/* Details */}
       <Card>
-        <CardHeader><CardTitle className="text-base">Tool Details</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Tool details</CardTitle></CardHeader>
         <CardContent>
           <dl className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
             <div>
@@ -156,7 +156,7 @@ export function ToolDetailPage({ id }: { id: string }) {
               <dd>{tool.category ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Purchase Value</dt>
+              <dt className="text-xs text-muted-foreground">Purchase value</dt>
               <dd>{tool.purchase_value != null ? Number(tool.purchase_value).toFixed(2) : "—"}</dd>
             </div>
           </dl>
@@ -184,7 +184,7 @@ export function ToolDetailPage({ id }: { id: string }) {
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Issued</th>
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Due</th>
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Returned</th>
-                    <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Condition In</th>
+                    <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Condition in</th>
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Status</th>
                   </tr>
                 </thead>
@@ -237,7 +237,7 @@ export function ToolDetailPage({ id }: { id: string }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-1.5 py-2">
-            <label className="text-sm font-medium">Condition In</label>
+            <label className="text-sm font-medium">Condition in</label>
             <select
               className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
               value={conditionIn}

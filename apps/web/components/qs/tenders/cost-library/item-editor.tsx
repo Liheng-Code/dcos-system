@@ -132,7 +132,7 @@ export default function ItemEditor({ item, allItems, params, isAdmin, onClose, o
   }
 
   return (
-    <Card className="border-blue-200 dark:border-blue-800">
+    <Card className="border-status-complete-line">
       <CardContent className="p-4 space-y-4">
         <div className="flex items-start justify-between">
           <div>
@@ -150,7 +150,7 @@ export default function ItemEditor({ item, allItems, params, isAdmin, onClose, o
               <button
                 onClick={handleDeleteItem}
                 disabled={deleting}
-                className="text-muted-foreground hover:text-red-600 disabled:opacity-50"
+                className="text-muted-foreground hover:text-status-blocked-fg disabled:opacity-50"
                 title="Delete this library item"
               >
                 {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
@@ -167,7 +167,7 @@ export default function ItemEditor({ item, allItems, params, isAdmin, onClose, o
             <thead>
               <tr className="border-b border-border bg-muted/30 text-xs text-muted-foreground">
                 <th className="px-3 py-2 text-left font-medium">Component</th>
-                <th className="px-3 py-2 text-left font-medium w-24">Qty Formula</th>
+                <th className="px-3 py-2 text-left font-medium w-24">Qty formula</th>
                 <th className="px-3 py-2 text-left font-medium w-20">Unit</th>
                 <th className="px-3 py-2 text-right font-medium w-24">Rate ($)</th>
                 <th className="px-3 py-2 text-right font-medium w-28">Amount ($)</th>
@@ -188,7 +188,7 @@ export default function ItemEditor({ item, allItems, params, isAdmin, onClose, o
                         onBlur={() => isAdmin && handleSaveComp(comp, i)}
                         className="w-full bg-transparent text-sm border-none outline-none read-only:cursor-default"
                       />
-                      <p className="mt-0.5 text-[10px] text-amber-700 dark:text-amber-400">
+                      <p className="mt-0.5 text-[10px] text-status-atrisk-fg">
                         {comp.rate_status ?? "unverified"} · {comp.rate_source ?? "legacy rate"}{comp.rate_effective_date ? ` · ${comp.rate_effective_date}` : ""} · {comp.rate_currency ?? "USD"}
                       </p>
                     </td>
@@ -198,7 +198,7 @@ export default function ItemEditor({ item, allItems, params, isAdmin, onClose, o
                         readOnly={!isAdmin}
                         onChange={(e) => handleCompChange(i, "qty_formula", e.target.value)}
                         onBlur={() => isAdmin && handleSaveComp(comp, i)}
-                        className="w-full bg-transparent text-xs font-mono border border-border rounded px-1.5 py-0.5 outline-none focus:border-blue-400 read-only:cursor-default"
+                        className="w-full bg-transparent text-xs font-mono border border-border rounded px-1.5 py-0.5 outline-none focus:border-blueprint-40 read-only:cursor-default"
                       />
                     </td>
                     <td className="px-3 py-1.5 text-xs text-muted-foreground">{comp.unit}</td>
@@ -208,7 +208,7 @@ export default function ItemEditor({ item, allItems, params, isAdmin, onClose, o
                       <td className="px-3 py-1.5">
                         <button
                           onClick={() => handleDeleteComp(comp.id, i)}
-                          className="text-muted-foreground hover:text-red-600"
+                          className="text-muted-foreground hover:text-status-blocked-fg"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -220,7 +220,7 @@ export default function ItemEditor({ item, allItems, params, isAdmin, onClose, o
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-border bg-muted/50 font-semibold">
-                <td colSpan={4} className="px-3 py-2 text-right text-sm">Item Rate</td>
+                <td colSpan={4} className="px-3 py-2 text-right text-sm">Item rate</td>
                 <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(totalRate)}</td>
                 {isAdmin && <td></td>}
               </tr>
@@ -236,7 +236,7 @@ export default function ItemEditor({ item, allItems, params, isAdmin, onClose, o
         {isAdmin && (
           <div className="flex items-end gap-2">
             <div className="flex-1 space-y-1">
-              <label className="text-xs font-medium text-muted-foreground">New Component</label>
+              <label className="text-xs font-medium text-muted-foreground">New component</label>
               <input
                 value={newComp.description}
                 onChange={(e) => setNewComp({ ...newComp, description: e.target.value })}

@@ -109,7 +109,7 @@ export function GfaInlineEditor({ wbsNodeId, nodeType, gfaValue, gfaSource, onSa
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="GFA m²"
-          className="w-20 rounded border border-blue-300 bg-white px-1.5 py-0.5 text-[11px] font-mono outline-none focus:border-blue-500"
+          className="w-20 rounded border border-status-complete-line bg-surface-card px-1.5 py-0.5 text-[11px] font-mono outline-none focus:border-status-complete-dot"
         />
         <input
           type="text"
@@ -117,13 +117,13 @@ export function GfaInlineEditor({ wbsNodeId, nodeType, gfaValue, gfaSource, onSa
           onChange={(e) => setSource(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Drawing ref"
-          className="w-24 rounded border border-blue-300 bg-white px-1.5 py-0.5 text-[10px] outline-none focus:border-blue-500"
+          className="w-24 rounded border border-status-complete-line bg-surface-card px-1.5 py-0.5 text-[10px] outline-none focus:border-status-complete-dot"
         />
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); handleSave(); }}
           disabled={saving}
-          className="p-0.5 rounded text-emerald-600 hover:bg-emerald-50"
+          className="p-0.5 rounded text-status-ontrack-fg hover:bg-status-ontrack-bg"
           title="Save"
         >
           {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
@@ -144,7 +144,7 @@ export function GfaInlineEditor({ wbsNodeId, nodeType, gfaValue, gfaSource, onSa
     <div
       className={cn(
         "flex items-center gap-1 group/gfa cursor-pointer",
-        gfaValue != null ? "text-blue-600" : "text-muted-foreground hover:text-blue-500",
+        gfaValue != null ? "text-text-link" : "text-muted-foreground hover:text-text-link",
       )}
       onClick={(e) => { e.stopPropagation(); handleStartEdit(); }}
       title={gfaSource ? `Source: ${gfaSource}` : "Click to enter GFA"}

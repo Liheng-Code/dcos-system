@@ -49,7 +49,7 @@ export function WithholdingTaxList() {
 
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
 
-  const statusColors: Record<string, string> = { pending: "bg-yellow-100 text-yellow-700", remitted: "bg-green-100 text-green-700", cancelled: "bg-red-100 text-red-700" };
+  const statusColors: Record<string, string> = { pending: "bg-status-live-bg text-status-live-fg", remitted: "bg-status-complete-bg text-status-complete-fg", cancelled: "bg-status-draft-bg text-status-draft-fg" };
 
   return (
     <div className="space-y-4">
@@ -66,12 +66,12 @@ export function WithholdingTaxList() {
       <div className="rounded-lg border">
         <table className="w-full">
           <thead>
-            <tr className="border-b bg-muted/20 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              <th className="text-left px-4 py-2">Tax Cert No</th>
+            <tr className="border-b bg-muted/20 text-xs font-medium text-muted-foreground font-mono uppercase tracking-[0.09em]r">
+              <th className="text-left px-4 py-2">Tax cert No</th>
               <th className="text-left px-4 py-2">Date</th>
-              <th className="text-right px-4 py-2">Invoice Amt</th>
+              <th className="text-right px-4 py-2">Invoice amt</th>
               <th className="text-center px-4 py-2">Rate</th>
-              <th className="text-right px-4 py-2">Tax Amt</th>
+              <th className="text-right px-4 py-2">Tax amt</th>
               <th className="text-center px-4 py-2">Status</th>
               <th className="text-right px-4 py-2">Actions</th>
             </tr>
@@ -87,7 +87,7 @@ export function WithholdingTaxList() {
                 <td className="px-4 py-2 text-center">{w.tax_rate_pct}%</td>
                 <td className="px-4 py-2 text-right font-mono">${w.tax_amount.toFixed(2)}</td>
                 <td className="px-4 py-2 text-center">
-                  <Badge className={`border-0 text-[10px] ${statusColors[w.status] || "bg-gray-100 text-gray-600"}`}>{w.status}</Badge>
+                  <Badge className={`border-0 text-[10px] ${statusColors[w.status] || "bg-surface-sunken text-text-body"}`}>{w.status}</Badge>
                 </td>
                 <td className="px-4 py-2 text-right">
                   {w.status === "pending" && (
@@ -135,22 +135,22 @@ function WithholdingTaxForm({ onSaved, onCancel }: { onSaved: () => void; onCanc
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="sm" onClick={onCancel}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button>
-        <h2 className="text-lg font-semibold">New Withholding Tax Entry</h2>
+        <h2 className="text-lg font-semibold">New withholding tax entry</h2>
       </div>
       <Card>
         <CardContent className="pt-5">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>Tax Cert No</Label>
+                <Label>Tax cert No</Label>
                 <Input value={certNo} onChange={e => setCertNo(e.target.value)} required />
               </div>
               <div className="space-y-1.5">
-                <Label>Tax Date</Label>
+                <Label>Tax date</Label>
                 <Input type="date" value={taxDate} onChange={e => setTaxDate(e.target.value)} required />
               </div>
               <div className="space-y-1.5">
-                <Label>Invoice Amount</Label>
+                <Label>Invoice amount</Label>
                 <Input type="number" step="0.01" min="0" value={invoiceAmount || ""} onChange={e => setInvoiceAmount(parseFloat(e.target.value) || 0)} required />
               </div>
               <div className="space-y-1.5">

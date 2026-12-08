@@ -14,9 +14,9 @@ const PERMIT_TYPES = ["hot_work","confined_space","work_at_height","excavation",
 const STATUSES = ["draft","submitted","approved","active","closed","cancelled","rejected"];
 
 const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-700", submitted: "bg-blue-100 text-blue-700",
-  approved: "bg-green-100 text-green-700", active: "bg-teal-100 text-teal-700",
-  closed: "bg-gray-200 text-gray-500", cancelled: "bg-red-100 text-red-700", rejected: "bg-red-200 text-red-800",
+  draft: "bg-status-draft-bg text-status-draft-fg", submitted: "bg-status-live-bg text-status-live-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg", active: "bg-status-ontrack-bg text-status-ontrack-fg",
+  closed: "bg-line-hairline text-text-muted", cancelled: "bg-status-draft-bg text-status-draft-fg", rejected: "bg-status-blocked-bg text-status-blocked-fg",
 };
 
 export function HsePermits() {
@@ -106,17 +106,17 @@ export function HsePermits() {
               <div className="col-span-2 space-y-1.5"><Label>Title *</Label><Input value={title} onChange={e => setTitle(e.target.value)} required /></div>
               <div className="col-span-2 space-y-1.5"><Label>Description</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={desc} onChange={e => setDesc(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>Location</Label><Input value={location} onChange={e => setLocation(e.target.value)} /></div>
-              <div className="space-y-1.5"><Label>Requested By</Label><Input value={requestedBy} onChange={e => setRequestedBy(e.target.value)} /></div>
-              <div className="space-y-1.5"><Label>Start Date</Label><Input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} /></div>
-              <div className="space-y-1.5"><Label>End Date</Label><Input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>Requested by</Label><Input value={requestedBy} onChange={e => setRequestedBy(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>Start date</Label><Input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>End date</Label><Input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} /></div>
               <div className="space-y-1.5">
                 <Label>Status</Label>
                 <select className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={status} onChange={e => setStatus(e.target.value)}>
                   {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
-              <div className="col-span-2 space-y-1.5"><Label>Permit Conditions</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={conditions} onChange={e => setConditions(e.target.value)} /></div>
-              <div className="col-span-2 space-y-1.5"><Label>Safety Measures</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={measures} onChange={e => setMeasures(e.target.value)} /></div>
+              <div className="col-span-2 space-y-1.5"><Label>Permit conditions</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={conditions} onChange={e => setConditions(e.target.value)} /></div>
+              <div className="col-span-2 space-y-1.5"><Label>Safety measures</Label><textarea className="flex h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={measures} onChange={e => setMeasures(e.target.value)} /></div>
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>Cancel</Button>

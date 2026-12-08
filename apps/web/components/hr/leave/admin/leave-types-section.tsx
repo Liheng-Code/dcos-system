@@ -24,7 +24,7 @@ export function LeaveTypesSection({ c }: { c: LeaveAdminController }) {
             <table className="w-full text-sm">
               <thead className="bg-muted/50 border-b border-border">
                 <tr>
-                  <th className="text-left font-medium py-3 px-4">Leave Type</th>
+                  <th className="text-left font-medium py-3 px-4">Leave type</th>
                   <th className="text-center font-medium py-3 px-4">Days/Year</th>
                   <th className="text-center font-medium py-3 px-4">Paid</th>
                   <th className="text-center font-medium py-3 px-4">Half-day</th>
@@ -65,7 +65,7 @@ export function LeaveTypesSection({ c }: { c: LeaveAdminController }) {
                     <td className="py-3 px-4 text-center">{lt.advance_notice_days || "—"}</td>
                     <td className="py-3 px-4 text-center capitalize">{lt.gender_restriction === "all" ? "any" : lt.gender_restriction}</td>
                     <td className="py-3 px-4 text-center">
-                      <Badge className={`text-xs ${lt.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
+                      <Badge className={`text-xs ${lt.is_active ? "bg-status-ontrack-bg text-status-ontrack-fg" : "bg-surface-sunken text-text-muted"}`}>
                         {lt.is_active ? "Active" : "Inactive"}
                       </Badge>
                     </td>
@@ -80,7 +80,7 @@ export function LeaveTypesSection({ c }: { c: LeaveAdminController }) {
                         </button>
                         <button
                           onClick={() => confirmDelete(lt)}
-                          className="text-muted-foreground hover:text-red-600 transition-colors p-1 rounded hover:bg-red-50"
+                          className="text-muted-foreground hover:text-status-blocked-fg transition-colors p-1 rounded hover:bg-status-blocked-bg"
                           title="Delete"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

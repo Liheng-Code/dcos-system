@@ -178,17 +178,17 @@ export function TransferCreatePage() {
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
             <ArrowLeftRight className="h-5 w-5 text-muted-foreground" />
-            New Stock Transfer
+            New stock transfer
           </h1>
           <p className="text-sm text-muted-foreground">Move stock between stores</p>
         </div>
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Transfer Details</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Transfer details</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label>Transfer Type <span className="text-destructive">*</span></Label>
+            <Label>Transfer type <span className="text-destructive">*</span></Label>
             <select
               className="flex w-full h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
               value={transferType}
@@ -200,7 +200,7 @@ export function TransferCreatePage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Source Project <span className="text-destructive">*</span></Label>
+            <Label>Source project <span className="text-destructive">*</span></Label>
             <select
               className="flex w-full h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
               value={sourceProjectId}
@@ -212,7 +212,7 @@ export function TransferCreatePage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Source Store <span className="text-destructive">*</span></Label>
+            <Label>Source store <span className="text-destructive">*</span></Label>
             <select
               className="flex w-full h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
               value={sourceStoreId}
@@ -225,7 +225,7 @@ export function TransferCreatePage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Destination Project <span className="text-destructive">*</span></Label>
+            <Label>Destination project <span className="text-destructive">*</span></Label>
             <select
               className="flex w-full h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
               value={destProjectId}
@@ -246,7 +246,7 @@ export function TransferCreatePage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Destination Store <span className="text-destructive">*</span></Label>
+            <Label>Destination store <span className="text-destructive">*</span></Label>
             <select
               className="flex w-full h-10 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
               value={destStoreId}
@@ -259,7 +259,7 @@ export function TransferCreatePage() {
           </div>
 
           <div className="space-y-1.5 md:col-span-2">
-            <Label>Transfer Reason <span className="text-destructive">*</span></Label>
+            <Label>Transfer reason <span className="text-destructive">*</span></Label>
             <Input
               placeholder="Why is this stock being transferred?"
               value={transferReason}
@@ -271,7 +271,7 @@ export function TransferCreatePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Items to Transfer</CardTitle>
+          <CardTitle className="text-base">Items to transfer</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="relative">
@@ -283,7 +283,7 @@ export function TransferCreatePage() {
               onChange={e => setItemSearch(e.target.value)}
             />
             {(searchLoading || searchResults.length > 0) && (
-              <div className="absolute top-full left-0 right-0 z-10 mt-1 max-h-60 overflow-y-auto rounded-md border border-border bg-popover shadow-md">
+              <div className="absolute top-full left-0 right-0 z-10 mt-1 max-h-60 overflow-y-auto rounded-md border border-border bg-popover shadow-ds-2">
                 {searchLoading ? (
                   <div className="py-3 text-center text-sm text-muted-foreground">Searching…</div>
                 ) : searchResults.map(item => (
@@ -319,7 +319,7 @@ export function TransferCreatePage() {
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Item</th>
                     <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">UoM</th>
                     <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground">Available</th>
-                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground w-32">Transfer Qty</th>
+                    <th className="px-4 py-2.5 text-right text-xs font-medium text-muted-foreground w-32">Transfer qty</th>
                     <th className="px-4 py-2.5 w-10" />
                   </tr>
                 </thead>
@@ -329,14 +329,14 @@ export function TransferCreatePage() {
                     const qty = parseFloat(line.quantity_requested) || 0
                     const insufficient = qty > available && available >= 0
                     return (
-                      <tr key={line.item_id} className={insufficient ? "bg-amber-50 dark:bg-amber-950/20" : ""}>
+                      <tr key={line.item_id} className={insufficient ? "bg-status-atrisk-bg" : ""}>
                         <td className="px-4 py-3">
                           <div className="font-medium text-xs">{line.item_code}</div>
                           <div className="text-muted-foreground text-xs">{line.item_name}</div>
                         </td>
                         <td className="px-4 py-3 text-xs text-muted-foreground">{line.unit_of_measure}</td>
                         <td className="px-4 py-3 text-right text-xs">
-                          <span className={available === 0 ? "text-red-600 font-semibold" : ""}>
+                          <span className={available === 0 ? "text-status-blocked-fg font-semibold" : ""}>
                             {available}
                           </span>
                         </td>
@@ -351,7 +351,7 @@ export function TransferCreatePage() {
                               onChange={e => updateLine(idx, e.target.value)}
                             />
                             {insufficient && (
-                              <div className="flex items-center gap-1 text-xs text-amber-700">
+                              <div className="flex items-center gap-1 text-xs text-status-atrisk-fg">
                                 <AlertTriangle className="h-3 w-3" />
                                 Insufficient stock
                               </div>

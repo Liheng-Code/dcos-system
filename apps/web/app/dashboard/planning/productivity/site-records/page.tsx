@@ -10,8 +10,8 @@ export default function SiteRecordsPage() {
       title="Site Records"
       description="Daily headcount, hours and quantity done per task or trade, and the resulting productivity index"
       icon={ClipboardList}
-      iconColor="text-sky-400"
-      iconBg="bg-sky-500/15"
+      iconColor="text-text-link"
+      iconBg="bg-blueprint-50/15"
     >
       <PlanSiteRecords />
     </PlanPageShell>

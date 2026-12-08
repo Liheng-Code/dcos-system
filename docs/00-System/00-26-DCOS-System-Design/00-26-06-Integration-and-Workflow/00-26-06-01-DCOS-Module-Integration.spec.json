@@ -1,0 +1,56 @@
+{
+ "theme": "dark",
+ "canvas": {"width": 1600, "height": 820, "margin": 40},
+ "title": "CONSTRUCTION-DCOS — Module Integration",
+ "subtitle": "Target architecture · how business modules hand information to each other · V1.0 Draft · 2026-12-08",
+ "title_bar": {"x": 40, "y": 12, "width": 1520, "height": 64},
+ "diagram_name": "Module Integration",
+ "aria": "DCOS module integration: Administration, Project and Master Data underpin every module; information flows Design to Quantity Surveying to Procurement to Construction to Account, supported by Planning, HR and Document Control, and all modules feed Central Reporting.",
+ "nodes": [
+  {"id": "L_found", "role": "layer", "x": 40, "y": 110, "w": 1520, "h": 100, "title": "FOUNDATION — set up once, used by every module"},
+  {"id": "admin", "role": "box", "color": "blue", "x": 200, "y": 140, "w": 300, "h": 52, "title": "Administration", "sub": ["users · roles · permissions"]},
+  {"id": "project", "role": "box", "color": "blue", "x": 650, "y": 140, "w": 300, "h": 52, "title": "Project", "sub": ["project ID · lifecycle"]},
+  {"id": "md", "role": "box", "color": "slate", "x": 1100, "y": 140, "w": 300, "h": 52, "title": "Master Data", "sub": ["codes · reference data"]},
+
+  {"id": "L_chain", "role": "layer", "x": 40, "y": 260, "w": 1520, "h": 300, "title": "PROJECT DELIVERY CHAIN — information flows left to right"},
+  {"id": "design", "role": "box", "color": "green", "x": 62, "y": 300, "w": 200, "h": 56, "title": "Design", "sub": ["drawings · specifications"]},
+  {"id": "qs", "role": "box", "color": "amber", "x": 381, "y": 300, "w": 200, "h": 56, "title": "Quantity Surveying", "sub": ["QTO · BOQ · estimate"]},
+  {"id": "proc", "role": "box", "color": "amber", "x": 700, "y": 300, "w": 200, "h": 56, "title": "Procurement", "sub": ["RFQ · PO · suppliers"]},
+  {"id": "cons", "role": "box", "color": "green", "x": 1019, "y": 300, "w": 200, "h": 56, "title": "Construction", "sub": ["site execution · progress"]},
+  {"id": "acc", "role": "box", "color": "amber", "x": 1338, "y": 300, "w": 200, "h": 56, "title": "Account", "sub": ["payments · cash flow"]},
+  {"id": "dc", "role": "box", "color": "green", "x": 62, "y": 470, "w": 200, "h": 56, "title": "Document Control", "sub": ["documents · revisions"]},
+  {"id": "plan", "role": "box", "color": "green", "x": 700, "y": 470, "w": 200, "h": 56, "title": "Planning", "sub": ["WBS · cost codes · schedule"]},
+  {"id": "hr", "role": "box", "color": "blue", "x": 1338, "y": 470, "w": 200, "h": 56, "title": "HR Management", "sub": ["staff · attendance · payroll"]},
+
+  {"id": "L_rep", "role": "layer", "x": 40, "y": 610, "w": 1520, "h": 100, "title": "INSIGHT"},
+  {"id": "rep", "role": "box", "color": "purple", "x": 650, "y": 634, "w": 300, "h": 52, "title": "Central Reporting", "sub": ["dashboards · KPIs · management reports"]}
+ ],
+ "edges": [
+  {"from": "admin", "to": "project", "from_pt": [500, 166], "to_pt": [650, 166], "label": "users & roles"},
+  {"from": "md", "to": "project", "from_pt": [1100, 166], "to_pt": [950, 166], "label": "reference codes"},
+  {"from": "project", "to": "L_chain", "from_pt": [800, 192], "to_pt": [800, 260], "label": "project ID on every record"},
+
+  {"from": "design", "to": "qs", "from_pt": [262, 328], "to_pt": [381, 328], "label": "drawings · QTO"},
+  {"from": "qs", "to": "proc", "from_pt": [581, 328], "to_pt": [700, 328], "label": "BOQ & budget"},
+  {"from": "proc", "to": "cons", "from_pt": [900, 328], "to_pt": [1019, 328], "label": "POs & deliveries"},
+  {"from": "cons", "to": "acc", "from_pt": [1219, 328], "to_pt": [1338, 328], "label": "progress & costs"},
+
+  {"from": "design", "to": "dc", "from_pt": [162, 356], "to_pt": [162, 470], "label": "drawings & revisions"},
+  {"from": "qs", "to": "plan", "from_pt": [481, 356], "to_pt": [700, 498], "via": [[481, 498]], "label": "quantities → durations"},
+  {"from": "plan", "to": "cons", "from_pt": [900, 498], "to_pt": [1119, 356], "via": [[1119, 498]], "label": "schedule & look-ahead"},
+  {"from": "hr", "to": "cons", "from_pt": [1338, 498], "to_pt": [1180, 356], "via": [[1180, 498]], "label": "manpower"},
+  {"from": "hr", "to": "acc", "from_pt": [1438, 470], "to_pt": [1438, 356], "label": "payroll costs"},
+
+  {"from": "L_chain", "to": "L_rep", "from_pt": [800, 560], "to_pt": [800, 610], "label": "status & KPIs from every module"}
+ ],
+ "legend": [
+  {"color": "blue", "label": "Project & corporate"},
+  {"color": "green", "label": "Technical"},
+  {"color": "amber", "label": "Commercial"},
+  {"color": "purple", "label": "Reporting"},
+  {"color": "slate", "label": "Shared platform"}
+ ],
+ "legend_y": 740,
+ "note": "Target design. Arrows show the main hand-overs only: every module also uses Administration permissions and Master Data, and Document Control stores files for all modules.",
+ "note_y": 770
+}

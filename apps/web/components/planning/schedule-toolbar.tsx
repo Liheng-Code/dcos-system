@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import type { ReactNode } from "react";
 import {
   CalendarClock,
   CalendarDays,
@@ -27,6 +29,7 @@ import {
   Plus,
   Printer,
   RotateCcw,
+  SlidersHorizontal,
   TrendingUp,
   TriangleAlert,
   Undo2,
@@ -155,6 +158,7 @@ interface ScheduleToolbarProps {
   /** This user's own override, or "" to mean "using the company default". */
   dateFormatId: string;
   onDateFormatChange: (id: string) => void;
+  viewControls?: ReactNode;
 }
 
 function Toggle({
@@ -263,7 +267,9 @@ export function ScheduleToolbar({
   dateFormatOptions,
   dateFormatId,
   onDateFormatChange,
+  viewControls,
 }: ScheduleToolbarProps) {
+  const [showDisplayOptions, setShowDisplayOptions] = useState(false);
   const noSelection = !selectedRowId;
   const canLink =
     linkCount >= 2 ||
@@ -386,11 +392,11 @@ export function ScheduleToolbar({
               <DropdownMenuLabel>Codes &amp; calendar</DropdownMenuLabel>
               <DropdownMenuItem onClick={onOpenWbsCode}>
                 <Hash className="size-3.5 text-muted-foreground" />
-                <span className="whitespace-nowrap">WBS Code…</span>
+                <span className="whitespace-nowrap">WBS code…</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onOpenWorkingTime}>
                 <CalendarClock className="size-3.5 text-muted-foreground" />
-                <span className="whitespace-nowrap">Change Working Time…</span>
+                <span className="whitespace-nowrap">Calendar settings…</span>
               </DropdownMenuItem>
             </DropdownMenuGroup>
 
@@ -400,7 +406,7 @@ export function ScheduleToolbar({
               <DropdownMenuLabel>Baseline</DropdownMenuLabel>
               <DropdownMenuItem onClick={onOpenSetBaseline}>
                 <Flag className="size-3.5 text-muted-foreground" />
-                <span className="whitespace-nowrap">Set Baseline…</span>
+                <span className="whitespace-nowrap">Set baseline…</span>
               </DropdownMenuItem>
               {baselines.length > 0 && (
                 <DropdownMenuSub>
@@ -430,7 +436,7 @@ export function ScheduleToolbar({
               <DropdownMenuLabel>Schedule</DropdownMenuLabel>
               <DropdownMenuItem onClick={onOpenMoveProject}>
                 <MoveHorizontal className="size-3.5 text-muted-foreground" />
-                <span className="whitespace-nowrap">Move Project…</span>
+                <span className="whitespace-nowrap">Move project…</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onRunAutoSchedule}>
                 <Calculator className="size-3.5 text-muted-foreground" />
@@ -439,11 +445,11 @@ export function ScheduleToolbar({
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onOpenFloatSettings}>
                 <Gauge className="size-3.5 text-muted-foreground" />
-                <span className="whitespace-nowrap">Float Settings…</span>
+                <span className="whitespace-nowrap">Float settings…</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onOpenDataDate}>
                 <CalendarClock className="size-3.5 text-muted-foreground" />
-                <span className="whitespace-nowrap">Advance Data Date…</span>
+                <span className="whitespace-nowrap">Advance data date…</span>
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
@@ -457,7 +463,7 @@ export function ScheduleToolbar({
           <DropdownMenuContent align="start" className="w-64">
             <DropdownMenuItem onClick={onOpenPrint}>
               <Printer className="size-3.5 text-muted-foreground" />
-              <span className="whitespace-nowrap">Print / Export PDF…</span>
+              <span className="whitespace-nowrap">Print / export PDF…</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onExportMsp}>
               <FileDown className="size-3.5 text-muted-foreground" />
@@ -528,7 +534,7 @@ export function ScheduleToolbar({
           title="Hide tasks at 100% complete"
         >
           <EyeOff className="mr-1 inline h-3 w-3" />
-          Hide Completed
+          Hide completed
         </Toggle>
 
         <span className="mx-1 h-4 w-px bg-border" />
@@ -548,7 +554,7 @@ export function ScheduleToolbar({
             {taskCount} task{taskCount === 1 ? "" : "s"}
           </span>
           {capped && (
-            <span className="text-amber-600">· showing first 1000</span>
+            <span className="text-status-atrisk-fg">· showing first 1000</span>
           )}
         </div>
       </div>
@@ -572,14 +578,14 @@ export function ScheduleToolbar({
           variant="outline"
           className={cn(
             "h-7 gap-1 text-[11px]",
-            calcNeeded && "border-amber-400 text-amber-700",
+            calcNeeded && "border-status-atrisk-dot text-status-atrisk-fg",
           )}
           onClick={onRunAutoSchedule}
           disabled={readOnlyView}
           title="Recalculate the whole schedule from links, constraints and the calendar (F9)"
         >
           <Calculator className="h-3.5 w-3.5" /> Calculate
-          {calcNeeded && <span className="ml-0.5 h-1.5 w-1.5 rounded-full bg-amber-500" />}
+          {calcNeeded && <span className="ml-0.5 h-1.5 w-1.5 rounded-[1px] bg-status-atrisk-dot" />}
         </Button>
 
         <span className="mx-1 h-4 w-px bg-border" />
@@ -587,13 +593,13 @@ export function ScheduleToolbar({
         <span
           className={cn(
             "inline-flex items-center gap-1 rounded-md border px-1.5",
-            readOnlyView ? "border-amber-400 bg-amber-50" : "border-border",
+            readOnlyView ? "border-status-atrisk-dot bg-status-atrisk-bg" : "border-border",
           )}
         >
           <span
             className={cn(
               "inline-block h-2 w-4 shrink-0 rounded-full",
-              readOnlyView ? "bg-amber-400" : "bg-blue-500",
+              readOnlyView ? "bg-status-atrisk-dot" : "bg-blueprint-50",
             )}
             title="Active view — the solid bars"
           />
@@ -612,11 +618,23 @@ export function ScheduleToolbar({
           </select>
         </span>
 
-        <span className="mx-1 h-4 w-px bg-border" />
+        <Button
+          size="sm"
+          variant={showDisplayOptions ? "secondary" : "outline"}
+          className="h-7 gap-1 text-[11px]"
+          onClick={() => setShowDisplayOptions((value) => !value)}
+          aria-expanded={showDisplayOptions}
+          title="Comparison and chart display options"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          View options
+        </Button>
+        {viewControls}
 
+        {showDisplayOptions && <div className="flex flex-wrap items-center gap-1.5 border-l border-border pl-1.5">
         <span className="inline-flex items-center gap-1 rounded-md border border-border px-1.5">
           <span
-            className="inline-block h-1.5 w-4 shrink-0 rounded-full border border-dashed border-slate-500 bg-slate-300"
+            className="inline-block h-1.5 w-4 shrink-0 rounded-[1px] border border-dashed border-graphite-50 bg-graphite-30"
             title="Compare A — slate ghost bar drawn above each live bar"
           />
           <select
@@ -637,7 +655,7 @@ export function ScheduleToolbar({
         </span>
         <span className="inline-flex items-center gap-1 rounded-md border border-border px-1.5">
           <span
-            className="inline-block h-1.5 w-4 shrink-0 rounded-full border border-dashed border-blue-500 bg-blue-200"
+            className="inline-block h-1.5 w-4 shrink-0 rounded-full border border-dashed border-status-complete-dot bg-tone-info-bg"
             title="Compare B — blue ghost bar drawn below each live bar"
           />
           <select
@@ -684,11 +702,11 @@ export function ScheduleToolbar({
             className={cn(
               "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors data-[popup-open]:bg-muted",
               showCritical
-                ? "border-red-300 bg-red-50 text-red-700 hover:bg-red-100"
+                ? "border-status-blocked-line bg-status-blocked-bg text-status-blocked-fg hover:bg-status-blocked-bg"
                 : "border-border bg-background text-muted-foreground hover:bg-muted",
             )}
           >
-            <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />
+            <span className="h-2 w-2 shrink-0 rounded-[1px] bg-status-blocked-dot" />
             Critical
             <ChevronDown className="h-3 w-3 opacity-60" />
           </DropdownMenuTrigger>
@@ -707,7 +725,7 @@ export function ScheduleToolbar({
             className={cn(
               "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors data-[popup-open]:bg-muted",
               showFloat
-                ? "border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                ? "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg hover:bg-status-atrisk-bg"
                 : "border-border bg-background text-muted-foreground hover:bg-muted",
             )}
           >
@@ -722,10 +740,23 @@ export function ScheduleToolbar({
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={onOpenFloatSettings}>
               <Gauge className="size-3.5 text-muted-foreground" />
-              <span className="whitespace-nowrap">Float Settings…</span>
+              <span className="whitespace-nowrap">Float settings…</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <Toggle
+          active={showProgressLine}
+          onClick={onProgressLineToggle}
+          title={
+            showProgressLine
+              ? "Hide the progress line (double-click the line to edit its style)"
+              : "Show a progress line — an MS-Project-style zigzag through each task's actual % complete"
+          }
+        >
+          <TrendingUp className="mr-1 inline h-3 w-3" />
+          Progress line
+        </Toggle>
+        </div>}
 
         <span className="mx-1 h-4 w-px bg-border" />
 
@@ -760,19 +791,6 @@ export function ScheduleToolbar({
         >
           Today
         </Toggle>
-        <Toggle
-          active={showProgressLine}
-          onClick={onProgressLineToggle}
-          title={
-            showProgressLine
-              ? "Hide the progress line (double-click the line to edit its style)"
-              : "Show a progress line — an MS-Project-style zigzag through each task's actual % complete"
-          }
-        >
-          <TrendingUp className="mr-1 inline h-3 w-3" />
-          Progress Line
-        </Toggle>
-
         {showTimelineToggle && (
           <Button
             size="sm"
@@ -792,7 +810,7 @@ export function ScheduleToolbar({
       </div>
 
       {scheduleError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg px-3 py-1.5 text-[11px] text-status-blocked-fg">
           <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
           {scheduleError}
         </div>

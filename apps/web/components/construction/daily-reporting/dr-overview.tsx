@@ -24,7 +24,7 @@ function Stat({ label, value, hint, tone }: { label: string; value: string; hint
   return (
     <div className="rounded-lg border border-border bg-card p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn("mt-1 text-2xl font-semibold tabular-nums", tone === "bad" && "text-red-700", tone === "warn" && "text-amber-700")}>{value}</p>
+      <p className={cn("mt-1 text-2xl font-semibold tabular-nums", tone === "bad" && "text-status-blocked-fg", tone === "warn" && "text-status-atrisk-fg")}>{value}</p>
       {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
@@ -44,9 +44,9 @@ function ComplianceBar({ c }: { c: OverviewCounts }) {
       aria-label={`${c.on_time} on time, ${c.late} late, ${c.missing} missing of ${c.expected} due`}
       title={`${c.on_time} on time · ${c.late} late · ${c.missing} missing`}
     >
-      <div className="bg-emerald-500" style={{ width: part(c.on_time) }} />
-      <div className="bg-amber-400" style={{ width: part(c.late) }} />
-      <div className="bg-red-500" style={{ width: part(c.missing) }} />
+      <div className="bg-status-ontrack-dot" style={{ width: part(c.on_time) }} />
+      <div className="bg-status-atrisk-dot" style={{ width: part(c.late) }} />
+      <div className="bg-status-blocked-dot" style={{ width: part(c.missing) }} />
     </div>
   );
 }
@@ -125,7 +125,7 @@ export function DrOverview({ projectId }: { projectId: string }) {
             <Stat label="Safety incidents" value={String(t.incidents)} hint={`${t.issues_high} high-priority issue${t.issues_high === 1 ? "" : "s"}`} tone={t.incidents > 0 ? "bad" : undefined} />
           </div>
           {t.days_unpublished > 0 ? (
-            <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="rounded-md border border-status-atrisk-line bg-status-atrisk-bg p-3 text-sm text-status-atrisk-fg">
               {t.days_unpublished} project day{t.days_unpublished === 1 ? " has" : "s have"} reports but no published summary. Those days are not in the figures above.
             </p>
           ) : null}
@@ -182,7 +182,7 @@ export function DrOverview({ projectId }: { projectId: string }) {
                         </p>
                       </td>
                       <td className="px-2 py-2 text-right tabular-nums">{p.late}</td>
-                      <td className={cn("px-2 py-2 text-right tabular-nums", p.missing > 0 && "font-medium text-red-700")}>{p.missing}</td>
+                      <td className={cn("px-2 py-2 text-right tabular-nums", p.missing > 0 && "font-medium text-status-blocked-fg")}>{p.missing}</td>
                       <td className="px-2 py-2">
                         <div className="flex items-center gap-2">
                           <span className="tabular-nums">{p.latest ? p.latest.manpower_total : "—"}</span>
@@ -193,13 +193,13 @@ export function DrOverview({ projectId }: { projectId: string }) {
                       <td className="px-2 py-2 text-right tabular-nums">
                         {p.delay_events}
                         {p.delay_hours_lost > 0 ? <span className="block text-xs text-muted-foreground">{p.delay_hours_lost} h lost</span> : null}
-                        {p.delay_notices > 0 ? <span className="block text-xs text-amber-700">{p.delay_notices} notice{p.delay_notices === 1 ? "" : "s"}</span> : null}
+                        {p.delay_notices > 0 ? <span className="block text-xs text-status-atrisk-fg">{p.delay_notices} notice{p.delay_notices === 1 ? "" : "s"}</span> : null}
                       </td>
                       <td className="px-2 py-2 text-right tabular-nums">
                         {p.issues}
-                        {p.issues_high > 0 ? <span className="block text-xs text-red-700">{p.issues_high} high</span> : null}
+                        {p.issues_high > 0 ? <span className="block text-xs text-status-blocked-fg">{p.issues_high} high</span> : null}
                       </td>
-                      <td className={cn("px-2 py-2 text-right tabular-nums", p.incidents > 0 && "font-medium text-red-700")}>
+                      <td className={cn("px-2 py-2 text-right tabular-nums", p.incidents > 0 && "font-medium text-status-blocked-fg")}>
                         {p.incidents}
                         {p.near_misses > 0 ? <span className="block text-xs font-normal text-muted-foreground">{p.near_misses} near miss{p.near_misses === 1 ? "" : "es"}</span> : null}
                       </td>
@@ -242,7 +242,7 @@ export function DrOverview({ projectId }: { projectId: string }) {
                         <td className="px-2 py-2 text-right tabular-nums">{u.expected}</td>
                         <td className="px-2 py-2 text-right tabular-nums">{u.on_time}</td>
                         <td className="px-2 py-2 text-right tabular-nums">{u.late}</td>
-                        <td className={cn("px-2 py-2 text-right tabular-nums", u.missing > 0 && "font-medium text-red-700")}>{u.missing}</td>
+                        <td className={cn("px-2 py-2 text-right tabular-nums", u.missing > 0 && "font-medium text-status-blocked-fg")}>{u.missing}</td>
                         <td className="px-2 py-2 text-right tabular-nums">{u.no_work}</td>
                       </tr>
                     ))}

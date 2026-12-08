@@ -166,7 +166,7 @@ export function SalaryStructureSheet({ employee, onClose }: Props) {
       <div className="flex-1 bg-black/40" onClick={onClose} />
 
       {/* Sheet panel */}
-      <div className="w-full max-w-md bg-background flex flex-col shadow-xl overflow-y-auto">
+      <div className="w-full max-w-md bg-background flex flex-col shadow-ds-3 overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div>
@@ -187,7 +187,7 @@ export function SalaryStructureSheet({ employee, onClose }: Props) {
             {/* Salary components */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-semibold">Salary Components</h4>
+                <h4 className="text-sm font-semibold">Salary components</h4>
                 <Button type="button" size="sm" variant="outline" onClick={addLine} className="gap-1 h-7 text-xs">
                   <Plus className="h-3 w-3" /> Add
                 </Button>
@@ -217,7 +217,7 @@ export function SalaryStructureSheet({ employee, onClose }: Props) {
                         className="w-28 text-right"
                         placeholder="0.00"
                       />
-                      <button onClick={() => removeLine(idx)} className="text-muted-foreground hover:text-red-500 transition-colors">
+                      <button onClick={() => removeLine(idx)} className="text-muted-foreground hover:text-status-blocked-fg transition-colors">
                         <X className="h-4 w-4" />
                       </button>
                     </div>
@@ -229,8 +229,8 @@ export function SalaryStructureSheet({ employee, onClose }: Props) {
               {lines.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-border space-y-1">
                   {[
-                    { label: "Total Earnings", cat: "earning" },
-                    { label: "Total Deductions", cat: "deduction" },
+                    { label: "Total earnings", cat: "earning" },
+                    { label: "Total deductions", cat: "deduction" },
                   ].map(({ label, cat }) => {
                     const total = lines
                       .filter((l) => l.category === cat)
@@ -248,7 +248,7 @@ export function SalaryStructureSheet({ employee, onClose }: Props) {
 
             {/* Bank account */}
             <div>
-              <h4 className="text-sm font-semibold mb-3">Bank Account</h4>
+              <h4 className="text-sm font-semibold mb-3">Bank account</h4>
               <div className="space-y-2">
                 <Input placeholder="Bank name" value={bank.bank_name} onChange={(e) => setBank((b) => ({ ...b, bank_name: e.target.value }))} />
                 <Input placeholder="Account number" value={bank.account_number} onChange={(e) => setBank((b) => ({ ...b, account_number: e.target.value }))} />

@@ -36,6 +36,22 @@ function fmtMonth(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", year: "2-digit" });
 }
 
+const SCHEDULE_COLORS = {
+  // Series colours: chart line and legend swatch share one token.
+  baseline: { line: "var(--text-muted)", swatch: "bg-text-muted", active: "border-line-strong bg-surface-sunken", dot: "border-text-muted bg-surface-sunken", label: "Baseline" },
+  internal: { line: "var(--chart-5)", swatch: "bg-graphite-40", active: "border-chart-5 bg-trade-finishes/10", dot: "border-graphite-40 bg-tone-neutral-bg", label: "Internal" },
+  external: { line: "var(--chart-3)", swatch: "bg-trade-sitework", active: "border-chart-3 bg-status-atrisk-bg", dot: "border-trade-sitework bg-trade-sitework/10", label: "External" },
+  other: { line: "var(--chart-1)", swatch: "bg-graphite-40", active: "border-chart-1 bg-status-complete-bg", dot: "border-graphite-40 bg-tone-neutral-bg", label: "Other schedule" },
+} as const;
+
+function scheduleColorKind(
+  options: ComparisonSourceOption[],
+  key: string,
+  fallback: keyof typeof SCHEDULE_COLORS,
+): keyof typeof SCHEDULE_COLORS {
+  return options.find((option) => option.key === key)?.colorKind ?? fallback;
+}
+
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /**
@@ -125,14 +141,14 @@ function VsLine({
   dotClass: string;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-      <span className="flex items-center gap-1.5 font-medium text-slate-500">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-body">
+      <span className="flex items-center gap-1.5 font-medium text-text-muted">
         <span className={cn("inline-block h-1.5 w-4 shrink-0 rounded-full border border-dashed", dotClass)} />
         vs {label || "comparison"}:
       </span>
       <span>
         SPI{" "}
-        <span className="font-semibold tabular-nums text-slate-900">
+        <span className="font-semibold tabular-nums text-text-strong">
           {data.spi != null ? ratio(data.spi) : "—"}
         </span>
       </span>
@@ -142,8 +158,8 @@ function VsLine({
           className={cn(
             "font-semibold tabular-nums",
             (hasCost && data.svCost != null ? data.svCost : data.svPct) >= 0
-              ? "text-emerald-600"
-              : "text-red-600",
+              ? "text-status-ontrack-fg"
+              : "text-status-blocked-fg",
           )}
         >
           {hasCost && data.svCost != null
@@ -157,10 +173,10 @@ function VsLine({
           className={cn(
             "font-semibold tabular-nums",
             data.daysDelta == null
-              ? "text-slate-400"
+              ? "text-text-faint"
               : data.daysDelta <= 0
-                ? "text-emerald-600"
-                : "text-red-600",
+                ? "text-status-ontrack-fg"
+                : "text-status-blocked-fg",
           )}
         >
           {data.daysDelta == null
@@ -335,6 +351,9 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
   const view = useSourceCurve(projectId, viewKey, compareOptions, series);
   const cmpA = useSourceCurve(projectId, compareKeyA, compareOptions, series);
   const cmpB = useSourceCurve(projectId, compareKeyB, compareOptions, series);
+  const viewColorKind = scheduleColorKind(compareOptions, viewKey, "baseline");
+  const compareColorKindA = scheduleColorKind(compareOptions, compareKeyA, "other");
+  const compareColorKindB = scheduleColorKind(compareOptions, compareKeyB, "other");
 
   const curveUsable = (c: ComparisonCurve | null) =>
     !!c && c.planned.length >= 2 && (effectiveMode === "pct" || c.hasCost);
@@ -384,16 +403,16 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
       {
         dataKey: "planned",
         name: viewActive ? `Plan: ${view.label}` : "Planned",
-        color: "#94a3b8",
+        color: SCHEDULE_COLORS[viewActive ? viewColorKind : "baseline"].line,
         strokeDasharray: "5 3",
       },
-      { dataKey: "actual", name: "Actual", color: "#16a34a" },
+      { dataKey: "actual", name: "Actual", color: "var(--chart-2)" },
     ];
     if (showA) {
       s.push({
         dataKey: "compareA",
         name: cmpA.label || "Compare A",
-        color: "#2563eb",
+        color: SCHEDULE_COLORS[compareColorKindA].line,
         strokeDasharray: "2 3",
       });
     }
@@ -401,12 +420,12 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
       s.push({
         dataKey: "compareB",
         name: cmpB.label || "Compare B",
-        color: "#7c3aed",
+        color: SCHEDULE_COLORS[compareColorKindB].line,
         strokeDasharray: "2 3",
       });
     }
     return s;
-  }, [viewActive, view.label, showA, cmpA.label, showB, cmpB.label]);
+  }, [viewActive, viewColorKind, view.label, showA, cmpA.label, compareColorKindA, showB, cmpB.label, compareColorKindB]);
 
   // ── Current EVM position (as of today) — measured against the View plan.
   const evm = useMemo(() => {
@@ -484,40 +503,40 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
           {!noBaseline && (
             <>
               <SourcePill
-                swatch="h-2 bg-slate-400"
-                activeClass="border-slate-400 bg-slate-100"
+                swatch={`h-2 ${SCHEDULE_COLORS[viewColorKind].swatch}`}
+                activeClass={SCHEDULE_COLORS[viewColorKind].active}
                 active={!!viewKey}
                 value={viewKey}
                 onChange={setViewKey}
                 disabled={pickDisabled}
                 loading={view.loading}
-                title="Which schedule defines the grey Planned curve and the SPI / SV tiles"
+                title={`Which schedule defines the ${SCHEDULE_COLORS[viewColorKind].label} Planned curve and the SPI / SV tiles`}
                 noneLabel="View: Baseline (active)"
                 prefix="View: "
                 options={compareOptions}
               />
               <SourcePill
-                swatch="border border-dashed border-blue-600 bg-blue-300"
-                activeClass="border-blue-500 bg-blue-50"
+                swatch={`border border-dashed ${SCHEDULE_COLORS[compareColorKindA].dot}`}
+                activeClass={SCHEDULE_COLORS[compareColorKindA].active}
                 active={!!compareKeyA}
                 value={compareKeyA}
                 onChange={setCompareKeyA}
                 disabled={pickDisabled}
                 loading={cmpA.loading}
-                title="Overlay a schedule's planned S-curve (blue dotted line)"
+                title={`Overlay a schedule's planned S-curve (${SCHEDULE_COLORS[compareColorKindA].label.toLowerCase()} dotted line)`}
                 noneLabel="Compare A: none"
                 prefix="Compare A: "
                 options={compareOptions.filter((o) => o.key !== compareKeyB)}
               />
               <SourcePill
-                swatch="border border-dashed border-violet-600 bg-violet-300"
-                activeClass="border-violet-500 bg-violet-50"
+                swatch={`border border-dashed ${SCHEDULE_COLORS[compareColorKindB].dot}`}
+                activeClass={SCHEDULE_COLORS[compareColorKindB].active}
                 active={!!compareKeyB}
                 value={compareKeyB}
                 onChange={setCompareKeyB}
                 disabled={pickDisabled}
                 loading={cmpB.loading}
-                title="Overlay a second schedule's planned S-curve (violet dotted line)"
+                title={`Overlay a second schedule's planned S-curve (${SCHEDULE_COLORS[compareColorKindB].label.toLowerCase()} dotted line)`}
                 noneLabel="Compare B: none"
                 prefix="Compare B: "
                 options={compareOptions.filter((o) => o.key !== compareKeyA)}
@@ -567,14 +586,14 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+        <div className="rounded-lg border border-status-blocked-line bg-status-blocked-bg px-4 py-3 text-sm text-status-blocked-fg">{error}</div>
       )}
 
       {noBaseline ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 py-16 text-center">
-          <TrendingUp className="mx-auto mb-3 h-8 w-8 text-slate-300" />
-          <p className="text-sm font-medium text-slate-600">No baseline yet</p>
-          <p className="mx-auto mt-1 max-w-sm text-xs text-slate-400">
+        <div className="rounded-xl border border-dashed border-line-strong bg-surface-page/60 py-16 text-center">
+          <TrendingUp className="mx-auto mb-3 h-8 w-8 text-text-faint" />
+          <p className="text-sm font-medium text-text-body">No baseline yet</p>
+          <p className="mx-auto mt-1 max-w-sm text-xs text-text-faint">
             Open Planning ▸ Gantt Chart ▸ Project ▸ Set Baseline to capture baseline dates.
             The planned curve is computed from them and appears here.
           </p>
@@ -616,7 +635,7 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
                   good: null,
                 },
                 {
-                  label: "Data Date",
+                  label: "Data date",
                   fullName: "The as-of date this snapshot's progress is measured against",
                   value: fmtDate(evm.dataDate),
                   good: null,
@@ -625,16 +644,16 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
                 <Tooltip key={label}>
                   <TooltipTrigger
                     render={
-                      <div className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
+                      <div className="rounded-xl border border-line-hairline bg-surface-card p-3 text-center shadow-ds-1">
                         <div
                           className={cn(
                             "text-base font-bold tabular-nums",
-                            good === true ? "text-emerald-600" : good === false ? "text-red-600" : "text-slate-900",
+                            good === true ? "text-status-ontrack-fg" : good === false ? "text-status-blocked-fg" : "text-text-strong",
                           )}
                         >
                           {value}
                         </div>
-                        <div className="mt-0.5 text-[10px] uppercase tracking-wider text-slate-400">{label}</div>
+                        <div className="mt-0.5 text-[10px] font-mono uppercase tracking-[0.09em]r text-text-faint">{label}</div>
                       </div>
                     }
                   />
@@ -652,7 +671,7 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
                   label={cmpA.label}
                   data={compareEvmA}
                   hasCost={hasCost}
-                  dotClass="border-blue-600 bg-blue-300"
+                  dotClass={SCHEDULE_COLORS[compareColorKindA].dot}
                 />
               )}
               {compareEvmB && (
@@ -660,7 +679,7 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
                   label={cmpB.label}
                   data={compareEvmB}
                   hasCost={hasCost}
-                  dotClass="border-violet-600 bg-violet-300"
+                  dotClass={SCHEDULE_COLORS[compareColorKindB].dot}
                 />
               )}
             </div>
@@ -694,16 +713,16 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
 
           {/* Snapshot history */}
           {series && series.actual.length > 0 && (
-            <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b bg-surface-page text-[10px] font-medium font-mono uppercase tracking-[0.09em]r text-text-muted">
                     <th className="px-3 py-2 text-left">Date</th>
                     <th className="px-3 py-2 text-center">Planned %</th>
                     <th className="px-3 py-2 text-center">Actual %</th>
                     <th className="px-3 py-2 text-center">Variance</th>
                     <th className="px-3 py-2 text-center">SPI</th>
-                    <th className="px-3 py-2 text-right">Actual Cost</th>
+                    <th className="px-3 py-2 text-right">Actual cost</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -713,14 +732,14 @@ export function WbsScurveChart({ title = "S-Curve & EVM" }: { title?: string } =
                     const v = ap - pp;
                     const spi = pp > 0 ? ap / pp : null;
                     return (
-                      <tr key={`${s.date}-${i}`} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60">
-                        <td className="px-3 py-2 font-medium text-slate-700">{fmtDate(s.date)}</td>
-                        <td className="px-3 py-2 text-center text-slate-500">{s.planned_pct?.toFixed(1) ?? "—"}%</td>
+                      <tr key={`${s.date}-${i}`} className="border-b border-line-hairline last:border-0 hover:bg-surface-hover/60">
+                        <td className="px-3 py-2 font-medium text-text-body">{fmtDate(s.date)}</td>
+                        <td className="px-3 py-2 text-center text-text-muted">{s.planned_pct?.toFixed(1) ?? "—"}%</td>
                         <td className="px-3 py-2 text-center font-semibold">{s.pct?.toFixed(1) ?? "—"}%</td>
-                        <td className={`px-3 py-2 text-center font-semibold ${v >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                        <td className={`px-3 py-2 text-center font-semibold ${v >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
                           {v >= 0 ? "+" : ""}{v.toFixed(1)}%
                         </td>
-                        <td className="px-3 py-2 text-center text-slate-500">{spi != null ? spi.toFixed(2) : "—"}</td>
+                        <td className="px-3 py-2 text-center text-text-muted">{spi != null ? spi.toFixed(2) : "—"}</td>
                         <td className="px-3 py-2 text-right">
                           {s.value != null ? currency(s.value) : "—"}
                         </td>

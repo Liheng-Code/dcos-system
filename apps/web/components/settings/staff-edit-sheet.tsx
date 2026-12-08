@@ -48,11 +48,11 @@ const STATUSES = ["active", "inactive", "resigned"];
 
 // USR-04 — Security section badge colours, matching USR-01's account_status convention.
 const ACCOUNT_STATUS_COLORS: Record<AccountStatus, string> = {
-  INVITED: "bg-amber-500/10 text-amber-600 border-amber-200",
-  ACTIVE: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  LOCKED: "bg-red-500/10 text-red-600 border-red-200",
-  SUSPENDED: "bg-orange-500/10 text-orange-600 border-orange-200",
-  DISABLED: "bg-gray-500/10 text-gray-500 border-gray-200",
+  INVITED: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  ACTIVE: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line",
+  LOCKED: "bg-status-live-dot/10 text-status-live-fg border-status-live-line",
+  SUSPENDED: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
+  DISABLED: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
 };
 
 type ConfirmAction = "lock" | "unlock" | "suspend" | "disable" | "force-reset" | null;
@@ -225,7 +225,7 @@ export function StaffEditSheet({ profile, departments, onClose, onUpdate }: Staf
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="relative w-full max-w-lg bg-background border-l border-border shadow-lg overflow-y-auto">
+      <div className="relative w-full max-w-lg bg-background border-l border-border shadow-ds-3 overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="text-base font-semibold">{form.full_name}</h2>
@@ -239,14 +239,14 @@ export function StaffEditSheet({ profile, departments, onClose, onUpdate }: Staf
         <div className="flex flex-col gap-5 p-5">
           {/* Basic Info */}
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Basic Info</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Basic info</legend>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="employee_id">Employee ID</Label>
                 <Input id="employee_id" value={form.employee_id ?? ""} onChange={(e) => setForm({ ...form, employee_id: e.target.value })} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="full_name">Full Name</Label>
+                <Label htmlFor="full_name">Full name</Label>
                 <Input id="full_name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
               </div>
             </div>
@@ -258,10 +258,10 @@ export function StaffEditSheet({ profile, departments, onClose, onUpdate }: Staf
 
           {/* Job Info */}
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Job Info</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Job info</legend>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="job_title">Job Title</Label>
+                <Label htmlFor="job_title">Job title</Label>
                 <Input id="job_title" value={form.job_title ?? ""} onChange={(e) => setForm({ ...form, job_title: e.target.value })} />
               </div>
               <div className="space-y-1.5">
@@ -295,7 +295,7 @@ export function StaffEditSheet({ profile, departments, onClose, onUpdate }: Staf
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="status">HR Status</Label>
+                <Label htmlFor="status">HR status</Label>
                 <select
                   id="status"
                   value={form.status}
@@ -316,7 +316,7 @@ export function StaffEditSheet({ profile, departments, onClose, onUpdate }: Staf
 
           {/* System Role */}
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">System Role</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">System role</legend>
             <select
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value })}
@@ -330,7 +330,7 @@ export function StaffEditSheet({ profile, departments, onClose, onUpdate }: Staf
 
           {/* Role Assignments */}
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">RBAC Role Assignments</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">RBAC role assignments</legend>
             <div className="space-y-1">
               {roles.map((role) => (
                 <label
@@ -356,27 +356,27 @@ export function StaffEditSheet({ profile, departments, onClose, onUpdate }: Staf
 
           {/* USR-04 — Security (inline, per-user) */}
           <fieldset className="space-y-3">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Security</legend>
+            <legend className="text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">Security</legend>
             <div className="rounded-lg border border-border p-3 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">Account Status</span>
+                <span className="text-xs text-muted-foreground">Account status</span>
                 <span className={cn(
                   "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                  ACCOUNT_STATUS_COLORS[form.account_status] ?? "bg-gray-500/10 text-gray-500 border-gray-200",
+                  ACCOUNT_STATUS_COLORS[form.account_status] ?? "bg-graphite-50/10 text-text-muted border-line-hairline",
                 )}>
                   {form.account_status}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">Last Login</span>
+                <span className="text-xs text-muted-foreground">Last login</span>
                 <span className="text-xs">{formatDateTime(form.last_login_at)}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">Password Changed</span>
+                <span className="text-xs text-muted-foreground">Password changed</span>
                 <span className="text-xs">{formatDateTime(form.password_changed_at)}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">Activated / First Login</span>
+                <span className="text-xs text-muted-foreground">Activated / first login</span>
                 <span className="text-xs">{formatDateTime(form.first_login_at)}</span>
               </div>
 
@@ -412,7 +412,7 @@ export function StaffEditSheet({ profile, departments, onClose, onUpdate }: Staf
                   )}
                   <Button type="button" variant="outline" size="sm" onClick={() => setConfirmAction("force-reset")} disabled={actionLoading !== null}>
                     <KeyRound className="mr-1.5 h-3.5 w-3.5" />
-                    Force Password Reset
+                    Force password reset
                   </Button>
                 </div>
               )}
@@ -426,7 +426,7 @@ export function StaffEditSheet({ profile, departments, onClose, onUpdate }: Staf
           <Button onClick={handleSave} disabled={saving}>
             {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
             <Save className="mr-1.5 h-4 w-4" />
-            Save Changes
+            Save changes
           </Button>
         </div>
       </div>

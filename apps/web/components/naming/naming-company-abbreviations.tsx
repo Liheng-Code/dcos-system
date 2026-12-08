@@ -61,8 +61,8 @@ export function NamingCompanyAbbreviations() {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-muted/50">
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs uppercase tracking-wider">Company Name</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs uppercase tracking-wider">Code</th>
+              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Company Name</th>
+              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground text-xs font-mono uppercase tracking-[0.09em]r">Code</th>
               <th className="w-20 px-4 py-2.5" />
             </tr>
           </thead>

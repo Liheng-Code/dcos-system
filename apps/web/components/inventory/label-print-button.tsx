@@ -41,7 +41,7 @@ interface LabelPrintButtonProps {
 export function LabelPrintButton({
   type,
   id,
-  label = "Print Label",
+  label = "Print label",
   variant = "outline",
   size = "sm",
   className,
@@ -77,7 +77,7 @@ export function LabelPrintButton({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Print Label</DialogTitle>
+            <DialogTitle>Print label</DialogTitle>
           </DialogHeader>
 
           {loading ? (
@@ -99,7 +99,7 @@ export function LabelPrintButton({
 
               <div id="inv-label-print-area" className="flex justify-center py-2">
                 <div className="w-64 rounded-md border-2 border-foreground/80 p-4 text-center font-mono">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{type} label</p>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.09em]r text-muted-foreground">{type} label</p>
                   <p className="mt-1 break-all text-lg font-bold tracking-tight">{data.code}</p>
 
                   {/* Decorative bar pattern — not a scannable barcode, see note above. */}

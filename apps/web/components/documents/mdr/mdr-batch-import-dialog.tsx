@@ -207,7 +207,7 @@ export function MdrBatchImportDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="relative w-full max-w-4xl bg-background border border-border rounded-2xl shadow-2xl overflow-hidden my-8">
+      <div className="relative w-full max-w-4xl bg-background border border-border rounded-2xl shadow-ds-overlay overflow-hidden my-8">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-muted/20">
           <div className="flex items-center gap-3">
@@ -232,10 +232,10 @@ export function MdrBatchImportDialog({
         {/* Body */}
         <div className="p-6 space-y-5">
           {/* Instructions banner */}
-          <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 text-xs text-blue-700 dark:text-blue-300 flex items-start gap-3">
-            <Info className="h-4 w-4 shrink-0 mt-0.5 text-blue-500" />
+          <div className="rounded-xl border border-status-complete-dot/20 bg-blueprint-50/5 p-4 text-xs text-tone-info-fg flex items-start gap-3">
+            <Info className="h-4 w-4 shrink-0 mt-0.5 text-text-link" />
             <div>
-              <p className="font-semibold mb-1">Standard Industry CSV / TSV Format:</p>
+              <p className="font-semibold mb-1">Standard industry CSV / TSV format:</p>
               <p className="font-mono text-[11px] bg-background/80 px-2 py-1 rounded border border-border">
                 Document Number, Title, Discipline, Package Code, Planned Date (YYYY-MM-DD), Description
               </p>
@@ -253,7 +253,7 @@ export function MdrBatchImportDialog({
               onClick={() => setActiveTab("paste")}
               className="text-xs"
             >
-              Paste CSV / Text
+              Paste CSV / text
             </Button>
             <Button
               variant={activeTab === "upload" ? "default" : "outline"}
@@ -262,7 +262,7 @@ export function MdrBatchImportDialog({
               className="text-xs"
             >
               <Upload className="h-3.5 w-3.5 mr-1" />
-              Upload .CSV File
+              Upload .CSV file
             </Button>
           </div>
 
@@ -294,7 +294,7 @@ export function MdrBatchImportDialog({
               />
               <label htmlFor="csv-file-input">
                 <Button variant="outline" size="sm" asChild className="cursor-pointer">
-                  <span>Browse Local File</span>
+                  <span>Browse local file</span>
                 </Button>
               </label>
             </div>
@@ -307,12 +307,12 @@ export function MdrBatchImportDialog({
                 <span className="font-semibold text-foreground">
                   Detected: <span className="font-mono">{parsedRows.length}</span> rows
                 </span>
-                <span className="flex items-center gap-1 text-emerald-600">
+                <span className="flex items-center gap-1 text-status-ontrack-fg">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   {validCount} ready
                 </span>
                 {invalidCount > 0 && (
-                  <span className="flex items-center gap-1 text-red-500 font-medium">
+                  <span className="flex items-center gap-1 text-status-blocked-fg font-medium">
                     <AlertCircle className="h-3.5 w-3.5" />
                     {invalidCount} invalid
                   </span>
@@ -339,23 +339,23 @@ export function MdrBatchImportDialog({
                 <thead className="bg-muted/50 text-muted-foreground sticky top-0 border-b border-border">
                   <tr>
                     <th className="px-3 py-2 font-medium">Status</th>
-                    <th className="px-3 py-2 font-medium">Doc Number</th>
+                    <th className="px-3 py-2 font-medium">Doc number</th>
                     <th className="px-3 py-2 font-medium">Title</th>
                     <th className="px-3 py-2 font-medium">Discipline</th>
                     <th className="px-3 py-2 font-medium">Pkg</th>
-                    <th className="px-3 py-2 font-medium">Planned Date</th>
+                    <th className="px-3 py-2 font-medium">Planned date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border font-mono text-[11px]">
                   {parsedRows.slice(0, 50).map((row, idx) => (
-                    <tr key={idx} className={row.isValid ? "hover:bg-muted/20" : "bg-red-500/5 text-red-600"}>
+                    <tr key={idx} className={row.isValid ? "hover:bg-muted/20" : "bg-status-blocked-dot/5 text-status-blocked-fg"}>
                       <td className="px-3 py-1.5 whitespace-nowrap">
                         {row.isValid ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-600 font-sans text-[10px]">
+                          <span className="inline-flex items-center gap-1 text-status-ontrack-fg font-sans text-[10px]">
                             <CheckCircle2 className="h-3 w-3" /> Valid
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-red-500 font-sans text-[10px]" title={row.errorMsg}>
+                          <span className="inline-flex items-center gap-1 text-status-blocked-fg font-sans text-[10px]" title={row.errorMsg}>
                             <AlertCircle className="h-3 w-3" /> {row.errorMsg}
                           </span>
                         )}
@@ -378,8 +378,8 @@ export function MdrBatchImportDialog({
           )}
 
           {importStats && (
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs text-emerald-700">
-              <p className="font-semibold">Batch Ingestion Succeeded!</p>
+            <div className="rounded-xl border border-status-ontrack-dot/20 bg-status-ontrack-dot/5 p-4 text-xs text-status-ontrack-fg">
+              <p className="font-semibold">Batch ingestion succeeded</p>
               <p>Successfully registered {importStats.inserted} documents into the MDR. {importStats.errors > 0 ? `${importStats.errors} skipped.` : ""}</p>
             </div>
           )}

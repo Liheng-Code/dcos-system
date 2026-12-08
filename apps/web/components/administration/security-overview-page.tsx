@@ -106,51 +106,51 @@ export function SecurityOverviewPage() {
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <KPICard
-          label="Total Users"
+          label="Total users"
           value={data.total}
           icon={Users}
-          iconBg="bg-slate-500/10"
-          iconColor="text-slate-600"
+          iconBg="bg-graphite-50/10"
+          iconColor="text-text-body"
           href="/dashboard/administration/users"
         />
         <KPICard
           label="Active"
           value={data.counts.ACTIVE}
           icon={UserCheck}
-          iconBg="bg-emerald-500/10"
-          iconColor="text-emerald-600"
+          iconBg="bg-status-ontrack-dot/10"
+          iconColor="text-status-ontrack-fg"
           href="/dashboard/administration/users?account_status=ACTIVE"
         />
         <KPICard
           label="Invited"
           value={data.counts.INVITED}
           icon={Mail}
-          iconBg="bg-amber-500/10"
-          iconColor="text-amber-600"
+          iconBg="bg-status-atrisk-dot/10"
+          iconColor="text-status-atrisk-fg"
           href="/dashboard/administration/users?account_status=INVITED"
         />
         <KPICard
           label="Locked"
           value={data.counts.LOCKED}
           icon={Lock}
-          iconBg="bg-red-500/10"
-          iconColor="text-red-600"
+          iconBg="bg-status-blocked-dot/10"
+          iconColor="text-status-blocked-fg"
           href="/dashboard/administration/users?account_status=LOCKED"
         />
         <KPICard
           label="Suspended"
           value={data.counts.SUSPENDED}
           icon={PauseCircle}
-          iconBg="bg-orange-500/10"
-          iconColor="text-orange-600"
+          iconBg="bg-status-atrisk-dot/10"
+          iconColor="text-status-atrisk-fg"
           href="/dashboard/administration/users?account_status=SUSPENDED"
         />
         <KPICard
           label="Disabled"
           value={data.counts.DISABLED}
           icon={Ban}
-          iconBg="bg-gray-500/10"
-          iconColor="text-gray-600"
+          iconBg="bg-graphite-50/10"
+          iconColor="text-text-body"
           href="/dashboard/administration/users?account_status=DISABLED"
         />
       </div>
@@ -159,7 +159,7 @@ export function SecurityOverviewPage() {
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2">
             <History className="h-4 w-4 text-muted-foreground" />
-            <h3 className="text-sm font-semibold">Recent Account Activity</h3>
+            <h3 className="text-sm font-semibold">Recent account activity</h3>
           </div>
           <a href="/dashboard/administration/audit-logs" className="text-xs font-medium text-primary hover:underline">
             View all

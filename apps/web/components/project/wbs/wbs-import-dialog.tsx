@@ -41,7 +41,7 @@ const TEMPLATE_COLUMNS: { key: ColKey; label: string; hint: string; required?: b
   { key: "node_type", label: "Node Type", hint: "phase · building · level · zone · room · element · discipline · task_group", required: true },
   { key: "wbs_name", label: "Name", hint: "Display name of the node", required: true },
   { key: "wbs_code", label: "WBS Code", hint: "Leave blank to auto-generate (B01, L02…)" },
-  { key: "parent_code", label: "Parent Code", hint: "WBS Code of the parent — blank for top level" },
+  { key: "parent_code", label: "Parent code", hint: "WBS Code of the parent — blank for top level" },
   { key: "indent", label: "Indent", hint: "Outline level 0,1,2… — used when Parent Code is blank" },
   { key: "status", label: "Status", hint: "active · on_hold · closed (default active)" },
 ];
@@ -361,7 +361,7 @@ export function WbsImportDialog({ projectId, onClose, onImported }: WbsImportDia
           <DialogDescription>
             Bulk-create nodes from an Excel or CSV file. Only <strong>Node Type</strong> and{" "}
             <strong>Name</strong> are required — codes auto-generate and hierarchy comes from{" "}
-            <strong>Parent Code</strong> or the <strong>Indent</strong> column.
+            <strong>Parent code</strong> or the <strong>Indent</strong> column.
           </DialogDescription>
         </DialogHeader>
 
@@ -445,11 +445,11 @@ export function WbsImportDialog({ projectId, onClose, onImported }: WbsImportDia
                 <strong className="text-foreground">{rows.length}</strong> row{rows.length === 1 ? "" : "s"} in{" "}
                 <strong className="text-foreground">{fileName}</strong>
                 {" · "}
-                <span className="text-emerald-600">{validRows.length} ready</span>
+                <span className="text-status-ontrack-fg">{validRows.length} ready</span>
                 {invalidRows.length > 0 && (
                   <>
                     {" · "}
-                    <span className="text-amber-600">{invalidRows.length} with errors</span>
+                    <span className="text-status-atrisk-fg">{invalidRows.length} with errors</span>
                   </>
                 )}
               </span>
@@ -483,7 +483,7 @@ export function WbsImportDialog({ projectId, onClose, onImported }: WbsImportDia
                       key={r._row}
                       className={cn(
                         "border-t border-border/60",
-                        r.errors.length > 0 && "bg-amber-50/60",
+                        r.errors.length > 0 && "bg-status-atrisk-bg/60",
                       )}
                     >
                       <td className="px-2 py-1 text-muted-foreground tabular-nums">{r._row}</td>
@@ -501,14 +501,14 @@ export function WbsImportDialog({ projectId, onClose, onImported }: WbsImportDia
                       <td className="px-2 py-1">
                         {r.errors.length > 0 ? (
                           <span
-                            className="inline-flex items-center gap-0.5 text-amber-600"
+                            className="inline-flex items-center gap-0.5 text-status-atrisk-fg"
                             title={r.errors.join("; ")}
                           >
                             <AlertTriangle className="h-3 w-3" />
                             {r.errors.length}
                           </span>
                         ) : (
-                          <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                          <CheckCircle2 className="h-3 w-3 text-status-ontrack-fg" />
                         )}
                       </td>
                     </tr>
@@ -518,16 +518,16 @@ export function WbsImportDialog({ projectId, onClose, onImported }: WbsImportDia
             </div>
 
             {invalidRows.length > 0 && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5">
-                <p className="mb-1 text-[11px] font-semibold text-amber-800">Rows that will be skipped</p>
-                <ul className="list-inside list-disc space-y-0.5 text-[11px] text-amber-700">
+              <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg p-2.5">
+                <p className="mb-1 text-[11px] font-semibold text-status-atrisk-fg">Rows that will be skipped</p>
+                <ul className="list-inside list-disc space-y-0.5 text-[11px] text-status-atrisk-fg">
                   {invalidRows.slice(0, 8).map((r) => (
                     <li key={r._row}>
                       Row {r._row} ({r.wbs_code || r.wbs_name || "?"}): {r.errors.join("; ")}
                     </li>
                   ))}
                   {invalidRows.length > 8 && (
-                    <li className="text-amber-500">…and {invalidRows.length - 8} more</li>
+                    <li className="text-status-atrisk-fg">…and {invalidRows.length - 8} more</li>
                   )}
                 </ul>
               </div>
@@ -553,7 +553,7 @@ export function WbsImportDialog({ projectId, onClose, onImported }: WbsImportDia
 
         {step === "done" && (
           <div className="flex flex-col items-center justify-center gap-2 py-10">
-            <CheckCircle2 className="h-9 w-9 text-emerald-500" />
+            <CheckCircle2 className="h-9 w-9 text-status-ontrack-fg" />
             <p className="text-sm font-semibold">Import complete</p>
             <p className="text-xs text-muted-foreground">
               {importedCount} WBS node{importedCount === 1 ? "" : "s"} created

@@ -78,7 +78,7 @@ export default function OTLimitsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h1 className="text-2xl font-bold tracking-tight">OT Limits Configuration</h1>
+          <h1 className="text-2xl font-bold tracking-tight">OT limits configuration</h1>
           <p className="text-muted-foreground">Configure daily, weekly, and monthly overtime caps</p>
         </div>
         <Button onClick={handleSave} disabled={saving} className="gap-2">
@@ -87,13 +87,13 @@ export default function OTLimitsPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-status-blocked-line bg-status-blocked-bg p-3 text-sm text-status-blocked-fg">
           <AlertCircle className="h-4 w-4" />{error}
         </div>
       )}
 
       {success && (
-        <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">{success}</div>
+        <div className="rounded-lg border border-status-ontrack-line bg-status-ontrack-bg p-3 text-sm text-status-ontrack-fg">{success}</div>
       )}
 
       <div className="space-y-4">
@@ -110,7 +110,7 @@ export default function OTLimitsPage() {
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-2">
-                  <Label>Max Hours</Label>
+                  <Label>Max hours</Label>
                   <Input
                     type="number"
                     step="0.5"
@@ -121,13 +121,13 @@ export default function OTLimitsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Escalation Required</Label>
+                  <Label>Escalation required</Label>
                   <div className="flex h-10 items-center">
                     <button
                       onClick={() => updateField(limit.id, "escalation_required", !limit.escalation_required)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${limit.escalation_required ? "bg-primary" : "bg-muted"}`}
                     >
-                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${limit.escalation_required ? "translate-x-6" : "translate-x-1"}`} />
+                      <span className={`inline-block h-4 w-4 transform rounded-full bg-surface-card transition-transform ${limit.escalation_required ? "translate-x-6" : "translate-x-1"}`} />
                     </button>
                     <span className="ml-3 text-sm text-muted-foreground">
                       {limit.escalation_required ? "Yes" : "No"}
@@ -142,7 +142,7 @@ export default function OTLimitsPage() {
                       onClick={() => updateField(limit.id, "is_active", !limit.is_active)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${limit.is_active ? "bg-primary" : "bg-muted"}`}
                     >
-                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${limit.is_active ? "translate-x-6" : "translate-x-1"}`} />
+                      <span className={`inline-block h-4 w-4 transform rounded-full bg-surface-card transition-transform ${limit.is_active ? "translate-x-6" : "translate-x-1"}`} />
                     </button>
                     <span className="ml-3 text-sm text-muted-foreground">
                       {limit.is_active ? "Active" : "Inactive"}

@@ -25,14 +25,14 @@ import { SubmittalCreateDialog } from "./submittal-create-dialog";
 import { SubmittalDetailPanel, type SubmittalRecord } from "./submittal-detail-panel";
 
 const STATUS_BADGES: Record<string, { label: string; color: string }> = {
-  draft: { label: "Draft", color: "bg-slate-100 text-slate-700 border-slate-300" },
-  submitted: { label: "Under Review", color: "bg-blue-100 text-blue-700 border-blue-300" },
-  under_review: { label: "In Review", color: "bg-blue-100 text-blue-700 border-blue-300" },
-  code_a_approved: { label: "Code A (Approved)", color: "bg-emerald-100 text-emerald-800 border-emerald-300 font-bold" },
-  code_b_approved_as_noted: { label: "Code B (Approved w/ Note)", color: "bg-teal-100 text-teal-800 border-teal-300 font-bold" },
-  code_c_revise_resubmit: { label: "Code C (Revise & Resubmit)", color: "bg-amber-100 text-amber-800 border-amber-300 font-bold" },
-  code_d_rejected: { label: "Code D (Rejected)", color: "bg-red-100 text-red-800 border-red-300 font-bold" },
-  code_e_for_information: { label: "Code E (For Info)", color: "bg-purple-100 text-purple-800 border-purple-300" },
+  draft: { label: "Draft", color: "bg-status-draft-bg text-status-draft-fg border-status-draft-line" },
+  submitted: { label: "Under Review", color: "bg-status-live-bg text-status-live-fg border-status-live-line" },
+  under_review: { label: "In review", color: "bg-status-live-bg text-status-live-fg border-status-live-line" },
+  code_a_approved: { label: "Code A (approved)", color: "bg-status-complete-bg text-status-complete-fg border-status-complete-line font-bold" },
+  code_b_approved_as_noted: { label: "Code B (Approved w/ Note)", color: "bg-status-complete-bg text-status-complete-fg border-status-complete-line font-bold" },
+  code_c_revise_resubmit: { label: "Code C (revise & resubmit)", color: "bg-status-live-bg text-status-live-fg border-status-live-line font-bold" },
+  code_d_rejected: { label: "Code D (rejected)", color: "bg-status-blocked-bg text-status-blocked-fg border-status-blocked-line font-bold" },
+  code_e_for_information: { label: "Code E (for info)", color: "bg-status-draft-bg text-status-draft-fg border-status-draft-line" },
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -133,7 +133,7 @@ export function SubmittalListPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <Package className="h-10 w-10 text-muted-foreground mb-3 opacity-40" />
-        <h3 className="text-base font-semibold text-foreground">Select a Project</h3>
+        <h3 className="text-base font-semibold text-foreground">Select a project</h3>
         <p className="text-xs text-muted-foreground mt-1 max-w-sm">
           Please choose an active project from the project switcher in the header to view and manage submittal packages.
         </p>
@@ -147,17 +147,17 @@ export function SubmittalListPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Card>
           <CardContent className="p-3.5 flex flex-col items-center text-center">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 mb-1">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-info-soft text-text-link mb-1">
               <FileText className="h-4 w-4" />
             </div>
             <p className="text-xl font-bold tabular-nums text-foreground">{stats.total}</p>
-            <p className="text-[11px] text-muted-foreground">Total Submittals</p>
+            <p className="text-[11px] text-muted-foreground">Total submittals</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-3.5 flex flex-col items-center text-center">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 mb-1">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-info-soft text-text-link mb-1">
               <FileCheck2 className="h-4 w-4" />
             </div>
             <p className="text-xl font-bold tabular-nums text-foreground">{stats.pendingQC}</p>
@@ -167,7 +167,7 @@ export function SubmittalListPage() {
 
         <Card>
           <CardContent className="p-3.5 flex flex-col items-center text-center">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 mb-1">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-info-soft text-text-link mb-1">
               <Clock className="h-4 w-4" />
             </div>
             <p className="text-xl font-bold tabular-nums text-foreground">{stats.underConsultant}</p>
@@ -175,12 +175,12 @@ export function SubmittalListPage() {
           </CardContent>
         </Card>
 
-        <Card className={cn(stats.overdue > 0 && "border-red-300 bg-red-50/10")}>
+        <Card className={cn(stats.overdue > 0 && "border-status-blocked-line bg-status-blocked-bg/10")}>
           <CardContent className="p-3.5 flex flex-col items-center text-center">
-            <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg mb-1", stats.overdue > 0 ? "bg-red-100 text-red-600" : "bg-slate-100 text-slate-500")}>
+            <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg mb-1", stats.overdue > 0 ? "bg-status-blocked-bg text-status-blocked-fg" : "bg-surface-sunken text-text-muted")}>
               <AlertTriangle className="h-4 w-4" />
             </div>
-            <p className={cn("text-xl font-bold tabular-nums", stats.overdue > 0 ? "text-red-600" : "text-foreground")}>
+            <p className={cn("text-xl font-bold tabular-nums", stats.overdue > 0 ? "text-status-blocked-fg" : "text-foreground")}>
               {stats.overdue}
             </p>
             <p className="text-[11px] text-muted-foreground">SLA Overdue (&gt;14d)</p>
@@ -189,21 +189,21 @@ export function SubmittalListPage() {
 
         <Card>
           <CardContent className="p-3.5 flex flex-col items-center text-center">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 mb-1">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-status-ontrack-bg text-status-ontrack-fg mb-1">
               <CheckCircle2 className="h-4 w-4" />
             </div>
             <p className="text-xl font-bold tabular-nums text-foreground">{stats.approved}</p>
-            <p className="text-[11px] text-muted-foreground">Code A / B Approved</p>
+            <p className="text-[11px] text-muted-foreground">Code A / B approved</p>
           </CardContent>
         </Card>
 
-        <Card className={cn(stats.needsResubmit > 0 && "border-amber-300 bg-amber-50/10")}>
+        <Card className={cn(stats.needsResubmit > 0 && "border-status-atrisk-line bg-status-atrisk-bg/10")}>
           <CardContent className="p-3.5 flex flex-col items-center text-center">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 mb-1">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-status-atrisk-bg text-status-atrisk-fg mb-1">
               <RotateCcw className="h-4 w-4" />
             </div>
-            <p className="text-xl font-bold tabular-nums text-amber-700">{stats.needsResubmit}</p>
-            <p className="text-[11px] text-muted-foreground">Code C/D Resubmit</p>
+            <p className="text-xl font-bold tabular-nums text-status-atrisk-fg">{stats.needsResubmit}</p>
+            <p className="text-[11px] text-muted-foreground">Code C/D resubmit</p>
           </CardContent>
         </Card>
       </div>
@@ -226,7 +226,7 @@ export function SubmittalListPage() {
             onChange={(e) => setTypeFilter(e.target.value)}
             className="rounded-lg border border-border bg-background py-1.5 px-2.5 text-xs outline-hidden focus:border-primary"
           >
-            <option value="">All Categories</option>
+            <option value="">All categories</option>
             {Object.entries(TYPE_LABELS).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
@@ -237,7 +237,7 @@ export function SubmittalListPage() {
             onChange={(e) => setDisciplineFilter(e.target.value)}
             className="rounded-lg border border-border bg-background py-1.5 px-2.5 text-xs outline-hidden focus:border-primary"
           >
-            <option value="">All Disciplines</option>
+            <option value="">All disciplines</option>
             {["ARC", "STR", "MEP", "CVL", "GEO", "QS", "HSE", "QA", "GEN"].map((d) => (
               <option key={d} value={d}>{d}</option>
             ))}
@@ -248,7 +248,7 @@ export function SubmittalListPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="rounded-lg border border-border bg-background py-1.5 px-2.5 text-xs outline-hidden focus:border-primary"
           >
-            <option value="">All Statuses</option>
+            <option value="">All statuses</option>
             {Object.entries(STATUS_BADGES).map(([k, v]) => (
               <option key={k} value={k}>{v.label}</option>
             ))}
@@ -266,7 +266,7 @@ export function SubmittalListPage() {
             <button
               type="button"
               onClick={() => setUrgencyFilter("overdue")}
-              className={cn("px-2 py-1 rounded-md transition-colors", urgencyFilter === "overdue" ? "bg-red-500 text-white font-bold" : "text-muted-foreground hover:text-foreground")}
+              className={cn("px-2 py-1 rounded-md transition-colors", urgencyFilter === "overdue" ? "bg-status-blocked-dot text-white font-bold" : "text-muted-foreground hover:text-foreground")}
             >
               Overdue
             </button>
@@ -299,7 +299,7 @@ export function SubmittalListPage() {
 
         <Button onClick={() => setShowCreate(true)} size="sm">
           <Plus className="mr-1.5 h-4 w-4" />
-          New Submittal Package
+          New submittal package
         </Button>
       </div>
 
@@ -308,12 +308,12 @@ export function SubmittalListPage() {
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-border bg-muted/50 text-left uppercase tracking-wider text-muted-foreground font-semibold">
-              <th className="px-3.5 py-3">Submittal Reference</th>
+              <th className="px-3.5 py-3">Submittal reference</th>
               <th className="px-3 py-3">Type</th>
               <th className="px-3 py-3">Discipline</th>
               <th className="px-3 py-3">Rev</th>
               <th className="px-3 py-3">Internal QC</th>
-              <th className="px-3 py-3">Consultant Status</th>
+              <th className="px-3 py-3">Consultant status</th>
               <th className="px-3.5 py-3">SLA Target &amp; Countdown</th>
             </tr>
           </thead>
@@ -368,10 +368,10 @@ export function SubmittalListPage() {
                         className={cn(
                           "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize",
                           s.contractor_qc_status === "passed"
-                            ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                            ? "bg-status-ontrack-bg text-status-ontrack-fg border border-status-ontrack-line"
                             : s.contractor_qc_status === "rejected"
-                            ? "bg-red-100 text-red-800 border border-red-300"
-                            : "bg-slate-100 text-slate-700 border border-slate-300"
+                            ? "bg-status-blocked-bg text-status-blocked-fg border border-status-blocked-line"
+                            : "bg-surface-sunken text-text-body border border-line-strong"
                         )}
                       >
                         {s.contractor_qc_status}
@@ -381,7 +381,7 @@ export function SubmittalListPage() {
                       <span
                         className={cn(
                           "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px]",
-                          STATUS_BADGES[s.consultant_status]?.color ?? "bg-slate-100 text-slate-700"
+                          STATUS_BADGES[s.consultant_status]?.color ?? "bg-surface-sunken text-text-body"
                         )}
                       >
                         {STATUS_BADGES[s.consultant_status]?.label ?? s.consultant_status.replace(/_/g, " ")}
@@ -389,7 +389,7 @@ export function SubmittalListPage() {
                     </td>
                     <td className="px-3.5 py-3">
                       {s.consultant_returned_at ? (
-                        <div className="flex items-center gap-1.5 text-emerald-700 font-medium">
+                        <div className="flex items-center gap-1.5 text-status-ontrack-fg font-medium">
                           <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                           <span>Returned: {new Date(s.consultant_returned_at).toLocaleDateString()}</span>
                         </div>
@@ -397,13 +397,13 @@ export function SubmittalListPage() {
                         <div
                           className={cn(
                             "flex items-center gap-1.5 font-medium",
-                            isOverdue ? "text-red-600 font-bold" : "text-muted-foreground"
+                            isOverdue ? "text-status-blocked-fg font-bold" : "text-muted-foreground"
                           )}
                         >
                           <Clock className="h-3.5 w-3.5 shrink-0" />
                           <span>Due: {s.consultant_due_date}</span>
                           {isOverdue && (
-                            <span className="rounded bg-red-100 px-1.5 py-0.2 text-[10px] text-red-800 uppercase font-black">
+                            <span className="rounded bg-status-blocked-bg px-1.5 py-0.2 text-[10px] text-status-blocked-fg uppercase font-black">
                               Overdue
                             </span>
                           )}

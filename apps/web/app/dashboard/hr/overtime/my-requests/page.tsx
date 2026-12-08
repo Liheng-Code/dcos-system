@@ -12,16 +12,16 @@ import { Plus, Clock, FileText, Eye, Send, XCircle, LogOut, Loader2 } from "luci
 import { listOvertimeRequestsByEmployeeId } from "@/lib/hr/hr-queries";
 
 const STATUS_BADGE: Record<string, string> = {
-  draft: "bg-gray-100 text-gray-700",
-  submitted: "bg-yellow-100 text-yellow-700",
-  approved: "bg-green-100 text-green-700",
-  rejected: "bg-red-100 text-red-700",
-  in_progress: "bg-blue-100 text-blue-700",
-  completed: "bg-emerald-100 text-emerald-700",
-  verified: "bg-purple-100 text-purple-700",
-  paid: "bg-cyan-100 text-cyan-700",
-  cancelled: "bg-gray-100 text-gray-700",
-  needs_revision: "bg-amber-100 text-amber-700",
+  draft: "bg-status-draft-bg text-status-draft-fg",
+  submitted: "bg-status-live-bg text-status-live-fg",
+  approved: "bg-status-complete-bg text-status-complete-fg",
+  rejected: "bg-status-blocked-bg text-status-blocked-fg",
+  in_progress: "bg-status-ontrack-bg text-status-ontrack-fg",
+  completed: "bg-status-complete-bg text-status-complete-fg",
+  verified: "bg-status-complete-bg text-status-complete-fg",
+  paid: "bg-status-complete-bg text-status-complete-fg",
+  cancelled: "bg-status-draft-bg text-status-draft-fg",
+  needs_revision: "bg-status-atrisk-bg text-status-atrisk-fg",
 };
 
 export default function OTMyRequestsPage() {
@@ -129,11 +129,11 @@ export default function OTMyRequestsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="-ml-56">
-          <h1 className="text-2xl font-bold tracking-tight">My OT Requests</h1>
+          <h1 className="text-2xl font-bold tracking-tight">My OT requests</h1>
           <p className="text-muted-foreground">View and track your overtime requests</p>
         </div>
         <Link href="/dashboard/hr/overtime/apply">
-          <Button className="gap-2"><Plus className="h-4 w-4" />New Request</Button>
+          <Button className="gap-2"><Plus className="h-4 w-4" />New request</Button>
         </Link>
       </div>
 
@@ -146,7 +146,7 @@ export default function OTMyRequestsPage() {
               <Clock className="h-12 w-12 text-muted-foreground/50" />
               <p className="text-muted-foreground">You haven&apos;t made any OT requests yet</p>
               <Link href="/dashboard/hr/overtime/apply">
-                <Button variant="outline" className="gap-2"><Plus className="h-4 w-4" />Create First Request</Button>
+                <Button variant="outline" className="gap-2"><Plus className="h-4 w-4" />Create first request</Button>
               </Link>
             </div>
           ) : (
@@ -173,7 +173,7 @@ export default function OTMyRequestsPage() {
                         {req.status.replace(/_/g, " ")}
                       </Badge>
                       {stage && (
-                        <span className="text-[10px] text-amber-600 font-medium">{stage}</span>
+                        <span className="text-[10px] text-status-atrisk-fg font-medium">{stage}</span>
                       )}
                     </div>
                   </div>
@@ -184,7 +184,7 @@ export default function OTMyRequestsPage() {
                         size="sm"
                         onClick={() => handleSubmitDraft(req.id)}
                         disabled={submittingId === req.id}
-                        className="text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+                        className="text-status-atrisk-fg hover:text-status-atrisk-fg hover:bg-status-atrisk-bg"
                         title={req.status === "needs_revision" ? "Revise & Resubmit" : "Submit for Approval"}
                       >
                         {submittingId === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -217,7 +217,7 @@ export default function OTMyRequestsPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => setConfirmWithdrawId(req.id)}
-                            className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                            className="text-status-blocked-fg hover:text-status-blocked-fg hover:bg-status-blocked-bg"
                             title="Withdraw request"
                           >
                             <XCircle className="h-4 w-4" />
@@ -231,7 +231,7 @@ export default function OTMyRequestsPage() {
                         size="sm"
                         onClick={() => handleClockIn(req.id)}
                         disabled={clockActionId === req.id}
-                        className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                        className="text-status-ontrack-fg hover:text-status-ontrack-fg hover:bg-status-ontrack-bg"
                         title="Clock in (start OT)"
                       >
                         {clockActionId === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
@@ -243,7 +243,7 @@ export default function OTMyRequestsPage() {
                         size="sm"
                         onClick={() => handleClockOut(req.id)}
                         disabled={clockActionId === req.id}
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        className="text-status-blocked-fg hover:text-status-blocked-fg hover:bg-status-blocked-bg"
                         title="Clock out (end OT)"
                       >
                         {clockActionId === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
