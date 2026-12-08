@@ -131,7 +131,7 @@ docs/
 
 ## 3. Rules for Adding New Items
 
-1. **Use the next available number in the parent folder**. Do not reuse a number already assigned to a file or folder. In `00-System/`, the next available number is currently `00-20`.
+1. **Use the next available number in the parent folder**. Do not reuse a number already assigned to a file or folder. In `00-System/`, the next available number is currently `00-27`.
 2. **Keep 3-digit sub-numbering for feature modules**:
    * E.g., `02-05-02-Bill-of-Quantities`, `02-05-03-Quantity-Take-Off`.
 3. **Use descriptive hyphen-separated names after the number prefix**, preserving standard acronyms such as `DCOS` and `ADR`.

@@ -10,6 +10,7 @@ Core platform, development, governance, and deployment documentation for DCOS.
 - [00-04-DCOS-System-Modules.md](./00-04-DCOS-System-Modules.md) — System module details.
 - [00-05-DCOS-Roadmap.md](./00-05-DCOS-Roadmap.md) — Delivery roadmap.
 - [00-08-DCOS-Modularisation-Plan.md](./00-08-DCOS-Modularisation-Plan.md) — Module isolation and enforcement.
+- [00-26-DCOS-System-Design/](./00-26-DCOS-System-Design/) — System design diagrams by architecture category, and the Master Document Register.
 
 ## Development and AI
 
