@@ -7,7 +7,7 @@
 
 \set ON_ERROR_STOP 1
 begin;
-\ir ../migrations/20261205000001_wbs_approval_revision_governance.sql
+-- 20261205000001_wbs_approval_revision_governance.sql is already applied (it is not re-runnable), so it is not loaded here.
 
 \o /dev/null
 create temp table _wbs_results (check_name text, ok boolean, detail text) on commit drop;

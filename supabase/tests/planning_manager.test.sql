@@ -11,7 +11,9 @@ do $$
 declare
   admin1 uuid := 'd12566af-4e73-4bd7-8bf1-e117a145df49';
   emp uuid := 'aa123ed6-f8bf-464c-984b-c191e888ac97';
-  proj uuid := '1181449f-7991-4605-8a3e-4437e17df886';
+  proj uuid := (select t.project_id from wbs_tasks t join departments d on d.id = t.department_id
+                 where d.department_code = 'CONST' and t.status = 'open'
+                 group by 1 order by count(*) desc, 1 limit 1);  -- a project with open CONST tasks
   mgr uuid; stranger uuid; v_role text; dept uuid; t uuid; plan uuid; res jsonb; msg text;
 begin
   select id into mgr from profiles where role <> 'admin' and id not in (select user_id from user_roles where role_code = 'admin') order by id limit 1;

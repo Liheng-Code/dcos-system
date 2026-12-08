@@ -12,9 +12,15 @@ declare
   own uuid := 'd12566af-4e73-4bd7-8bf1-e117a145df49';   -- admin, member of proj
   rev uuid := 'aa123ed6-f8bf-464c-984b-c191e888ac97';   -- admin
   other uuid := '0b268e83-4c22-4f79-bf75-06154a7d496c'; -- admin, not the owner/reviewer
-  proj uuid := '1181449f-7991-4605-8a3e-4437e17df886';
+  proj uuid := (select t.project_id from wbs_tasks t join departments d on d.id = t.department_id
+                 where d.department_code = 'CONST' and t.status = 'open'
+                 group by 1 order by count(*) desc, 1 limit 1);  -- a project with open CONST tasks
   t uuid; tt uuid; res jsonb; n int; msg text;
 begin
+  -- Since WP5 (role_assignments) admin alone cannot approve: give the reviewer and approver an L2 role.
+  insert into role_assignments(company_id, user_id, role_code, scope_type, reason)
+    select (select company_id from role_assignments limit 1), u, 'L2', 'company', 'test fixture (rolled back)'
+      from unnest(array[rev, other]) u;
   select id into tt from task_types where code = 'STR-CALC';
   select id into t from wbs_tasks where project_id = proj and status = 'open' order by id limit 1;
   update wbs_tasks set owner_id = own, reviewer_id = rev, task_type_id = tt, status = 'assigned', progress = 0 where id = t;

@@ -1,10 +1,13 @@
 -- Rolled-back RLS/trigger check for migration 20261013000005. Run: docker exec -i supabase_db_dcos-system psql -U postgres -d postgres -f - < this file
--- Uses fixed local profile ids and task id from the local DB; adjust if they no longer exist.
+-- Uses fixed local admin profile ids and picks an existing task; reviewer gets an L2 role inside the transaction.
 begin;
 create temp table ids as select
  'd12566af-4e73-4bd7-8bf1-e117a145df49'::uuid o, 'aa123ed6-f8bf-464c-984b-c191e888ac97'::uuid r,
  (select id from profiles where role<>'admin' and id not in (select user_id from user_roles where role_code='admin') limit 1) x,
- 'ac33e954-2912-42d5-a503-1ba6b92d3142'::uuid t;
+ (select id from wbs_tasks order by id limit 1) t;
+-- Since WP5 (role_assignments) admin alone cannot approve: give the reviewer an L2 role (rolled back).
+insert into role_assignments(company_id, user_id, role_code, scope_type, reason)
+  select (select company_id from role_assignments limit 1), r, 'L2', 'company', 'test fixture (rolled back)' from ids;
 grant select on ids to authenticated;
 update wbs_tasks set owner_id=(select o from ids), reviewer_id=(select r from ids) where id=(select t from ids);
 create or replace function pg_temp.as_user(u uuid) returns void language plpgsql as $f$

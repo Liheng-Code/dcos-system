@@ -8,10 +8,12 @@ begin perform set_config('request.jwt.claims', json_build_object('sub',u,'role',
 
 do $$
 declare
-  mgr uuid := 'd12566af-4e73-4bd7-8bf1-e117a145df49';   -- admin, member of the project below
+  mgr uuid := 'd12566af-4e73-4bd7-8bf1-e117a145df49';   -- admin
   emp1 uuid := 'aa123ed6-f8bf-464c-984b-c191e888ac97';
   emp2 uuid := '0b268e83-4c22-4f79-bf75-06154a7d496c';
-  proj uuid := '1181449f-7991-4605-8a3e-4437e17df886';
+  proj uuid := (select t.project_id from wbs_tasks t join departments d on d.id = t.department_id
+                 where d.department_code = 'CONST' and t.status = 'open'
+                 group by 1 order by count(*) desc, 1 limit 1);  -- a project with open CONST tasks
   t1 uuid; t2 uuid; plan uuid; res jsonb; n int; msg text;
 begin
   select id into t1 from wbs_tasks where project_id = proj and status = 'open' order by id limit 1;
