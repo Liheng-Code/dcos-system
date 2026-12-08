@@ -1,0 +1,148 @@
+# Weekly proof that the production backup in Cloudflare R2 can actually be restored.
+# Target design: docs/00-System/00-26-DCOS-System-Design/00-26-05-Infrastructure-and-Deployment/00-26-05-06-*.drawio.svg
+#
+# It downloads the newest backup (or the one named when run by hand), checks the dump files against the
+# manifest, restores them into an EMPTY throwaway Supabase database on the runner, and then compares
+# every table's row count with the manifest. It also downloads up to 10 random stored files from R2 and
+# checks their sha256. The result goes to the run summary and to verify/<stamp>.json in the bucket.
+# It never connects to production. GitHub emails the workflow owner when a run fails.
+#
+# Secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (the same as prod-backup.yml).
+
+name: Restore check
+
+on:
+  schedule:
+    - cron: "0 21 * * 6" # Sunday 04:00 in Cambodia (UTC+7), two hours after that night's backup
+  workflow_dispatch:
+    inputs:
+      stamp:
+        description: "Backup to check, e.g. 2026-12-08T0824Z (empty = newest)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restore-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash # bash -eo pipefail: a failing check is not hidden by "| tee"
+    env:
+      R2_BUCKET: dcos-backups
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      STAMP_INPUT: ${{ inputs.stamp }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Same cleaning as prod-backup.yml: strip whitespace, accept the bare account ID or the full S3 API URL.
+      - name: Clean the secrets
+        run: |
+          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ACCOUNT_ID; do
+            clean=$(printf '%s' "${!v}" | tr -d '[:space:]')
+            [ -z "$clean" ] || echo "::add-mask::$clean"
+            echo "$v=$clean" >> "$GITHUB_ENV"
+          done
+          acct=$(printf '%s' "$R2_ACCOUNT_ID" | tr -d '[:space:]')
+          acct=${acct#https://}; acct=${acct#http://}; acct=${acct%%/*}
+          acct=${acct%.r2.cloudflarestorage.com}
+          [ -z "$acct" ] || echo "::add-mask::$acct"
+          if ! printf '%s' "$acct" | grep -Eq '^[0-9a-f]{32}$'; then
+            echo "::error::R2_ACCOUNT_ID is missing or does not look like a Cloudflare account ID (expected 32 characters, letters a-f and digits; got ${#acct} characters)."
+            exit 1
+          fi
+          echo "R2_ENDPOINT=https://$acct.r2.cloudflarestorage.com" >> "$GITHUB_ENV"
+          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            [ -n "$(printf '%s' "${!v}" | tr -d '[:space:]')" ] || { echo "::error::Missing secret for $v"; exit 1; }
+          done
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Download the backup from R2
+        run: |
+          stamp=$(printf '%s' "$STAMP_INPUT" | tr -d '[:space:]')
+          if [ -z "$stamp" ]; then
+            stamp=$(aws s3 cp "s3://$R2_BUCKET/latest.txt" - --endpoint-url "$R2_ENDPOINT" | tr -d '[:space:]')
+          fi
+          if ! printf '%s' "$stamp" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{4}Z$'; then
+            echo "::error::Not a backup stamp: '$stamp'"; exit 1
+          fi
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          mkdir -p bk
+          aws s3 cp "s3://$R2_BUCKET/daily/$stamp/db.tar.gz" bk/db.tar.gz --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          aws s3 cp "s3://$R2_BUCKET/daily/$stamp/manifest.json" bk/manifest.json --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          tar -C bk -xzf bk/db.tar.gz
+          node scripts/backup/verify-restore.mjs dump bk/manifest.json bk
+
+      - name: Start an empty Supabase database
+        run: |
+          mkdir -p "$RUNNER_TEMP/restore" && cd "$RUNNER_TEMP/restore"
+          supabase init --yes
+          # Only the database plus the auth and storage services (they create the auth/storage tables the
+          # dump's data goes into, like a fresh Supabase project).
+          supabase start -x realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      # Supabase's documented restore (roles, schema, then data with triggers off), in one transaction.
+      # It runs as the local admin role: on a local stack the postgres role may not write some internal
+      # storage tables, which says nothing about the backup itself.
+      - name: Restore the backup
+        run: |
+          db=supabase_db_restore
+          docker exec "$db" mkdir -p /tmp/rt
+          for f in roles schema data; do docker cp "bk/db/$f.sql" "$db:/tmp/rt/$f.sql"; done
+          docker cp scripts/backup/row-counts.sql "$db:/tmp/rt/row-counts.sql"
+          docker exec "$db" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q -f /tmp/rt/roles.sql
+          start=$(date +%s)
+          docker exec "$db" psql -U supabase_admin -d postgres --single-transaction -v ON_ERROR_STOP=1 -q \
+            -f /tmp/rt/schema.sql -c 'SET session_replication_role = replica' -f /tmp/rt/data.sql > restore.log
+          echo "RESTORE_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+          docker exec "$db" psql -U supabase_admin -d postgres -At -v ON_ERROR_STOP=1 -f /tmp/rt/row-counts.sql > restored-counts.txt
+
+      - name: Download sample files from R2
+        run: |
+          node scripts/backup/verify-restore.mjs sample bk/manifest.json 10 > sample.txt
+          echo "SAMPLED_FILES=$(grep -c . sample.txt || true)" >> "$GITHUB_ENV"
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            aws s3 cp "s3://$R2_BUCKET/files/$f" "sample/$f" --endpoint-url "$R2_ENDPOINT" --only-show-errors \
+              || echo "::warning::Could not download files/$f"
+          done < sample.txt
+
+      - name: Compare with the manifest
+        run: node scripts/backup/verify-restore.mjs check bk/manifest.json restored-counts.txt sample report.json | tee check.txt
+
+      - name: Report
+        if: always()
+        run: |
+          [ -n "$STAMP" ] || exit 0
+          if [ -f report.json ]; then
+            node -e "const r=require('./report.json');r.backup_stamp=process.env.STAMP;r.restore_seconds=Number(process.env.RESTORE_SECONDS||0);require('fs').writeFileSync('report.json',JSON.stringify(r,null,1))"
+          else
+            printf '{"checked_at":"%s","backup_stamp":"%s","result":"FAIL","error":"restore or download step failed, see the run log"}\n' "$(date -u +%FT%TZ)" "$STAMP" > report.json
+          fi
+          aws s3 cp report.json "s3://$R2_BUCKET/verify/$STAMP.json" --endpoint-url "$R2_ENDPOINT" --only-show-errors || true
+          result=$(node -p "require('./report.json').result")
+          {
+            echo "### Restore check $result: backup $STAMP"
+            if [ -f check.txt ]; then sed 's/^/    /' check.txt; fi
+            if [ -n "$RESTORE_SECONDS" ]; then echo "- Restore took ${RESTORE_SECONDS}s"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
