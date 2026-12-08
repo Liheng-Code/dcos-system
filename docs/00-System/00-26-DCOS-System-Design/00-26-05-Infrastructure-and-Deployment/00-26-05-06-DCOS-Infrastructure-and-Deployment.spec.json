@@ -14,7 +14,7 @@
   "height": 64
  },
  "diagram_name": "Infrastructure & Deployment",
- "aria": "Target infrastructure with build status: the CI pipeline, development and production exist today; the staging environment, independent backup, restore verification and disaster recovery environment are planned (dashed).",
+ "aria": "Target infrastructure with build status: the CI pipeline, development, production and the nightly independent backup to Cloudflare R2 exist today; the staging environment, restore verification and disaster recovery environment are planned (dashed).",
  "nodes": [
   {
    "id": "l_pipe",
@@ -44,7 +44,7 @@
    "y": 566,
    "w": 1200,
    "h": 130,
-   "title": "BACKUP & RECOVERY (planned)"
+   "title": "BACKUP & RECOVERY"
   },
   {
    "id": "dev",
@@ -281,9 +281,8 @@
    "h": 68,
    "title": "Independent backup",
    "sub": [
-    "DB dumps · file copies · logs"
-   ],
-   "planned": true
+    "Cloudflare R2 · nightly 02:00"
+   ]
   }
  ],
  "edges": [
@@ -364,8 +363,7 @@
     1032,
     596
    ],
-   "label": "scheduled backup",
-   "planned": true
+   "label": "nightly backup"
   },
   {
    "from": "bak",
@@ -415,5 +413,5 @@
    "label": "Planned, not built yet"
   }
  ],
- "note": "Solid = built today, dashed = planned. Until the backup is built, production relies on Supabase platform backups. Files move to R2 later. DR steps: 00-26-05-05."
+ "note": "Solid = built today, dashed = planned. Nightly DB dump + file copy to Cloudflare R2 (GitHub Actions). Files move to R2 later. DR steps: 00-26-05-05."
 }
