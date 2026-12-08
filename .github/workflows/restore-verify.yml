@@ -46,7 +46,7 @@ jobs:
       STAMP_INPUT: ${{ inputs.stamp }}
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
 
       # Same cleaning as prod-backup.yml: strip whitespace, accept the bare account ID or the full S3 API URL.
       - name: Clean the secrets
@@ -73,7 +73,7 @@ jobs:
         with:
           version: 2.122.0
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
 
