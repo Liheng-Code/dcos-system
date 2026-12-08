@@ -47,6 +47,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A secret pasted with a trailing newline or space breaks psql (database "postgres\n" does not
+      # exist) and URLs, so strip whitespace from every secret once and use the cleaned values.
+      - name: Clean the secrets
+        run: |
+          for v in PROD_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ENDPOINT; do
+            clean=$(printf '%s' "${!v}" | tr -d '[:space:]')
+            [ -z "$clean" ] || echo "::add-mask::$clean"
+            echo "$v=$clean" >> "$GITHUB_ENV"
+          done
+
       - name: Check the secrets are set
         run: |
           missing=""
