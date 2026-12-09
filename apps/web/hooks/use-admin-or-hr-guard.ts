@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/client";
  * (e.g. `/dashboard/settings`'s own admin check) — the real authorization boundary is each
  * API route's own server-side `getActorContext()` check.
  */
-const HR_ROLE_CODES = new Set(["HR_Manager", "admin"]);
+const HR_ROLE_CODES = new Set(["HR_Manager", "admin", "SYSADMIN"]);
 
 export function useAdminOrHrGuard() {
   const router = useRouter();

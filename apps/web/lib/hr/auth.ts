@@ -19,8 +19,11 @@ export async function requireHrAdmin(): Promise<HrAuthResult> {
   if (!user) return { error: "Unauthorized", status: 401, supabase: null, userId: null, isAdmin: false }
 
   const supabase = createAdminClient()
+  // Resolve RBAC as the signed-in user: my_role_codes() depends on auth.uid(),
+  // which is NULL on the service-role client, so using it here would report no
+  // roles for everyone.
   const [hrPerms, profileRes, rolesRes] = await Promise.all([
-    getUserPermissions(supabase, user.id, "hr"),
+    getUserPermissions(userClient, user.id, "hr"),
     supabase.from("profiles").select("role, level").eq("id", user.id).single(),
     supabase.from("user_roles").select("role_code").eq("user_id", user.id),
   ])
@@ -38,7 +41,7 @@ export async function requireHrAdmin(): Promise<HrAuthResult> {
   const hasLegacyAdmin =
     (profile?.role != null && legacyAdminRoles.includes(profile.role)) ||
     (profile?.level != null && legacyAdminLevels.includes(profile.level)) ||
-    roleCodes.some((rc) => rc != null && ["admin", "HR_Manager"].includes(rc))
+    roleCodes.some((rc) => rc != null && ["admin", "HR_Manager", "SYSADMIN"].includes(rc))
 
   if (!hasRbacAdmin && !hasLegacyAdmin) {
     return { error: "Only HR admin can perform this action", status: 403, supabase: null, userId: null, isAdmin: false }
@@ -64,13 +67,13 @@ export async function getHrActorContext(): Promise<HrActorResult | { error: stri
   if (!user) return { error: "Unauthorized", status: 401 }
 
   const supabase = createAdminClient()
-  const hrPerms = await getUserPermissions(supabase, user.id, "hr")
+  const hrPerms = await getUserPermissions(userClient, user.id, "hr")
 
   const isAdmin =
     hasPermission(hrPerms.permissions, "hr", "configure_policy", "configure") ||
     hasPermission(hrPerms.permissions, "hr", "configure_holiday", "configure") ||
     hasPermission(hrPerms.permissions, "hr", "adjust_balance", "configure") ||
-    hrPerms.roles.some((r) => r.code === "admin" || r.code === "HR_Manager")
+    hrPerms.roles.some((r) => r.code === "admin" || r.code === "HR_Manager" || r.code === "SYSADMIN")
 
   const isApprover =
     hasPermission(hrPerms.permissions, "hr", "approve_leave", "approve") ||

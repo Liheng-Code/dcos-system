@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmployeesTabs } from "@/components/hr/employees/employees-tabs";
+import { useHrPermissions } from "@/hooks/use-hr-permissions";
 
 interface Option { value: string; label: string }
 interface Employee {
@@ -30,6 +31,7 @@ export default function ClassifyEmployeesPage() {
   const [options, setOptions] = useState<Record<Field, Option[]>>({ employment_category: [], labor_category: [] });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const { loaded: hrPermsLoaded, canAdmin: canHrAdmin } = useHrPermissions();
 
   const [edits, setEdits] = useState<Edits>({});
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -51,9 +53,10 @@ export default function ClassifyEmployeesPage() {
   }, []);
 
   useEffect(() => {
+    if (!hrPermsLoaded || !canHrAdmin) return;
     const timer = window.setTimeout(load, 0);
     return () => window.clearTimeout(timer);
-  }, [load]);
+  }, [load, hrPermsLoaded, canHrAdmin]);
 
   const value = (e: Employee, f: Field) => (edits[e.id] && f in edits[e.id] ? edits[e.id][f] ?? "" : e[f] ?? "");
   const isUnclassified = (e: Employee) => !value(e, "employment_category") || !value(e, "labor_category");
@@ -121,6 +124,21 @@ export default function ClassifyEmployeesPage() {
     if (body.errors?.length) toast.error(`${body.changed} saved, ${body.errors.length} failed: ${body.errors[0].message}`);
     else toast.success(`${body.changed} employee(s) updated`);
     await load();
+  }
+
+  if (!hrPermsLoaded) return <div className="flex justify-center p-12"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+
+  if (!canHrAdmin) {
+    return (
+      <div className="space-y-4">
+        <EmployeesTabs />
+        <Card>
+          <CardContent className="p-6 text-sm text-muted-foreground">
+            Classifying employees is limited to HR admins. Ask an HR administrator to update employment and labor categories.
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   if (loading) return <div className="flex justify-center p-12"><Loader2 className="h-6 w-6 animate-spin" /></div>;

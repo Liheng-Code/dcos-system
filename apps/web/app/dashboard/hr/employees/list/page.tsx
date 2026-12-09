@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { FillMissingDialog } from "@/components/hr/employees/fill-missing-dialog";
 import { EmployeesTabs } from "@/components/hr/employees/employees-tabs";
+import { useHrPermissions } from "@/hooks/use-hr-permissions";
 import {
   type EmployeeProfile,
   type Department,
@@ -71,6 +72,7 @@ export default function EmployeesListPage() {
   const [probationFilter, setProbationFilter] = useState("");
   const [profileExtensionsReady, setProfileExtensionsReady] = useState(true);
   const [fillDialogOpen, setFillDialogOpen] = useState(false);
+  const { loaded: hrPermsLoaded, canAdmin: canHrAdmin } = useHrPermissions();
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkEmploymentType, setBulkEmploymentType] = useState("");
@@ -175,10 +177,12 @@ export default function EmployeesListPage() {
       <div className="flex items-center justify-between">
         <EmployeesTabs />
         <div className="flex gap-2">
-          <Button variant="outline" className="gap-2" onClick={() => setFillDialogOpen(true)}>
-            <WandSparkles className="h-4 w-4" />
-            Fill missing
-          </Button>
+          {hrPermsLoaded && canHrAdmin && (
+            <Button variant="outline" className="gap-2" onClick={() => setFillDialogOpen(true)}>
+              <WandSparkles className="h-4 w-4" />
+              Fill missing
+            </Button>
+          )}
           <Button className="gap-2" asChild>
             <Link href="/dashboard/hr/employees/new">
               <Plus className="h-4 w-4" />

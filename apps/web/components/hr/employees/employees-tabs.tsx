@@ -3,21 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useHrPermissions } from "@/hooks/use-hr-permissions";
 import { BookUser, LayoutDashboard, ListChecks, Tags } from "lucide-react";
 
 const TABS = [
-  { href: "/dashboard/hr/employees", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/hr/employees/list", label: "Detail list", icon: ListChecks },
-  { href: "/dashboard/hr/employees/classify", label: "Classify", icon: Tags },
-  { href: "/dashboard/hr/employees/register", label: "Register", icon: BookUser },
+  { href: "/dashboard/hr/employees", label: "Dashboard", icon: LayoutDashboard, adminOnly: false },
+  { href: "/dashboard/hr/employees/list", label: "Detail list", icon: ListChecks, adminOnly: false },
+  { href: "/dashboard/hr/employees/classify", label: "Classify", icon: Tags, adminOnly: true },
+  { href: "/dashboard/hr/employees/register", label: "Register", icon: BookUser, adminOnly: false },
 ];
 
 export function EmployeesTabs() {
   const pathname = usePathname();
+  const { loaded, canAdmin } = useHrPermissions();
+  const visibleTabs = TABS.filter((tab) => !tab.adminOnly || (loaded && canAdmin));
 
   return (
     <div className="inline-flex items-center rounded-lg border bg-muted/40 p-1 shadow-ds-1">
-      {TABS.map((tab) => {
+      {visibleTabs.map((tab) => {
         const isActive = pathname === tab.href;
         const Icon = tab.icon;
         return (
