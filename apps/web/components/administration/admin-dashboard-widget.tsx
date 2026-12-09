@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { EVENT_LABELS, formatRelative, type AccountSummary } from "@/components/administration/security-overview-page";
 import { getProfileById, listUserRolesByUserId } from "@/lib/administration/administration-queries";
 
-const HR_ROLE_CODES = new Set(["HR_Manager", "admin"]);
+const HR_ROLE_CODES = new Set(["HR_Manager", "admin", "SYSADMIN"]);
 
 const STATUS_TILES: { key: keyof AccountSummary["counts"]; label: string; cls: string }[] = [
   { key: "ACTIVE", label: "Active", cls: "text-status-ontrack-fg" },

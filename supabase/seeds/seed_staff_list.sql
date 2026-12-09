@@ -164,5 +164,53 @@ begin
     where p.email = rec.employee_email
       and m.email = rec.manager_email;
   end loop;
+
+  -- Phase 3: Resolve discipline-level staff to their real department.
+  -- The staff list uses sub-discipline names (e.g. 'structural') that have no
+  -- departments row of their own, so the FK stays NULL after Phase 1. Their
+  -- approved home is Construction (CON), falling back to the legacy CONST code
+  -- where CON is not present. Setting the FK also normalizes the legacy text
+  -- via trg_sync_profile_department (e.g. 'structural' -> 'Construction').
+  update public.profiles p
+  set department_id = coalesce(
+    (select d.id from public.departments d where d.department_code = 'CON'   order by d.id limit 1),
+    (select d.id from public.departments d where d.department_code = 'CONST' order by d.id limit 1)
+  )
+  where p.department = 'structural'
+    and p.department_id is null;
+
+  -- Replay the heads assigned by migration 20260825000001. That migration runs
+  -- while profiles are still empty on a fresh reset, so its UPDATEs land NULL.
+  update public.departments d
+  set department_head = p.id
+  from public.profiles p
+  where (d.department_code, p.email) in (
+    ('CONST',   'sokun@dcos.com'),
+    ('PROC',    'daros@dcos.com'),
+    ('HR',      'nalin@dcos.com'),
+    ('FINANCE', 'sarach@dcos.com'),
+    ('DESIGN',  'pheara@dcos.com'),
+    ('OPS',     'liheng@dcos.com')
+  );
+
+  -- Sarach comes from seed_demo_users.sql, which is not part of the reset seed
+  -- set, so FINANCE would stay headless there. Fall back to the accounting
+  -- manager so the department always has a head.
+  update public.departments d
+  set department_head = p.id
+  from public.profiles p
+  where d.department_code = 'FINANCE'
+    and d.department_head is null
+    and p.email = 'sovanarith@dcos.com';
+
+  -- Tangkea (Structure Manager) heads that department. Department heads set
+  -- during migrations are NULL on a fresh reset (profiles are seeded later), so
+  -- this must happen here for the Team plan dashboard and manager RLS to work.
+  update public.departments d
+  set department_head = p.id
+  from public.profiles p
+  where p.email = 'tangkea@dcos.com'
+    and p.department_id = d.id
+    and d.department_code in ('CON', 'CONST');
 end;
 $$;

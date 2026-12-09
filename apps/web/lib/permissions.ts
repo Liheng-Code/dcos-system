@@ -31,10 +31,13 @@ export async function getUserPermissions(
   // WP5: every role the user holds today at any scope (company, department, project), from role_assignments.
   // This only decides what the screen shows; the database checks each record's scope.
   // Falls back to user_roles where the WP5 function is not there yet.
-  void userId;
   const { data: assigned, error: assignedError } = await supabase.rpc("my_role_codes");
   let roleCodes: string[] = assignedError ? [] : ((assigned ?? []) as string[]);
-  if (assignedError) {
+  // my_role_codes() keys off auth.uid(), which is NULL when this runs under the
+  // service-role client. Fall back to the user's stored roles whenever the RPC
+  // yields no roles, not only when it errors — otherwise RBAC checks silently
+  // treat genuine admins as having no permissions.
+  if (roleCodes.length === 0) {
     const { data: userRoles } = await supabase.from("user_roles").select("role_code").eq("user_id", userId);
     roleCodes = (userRoles ?? []).map((r) => r.role_code as string);
   }

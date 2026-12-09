@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createAdminClient, createUserClient } from "@/lib/supabase/server";
+import { requireHrAdmin } from "@/lib/hr/auth";
 import crypto from "crypto";
-
-const HR_ROLE_CODES = new Set(["HR_Manager", "admin"]);
 
 const FIELD_GROUPS = ["payroll_profile", "tax_profile", "nssf_profile", "bank_account"] as const;
 type FieldGroup = (typeof FIELD_GROUPS)[number];
@@ -13,34 +11,14 @@ function generateDeterministicId(base: string, prefix: string): string {
   return `${prefix}-${num}`;
 }
 
-async function getActorContext(
-  supabase: ReturnType<typeof createAdminClient>,
-  userId: string,
-) {
-  const [{ data: profile }, { data: roles }] = await Promise.all([
-    supabase.from("profiles").select("id, role").eq("id", userId).maybeSingle(),
-    supabase.from("user_roles").select("role_code").eq("user_id", userId),
-  ]);
-
-  const roleCodes = new Set<string>((roles ?? []).map((r: { role_code: string }) => r.role_code));
-  if (profile?.role) roleCodes.add(profile.role);
-
-  return {
-    profile,
-    isHr: [...roleCodes].some((role) => HR_ROLE_CODES.has(role)),
-  };
-}
-
 export async function POST(request: NextRequest) {
-  const userClient = await createUserClient();
-  const {
-    data: { user },
-  } = await userClient.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const auth = await requireHrAdmin();
+  if (auth.error || !auth.supabase || !auth.userId) {
+    return NextResponse.json({ error: auth.error ?? "Forbidden" }, { status: auth.status });
+  }
 
-  const supabase = createAdminClient();
-  const actor = await getActorContext(supabase, user.id);
-  if (!actor.isHr) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const supabase = auth.supabase;
+  const userId = auth.userId;
 
   const body = await request.json();
   const { employee_ids, fields } = body as {
@@ -102,7 +80,7 @@ export async function POST(request: NextRequest) {
         tax_applicable: true,
         nssf_applicable: true,
         effective_date: e.join_date ?? today,
-        created_by: user.id,
+        created_by: userId,
       }));
 
       const { error: insertError } = await supabase.from("employee_payroll_profiles").insert(rows);
@@ -131,7 +109,7 @@ export async function POST(request: NextRequest) {
         num_children: 0,
         tax_id: generateDeterministicId(e.id, "TIN"),
         effective_date: e.join_date ?? today,
-        created_by: user.id,
+        created_by: userId,
       }));
 
       const { error: insertError } = await supabase.from("employee_tax_profiles").insert(rows);
@@ -160,7 +138,7 @@ export async function POST(request: NextRequest) {
         healthcare_applicable: true,
         occupational_risk_applicable: e.labor_category === "site_staff",
         effective_date: e.join_date ?? today,
-        created_by: user.id,
+        created_by: userId,
       }));
 
       const { error: insertError } = await supabase.from("employee_nssf_profiles").insert(rows);

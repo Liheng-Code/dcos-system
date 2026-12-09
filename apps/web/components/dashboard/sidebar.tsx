@@ -48,7 +48,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       // server-side (apps/web/lib/admin-users/actor-context.ts's HR_ROLE_CODES). Unions
       // profiles.role with user_roles.role_code, matching that same precedent, so a user who
       // only holds the RBAC role_code (no legacy profiles.role="admin") isn't hidden from it.
-      const HR_ROLE_CODES = new Set(["HR_Manager", "admin"]);
+      const HR_ROLE_CODES = new Set(["HR_Manager", "admin", "SYSADMIN"]);
       listUserRolesByUserId(data.user.id).then(({ data: roleRows }) => {
         const codes = (roleRows ?? []).map((r: { role_code: string }) => r.role_code);
         if (codes.some((c) => HR_ROLE_CODES.has(c))) setIsHr(true);
