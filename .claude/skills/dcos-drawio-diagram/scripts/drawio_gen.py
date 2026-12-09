@@ -332,9 +332,26 @@ def preview(svg_path, png_path, w, h):
         print("preview skipped: no Edge/Chrome found")
         return
     url = "file:///" + os.path.abspath(svg_path).replace("\\", "/").replace(" ", "%20")
-    subprocess.run([browser, "--headless", "--disable-gpu", f"--screenshot={os.path.abspath(png_path)}",
-                    f"--window-size={w},{h}", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
-    print("preview:", os.path.abspath(png_path))
+    # "--headless=new" plus a throwaway profile: the old headless mode stopped writing screenshots
+    # when a normal Edge window was open on the same profile (2026-12-09).
+    import tempfile
+    profile = tempfile.mkdtemp(prefix="drawio-preview-")
+    png_abs = os.path.abspath(png_path)
+    if os.path.exists(png_abs):
+        os.remove(png_abs)
+    subprocess.run([browser, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}",
+                    f"--screenshot={png_abs}", f"--window-size={w},{h}", url],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+    # Edge's launcher can exit before its child process writes the screenshot: wait for it.
+    import time
+    for _ in range(40):
+        if os.path.exists(png_abs) and os.path.getsize(png_abs) > 0:
+            break
+        time.sleep(0.5)
+    if os.path.exists(png_abs):
+        print("preview:", png_abs)
+    else:
+        print("WARN preview failed: browser wrote no screenshot")
 
 
 def main():

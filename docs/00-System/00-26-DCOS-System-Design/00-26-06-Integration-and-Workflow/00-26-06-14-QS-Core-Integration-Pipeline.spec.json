@@ -1,0 +1,524 @@
+{
+ "theme": "dark",
+ "canvas": {
+  "width": 1600,
+  "height": 730,
+  "margin": 40
+ },
+ "title": "CONSTRUCTION-DCOS — Quantity Surveying Core Pipeline",
+ "subtitle": "Sub-module flow with build status · 02.08 Integration Architecture · V1.0 Draft · 2026-12-08",
+ "title_bar": {
+  "x": 40,
+  "y": 12,
+  "width": 1520,
+  "height": 64
+ },
+ "diagram_name": "QS Core Pipeline",
+ "aria": "QS pipeline: rates and quantities feed the tender BOQ, which is submitted and awarded; the award becomes the budget, which feeds progress claims, certification and payment; variations, subcontracts, contract admin and cost control branch off; Planning, Procurement and Account connect on the right. Final Account and the Account link are planned (dashed).",
+ "nodes": [
+  {
+   "id": "l_pre",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 96,
+   "w": 1200,
+   "h": 214,
+   "title": "PRE-CONTRACT · TENDER"
+  },
+  {
+   "id": "l_post",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 360,
+   "w": 1200,
+   "h": 260,
+   "title": "POST-CONTRACT · AWARDED PROJECT"
+  },
+  {
+   "id": "lib",
+   "role": "box",
+   "color": "amber",
+   "x": 62,
+   "y": 136,
+   "w": 244,
+   "h": 60,
+   "title": "Cost & Rate Library",
+   "sub": [
+    "materials · labour · plant · subcon",
+    "approved prices"
+   ]
+  },
+  {
+   "id": "qto",
+   "role": "box",
+   "color": "amber",
+   "x": 62,
+   "y": 226,
+   "w": 244,
+   "h": 60,
+   "title": "Quantity Take-off",
+   "sub": [
+    "drawings · measurement rules"
+   ]
+  },
+  {
+   "id": "boq",
+   "role": "box",
+   "color": "amber",
+   "x": 366,
+   "y": 136,
+   "w": 244,
+   "h": 60,
+   "title": "Tender BOQ & Estimate",
+   "sub": [
+    "cost estimation · rate build-up"
+   ]
+  },
+  {
+   "id": "sub",
+   "role": "box",
+   "color": "amber",
+   "x": 670,
+   "y": 136,
+   "w": 244,
+   "h": 60,
+   "title": "Submission & Evaluation",
+   "sub": [
+    "tender price locked"
+   ]
+  },
+  {
+   "id": "award",
+   "role": "box",
+   "color": "red",
+   "x": 974,
+   "y": 136,
+   "w": 244,
+   "h": 60,
+   "title": "Award",
+   "sub": [
+    "tender converts to project"
+   ]
+  },
+  {
+   "id": "bud",
+   "role": "box",
+   "color": "amber",
+   "x": 62,
+   "y": 400,
+   "w": 244,
+   "h": 60,
+   "title": "Budget",
+   "sub": [
+    "approved, locked BOQ lines"
+   ]
+  },
+  {
+   "id": "ipc",
+   "role": "box",
+   "color": "amber",
+   "x": 366,
+   "y": 400,
+   "w": 244,
+   "h": 60,
+   "title": "Progress Claims (IPC)",
+   "sub": [
+    "retention · advance recovery"
+   ]
+  },
+  {
+   "id": "pay",
+   "role": "box",
+   "color": "amber",
+   "x": 670,
+   "y": 400,
+   "w": 244,
+   "h": 60,
+   "title": "Certification & Payment",
+   "sub": [
+    "certified amounts · payments"
+   ]
+  },
+  {
+   "id": "fa",
+   "role": "box",
+   "color": "amber",
+   "x": 974,
+   "y": 400,
+   "w": 244,
+   "h": 60,
+   "title": "Final Account",
+   "sub": [
+    "agreed final contract sum"
+   ],
+   "planned": true
+  },
+  {
+   "id": "cc",
+   "role": "box",
+   "color": "amber",
+   "x": 62,
+   "y": 510,
+   "w": 244,
+   "h": 60,
+   "title": "Cost Control",
+   "sub": [
+    "variance · revisions · EVM"
+   ]
+  },
+  {
+   "id": "vo",
+   "role": "box",
+   "color": "amber",
+   "x": 366,
+   "y": 510,
+   "w": 244,
+   "h": 60,
+   "title": "Variations",
+   "sub": [
+    "main contract · subcontract"
+   ]
+  },
+  {
+   "id": "subc",
+   "role": "box",
+   "color": "amber",
+   "x": 670,
+   "y": 510,
+   "w": 244,
+   "h": 60,
+   "title": "Subcontracts",
+   "sub": [
+    "Sub-IPCs · back charges"
+   ]
+  },
+  {
+   "id": "ca",
+   "role": "box",
+   "color": "amber",
+   "x": 974,
+   "y": 510,
+   "w": 244,
+   "h": 60,
+   "title": "Contract Admin",
+   "sub": [
+    "notices · instructions"
+   ]
+  },
+  {
+   "id": "plan",
+   "role": "box",
+   "color": "green",
+   "x": 1330,
+   "y": 395,
+   "w": 230,
+   "h": 52,
+   "title": "Planning",
+   "sub": [
+    "programme · progress"
+   ]
+  },
+  {
+   "id": "proc",
+   "role": "box",
+   "color": "amber",
+   "x": 1330,
+   "y": 470,
+   "w": 230,
+   "h": 52,
+   "title": "Procurement",
+   "sub": [
+    "purchase requests"
+   ]
+  },
+  {
+   "id": "acct",
+   "role": "box",
+   "color": "amber",
+   "x": 1330,
+   "y": 545,
+   "w": 230,
+   "h": 52,
+   "title": "Account",
+   "sub": [
+    "ledger · AP"
+   ],
+   "planned": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "lib",
+   "to": "boq",
+   "from_pt": [
+    306,
+    166
+   ],
+   "to_pt": [
+    366,
+    166
+   ],
+   "label": "rates"
+  },
+  {
+   "from": "qto",
+   "to": "boq",
+   "from_pt": [
+    306,
+    256
+   ],
+   "to_pt": [
+    488,
+    196
+   ],
+   "label": "quantities",
+   "via": [
+    [
+     488,
+     256
+    ]
+   ]
+  },
+  {
+   "from": "boq",
+   "to": "sub",
+   "from_pt": [
+    610,
+    166
+   ],
+   "to_pt": [
+    670,
+    166
+   ],
+   "label": "priced"
+  },
+  {
+   "from": "sub",
+   "to": "award",
+   "from_pt": [
+    914,
+    166
+   ],
+   "to_pt": [
+    974,
+    166
+   ],
+   "label": "won"
+  },
+  {
+   "from": "award",
+   "to": "bud",
+   "from_pt": [
+    1096,
+    196
+   ],
+   "to_pt": [
+    290,
+    400
+   ],
+   "label": "awarded",
+   "via": [
+    [
+     1096,
+     335
+    ],
+    [
+     290,
+     335
+    ]
+   ]
+  },
+  {
+   "from": "bud",
+   "to": "ipc",
+   "from_pt": [
+    306,
+    430
+   ],
+   "to_pt": [
+    366,
+    430
+   ],
+   "label": "BOQ"
+  },
+  {
+   "from": "ipc",
+   "to": "pay",
+   "from_pt": [
+    610,
+    430
+   ],
+   "to_pt": [
+    670,
+    430
+   ],
+   "label": "certify"
+  },
+  {
+   "from": "pay",
+   "to": "fa",
+   "from_pt": [
+    914,
+    430
+   ],
+   "to_pt": [
+    974,
+    430
+   ],
+   "label": "close out",
+   "planned": true
+  },
+  {
+   "from": "bud",
+   "to": "cc",
+   "from_pt": [
+    184,
+    460
+   ],
+   "to_pt": [
+    184,
+    510
+   ],
+   "label": "baseline"
+  },
+  {
+   "from": "vo",
+   "to": "ipc",
+   "from_pt": [
+    488,
+    510
+   ],
+   "to_pt": [
+    488,
+    460
+   ],
+   "label": "approved VOs"
+  },
+  {
+   "from": "vo",
+   "to": "cc",
+   "from_pt": [
+    366,
+    540
+   ],
+   "to_pt": [
+    306,
+    540
+   ],
+   "label": "revises"
+  },
+  {
+   "from": "subc",
+   "to": "pay",
+   "from_pt": [
+    792,
+    510
+   ],
+   "to_pt": [
+    792,
+    460
+   ],
+   "label": "Sub-IPCs"
+  },
+  {
+   "from": "ca",
+   "to": "vo",
+   "from_pt": [
+    1096,
+    570
+   ],
+   "to_pt": [
+    488,
+    570
+   ],
+   "label": "instructions",
+   "via": [
+    [
+     1096,
+     595
+    ],
+    [
+     488,
+     595
+    ]
+   ]
+  },
+  {
+   "from": "l_post",
+   "to": "plan",
+   "from_pt": [
+    1240,
+    408
+   ],
+   "to_pt": [
+    1330,
+    408
+   ],
+   "label": "BOQ items"
+  },
+  {
+   "from": "plan",
+   "to": "l_post",
+   "from_pt": [
+    1330,
+    434
+   ],
+   "to_pt": [
+    1240,
+    434
+   ],
+   "label": "progress %"
+  },
+  {
+   "from": "l_post",
+   "to": "proc",
+   "from_pt": [
+    1240,
+    496
+   ],
+   "to_pt": [
+    1330,
+    496
+   ],
+   "label": "budget check"
+  },
+  {
+   "from": "l_post",
+   "to": "acct",
+   "from_pt": [
+    1240,
+    571
+   ],
+   "to_pt": [
+    1330,
+    571
+   ],
+   "label": "payments",
+   "planned": true
+  }
+ ],
+ "legend": [
+  {
+   "color": "amber",
+   "label": "Commercial (QS, Procurement, Account)"
+  },
+  {
+   "color": "green",
+   "label": "Technical (Planning)"
+  },
+  {
+   "color": "red",
+   "label": "Award gate"
+  },
+  {
+   "color": "layer",
+   "planned": true,
+   "label": "Planned, not built yet"
+  }
+ ],
+ "legend_y": 652,
+ "note_y": 686,
+ "note": "Solid = built today, dashed = planned. Right column = other DCOS modules. Site progress reaches claims through Planning progress %."
+}

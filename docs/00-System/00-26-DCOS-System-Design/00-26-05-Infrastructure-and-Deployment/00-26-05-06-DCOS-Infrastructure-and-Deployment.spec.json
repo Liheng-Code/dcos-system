@@ -14,7 +14,7 @@
   "height": 64
  },
  "diagram_name": "Infrastructure & Deployment",
- "aria": "Target infrastructure with build status: the CI pipeline, development, production and the nightly independent backup to Cloudflare R2 exist today; the staging environment, restore verification and disaster recovery environment are planned (dashed).",
+ "aria": "Target infrastructure with build status: the CI pipeline, development, production, the nightly independent backup to Cloudflare R2 and the weekly restore verification exist today; the staging environment and disaster recovery environment are planned (dashed).",
  "nodes": [
   {
    "id": "l_pipe",
@@ -266,9 +266,8 @@
    "h": 60,
    "title": "Restore verification",
    "sub": [
-    "scheduled test restores"
-   ],
-   "planned": true
+    "weekly test restore · Sun 04:00"
+   ]
   },
   {
    "id": "bak",
@@ -376,8 +375,7 @@
     770,
     630
    ],
-   "label": "test restore",
-   "planned": true
+   "label": "test restore"
   },
   {
    "from": "verify",
@@ -413,5 +411,5 @@
    "label": "Planned, not built yet"
   }
  ],
- "note": "Solid = built today, dashed = planned. Nightly DB dump + file copy to Cloudflare R2 (GitHub Actions). Files move to R2 later. DR steps: 00-26-05-05."
+ "note": "Solid = built today, dashed = planned. Nightly DB dump + file copy to Cloudflare R2, restore tested weekly (GitHub Actions). Files move to R2 later. DR steps: 00-26-05-05."
 }

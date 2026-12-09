@@ -78,6 +78,8 @@ MDR 02.06 Infrastructure Architecture.
 - [00-26-05-04 Backup architecture](./00-26-05-Infrastructure-and-Deployment/_assets/00-26-05-04-Backup-Architecture.png) (PNG, superseded by [00-26-05-06](./00-26-05-Infrastructure-and-Deployment/00-26-05-06-DCOS-Infrastructure-and-Deployment.drawio.svg))
 - [00-26-05-05 Disaster recovery procedure](./00-26-05-Infrastructure-and-Deployment/_assets/00-26-05-05-Disaster-Recovery-Procedure.png) (PNG)
 - [00-26-05-06 DCOS Infrastructure and Deployment](./00-26-05-Infrastructure-and-Deployment/00-26-05-06-DCOS-Infrastructure-and-Deployment.drawio.svg) (editable, target design with build status: dashed = planned, [spec](./00-26-05-Infrastructure-and-Deployment/00-26-05-06-DCOS-Infrastructure-and-Deployment.spec.json))
+- [00-26-05-07 DCOS Staging Environment Plan](./00-26-05-Infrastructure-and-Deployment/00-26-05-07-DCOS-Staging-Environment-Plan.md) (Phase 1, planned: free Supabase staging project, Vercel previews, `/dbpush staging`)
+- [00-26-05-08 DCOS Disaster Recovery Plan](./00-26-05-Infrastructure-and-Deployment/00-26-05-08-DCOS-Disaster-Recovery-Plan.md) (Phase 4, planned: recovery procedure from the R2 backup, rehearsal, scripts still needed)
 
 ## 00-26-06 Integration and Workflow
 
@@ -96,6 +98,9 @@ MDR 02.08 Integration Architecture.
 - [00-26-06-11 Core module integration diagram](./00-26-06-Integration-and-Workflow/_assets/00-26-06-11-Core-Module-Integration-Diagram.png) (PNG, superseded by [00-26-06-01](./00-26-06-Integration-and-Workflow/00-26-06-01-DCOS-Module-Integration.drawio.svg))
 - [00-26-06-12 Hybrid integration architecture](./00-26-06-Integration-and-Workflow/_assets/00-26-06-12-Hybrid-Integration-Architecture.png) (PNG)
 - [00-26-06-13 Event architecture](./00-26-06-Integration-and-Workflow/_assets/00-26-06-13-Event-Architecture.png) (PNG)
+- [00-26-06-14 QS Core Integration Pipeline](./00-26-06-Integration-and-Workflow/00-26-06-14-QS-Core-Integration-Pipeline.drawio.svg) (editable, QS sub-module flow with build status: dashed = planned, [spec](./00-26-06-Integration-and-Workflow/00-26-06-14-QS-Core-Integration-Pipeline.spec.json))
+- [00-26-06-15 Module records → WBS → Project](./00-26-06-Integration-and-Workflow/00-26-06-15-Module-to-WBS-to-Project.drawio.svg) (editable, as built, [spec](./00-26-06-Integration-and-Workflow/00-26-06-15-Module-to-WBS-to-Project.spec.json))
+- [00-26-06-16 QS records under the WBS](./00-26-06-Integration-and-Workflow/00-26-06-16-QS-Records-to-WBS.drawio.svg) (editable, as built, drill-down of 00-26-06-15, [spec](./00-26-06-Integration-and-Workflow/00-26-06-16-QS-Records-to-WBS.spec.json))
 
 ## 00-26-07 Reporting
 
@@ -114,10 +119,12 @@ MDR 12.01 AI System Architecture.
 
 MDR 02.09 Scalability / 14 Implementation.
 
-- [00-26-09-01 Standard module development lifecycle](./00-26-09-Implementation-and-Scalability/_assets/00-26-09-01-Standard-Module-Development-Lifecycle.png) (PNG)
-- [00-26-09-02 Recommended implementation sequence](./00-26-09-Implementation-and-Scalability/_assets/00-26-09-02-Recommended-Implementation-Sequence.png) (PNG)
-- [00-26-09-03 Future scalability architecture](./00-26-09-Implementation-and-Scalability/_assets/00-26-09-03-Future-Scalability-Architecture.png) (PNG)
-- [00-26-09-04 Scaling roadmap](./00-26-09-Implementation-and-Scalability/_assets/00-26-09-04-Scaling-Roadmap.png) (PNG)
+- [00-26-09-01 Standard module development lifecycle](./00-26-09-Implementation-and-Scalability/_assets/00-26-09-01-Standard-Module-Development-Lifecycle.png) (PNG, superseded by [00-26-09-06](./00-26-09-Implementation-and-Scalability/00-26-09-06-DCOS-Module-Development-Lifecycle.drawio.svg))
+- [00-26-09-02 Recommended implementation sequence](./00-26-09-Implementation-and-Scalability/_assets/00-26-09-02-Recommended-Implementation-Sequence.png) (PNG, superseded by [00-26-09-05](./00-26-09-Implementation-and-Scalability/00-26-09-05-DCOS-Implementation-and-Scaling-Roadmap.drawio.svg))
+- [00-26-09-03 Future scalability architecture](./00-26-09-Implementation-and-Scalability/_assets/00-26-09-03-Future-Scalability-Architecture.png) (PNG, superseded by [00-26-09-05](./00-26-09-Implementation-and-Scalability/00-26-09-05-DCOS-Implementation-and-Scaling-Roadmap.drawio.svg))
+- [00-26-09-04 Scaling roadmap](./00-26-09-Implementation-and-Scalability/_assets/00-26-09-04-Scaling-Roadmap.png) (PNG, superseded by [00-26-09-05](./00-26-09-Implementation-and-Scalability/00-26-09-05-DCOS-Implementation-and-Scaling-Roadmap.drawio.svg))
+- [00-26-09-05 DCOS Implementation and Scaling Roadmap](./00-26-09-Implementation-and-Scalability/00-26-09-05-DCOS-Implementation-and-Scaling-Roadmap.drawio.svg) (editable, roadmap with build status: dashed = planned, [spec](./00-26-09-Implementation-and-Scalability/00-26-09-05-DCOS-Implementation-and-Scaling-Roadmap.spec.json))
+- [00-26-09-06 DCOS Module Development Lifecycle](./00-26-09-Implementation-and-Scalability/00-26-09-06-DCOS-Module-Development-Lifecycle.drawio.svg) (editable, process as used today, [spec](./00-26-09-Implementation-and-Scalability/00-26-09-06-DCOS-Module-Development-Lifecycle.spec.json))
 
 ## Adding a diagram
 

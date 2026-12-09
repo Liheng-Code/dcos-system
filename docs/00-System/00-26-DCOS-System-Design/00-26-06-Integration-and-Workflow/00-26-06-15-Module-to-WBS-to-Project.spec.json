@@ -1,0 +1,425 @@
+{
+ "theme": "dark",
+ "canvas": {
+  "width": 1600,
+  "height": 750,
+  "margin": 40
+ },
+ "title": "CONSTRUCTION-DCOS — Module Records → WBS → Project",
+ "subtitle": "How module data rolls up, as built · 02.08 Integration Architecture · V1.0 Draft · 2026-12-09",
+ "title_bar": {
+  "x": 40,
+  "y": 12,
+  "width": 1520,
+  "height": 64
+ },
+ "diagram_name": "Module to WBS to Project",
+ "aria": "Bottom-up: records in technical, commercial and corporate modules link to a WBS node (building, level, zone, element or task), and every WBS node belongs to a project; HSE records link straight to the project with no WBS link.",
+ "nodes": [
+  {
+   "id": "l_proj",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 96,
+   "w": 1200,
+   "h": 100,
+   "title": "PROJECT"
+  },
+  {
+   "id": "proj",
+   "role": "box",
+   "color": "blue",
+   "x": 490,
+   "y": 124,
+   "w": 300,
+   "h": 52,
+   "title": "Project",
+   "sub": [
+    "every record belongs to one project"
+   ]
+  },
+  {
+   "id": "l_wbs",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 246,
+   "w": 1200,
+   "h": 120,
+   "title": "WBS · WORK BREAKDOWN STRUCTURE"
+  },
+  {
+   "id": "b",
+   "role": "box",
+   "color": "slate",
+   "x": 62,
+   "y": 286,
+   "w": 244,
+   "h": 52,
+   "title": "Building",
+   "sub": [
+    "or phase · section · segment"
+   ]
+  },
+  {
+   "id": "lv",
+   "role": "box",
+   "color": "slate",
+   "x": 366,
+   "y": 286,
+   "w": 244,
+   "h": 52,
+   "title": "Level",
+   "sub": [
+    "floor"
+   ]
+  },
+  {
+   "id": "z",
+   "role": "box",
+   "color": "slate",
+   "x": 670,
+   "y": 286,
+   "w": 244,
+   "h": 52,
+   "title": "Zone",
+   "sub": [
+    "area · room"
+   ]
+  },
+  {
+   "id": "el",
+   "role": "box",
+   "color": "slate",
+   "x": 974,
+   "y": 286,
+   "w": 244,
+   "h": 52,
+   "title": "Element / Task",
+   "sub": [
+    "work item · activity"
+   ]
+  },
+  {
+   "id": "g_tech",
+   "role": "group",
+   "color": "green",
+   "x": 62,
+   "y": 416,
+   "w": 440,
+   "h": 218,
+   "title": "Technical"
+  },
+  {
+   "id": "g_tech_0",
+   "role": "module",
+   "color": "green",
+   "x": 78,
+   "y": 456,
+   "w": 198,
+   "h": 46,
+   "title": "Planning",
+   "sub": [
+    "weekly plans · progress"
+   ]
+  },
+  {
+   "id": "g_tech_1",
+   "role": "module",
+   "color": "green",
+   "x": 288,
+   "y": 456,
+   "w": 198,
+   "h": 46,
+   "title": "Design",
+   "sub": [
+    "door · finish · room schedules"
+   ]
+  },
+  {
+   "id": "g_tech_2",
+   "role": "module",
+   "color": "green",
+   "x": 78,
+   "y": 514,
+   "w": 198,
+   "h": 46,
+   "title": "Construction",
+   "sub": [
+    "manpower · equipment · photos"
+   ]
+  },
+  {
+   "id": "g_tech_3",
+   "role": "module",
+   "color": "green",
+   "x": 288,
+   "y": 514,
+   "w": 198,
+   "h": 46,
+   "title": "Document Control",
+   "sub": [
+    "documents · drawing markups"
+   ]
+  },
+  {
+   "id": "g_tech_4",
+   "role": "module",
+   "color": "green",
+   "x": 78,
+   "y": 572,
+   "w": 198,
+   "h": 46,
+   "title": "QA/QC",
+   "sub": [
+    "ITPs · inspections · NCRs"
+   ]
+  },
+  {
+   "id": "g_com",
+   "role": "group",
+   "color": "amber",
+   "x": 522,
+   "y": 416,
+   "w": 440,
+   "h": 218,
+   "title": "Commercial"
+  },
+  {
+   "id": "g_com_0",
+   "role": "module",
+   "color": "amber",
+   "x": 538,
+   "y": 456,
+   "w": 198,
+   "h": 46,
+   "title": "QS & Tender",
+   "sub": [
+    "BOQ items · cost transactions"
+   ]
+  },
+  {
+   "id": "g_com_1",
+   "role": "module",
+   "color": "amber",
+   "x": 748,
+   "y": 456,
+   "w": 198,
+   "h": 46,
+   "title": "Procurement",
+   "sub": [
+    "purchase requests · orders"
+   ]
+  },
+  {
+   "id": "g_com_2",
+   "role": "module",
+   "color": "amber",
+   "x": 538,
+   "y": 514,
+   "w": 198,
+   "h": 46,
+   "title": "Subcontracts",
+   "sub": [
+    "items · back charges"
+   ]
+  },
+  {
+   "id": "g_com_3",
+   "role": "module",
+   "color": "amber",
+   "x": 748,
+   "y": 514,
+   "w": 198,
+   "h": 46,
+   "title": "Inventory",
+   "sub": [
+    "requisitions · movements"
+   ]
+  },
+  {
+   "id": "g_com_4",
+   "role": "module",
+   "color": "amber",
+   "x": 538,
+   "y": 572,
+   "w": 198,
+   "h": 46,
+   "title": "Account",
+   "sub": [
+    "journal lines"
+   ]
+  },
+  {
+   "id": "g_corp",
+   "role": "group",
+   "color": "blue",
+   "x": 982,
+   "y": 416,
+   "w": 236,
+   "h": 102,
+   "title": "Corporate"
+  },
+  {
+   "id": "g_corp_0",
+   "role": "module",
+   "color": "blue",
+   "x": 998,
+   "y": 456,
+   "w": 204,
+   "h": 46,
+   "title": "HR",
+   "sub": [
+    "timesheets · overtime · payroll"
+   ]
+  },
+  {
+   "id": "hse",
+   "role": "box",
+   "color": "green",
+   "x": 1290,
+   "y": 416,
+   "w": 270,
+   "h": 60,
+   "title": "HSE",
+   "sub": [
+    "incidents · permits · toolbox talks",
+    "risk assessments · observations"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "b",
+   "to": "lv",
+   "from_pt": [
+    306,
+    312
+   ],
+   "to_pt": [
+    366,
+    312
+   ],
+   "label": "contains"
+  },
+  {
+   "from": "lv",
+   "to": "z",
+   "from_pt": [
+    610,
+    312
+   ],
+   "to_pt": [
+    670,
+    312
+   ],
+   "label": "contains"
+  },
+  {
+   "from": "z",
+   "to": "el",
+   "from_pt": [
+    914,
+    312
+   ],
+   "to_pt": [
+    974,
+    312
+   ],
+   "label": "contains"
+  },
+  {
+   "from": "l_wbs",
+   "to": "proj",
+   "from_pt": [
+    640,
+    246
+   ],
+   "to_pt": [
+    640,
+    176
+   ],
+   "label": "belongs to"
+  },
+  {
+   "from": "g_tech",
+   "to": "l_wbs",
+   "from_pt": [
+    282,
+    416
+   ],
+   "to_pt": [
+    282,
+    366
+   ],
+   "label": "linked to WBS node"
+  },
+  {
+   "from": "g_com",
+   "to": "l_wbs",
+   "from_pt": [
+    742,
+    416
+   ],
+   "to_pt": [
+    742,
+    366
+   ],
+   "label": "linked to WBS node"
+  },
+  {
+   "from": "g_corp",
+   "to": "l_wbs",
+   "from_pt": [
+    1100,
+    416
+   ],
+   "to_pt": [
+    1100,
+    366
+   ],
+   "label": "linked to WBS node"
+  },
+  {
+   "from": "hse",
+   "to": "proj",
+   "from_pt": [
+    1425,
+    416
+   ],
+   "to_pt": [
+    790,
+    150
+   ],
+   "label": "project only · no WBS link",
+   "via": [
+    [
+     1425,
+     150
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  {
+   "color": "blue",
+   "label": "Project & corporate"
+  },
+  {
+   "color": "green",
+   "label": "Technical"
+  },
+  {
+   "color": "amber",
+   "label": "Commercial"
+  },
+  {
+   "color": "slate",
+   "label": "WBS level"
+  }
+ ],
+ "legend_y": 672,
+ "note_y": 706,
+ "note": "As built. Boxes list example records that carry a WBS link. Also project-only today: QS claims & variations, most Planning tables, transmittals."
+}

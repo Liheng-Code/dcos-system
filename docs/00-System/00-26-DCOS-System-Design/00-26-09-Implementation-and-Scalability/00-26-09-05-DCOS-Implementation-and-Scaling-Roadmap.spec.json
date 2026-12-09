@@ -1,0 +1,424 @@
+{
+ "theme": "dark",
+ "canvas": {
+  "width": 1280,
+  "height": 640,
+  "margin": 40
+ },
+ "title": "CONSTRUCTION-DCOS — Implementation & Scaling Roadmap",
+ "subtitle": "Roadmap with build status · 02.09 Scalability / 14 Implementation · V1.0 Draft · 2026-12-08",
+ "title_bar": {
+  "x": 40,
+  "y": 12,
+  "width": 1200,
+  "height": 64
+ },
+ "diagram_name": "Implementation & Scaling Roadmap",
+ "aria": "Two roadmap tracks with build status: module rollout phases P0 to P6 are built (P1, part of P3 and part of P5 released to users), P7 AI and P8 enterprise scale are planned; technical scaling stages S1 modular monolith and S2 performance are built, S3 to S5 are planned (dashed).",
+ "nodes": [
+  {
+   "id": "l_mod",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 96,
+   "w": 1200,
+   "h": 254,
+   "title": "MODULE ROLLOUT · P0–P8"
+  },
+  {
+   "id": "l_tech",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 400,
+   "w": 1200,
+   "h": 134,
+   "title": "TECHNICAL SCALING · S1–S5"
+  },
+  {
+   "id": "p0",
+   "role": "box",
+   "color": "neutral",
+   "x": 62,
+   "y": 136,
+   "w": 191,
+   "h": 70,
+   "title": "P0 Architecture",
+   "sub": [
+    "standards · manifests · lint",
+    "Done"
+   ]
+  },
+  {
+   "id": "p1",
+   "role": "box",
+   "color": "neutral",
+   "x": 303,
+   "y": 136,
+   "w": 191,
+   "h": 70,
+   "title": "P1 Project & Admin",
+   "sub": [
+    "projects · users · master data",
+    "Released"
+   ]
+  },
+  {
+   "id": "p2",
+   "role": "box",
+   "color": "neutral",
+   "x": 544,
+   "y": 136,
+   "w": 191,
+   "h": 70,
+   "title": "P2 Document Control",
+   "sub": [
+    "register · revisions",
+    "Built, in testing"
+   ]
+  },
+  {
+   "id": "p3",
+   "role": "box",
+   "color": "neutral",
+   "x": 785,
+   "y": 136,
+   "w": 191,
+   "h": 70,
+   "title": "P3 Planning · QS",
+   "sub": [
+    "Planning schedule released",
+    "Design · QS in testing"
+   ]
+  },
+  {
+   "id": "p4",
+   "role": "box",
+   "color": "neutral",
+   "x": 1026,
+   "y": 136,
+   "w": 191,
+   "h": 70,
+   "title": "P4 Procurement & Site",
+   "sub": [
+    "procurement · construction",
+    "Built, in testing"
+   ]
+  },
+  {
+   "id": "p5",
+   "role": "box",
+   "color": "neutral",
+   "x": 62,
+   "y": 256,
+   "w": 191,
+   "h": 70,
+   "title": "P5 HR & Account",
+   "sub": [
+    "HR employees released",
+    "Account in testing"
+   ]
+  },
+  {
+   "id": "p6",
+   "role": "box",
+   "color": "neutral",
+   "x": 303,
+   "y": 256,
+   "w": 191,
+   "h": 70,
+   "title": "P6 Central Reporting",
+   "sub": [
+    "reports · insights",
+    "Built, in testing"
+   ]
+  },
+  {
+   "id": "p7",
+   "role": "box",
+   "color": "neutral",
+   "x": 544,
+   "y": 256,
+   "w": 191,
+   "h": 70,
+   "title": "P7 AI & Automation",
+   "sub": [
+    "first AI helpers built",
+    "assistant & agents planned"
+   ],
+   "planned": true
+  },
+  {
+   "id": "p8",
+   "role": "box",
+   "color": "neutral",
+   "x": 785,
+   "y": 256,
+   "w": 191,
+   "h": 70,
+   "title": "P8 Enterprise Scale",
+   "sub": [
+    "licensing console started",
+    "multi-company rollout"
+   ],
+   "planned": true
+  },
+  {
+   "id": "s1",
+   "role": "box",
+   "color": "slate",
+   "x": 62,
+   "y": 440,
+   "w": 191,
+   "h": 70,
+   "title": "S1 Modular Monolith",
+   "sub": [
+    "one app · one PostgreSQL DB",
+    "Built (V1.0)"
+   ]
+  },
+  {
+   "id": "s2",
+   "role": "box",
+   "color": "slate",
+   "x": 303,
+   "y": 440,
+   "w": 191,
+   "h": 70,
+   "title": "S2 Performance",
+   "sub": [
+    "indexes · fewer DB round trips",
+    "Ongoing"
+   ]
+  },
+  {
+   "id": "s3",
+   "role": "box",
+   "color": "slate",
+   "x": 544,
+   "y": 440,
+   "w": 191,
+   "h": 70,
+   "title": "S3 Background Jobs",
+   "sub": [
+    "workers · report projections",
+    "Planned (DB cron only)"
+   ],
+   "planned": true
+  },
+  {
+   "id": "s4",
+   "role": "box",
+   "color": "slate",
+   "x": 785,
+   "y": 440,
+   "w": 191,
+   "h": 70,
+   "title": "S4 Service Extraction",
+   "sub": [
+    "split out heavy workloads",
+    "Planned"
+   ],
+   "planned": true
+  },
+  {
+   "id": "s5",
+   "role": "box",
+   "color": "slate",
+   "x": 1026,
+   "y": 440,
+   "w": 191,
+   "h": 70,
+   "title": "S5 Analytics Platform",
+   "sub": [
+    "data warehouse · BI",
+    "Planned"
+   ],
+   "planned": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "p0",
+   "to": "p1",
+   "from_pt": [
+    253,
+    171
+   ],
+   "to_pt": [
+    303,
+    171
+   ],
+   "label": "then"
+  },
+  {
+   "from": "p1",
+   "to": "p2",
+   "from_pt": [
+    494,
+    171
+   ],
+   "to_pt": [
+    544,
+    171
+   ],
+   "label": "then"
+  },
+  {
+   "from": "p2",
+   "to": "p3",
+   "from_pt": [
+    735,
+    171
+   ],
+   "to_pt": [
+    785,
+    171
+   ],
+   "label": "then"
+  },
+  {
+   "from": "p3",
+   "to": "p4",
+   "from_pt": [
+    976,
+    171
+   ],
+   "to_pt": [
+    1026,
+    171
+   ],
+   "label": "then"
+  },
+  {
+   "from": "p4",
+   "to": "p5",
+   "from_pt": [
+    1121,
+    206
+   ],
+   "to_pt": [
+    157,
+    256
+   ],
+   "via": [
+    [
+     1121,
+     231
+    ],
+    [
+     157,
+     231
+    ]
+   ],
+   "label": "then"
+  },
+  {
+   "from": "p5",
+   "to": "p6",
+   "from_pt": [
+    253,
+    291
+   ],
+   "to_pt": [
+    303,
+    291
+   ],
+   "label": "then"
+  },
+  {
+   "from": "p6",
+   "to": "p7",
+   "from_pt": [
+    494,
+    291
+   ],
+   "to_pt": [
+    544,
+    291
+   ],
+   "label": "then",
+   "planned": true
+  },
+  {
+   "from": "p7",
+   "to": "p8",
+   "from_pt": [
+    735,
+    291
+   ],
+   "to_pt": [
+    785,
+    291
+   ],
+   "label": "then",
+   "planned": true
+  },
+  {
+   "from": "s1",
+   "to": "s2",
+   "from_pt": [
+    253,
+    475
+   ],
+   "to_pt": [
+    303,
+    475
+   ],
+   "label": "then"
+  },
+  {
+   "from": "s2",
+   "to": "s3",
+   "from_pt": [
+    494,
+    475
+   ],
+   "to_pt": [
+    544,
+    475
+   ],
+   "label": "then",
+   "planned": true
+  },
+  {
+   "from": "s3",
+   "to": "s4",
+   "from_pt": [
+    735,
+    475
+   ],
+   "to_pt": [
+    785,
+    475
+   ],
+   "label": "then",
+   "planned": true
+  },
+  {
+   "from": "s4",
+   "to": "s5",
+   "from_pt": [
+    976,
+    475
+   ],
+   "to_pt": [
+    1026,
+    475
+   ],
+   "label": "then",
+   "planned": true
+  }
+ ],
+ "legend": [
+  {
+   "color": "layer",
+   "planned": true,
+   "label": "Planned, not built yet"
+  }
+ ],
+ "legend_y": 566,
+ "note_y": 598,
+ "note": "Solid = built today, dashed = planned. Released = live for users; in testing = built, switched off until release checks (release.ts). P7/P8 have first pieces only."
+}
