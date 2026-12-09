@@ -193,7 +193,7 @@ export default function MdmGovernancePage() {
   const enabledEntities = entities.filter((item) => item.request_enabled);
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
+    <main className="flex w-full flex-col gap-6 py-4 md:py-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-muted-foreground">Administration / data governance</p>

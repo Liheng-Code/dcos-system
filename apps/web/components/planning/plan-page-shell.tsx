@@ -15,8 +15,8 @@ export function PlanPageShell({
   headerActions,
   iconBg = "bg-status-ontrack-bg",
   iconColor = "text-status-ontrack-fg",
-  contentClassName = "flex-1 overflow-y-auto p-6",
-  headerClassName = "shrink-0 border-b border-border px-6 py-1",
+  contentClassName = "flex-1 overflow-y-auto py-6",
+  headerClassName = "shrink-0 border-b border-border py-1",
   headerLayout = "inline",
   hideHeader = false,
 }: {

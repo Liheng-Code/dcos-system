@@ -106,7 +106,7 @@ export default function ViewerPage() {
   }
 
   return (
-    <div className="h-full -m-3">
+    <div className="h-full -my-2 -mr-2">
       <BimComponentsContext.Provider value={bimHandles?.components ?? null}>
         <BimWorldContext.Provider value={bimHandles?.world ?? null}>
           <BimFragmentsContext.Provider value={bimHandles?.fragments ?? null}>

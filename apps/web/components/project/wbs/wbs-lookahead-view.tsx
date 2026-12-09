@@ -148,7 +148,7 @@ export function WbsLookaheadView() {
   const unassignedCount = matched.filter((t) => !t.owner_name).length;
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-5 py-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
         <div className="flex items-center gap-3">

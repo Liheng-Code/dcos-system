@@ -18,7 +18,7 @@ export default function ReportsPage() {
   const router = useRouter();
   return (
     <div className="flex h-full flex-col">
-      <div className="shrink-0 border-b border-border px-6 py-4">
+      <div className="shrink-0 border-b border-border py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg">
             <BarChart2 className="h-5 w-5 text-status-ontrack-fg" />
@@ -29,7 +29,7 @@ export default function ReportsPage() {
           </div>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto py-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {reports.map(r => (
             <Card key={r.href} className="cursor-pointer hover:bg-muted/20 transition-colors" onClick={() => router.push(r.href)}>

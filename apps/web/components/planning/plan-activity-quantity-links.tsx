@@ -29,7 +29,7 @@ export function PlanActivityQuantityLinks() {
   const drifted = rows.filter((r) => r.drifted || r.missing).length;
 
   return (
-    <div className="space-y-4 p-6">
+    <div className="space-y-4 py-6">
       <div className="flex flex-wrap items-center gap-4">
         <p className="text-sm text-muted-foreground">
           BOQ lines that supply quantities to generated activities. A generation reads the <b>current</b> BOQ quantity times the share, so a revised BOQ line changes the next run.

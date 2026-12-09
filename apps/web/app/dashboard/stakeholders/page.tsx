@@ -46,7 +46,7 @@ function StakeholdersPageContent() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-b border-border px-6 pt-4">
+      <div className="border-b border-border pt-4">
         <div className="flex gap-1">
           {TABS.map((t) => {
             const Icon = t.icon;
@@ -73,7 +73,7 @@ function StakeholdersPageContent() {
       {activeTab === "directory" ? (
         <StakeholderListPage />
       ) : (
-        <div className="flex flex-col gap-6 p-6">
+        <div className="flex flex-col gap-6 py-6">
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Stakeholder templates</h1>
             <p className="mt-1 text-sm text-muted-foreground">

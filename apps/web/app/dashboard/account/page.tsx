@@ -39,7 +39,7 @@ function AccountPageContent() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="shrink-0 border-b border-border px-6 py-4">
+      <div className="shrink-0 border-b border-border py-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg">
@@ -55,7 +55,7 @@ function AccountPageContent() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto py-6">
         {activeTab === "coa" && <CoaTree />}
         {activeTab === "ap" && <ApInvoiceList />}
         {activeTab === "ar" && <ArInvoiceList />}

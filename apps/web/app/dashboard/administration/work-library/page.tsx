@@ -27,7 +27,7 @@ export default function WorkLibraryPage() {
   return (
     <Suspense fallback={spinner}>
       <div className="flex h-full flex-col">
-        <div className="shrink-0 border-b border-border px-6 py-4">
+        <div className="shrink-0 border-b border-border py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg">
               <Network className="h-5 w-5 text-status-ontrack-fg" />
@@ -43,7 +43,7 @@ export default function WorkLibraryPage() {
             </div>
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto p-6"><WorkLibraryView /></div>
+        <div className="flex-1 overflow-y-auto py-6"><WorkLibraryView /></div>
       </div>
     </Suspense>
   );

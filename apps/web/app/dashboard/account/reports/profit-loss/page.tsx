@@ -19,7 +19,7 @@ export default function ProfitLossPage() {
   if (checking) return <div className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   return (
     <div className="flex h-full flex-col">
-      <div className="shrink-0 border-b border-border px-6 py-4">
+      <div className="shrink-0 border-b border-border py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-status-ontrack-bg">
             <TrendingUp className="h-5 w-5 text-status-ontrack-fg" />
@@ -30,7 +30,7 @@ export default function ProfitLossPage() {
           </div>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-6"><ProfitLossView /></div>
+      <div className="flex-1 overflow-y-auto py-6"><ProfitLossView /></div>
     </div>
   );
 }

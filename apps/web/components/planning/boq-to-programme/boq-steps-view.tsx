@@ -51,7 +51,7 @@ export function BoqStepsView() {
   const done = steps.filter((s) => s.status === "done").length;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="max-w-4xl space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <p className="min-w-0 flex-1 text-sm text-muted-foreground">
           Turn this project&apos;s {source} BOQ into a programme in four steps. Steps can be done in any order; each opens the page where the work is done.

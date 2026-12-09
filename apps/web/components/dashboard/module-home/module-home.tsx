@@ -46,7 +46,7 @@ export function ModuleHome({
     <div className="flex h-full flex-col">
       <ModuleHomeHeader title={title} description={description} icon={Icon} actions={actions} />
 
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto py-6">
         {notice ? (
           <div className="flex items-center justify-center py-20 text-sm text-text-faint">{notice}</div>
         ) : (
@@ -82,7 +82,7 @@ export function ModuleHomeHeader({
   below?: ReactNode;
 }) {
   return (
-    <header className="shrink-0 border-b border-border px-6 py-4">
+    <header className="shrink-0 border-b border-border py-4">
       <div className="flex items-center gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface-sunken">
           <Icon aria-hidden className="h-[18px] w-[18px] text-text-muted" />
