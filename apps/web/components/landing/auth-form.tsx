@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PasswordInput } from "@/components/landing/password-input";
-import { DEMO_LOGIN_ENABLED, DemoUserDropdown } from "@/components/landing/demo-user-dropdown";
 import { useSupabaseAuth } from "@/hooks/use-supabase-auth";
 
 const signInSchema = z.object({
@@ -157,10 +156,6 @@ export function AuthForm({ mode }: AuthFormProps) {
         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {isSignIn ? "Sign In" : "Create Account"}
       </Button>
-
-      {isSignIn && DEMO_LOGIN_ENABLED && (
-        <DemoUserDropdown signIn={signIn} loading={loading} />
-      )}
 
       {isSignIn && (
         <p className="text-center text-sm text-muted-foreground">

@@ -221,7 +221,7 @@ export function ProfileAccountInfoCard({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-foreground">{profile.full_name}</p>
               <p className="text-xs text-muted-foreground">
-                Upload a custom photo or choose a discipline engineer avatar
+                Upload a custom photo or choose a preset avatar
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Button
@@ -248,7 +248,7 @@ export function ProfileAccountInfoCard({
                   onClick={() => setShowPresetPicker((v) => !v)}
                 >
                   <HardHat className="mr-1.5 h-3.5 w-3.5" />
-                  Engineer avatars
+                  Preset avatars
                 </Button>
                 {profile.avatar_url && (
                   <Button
@@ -271,12 +271,12 @@ export function ProfileAccountInfoCard({
             <div className="rounded-lg border border-line-hairline bg-surface-card p-3">
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-text-body">
-                  Select Discipline Avatar (Civil, MEP, Architecture, QS, PM, HSE)
+                  Select Avatar (Civil, MEP, Architecture, QS, PM, HSE, HR, PD, Accounts, Procurement)
                 </span>
                 <div className="inline-flex rounded-md border border-line-hairline bg-surface-sunken p-0.5 text-[11px]">
                   {(
                     [
-                      { id: "all", label: "All (12)" },
+                      { id: "all", label: "All (20)" },
                       { id: "male", label: "Boy / male" },
                       { id: "female", label: "Girl / female" },
                     ] as const
