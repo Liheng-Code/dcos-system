@@ -101,7 +101,7 @@ v1.0 is core work, so it is done in the main window, not in a parallel lane.
 | Screens | `apps/web/components/administration/organization/` | Company profile, departments tree, positions, employees, role assignments, delegations, audit viewer |
 | Pages | `apps/web/app/dashboard/administration/organization/...` | Pages under Administration |
 | Tests | `apps/web/lib/organization/__tests__/`, `supabase/tests/org_*.test.sql` | Unit tests and RLS tests run inside a rolled-back transaction |
-| Docs | `docs/02-Modules/02-01-Administration/`, `CHANGELOG.md` (new) | Module pack and change log |
+| Docs | `docs/02-Modules/02-12-Administration/`, `CHANGELOG.md` (new) | Module pack and change log |
 
 ### Company folder classification in the app
 
