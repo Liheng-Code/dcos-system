@@ -99,7 +99,7 @@ function StateIcon({ state }: { state: NavState }) {
 export function PrecontractDetail({ project: initialProject, onBack, onUpdate, embedded = false, section, onSectionChange, startEditing = false }: PrecontractDetailProps) {
   const router = useRouter();
   const { setSelectedProjectId, refreshProjects } = useProject();
-  const { can, roleCodes } = useTenderPermissions();
+  const { can } = useTenderPermissions();
   const [project, setProject] = useState(initialProject);
   const [details, setDetails] = useState<PrecontractDetails | null>(null);
   const [tender, setTender] = useState<TenderRecord | null>(null);
@@ -156,7 +156,6 @@ export function PrecontractDetail({ project: initialProject, onBack, onUpdate, e
     workstreams,
     staff,
     userId,
-    roleCodes,
     can,
     refresh: load,
     patchWorkstream: (id: string, patch: Partial<Workstream>) =>
@@ -174,7 +173,7 @@ export function PrecontractDetail({ project: initialProject, onBack, onUpdate, e
       refreshProjects();
       onUpdate(p);
     },
-  }, [project, details, tender, workstreams, staff, userId, roleCodes, can, load, setSelectedProjectId, router, refreshProjects, onUpdate, startEdit, editingRegistration]);
+  }, [project, details, tender, workstreams, staff, userId, can, load, setSelectedProjectId, router, refreshProjects, onUpdate, startEdit, editingRegistration]);
 
   if (loading) {
     return (

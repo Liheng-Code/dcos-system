@@ -9,6 +9,7 @@ import { ContractSection, GeneralSection } from "@/components/project/projects/s
 import {
   ApprovalsSection, BudgetSection, CalendarSection, NotificationsSection, NumberingSection, WbsSection,
 } from "@/components/project/projects/settings/setup-sections";
+import { ApprovalChainsSection } from "@/components/qs/approval-chains-section";
 
 interface ProjectSettingsProps {
   project: Project;
@@ -51,6 +52,7 @@ export function ProjectSettings({ project, onProjectUpdated, section }: ProjectS
         <WbsSection project={project} />
         <NumberingSection project={project} />
         <ApprovalsSection project={project} />
+        <ApprovalChainsSection project={project} />
         <BudgetSection project={project} />
         <NotificationsSection project={project} />
       </div>

@@ -77,7 +77,6 @@ export interface PrecontractCtx {
   workstreams: Workstream[];
   staff: StaffOption[];
   userId: string | null;
-  roleCodes: string[];
   can: (action: string, field: PermField) => boolean;
   refresh: () => Promise<void>;
   /** Applies a workstream change on screen immediately (optimistic); callers persist it and refresh on error. */

@@ -29,7 +29,9 @@ const ELEMENTAL_LABELS: Record<string, string> = {
 };
 
 export function CostPerM2Dashboard({ projectId }: Props) {
-  const { can, loaded, isClientOrConsultant } = useQsPermissions();
+  const { can, loaded } = useQsPermissions();
+  // Internal cost notes and warnings are for staff with the internal view, not clients or consultants.
+  const showInternal = can("cost_per_m2_internal", "view");
   const [summary, setSummary] = useState<CostPerM2Summary | null>(null);
   const [elemental, setElemental] = useState<ElementalBreakdownLine[]>([]);
   const [finalSummary, setFinalSummary] = useState<FinalCostSummaryLine[]>([]);
@@ -83,7 +85,7 @@ export function CostPerM2Dashboard({ projectId }: Props) {
           final summary — hidden from EXT-CLT/EXT-CON. The Final Cost Summary
           + mandatory footnote below remain visible to everyone with view
           access, since that IS the sell-basis figure clients are meant to see. */}
-      {warnings.length > 0 && !isClientOrConsultant && (
+      {warnings.length > 0 && showInternal && (
         <div className="rounded-xl border border-status-atrisk-line bg-status-atrisk-bg p-4">
           <div className="flex items-center gap-2 text-sm font-medium text-status-atrisk-fg">
             <AlertTriangle className="h-4 w-4" />
@@ -133,7 +135,7 @@ export function CostPerM2Dashboard({ projectId }: Props) {
       )}
 
       {/* Elemental breakdown — internal working detail, not shown to clients/consultants */}
-      {!isClientOrConsultant && (
+      {showInternal && (
         <section className="rounded-xl border border-line-hairline bg-surface-card p-4 shadow-ds-1">
           <h3 className="mb-3 text-xs font-semibold text-text-body">Elemental Breakdown (÷ GFA total)</h3>
           <table className="w-full text-xs">

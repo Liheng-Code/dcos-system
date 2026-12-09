@@ -7,14 +7,12 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
-  type ClaimApprovalStep,
   type ClaimStatus,
   type QsClaimApproval,
   type QsClaimItem,
   type QsProgressClaim,
   createProgressClaim,
   getClaimApprovals,
-  getClaimApprovalSteps,
   getClaimItems,
   getProgressClaims,
   getProjectClaimDefaults,
@@ -25,6 +23,7 @@ import {
   updateClaimStatus,
 } from "@/lib/qs/qs-service";
 import { useQsPermissions } from "@/hooks/use-qs-permissions";
+import { getApprovalChain, type ApprovalChainStep } from "@/lib/qs/approval-chains";
 import { downloadCsv, fmtCsvNum } from "@/lib/csv-export";
 import { printIpcCertificate, printIpcSubmissionPackage } from "@/lib/print-service";
 
@@ -44,21 +43,13 @@ const STATUS_CLS: Record<ClaimStatus, string> = {
 
 /** Determine which approval step is pending for a claim in internal_review — mirrors
  *  variation-order-list.tsx's currentPendingStep exactly. */
-function currentPendingStep(approvals: QsClaimApproval[], steps: ClaimApprovalStep[]): number | null {
+function currentPendingStep(approvals: QsClaimApproval[], steps: ApprovalChainStep[]): number | null {
   for (const s of steps) {
     const a = approvals.find((ap) => ap.step === s.step);
-    if (!a || a.decision === "pending") return s.step;
+    if (!a || a.decision === "pending") return Number(s.step);
     if (a.decision === "rejected") return null;
   }
   return null;
-}
-
-/** Role gate per fixed step: step 1 = QS Manager, step 2 = PM — same role sets
- *  as useQsPermissions().isQsManager / isPM. */
-function canActOnStep(step: number, roleCodes: string[]): boolean {
-  if (step === 1) return roleCodes.some((r) => ["QS","L0","L1","L2"].includes(r));
-  if (step === 2) return roleCodes.some((r) => ["L3","L0","L1","L2"].includes(r));
-  return false;
 }
 
 const BLANK = {
@@ -73,7 +64,9 @@ const BLANK = {
 interface Props { projectId: string; projectName?: string }
 
 export function ProgressClaimList({ projectId, projectName = projectId }: Props) {
-  const { can, roleCodes } = useQsPermissions();
+  const { can } = useQsPermissions();
+  // The project's claim chain, with can_decide for this user (configured in project Settings; checked by the database).
+  const [approvalSteps, setApprovalSteps] = useState<ApprovalChainStep[]>([]);
 
   const [claims, setClaims]     = useState<QsProgressClaim[]>([]);
   const [loading, setLoading]   = useState(true);
@@ -99,6 +92,11 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
   }, [projectId]);
 
   useEffect(() => { void Promise.resolve().then(() => load()); }, [load]);
+  useEffect(() => {
+    getApprovalChain(projectId, "qs_claim_approval")
+      .then(setApprovalSteps)
+      .catch((error) => toast.error(error instanceof Error ? error.message : "Failed to load the approval chain"));
+  }, [projectId]);
 
   async function loadItems(claimId: string) {
     if (itemsMap[claimId]) return;
@@ -420,9 +418,8 @@ export function ProgressClaimList({ projectId, projectName = projectId }: Props)
             const contractSumToDate = Number(claim.original_contract_sum) + Number(claim.net_vo_amount);
             const groups = groupedItems(items);
             const approvals = approvalsMap[claim.id] ?? [];
-            const approvalSteps = getClaimApprovalSteps();
             const pendingStep = claim.status === "internal_review" ? currentPendingStep(approvals, approvalSteps) : null;
-            const userCanApproveCurrentStep = pendingStep !== null && canActOnStep(pendingStep, roleCodes);
+            const userCanApproveCurrentStep = pendingStep !== null && (approvalSteps.find((s) => s.step === pendingStep)?.can_decide ?? false);
 
             return (
               <div key={claim.id} className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">

@@ -11,9 +11,9 @@ import { ClarificationsRegister, ReturnablesChecklist, type Returnable } from "@
 import { AwardConversionDialog } from "@/components/project/projects/award-conversion-dialog";
 import { setTenderStage, STAGE_LABELS } from "@/lib/qs/tender-lifecycle";
 import { createTenderAddendum, updateTenderAddendum } from "@/lib/qs/public-tender";
+import { getApprovalChain, type ApprovalChainStep } from "@/lib/qs/approval-chains";
 import {
   APPROVAL_STEPS,
-  canDecideStep,
   decideApprovalStep,
   recordSubmission,
   recordUnsuccessful,
@@ -300,6 +300,17 @@ export function BidApprovalSection({ ctx }: { ctx: PrecontractCtx }) {
   const [comments, setComments] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [key, setKey] = useState(0);
+  // The project's bid approval chain: labels, roles and can_decide for this user.
+  const [chain, setChain] = useState<ApprovalChainStep[]>([]);
+  const projectId = ctx.project.id;
+
+  useEffect(() => {
+    getApprovalChain(projectId, "tender_bid_approval")
+      .then(setChain)
+      .catch((e: unknown) => toast.error(e instanceof Error ? e.message : "Failed to load the approval chain"));
+  }, [projectId]);
+  const stepOf = (step: string) => chain.find((s) => s.step === step);
+  const stepLabel = (step: string) => stepOf(step)?.label ?? APPROVAL_STEPS.find((s) => s.step === step)?.label ?? step;
 
   useEffect(() => {
     if (!tenderId) return;
@@ -372,10 +383,11 @@ export function BidApprovalSection({ ctx }: { ctx: PrecontractCtx }) {
           actions={approved && <Pill tone="green"><Lock className="mr-1 h-3 w-3" /> Approved {formatDate(details.bid_approved_at)}</Pill>}
         >
           <div className="grid gap-3 md:grid-cols-2">
-            {APPROVAL_STEPS.map(({ step, label }) => {
+            {APPROVAL_STEPS.map(({ step }) => {
+              const label = stepLabel(step);
               const rec = current.find((a) => a.step === step);
               const active = step === "management" ? stage === "approval" && !approved : stage === "internal_review" && rec?.decision !== "approved";
-              const mayDecide = active && ctx.can("tender_bid_approval", "approve") && canDecideStep(step, ctx.roleCodes);
+              const mayDecide = active && ctx.can("tender_bid_approval", "approve") && (stepOf(step)?.can_decide ?? false);
               const waiting = step === "management" && stage === "internal_review";
               return (
                 <div key={step} className={cn("rounded-lg border p-3", rec?.decision === "approved" ? "border-status-ontrack-line" : "border-border", step === "management" && "md:col-span-2")}>
@@ -429,7 +441,7 @@ export function BidApprovalSection({ ctx }: { ctx: PrecontractCtx }) {
           <div className="space-y-1">
             {history.map((a) => (
               <p key={a.id} className="text-xs text-muted-foreground">
-                Round {a.round} · {APPROVAL_STEPS.find((s) => s.step === a.step)?.label} · <span className="capitalize">{a.decision}</span>
+                Round {a.round} · {stepLabel(a.step)} · <span className="capitalize">{a.decision}</span>
                 {" "}by {staffName(ctx, a.user_id)} {formatDate(a.decided_at)}{a.comments && ` — ${a.comments}`}
               </p>
             ))}
@@ -437,7 +449,7 @@ export function BidApprovalSection({ ctx }: { ctx: PrecontractCtx }) {
         </Card>
       )}
       <p className="text-[11px] text-muted-foreground">
-        Reviewers: {REVIEW_STEPS.map((s) => APPROVAL_STEPS.find((x) => x.step === s)!).map((s) => `${s.label} (${s.roles.join("/")})`).join(" · ")} · Management (L0/L1/L2)
+        Reviewers: {[...REVIEW_STEPS, "management" as const].map((s) => `${stepLabel(s)} (${(stepOf(s)?.roles ?? []).join("/")})`).join(" · ")}
       </p>
     </div>
   );

@@ -127,14 +127,19 @@ export async function getProjectApprovalFlows(projectId: string): Promise<Projec
 
 export async function upsertProjectApprovalFlows(projectId: string, flows: ProjectApprovalFlow[]): Promise<void> {
   const supabase = createClient();
-  const { error: delErr } = await supabase.from("project_approval_flows").delete().eq("project_id", projectId);
+  // The QS chains (claims, VOs, tender bids) live in the same table but are saved by the
+  // Commercial approval chains section (lib/qs/approval-chains.ts), so they are left alone here.
+  const { error: delErr } = await supabase.from("project_approval_flows").delete().eq("project_id", projectId)
+    .not("flow_type", "in", "(qs_claim_approval,qs_vo_approval,tender_bid_approval)");
   if (delErr) throw new Error(delErr.message);
   if (flows.length === 0) return;
   const { error } = await supabase.from("project_approval_flows").insert(
     flows.map(f => ({
       project_id: f.project_id,
       flow_type: f.flow_type,
-      role_chain: JSON.stringify(f.role_chain),
+      // Stored as a JSON array (the revision-approval RPCs read it with jsonb_array_length); it used
+      // to be JSON.stringify'd into a JSON string.
+      role_chain: f.role_chain,
     }))
   );
   if (error) throw new Error(error.message);

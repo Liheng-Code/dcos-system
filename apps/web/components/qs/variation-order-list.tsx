@@ -9,20 +9,19 @@ import {
   type QsVariationOrder,
   type QsVoApproval,
   type QsVoItem,
-  type VoApprovalStep,
   type VoType,
   createVariationOrder,
   createVoItem,
   deleteVoItem,
   getVariationOrders,
-  getVoApprovalSteps,
   getVoApprovals,
   getVoItems,
   submitVoApprovalDecision,
+  resetVoToDraft,
   updateVoStatus,
-  voApprovalThreshold,
 } from "@/lib/qs/qs-service";
 import { useQsPermissions } from "@/hooks/use-qs-permissions";
+import { chainSummary, getApprovalChain, stepsForAmount, type ApprovalChainStep } from "@/lib/qs/approval-chains";
 import { downloadCsv, fmtCsvNum } from "@/lib/csv-export";
 import { printVoRegister } from "@/lib/print-service";
 
@@ -51,27 +50,21 @@ const BLANK_FORM = {
 const BLANK_ITEM = { description: "", unit: "", quantity: "", unit_rate: "" };
 
 /** Determine which approval step is pending for a submitted VO */
-function currentPendingStep(approvals: QsVoApproval[], steps: VoApprovalStep[]): number | null {
+function currentPendingStep(approvals: QsVoApproval[], steps: ApprovalChainStep[]): number | null {
   for (const s of steps) {
     const a = approvals.find((ap) => ap.step === s.step);
-    if (!a || a.decision === "pending") return s.step;
+    if (!a || a.decision === "pending") return Number(s.step);
     if (a.decision === "rejected") return null;
   }
   return null;
 }
 
-/** Check if the current user (by roleCodes) can act on a given step */
-function canActOnStep(step: number, roleCodes: string[]): boolean {
-  if (step === 1) return roleCodes.some((r) => ["L0","L1","L2","L3"].includes(r));
-  if (step === 2) return roleCodes.some((r) => ["L0","L1","L2","QS"].includes(r));
-  if (step === 3) return roleCodes.some((r) => ["L0","L1","L2"].includes(r));
-  return false;
-}
-
 interface Props { projectId: string; projectName?: string }
 
 export function VariationOrderList({ projectId, projectName = projectId }: Props) {
-  const { can, roleCodes, loaded: permsLoaded } = useQsPermissions();
+  const { can, loaded: permsLoaded } = useQsPermissions();
+  // The project's VO chain (all steps, with amount thresholds and can_decide for this user).
+  const [chain, setChain] = useState<ApprovalChainStep[]>([]);
 
   const [vos, setVos]               = useState<QsVariationOrder[]>([]);
   const [loading, setLoading]       = useState(true);
@@ -95,6 +88,11 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
   }, [projectId]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    getApprovalChain(projectId, "qs_vo_approval")
+      .then(setChain)
+      .catch((e: unknown) => toast.error(e instanceof Error ? e.message : "Failed to load the approval chain"));
+  }, [projectId]);
 
   async function loadVoDetails(voId: string) {
     const needItems = !voItems[voId];
@@ -171,7 +169,12 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
 
   async function handleSimpleStatus(id: string, status: QsVariationOrder["status"]) {
     try {
-      await updateVoStatus(id, status);
+      if (status === "draft") {
+        await resetVoToDraft(id);
+        setVoApprovals((p) => ({ ...p, [id]: [] }));
+      } else {
+        await updateVoStatus(id, status);
+      }
       setVos((p) => p.map((v) => v.id === id ? { ...v, status } : v));
       toast.success(`VO ${status}`);
     } catch (e: any) { toast.error(e.message); }
@@ -348,9 +351,9 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
             const items = voItems[vo.id] ?? [];
             const approvals = voApprovals[vo.id] ?? [];
             const amount = Number(vo.total_amount);
-            const steps = getVoApprovalSteps(amount);
+            const steps = stepsForAmount(chain, amount);
             const pendingStep = vo.status === "submitted" ? currentPendingStep(approvals, steps) : null;
-            const userCanApproveCurrentStep = pendingStep !== null && canActOnStep(pendingStep, roleCodes);
+            const userCanApproveCurrentStep = pendingStep !== null && (steps.find((s) => s.step === pendingStep)?.can_decide ?? false);
 
             return (
               <div key={vo.id} className="overflow-hidden rounded-xl border border-line-hairline shadow-ds-1">
@@ -382,7 +385,7 @@ export function VariationOrderList({ projectId, projectName = projectId }: Props
 
                     {/* Approval chain */}
                     <div className="border-b border-line-hairline bg-surface-page/60 px-4 py-3">
-                      <p className="font-mono mb-2 text-[10px] uppercase tracking-[0.09em] text-text-faint">Approval Chain — {voApprovalThreshold(amount)}</p>
+                      <p className="font-mono mb-2 text-[10px] uppercase tracking-[0.09em] text-text-faint">Approval Chain — {chainSummary(steps)}</p>
                       <div className="flex items-start gap-3 flex-wrap">
                         {steps.map((s) => {
                           const a = approvals.find((ap) => ap.step === s.step);

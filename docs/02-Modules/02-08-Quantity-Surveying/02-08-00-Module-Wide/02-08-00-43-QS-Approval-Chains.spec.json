@@ -1,0 +1,622 @@
+{
+ "theme": "dark",
+ "canvas": {
+  "width": 1600,
+  "height": 830,
+  "margin": 40
+ },
+ "title": "QS \u2014 Approval Chains (Claim \u00b7 VO \u00b7 Tender Bid)",
+ "subtitle": "Built locally 2026-12-09 \u00b7 02-08-00-41 QS RBAC Permission Matrix \u00b7 R10",
+ "diagram_name": "QS Approval Chains",
+ "aria": "Three approval chains: progress claims have two steps, variation orders have up to three steps by amount, tender bids have four steps. The database checks every decision and blocks skipping steps.",
+ "nodes": [
+  {
+   "id": "b_claim",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 100,
+   "w": 1520,
+   "h": 120,
+   "title": "PROGRESS CLAIM \u2014 2 steps"
+  },
+  {
+   "id": "claim0",
+   "role": "box",
+   "color": "neutral",
+   "x": 62,
+   "y": 144,
+   "w": 160,
+   "h": 60,
+   "title": "Draft",
+   "sub": [
+    "QS prepares the claim"
+   ]
+  },
+  {
+   "id": "claim1",
+   "role": "box",
+   "color": "neutral",
+   "x": 272,
+   "y": 144,
+   "w": 160,
+   "h": 60,
+   "title": "Internal review",
+   "sub": [
+    "submitted for approval"
+   ]
+  },
+  {
+   "id": "claim2",
+   "role": "box",
+   "color": "amber",
+   "x": 482,
+   "y": 144,
+   "w": 160,
+   "h": 60,
+   "title": "Step 1 \u00b7 QS",
+   "sub": [
+    "QS \u00b7 L0 \u00b7 L1 \u00b7 L2"
+   ]
+  },
+  {
+   "id": "claim3",
+   "role": "box",
+   "color": "amber",
+   "x": 692,
+   "y": 144,
+   "w": 160,
+   "h": 60,
+   "title": "Step 2 \u00b7 PM",
+   "sub": [
+    "PM (L3) \u00b7 L0 \u00b7 L1 \u00b7 L2"
+   ]
+  },
+  {
+   "id": "claim4",
+   "role": "box",
+   "color": "slate",
+   "x": 902,
+   "y": 144,
+   "w": 160,
+   "h": 60,
+   "title": "Chain complete",
+   "sub": [
+    "endorse \u00b7 submit",
+    "certify \u00b7 pay"
+   ]
+  },
+  {
+   "id": "b_vo",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 250,
+   "w": 1520,
+   "h": 120,
+   "title": "VARIATION ORDER \u2014 steps depend on the amount"
+  },
+  {
+   "id": "vo0",
+   "role": "box",
+   "color": "neutral",
+   "x": 62,
+   "y": 294,
+   "w": 160,
+   "h": 60,
+   "title": "Draft",
+   "sub": [
+    "VO raised"
+   ]
+  },
+  {
+   "id": "vo1",
+   "role": "box",
+   "color": "neutral",
+   "x": 272,
+   "y": 294,
+   "w": 160,
+   "h": 60,
+   "title": "Submitted",
+   "sub": [
+    "sent for approval"
+   ]
+  },
+  {
+   "id": "vo2",
+   "role": "box",
+   "color": "amber",
+   "x": 482,
+   "y": 294,
+   "w": 160,
+   "h": 60,
+   "title": "Step 1 \u00b7 PM",
+   "sub": [
+    "every VO"
+   ]
+  },
+  {
+   "id": "vo3",
+   "role": "box",
+   "color": "amber",
+   "x": 692,
+   "y": 294,
+   "w": 160,
+   "h": 60,
+   "title": "Step 2 \u00b7 QS",
+   "sub": [
+    "above 5,000"
+   ]
+  },
+  {
+   "id": "vo4",
+   "role": "box",
+   "color": "amber",
+   "x": 902,
+   "y": 294,
+   "w": 160,
+   "h": 60,
+   "title": "Step 3 \u00b7 Director",
+   "sub": [
+    "above 50,000",
+    "L0 \u00b7 L1 \u00b7 L2"
+   ]
+  },
+  {
+   "id": "vo5",
+   "role": "box",
+   "color": "slate",
+   "x": 1112,
+   "y": 294,
+   "w": 160,
+   "h": 60,
+   "title": "Approved",
+   "sub": [
+    "only when the",
+    "chain is complete"
+   ]
+  },
+  {
+   "id": "vo6",
+   "role": "box",
+   "color": "slate",
+   "x": 1322,
+   "y": 294,
+   "w": 160,
+   "h": 60,
+   "title": "Implemented",
+   "sub": [
+    "only from Approved"
+   ]
+  },
+  {
+   "id": "b_tender",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 400,
+   "w": 1520,
+   "h": 120,
+   "title": "TENDER BID \u2014 4 steps, same for every bid"
+  },
+  {
+   "id": "tender0",
+   "role": "box",
+   "color": "neutral",
+   "x": 62,
+   "y": 444,
+   "w": 160,
+   "h": 60,
+   "title": "Revision ready",
+   "sub": [
+    "bid revision submitted"
+   ]
+  },
+  {
+   "id": "tender1",
+   "role": "box",
+   "color": "amber",
+   "x": 272,
+   "y": 444,
+   "w": 160,
+   "h": 60,
+   "title": "Technical",
+   "sub": [
+    "L0 \u2013 L5"
+   ]
+  },
+  {
+   "id": "tender2",
+   "role": "box",
+   "color": "amber",
+   "x": 482,
+   "y": 444,
+   "w": 160,
+   "h": 60,
+   "title": "Commercial",
+   "sub": [
+    "L0 \u00b7 L1 \u00b7 L2 \u00b7 QS"
+   ]
+  },
+  {
+   "id": "tender3",
+   "role": "box",
+   "color": "amber",
+   "x": 692,
+   "y": 444,
+   "w": 160,
+   "h": 60,
+   "title": "Price",
+   "sub": [
+    "L0 \u00b7 L1 \u00b7 L2 \u00b7 QS"
+   ]
+  },
+  {
+   "id": "tender4",
+   "role": "box",
+   "color": "amber",
+   "x": 902,
+   "y": 444,
+   "w": 160,
+   "h": 60,
+   "title": "Management",
+   "sub": [
+    "L0 \u00b7 L1 \u00b7 L2"
+   ]
+  },
+  {
+   "id": "tender5",
+   "role": "box",
+   "color": "slate",
+   "x": 1112,
+   "y": 444,
+   "w": 160,
+   "h": 60,
+   "title": "Bid approved",
+   "sub": [
+    "tender can be",
+    "submitted or awarded"
+   ]
+  },
+  {
+   "id": "b_db",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 560,
+   "w": 1520,
+   "h": 150,
+   "title": "WHAT THE DATABASE ENFORCES"
+  },
+  {
+   "id": "cfg",
+   "role": "box",
+   "color": "teal",
+   "x": 62,
+   "y": 614,
+   "w": 330,
+   "h": 72,
+   "title": "Chain configuration",
+   "sub": [
+    "per project \u00b7 default if none",
+    "edit: Settings \u203a Commercial approvals"
+   ]
+  },
+  {
+   "id": "chk",
+   "role": "box",
+   "color": "slate",
+   "x": 442,
+   "y": 614,
+   "w": 330,
+   "h": 72,
+   "title": "Decision check",
+   "sub": [
+    "right step \u00b7 right role",
+    "own name \u00b7 record in review"
+   ]
+  },
+  {
+   "id": "grd",
+   "role": "box",
+   "color": "slate",
+   "x": 822,
+   "y": 614,
+   "w": 330,
+   "h": 72,
+   "title": "Status guard",
+   "sub": [
+    "no skipping: next status",
+    "needs the chain complete"
+   ]
+  },
+  {
+   "id": "esc",
+   "role": "box",
+   "color": "red",
+   "x": 1202,
+   "y": 614,
+   "w": 330,
+   "h": 72,
+   "title": "Owner escape",
+   "sub": [
+    "dcos.qs_unlock",
+    "(database owner only)"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "claim0",
+   "to": "claim1",
+   "from_pt": [
+    222,
+    174
+   ],
+   "to_pt": [
+    272,
+    174
+   ],
+   "label": "submit"
+  },
+  {
+   "from": "claim1",
+   "to": "claim2",
+   "from_pt": [
+    432,
+    174
+   ],
+   "to_pt": [
+    482,
+    174
+   ],
+   "label": "next step"
+  },
+  {
+   "from": "claim2",
+   "to": "claim3",
+   "from_pt": [
+    642,
+    174
+   ],
+   "to_pt": [
+    692,
+    174
+   ],
+   "label": "next step"
+  },
+  {
+   "from": "claim3",
+   "to": "claim4",
+   "from_pt": [
+    852,
+    174
+   ],
+   "to_pt": [
+    902,
+    174
+   ],
+   "label": "unlocks"
+  },
+  {
+   "from": "vo0",
+   "to": "vo1",
+   "from_pt": [
+    222,
+    324
+   ],
+   "to_pt": [
+    272,
+    324
+   ],
+   "label": "submit"
+  },
+  {
+   "from": "vo1",
+   "to": "vo2",
+   "from_pt": [
+    432,
+    324
+   ],
+   "to_pt": [
+    482,
+    324
+   ],
+   "label": "approve"
+  },
+  {
+   "from": "vo2",
+   "to": "vo3",
+   "from_pt": [
+    642,
+    324
+   ],
+   "to_pt": [
+    692,
+    324
+   ],
+   "label": "if over 5,000"
+  },
+  {
+   "from": "vo3",
+   "to": "vo4",
+   "from_pt": [
+    852,
+    324
+   ],
+   "to_pt": [
+    902,
+    324
+   ],
+   "label": "if over 50,000"
+  },
+  {
+   "from": "vo4",
+   "to": "vo5",
+   "from_pt": [
+    1062,
+    324
+   ],
+   "to_pt": [
+    1112,
+    324
+   ],
+   "label": "complete"
+  },
+  {
+   "from": "vo5",
+   "to": "vo6",
+   "from_pt": [
+    1272,
+    324
+   ],
+   "to_pt": [
+    1322,
+    324
+   ],
+   "label": "implement"
+  },
+  {
+   "from": "tender0",
+   "to": "tender1",
+   "from_pt": [
+    222,
+    474
+   ],
+   "to_pt": [
+    272,
+    474
+   ],
+   "label": "review"
+  },
+  {
+   "from": "tender1",
+   "to": "tender2",
+   "from_pt": [
+    432,
+    474
+   ],
+   "to_pt": [
+    482,
+    474
+   ],
+   "label": "next step"
+  },
+  {
+   "from": "tender2",
+   "to": "tender3",
+   "from_pt": [
+    642,
+    474
+   ],
+   "to_pt": [
+    692,
+    474
+   ],
+   "label": "next step"
+  },
+  {
+   "from": "tender3",
+   "to": "tender4",
+   "from_pt": [
+    852,
+    474
+   ],
+   "to_pt": [
+    902,
+    474
+   ],
+   "label": "next step"
+  },
+  {
+   "from": "tender4",
+   "to": "tender5",
+   "from_pt": [
+    1062,
+    474
+   ],
+   "to_pt": [
+    1112,
+    474
+   ],
+   "label": "approve"
+  },
+  {
+   "from": "cfg",
+   "to": "chk",
+   "from_pt": [
+    392,
+    650
+   ],
+   "to_pt": [
+    442,
+    650
+   ],
+   "label": "read by"
+  },
+  {
+   "from": "chk",
+   "to": "grd",
+   "from_pt": [
+    772,
+    650
+   ],
+   "to_pt": [
+    822,
+    650
+   ],
+   "label": "before"
+  },
+  {
+   "from": "grd",
+   "to": "esc",
+   "from_pt": [
+    1152,
+    650
+   ],
+   "to_pt": [
+    1202,
+    650
+   ],
+   "label": "bypassed by"
+  },
+  {
+   "from": "b_tender",
+   "to": "b_db",
+   "from_pt": [
+    800,
+    520
+   ],
+   "to_pt": [
+    800,
+    560
+   ],
+   "label": "every decision"
+  }
+ ],
+ "legend": [
+  {
+   "color": "neutral",
+   "label": "Record state"
+  },
+  {
+   "color": "amber",
+   "label": "Approval step (roles that may decide)"
+  },
+  {
+   "color": "slate",
+   "label": "Unlocked state / database check"
+  },
+  {
+   "color": "teal",
+   "label": "Configuration"
+  },
+  {
+   "color": "red",
+   "label": "Escape, owner only"
+  }
+ ],
+ "legend_y": 732,
+ "note_y": 768,
+ "note": "Each project can change its claim and VO chains in Settings. Amount limits apply to VOs only. A rejection at any step stops the chain."
+}

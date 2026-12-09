@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import { getApprovalChain } from "@/lib/qs/approval-chains";
 import {
   validateBoqForLock,
   summarizeBoqIssues,
@@ -957,12 +958,6 @@ export function generateVoNumber(): string {
   return `VO-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`;
 }
 
-export function voApprovalThreshold(amount: number): string {
-  if (amount < 5000)  return "PM only";
-  if (amount < 50000) return "PM → QS";
-  return "PM → QS → Director";
-}
-
 export async function getVariationOrders(projectId: string): Promise<QsVariationOrder[]> {
   const { data, error } = await createClient()
     .from("qs_variation_orders")
@@ -1613,31 +1608,15 @@ export async function updateClaimStatus(
     }
   }
 
-  // On certification: auto-create retention deduction entry + advance recovery
-  // ledger entry + raise the AR invoice
+  // On certification: raise the AR invoice. The retention deduction and advance
+  // recovery ledger rows are written by the database when the status changes
+  // (trigger qs_claim_certified_ledgers, rule R7); the app cannot write ledgers.
   if (status === "certified") {
     const { data: claim } = await supabase
       .from("qs_progress_claims")
-      .select("project_id, retention_amount, advance_recovery_this_period")
+      .select("project_id")
       .eq("id", id)
       .single();
-    if (claim && Number(claim.retention_amount) > 0) {
-      await supabase.from("qs_retention_ledger").insert({
-        project_id:       claim.project_id,
-        claim_id:         id,
-        transaction_type: "deduction",
-        amount:           Number(claim.retention_amount),
-        created_by:       user?.id ?? null,
-      });
-    }
-    if (claim && Number(claim.advance_recovery_this_period) > 0) {
-      await supabase.from("qs_advance_recovery_ledger").insert({
-        project_id: claim.project_id,
-        claim_id:   id,
-        amount:     Number(claim.advance_recovery_this_period),
-        created_by: user?.id ?? null,
-      });
-    }
 
     // Idempotency guard: don't raise a second invoice if this claim is already linked.
     if (!existingArInvoiceId && claim) {
@@ -1726,10 +1705,9 @@ export async function updateClaimStatus(
 }
 
 // ── Claim Internal Approval Chain ───────────────────────────────────────────────
-// Mirrors qs_vo_approvals / submitVoApprovalDecision exactly (delete-then-insert
-// per step, re-fetch-then-check-all-approved), but the chain is a FIXED 2 steps
-// (QS Manager, then PM) rather than VO's amount-scaled 1/2/3 steps — every claim
-// gets both reviews regardless of size, per the module's original design intent.
+// Same pattern as submitVoApprovalDecision. The steps come from the project's
+// qs_claim_approval chain (default QS review, then PM endorsement; no amount
+// thresholds) — see lib/qs/approval-chains.ts.
 
 export interface QsClaimApproval {
   id: string;
@@ -1741,17 +1719,6 @@ export interface QsClaimApproval {
   comments: string | null;
   decided_at: string | null;
   created_at: string;
-}
-
-export interface ClaimApprovalStep { step: number; role: string; label: string; }
-
-/** Fixed 2-step chain — no amount arg, unlike getVoApprovalSteps, since the
- *  chain never scales with claim size. */
-export function getClaimApprovalSteps(): ClaimApprovalStep[] {
-  return [
-    { step: 1, role: "QS", label: "QS Manager Review" },
-    { step: 2, role: "PM", label: "PM Endorsement" },
-  ];
 }
 
 export async function getClaimApprovals(claimId: string): Promise<QsClaimApproval[]> {
@@ -1772,17 +1739,19 @@ export async function submitClaimApprovalDecision(
 ): Promise<void> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const steps = getClaimApprovalSteps();
+  const { data: claim, error: claimErr } = await supabase.from("qs_progress_claims").select("project_id").eq("id", claimId).single();
+  if (claimErr) throw new Error(claimErr.message);
+  // The chain is configured per project; the database checks the step, the role and the order.
+  const steps = await getApprovalChain(claim.project_id, "qs_claim_approval");
   const stepDef = steps.find((s) => s.step === step);
   const now = new Date().toISOString();
 
-  // Delete existing row for this step (if re-deciding), then insert fresh —
-  // same pattern as submitVoApprovalDecision.
-  await supabase.from("qs_claim_approvals").delete().eq("claim_id", claimId).eq("step", step);
+  // Only a pending placeholder is replaced: a recorded decision is never removed by a re-click.
+  await supabase.from("qs_claim_approvals").delete().eq("claim_id", claimId).eq("step", step).eq("decision", "pending");
   const { error } = await supabase.from("qs_claim_approvals").insert({
     claim_id: claimId,
     step,
-    approver_role: stepDef?.role ?? "QS",
+    approver_role: stepDef?.code ?? "",
     user_id: user?.id ?? null,
     decision,
     comments: comments ?? null,
@@ -1951,35 +1920,35 @@ export async function createRetentionRelease(payload: {
   expected_release_date?: string | null;
   notes?: string | null;
 }): Promise<QsRetentionEntry> {
+  // Ledgers are written by the database only (rule R7): the RPC checks rights and the
+  // retention still held, then inserts the pending release.
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data, error } = await supabase
-    .from("qs_retention_ledger")
-    .insert({
-      ...payload,
-      transaction_type: "release",
-      approval_status: "pending",
-      created_by: user?.id ?? null,
-    })
-    .select("*, qs_progress_claims(claim_number)")
-    .single();
+  const { data: id, error } = await supabase.rpc("qs_request_retention_release", {
+    p_project_id: payload.project_id,
+    p_amount: payload.amount,
+    p_release_trigger: payload.release_trigger,
+    p_expected_release_date: payload.expected_release_date ?? undefined,
+    p_notes: payload.notes ?? undefined,
+  });
   if (error) throw new Error(error.message);
-  return data as QsRetentionEntry;
+  return getRetentionEntry(id);
 }
 
-export async function approveRetentionRelease(id: string): Promise<QsRetentionEntry> {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data, error } = await supabase
+/** Approve (or reject) a pending release. The requester cannot decide their own request. */
+export async function approveRetentionRelease(
+  id: string,
+  decision: "approved" | "rejected" = "approved",
+): Promise<QsRetentionEntry> {
+  const { error } = await createClient().rpc("qs_decide_retention_release", { p_id: id, p_decision: decision });
+  if (error) throw new Error(error.message);
+  return getRetentionEntry(id);
+}
+
+async function getRetentionEntry(id: string): Promise<QsRetentionEntry> {
+  const { data, error } = await createClient()
     .from("qs_retention_ledger")
-    .update({
-      approval_status: "approved",
-      approved_by: user?.id ?? null,
-      approved_at: new Date().toISOString(),
-      actual_release_date: new Date().toISOString().split("T")[0],
-    })
-    .eq("id", id)
     .select("*, qs_progress_claims(claim_number)")
+    .eq("id", id)
     .single();
   if (error) throw new Error(error.message);
   return data as QsRetentionEntry;
@@ -1997,25 +1966,6 @@ export interface QsVoApproval {
   comments: string | null;
   decided_at: string | null;
   created_at: string;
-}
-
-export interface VoApprovalStep {
-  step: number;
-  role: string;
-  label: string;
-}
-
-export function getVoApprovalSteps(amount: number): VoApprovalStep[] {
-  if (amount < 5000)  return [{ step: 1, role: "PM",       label: "Project Manager" }];
-  if (amount < 50000) return [
-    { step: 1, role: "PM", label: "Project Manager" },
-    { step: 2, role: "QS", label: "QS Manager" },
-  ];
-  return [
-    { step: 1, role: "PM",       label: "Project Manager" },
-    { step: 2, role: "QS",       label: "QS Manager" },
-    { step: 3, role: "Director", label: "Commercial Director" },
-  ];
 }
 
 export async function getVoApprovals(voId: string): Promise<QsVoApproval[]> {
@@ -2037,16 +1987,19 @@ export async function submitVoApprovalDecision(
 ): Promise<void> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const steps = getVoApprovalSteps(totalAmount);
+  const { data: vo, error: voErr } = await supabase.from("qs_variation_orders").select("project_id").eq("id", voId).single();
+  if (voErr) throw new Error(voErr.message);
+  // The chain (and its amount thresholds) is configured per project; the database checks every decision.
+  const steps = await getApprovalChain(vo.project_id, "qs_vo_approval", totalAmount);
   const stepDef = steps.find((s) => s.step === step);
   const now = new Date().toISOString();
 
-  // Delete existing row for this step (if re-deciding), then insert fresh
-  await supabase.from("qs_vo_approvals").delete().eq("vo_id", voId).eq("step", step);
+  // Only a pending placeholder is replaced: a recorded decision is never removed by a re-click.
+  await supabase.from("qs_vo_approvals").delete().eq("vo_id", voId).eq("step", step).eq("decision", "pending");
   const { error } = await supabase.from("qs_vo_approvals").insert({
     vo_id: voId,
     step,
-    approver_role: stepDef?.role ?? "PM",
+    approver_role: stepDef?.code ?? "",
     user_id: user?.id ?? null,
     decision,
     comments: comments ?? null,
@@ -2071,6 +2024,14 @@ export async function submitVoApprovalDecision(
   if (steps.every((s) => approvedSteps.has(s.step))) {
     await updateVoStatus(voId, "approved");
   }
+}
+
+/** Back to draft for rework. Clears the old step decisions so the resubmitted VO starts its chain again. */
+export async function resetVoToDraft(voId: string): Promise<void> {
+  const supabase = createClient();
+  const { error } = await supabase.from("qs_vo_approvals").delete().eq("vo_id", voId);
+  if (error) throw new Error(error.message);
+  await updateVoStatus(voId, "draft");
 }
 
 // ── QS Audit Log ─────────────────────────────────────────────────────────────
