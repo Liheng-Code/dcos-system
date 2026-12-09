@@ -20,19 +20,11 @@ export function useTenderPermissions() {
     void load();
   }, []);
 
-  const roleCodes = perms.roles.map((r) => r.code);
-
   function can(action: string, field: "view" | "can_create" | "edit" | "delete" | "submit" | "approve" | "reject" | "export" | "configure" | "transmit"): boolean {
     return hasPermission(perms.permissions, "tender", action, field);
   }
 
-  return {
-    loaded,
-    roleCodes,
-    can,
-    isDirector:  roleCodes.some((r) => ["L0", "L1", "L2"].includes(r)),
-    isQsManager: roleCodes.some((r) => ["QS", "L0", "L1", "L2"].includes(r)),
-    isPM:        roleCodes.some((r) => ["L3", "L0", "L1", "L2"].includes(r)),
-    isClientOrConsultant: roleCodes.some((r) => ["EXT-CLT", "EXT-CON"].includes(r)),
-  };
+  // Screens ask permission codes only (QS RBAC R10); who approves a step comes from the
+  // project's approval chain (lib/qs/approval-chains.ts), never from role lists here.
+  return { loaded, can };
 }

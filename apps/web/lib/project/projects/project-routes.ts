@@ -24,6 +24,7 @@ export const SETTINGS_SECTIONS = [
   { id: "wbs", label: "WBS" },
   { id: "numbering", label: "Document numbering" },
   { id: "approvals", label: "Approval flows" },
+  { id: "approval-chains", label: "Commercial approvals" },
   { id: "budget", label: "Budget" },
   { id: "notifications", label: "Notifications" },
 ] as const;

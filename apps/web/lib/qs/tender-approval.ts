@@ -11,11 +11,13 @@ export type ApprovalDecision = "approved" | "returned" | "rejected";
 
 export const REVIEW_STEPS: ApprovalStep[] = ["technical", "commercial", "price"];
 
-export const APPROVAL_STEPS: { step: ApprovalStep; label: string; roles: string[] }[] = [
-  { step: "technical", label: "Technical Review", roles: ["L0", "L1", "L2", "L3", "L4", "L5"] },
-  { step: "commercial", label: "Commercial Review", roles: ["L0", "L1", "L2", "QS"] },
-  { step: "price", label: "Price Review", roles: ["L0", "L1", "L2", "QS"] },
-  { step: "management", label: "Management Approval", roles: ["L0", "L1", "L2"] },
+/** The four steps in display order. Who decides each step is the project's tender_bid_approval chain
+ *  (lib/qs/approval-chains.ts; checked by the database), not a role list here. */
+export const APPROVAL_STEPS: { step: ApprovalStep; label: string }[] = [
+  { step: "technical", label: "Technical Review" },
+  { step: "commercial", label: "Commercial Review" },
+  { step: "price", label: "Price Review" },
+  { step: "management", label: "Management Approval" },
 ];
 
 export interface BidApproval {
@@ -28,11 +30,6 @@ export interface BidApproval {
   comments: string | null;
   user_id: string | null;
   decided_at: string;
-}
-
-export function canDecideStep(step: ApprovalStep, roleCodes: string[]): boolean {
-  const roles = APPROVAL_STEPS.find((s) => s.step === step)?.roles ?? [];
-  return roleCodes.some((r) => roles.includes(r));
 }
 
 async function currentUserId(): Promise<string | null> {

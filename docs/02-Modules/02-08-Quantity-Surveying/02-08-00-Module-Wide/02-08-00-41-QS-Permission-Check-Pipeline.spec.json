@@ -1,0 +1,489 @@
+{
+ "theme": "dark",
+ "canvas": {
+  "width": 1600,
+  "height": 1130,
+  "margin": 40
+ },
+ "title": "QS — Permission Check Pipeline",
+ "subtitle": "Built locally 2026-12-09 · 02-08-00-41 QS RBAC Permission Matrix · R1.8",
+ "diagram_name": "QS Permission Check Pipeline",
+ "aria": "A QS user's request passes three database checks in order: role permission, project membership, and record state; ledgers are written only by the database; any failed check returns no rows or an error.",
+ "nodes": [
+  {
+   "id": "l_req",
+   "role": "layer",
+   "color": "layer",
+   "x": 340,
+   "y": 100,
+   "w": 900,
+   "h": 86,
+   "title": "REQUEST"
+  },
+  {
+   "id": "user",
+   "role": "box",
+   "color": "neutral",
+   "x": 360,
+   "y": 120,
+   "w": 200,
+   "h": 52,
+   "title": "QS user",
+   "sub": [
+    "QS · PM · Finance · Director"
+   ]
+  },
+  {
+   "id": "page",
+   "role": "box",
+   "color": "amber",
+   "x": 640,
+   "y": 120,
+   "w": 300,
+   "h": 52,
+   "title": "QS page",
+   "sub": [
+    "shown by role · Module Settings · release"
+   ]
+  },
+  {
+   "id": "l_g1",
+   "role": "layer",
+   "color": "layer",
+   "x": 340,
+   "y": 236,
+   "w": 900,
+   "h": 90,
+   "title": "CHECK 1 — ROLE PERMISSION"
+  },
+  {
+   "id": "hp",
+   "role": "box",
+   "color": "slate",
+   "x": 590,
+   "y": 256,
+   "w": 400,
+   "h": 52,
+   "title": "qs_has_permission(module, action, field)",
+   "sub": [
+    "all QS tables · no admin bypass"
+   ]
+  },
+  {
+   "id": "roles",
+   "role": "box",
+   "shape": "cylinder",
+   "color": "teal",
+   "x": 60,
+   "y": 250,
+   "w": 230,
+   "h": 64,
+   "title": "Role tables",
+   "sub": [
+    "role_permissions · role_assignments"
+   ]
+  },
+  {
+   "id": "l_g2",
+   "role": "layer",
+   "color": "layer",
+   "x": 340,
+   "y": 376,
+   "w": 900,
+   "h": 180,
+   "title": "CHECK 2 — WHICH PROJECT"
+  },
+  {
+   "id": "qscan",
+   "role": "box",
+   "color": "slate",
+   "x": 590,
+   "y": 398,
+   "w": 400,
+   "h": 52,
+   "title": "qs_has_project_permission(…, project_id)",
+   "sub": [
+    "company-scope role, or role on this project"
+   ]
+  },
+  {
+   "id": "members",
+   "role": "box",
+   "shape": "cylinder",
+   "color": "teal",
+   "x": 60,
+   "y": 392,
+   "w": 230,
+   "h": 64,
+   "title": "Role assignment scope",
+   "sub": [
+    "company · project (WP5)"
+   ]
+  },
+  {
+   "id": "tender",
+   "role": "box",
+   "color": "slate",
+   "x": 470,
+   "y": 496,
+   "w": 260,
+   "h": 44,
+   "title": "Tender rows",
+   "sub": [
+    "project from tender_register"
+   ]
+  },
+  {
+   "id": "child",
+   "role": "box",
+   "color": "slate",
+   "x": 850,
+   "y": 496,
+   "w": 260,
+   "h": 44,
+   "title": "Child rows",
+   "sub": [
+    "own project_id, filled from parent"
+   ]
+  },
+  {
+   "id": "l_g3",
+   "role": "layer",
+   "color": "layer",
+   "x": 340,
+   "y": 606,
+   "w": 900,
+   "h": 96,
+   "title": "CHECK 3 — RECORD STATE"
+  },
+  {
+   "id": "lock",
+   "role": "box",
+   "color": "slate",
+   "x": 653,
+   "y": 630,
+   "w": 273,
+   "h": 52,
+   "title": "State locks (R5)",
+   "sub": [
+    "BOQ line · price · IPC · approved VO"
+   ]
+  },
+  {
+   "id": "sod",
+   "role": "box",
+   "color": "slate",
+   "x": 360,
+   "y": 630,
+   "w": 273,
+   "h": 52,
+   "title": "Right approver (R6, R10)",
+   "sub": [
+    "chain role · step order · not the submitter"
+   ]
+  },
+  {
+   "id": "nodel",
+   "role": "box",
+   "color": "slate",
+   "x": 946,
+   "y": 630,
+   "w": 273,
+   "h": 52,
+   "title": "No delete after submit (R8)",
+   "sub": [
+    "drafts only; later = cancel / void"
+   ]
+  },
+  {
+   "id": "flows",
+   "role": "box",
+   "shape": "cylinder",
+   "color": "teal",
+   "x": 60,
+   "y": 624,
+   "w": 230,
+   "h": 64,
+   "title": "project_approval_flows",
+   "sub": [
+    "Claim · VO · bid chains per project"
+   ]
+  },
+  {
+   "id": "l_led",
+   "role": "layer",
+   "color": "layer",
+   "x": 340,
+   "y": 752,
+   "w": 900,
+   "h": 96,
+   "title": "LEDGERS"
+  },
+  {
+   "id": "ledger",
+   "role": "box",
+   "color": "slate",
+   "x": 590,
+   "y": 776,
+   "w": 400,
+   "h": 52,
+   "title": "Written by the database only (R7)",
+   "sub": [
+    "retention · advance recovery · audit log · notifications"
+   ]
+  },
+  {
+   "id": "l_res",
+   "role": "layer",
+   "color": "layer",
+   "x": 340,
+   "y": 898,
+   "w": 900,
+   "h": 90,
+   "title": "RESULT"
+  },
+  {
+   "id": "ok",
+   "role": "box",
+   "color": "neutral",
+   "x": 590,
+   "y": 918,
+   "w": 400,
+   "h": 52,
+   "title": "Rows returned · change saved",
+   "sub": [
+    "only the user's projects and permitted actions"
+   ]
+  },
+  {
+   "id": "denied",
+   "role": "box",
+   "color": "red",
+   "x": 1340,
+   "y": 256,
+   "w": 220,
+   "h": 572,
+   "title": "Denied",
+   "sub": [
+    "reads: empty list",
+    "writes: error"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "user",
+   "to": "page",
+   "from_pt": [
+    560,
+    146
+   ],
+   "to_pt": [
+    640,
+    146
+   ],
+   "label": "opens"
+  },
+  {
+   "from": "page",
+   "to": "hp",
+   "from_pt": [
+    790,
+    172
+   ],
+   "to_pt": [
+    790,
+    256
+   ],
+   "label": "reads / writes rows (RLS)"
+  },
+  {
+   "from": "hp",
+   "to": "roles",
+   "from_pt": [
+    590,
+    282
+   ],
+   "to_pt": [
+    290,
+    282
+   ],
+   "label": "looks up role"
+  },
+  {
+   "from": "hp",
+   "to": "qscan",
+   "from_pt": [
+    790,
+    308
+   ],
+   "to_pt": [
+    790,
+    398
+   ],
+   "label": "allowed"
+  },
+  {
+   "from": "qscan",
+   "to": "members",
+   "from_pt": [
+    590,
+    424
+   ],
+   "to_pt": [
+    290,
+    424
+   ],
+   "label": "checks scope"
+  },
+  {
+   "from": "tender",
+   "to": "qscan",
+   "from_pt": [
+    680,
+    496
+   ],
+   "to_pt": [
+    680,
+    450
+   ],
+   "label": "gives project"
+  },
+  {
+   "from": "child",
+   "to": "qscan",
+   "from_pt": [
+    900,
+    496
+   ],
+   "to_pt": [
+    900,
+    450
+   ],
+   "label": "gives project"
+  },
+  {
+   "from": "l_g2",
+   "to": "lock",
+   "from_pt": [
+    790,
+    556
+   ],
+   "to_pt": [
+    790,
+    630
+   ],
+   "label": "role applies"
+  },
+  {
+   "from": "sod",
+   "to": "flows",
+   "from_pt": [
+    360,
+    656
+   ],
+   "to_pt": [
+    290,
+    656
+   ],
+   "label": "reads chain"
+  },
+  {
+   "from": "l_g3",
+   "to": "ledger",
+   "from_pt": [
+    790,
+    702
+   ],
+   "to_pt": [
+    790,
+    776
+   ],
+   "label": "passes"
+  },
+  {
+   "from": "ledger",
+   "to": "ok",
+   "from_pt": [
+    790,
+    828
+   ],
+   "to_pt": [
+    790,
+    918
+   ],
+   "label": "passes"
+  },
+  {
+   "from": "l_g1",
+   "to": "denied",
+   "from_pt": [
+    1240,
+    282
+   ],
+   "to_pt": [
+    1340,
+    282
+   ],
+   "label": "no role"
+  },
+  {
+   "from": "l_g2",
+   "to": "denied",
+   "from_pt": [
+    1240,
+    424
+   ],
+   "to_pt": [
+    1340,
+    424
+   ],
+   "label": "other project"
+  },
+  {
+   "from": "l_g3",
+   "to": "denied",
+   "from_pt": [
+    1240,
+    656
+   ],
+   "to_pt": [
+    1340,
+    656
+   ],
+   "label": "locked"
+  },
+  {
+   "from": "l_led",
+   "to": "denied",
+   "from_pt": [
+    1240,
+    800
+   ],
+   "to_pt": [
+    1340,
+    800
+   ],
+   "label": "direct write"
+  }
+ ],
+ "legend": [
+  {
+   "color": "amber",
+   "label": "QS (commercial) page"
+  },
+  {
+   "color": "slate",
+   "label": "Database check (RLS)"
+  },
+  {
+   "color": "teal",
+   "label": "Tables the check reads"
+  },
+  {
+   "color": "red",
+   "label": "Denied"
+  }
+ ],
+ "note": "All built locally (20261209100000–170000). Libraries skip check 2 (company data). Approval steps come from project_approval_flows, with company defaults when a project sets none (R10)."
+}

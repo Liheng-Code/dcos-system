@@ -32724,9 +32724,27 @@ export type Database = {
         Args: { p_equipment_id: string }
         Returns: Json
       }
+      qs_approval_steps: {
+        Args: { p_amount?: number; p_flow_type: string; p_project_id: string }
+        Returns: Json
+      }
+      qs_decide_retention_release: {
+        Args: { p_decision?: string; p_id: string }
+        Returns: string
+      }
       qs_library_search_refresh: {
         Args: { p_id: string; p_type: string }
         Returns: undefined
+      }
+      qs_request_retention_release: {
+        Args: {
+          p_amount: number
+          p_expected_release_date?: string
+          p_notes?: string
+          p_project_id: string
+          p_release_trigger: string
+        }
+        Returns: string
       }
       qto_next_no: { Args: { p_tender_id: string }; Returns: string }
       recalculate_wbs_progress: {

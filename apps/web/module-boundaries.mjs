@@ -114,6 +114,10 @@ export const PUBLIC_API = {
     "lib/qs/tender-value.ts",
     // Bid review, approval and submission steps; driven from the project screens.
     "lib/qs/tender-approval.ts",
+    // Approval chains (who decides each claim / VO / bid step); read by the bid approval screen.
+    "lib/qs/approval-chains.ts",
+    // Project Settings › Commercial approval chains.
+    "components/qs/approval-chains-section.tsx",
     "hooks/use-tender-permissions.ts",
     // Dashboard widget.
     "components/qs/cost-control.tsx",
