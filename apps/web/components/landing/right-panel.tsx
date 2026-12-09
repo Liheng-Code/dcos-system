@@ -9,8 +9,20 @@ export function RightPanel() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
 
   return (
-    <div className="flex items-center justify-center bg-muted md:col-span-2 min-h-screen p-6 md:p-8">
-      <div className="w-full max-w-sm">
+    <div className="relative flex items-center justify-center overflow-hidden bg-muted md:col-span-2 min-h-screen p-6 md:p-8">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.4]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
+          maskImage:
+            "radial-gradient(ellipse at center, black 40%, transparent 75%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse at center, black 40%, transparent 75%)",
+        }}
+      />
+      <div className="relative z-10 w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
             <HardHat className="h-7 w-7 text-primary-foreground" />

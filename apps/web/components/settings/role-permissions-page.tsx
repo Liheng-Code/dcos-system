@@ -183,7 +183,7 @@ export function RolePermissionsPage() {
   }
 
   return (
-    <div className="flex gap-0 -mx-6 -mb-6 min-h-[calc(100vh-12rem)]">
+    <div className="flex gap-0 -mb-6 min-h-[calc(100vh-12rem)]">
       {/* Left: Role List */}
       <div className="w-56 shrink-0 border-r border-border p-3 space-y-4 overflow-y-auto">
         {groupedRoles.map((group) => (
