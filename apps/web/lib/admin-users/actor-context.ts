@@ -18,6 +18,25 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  */
 export const HR_ROLE_CODES = new Set(["HR_Manager", "admin", "SYSADMIN"]);
 
+/** Today in the company time zone, as the database sees it (dcos_today()): Asia/Phnom_Penh, YYYY-MM-DD. */
+export function companyToday(now: Date = new Date()): string {
+  return now.toLocaleDateString("en-CA", { timeZone: "Asia/Phnom_Penh" });
+}
+
+export interface RoleAssignmentWindow {
+  valid_from: string | null;
+  valid_to: string | null;
+}
+
+/**
+ * True when at least one assignment is in force today: it has started and has not ended. This is the same
+ * window public.is_admin() applies, so an expired or not-yet-started SYSADMIN assignment gives no authority
+ * in the app either (revoked ones are filtered out by the query). Dates are YYYY-MM-DD, so string order works.
+ */
+export function hasCurrentAssignment(rows: RoleAssignmentWindow[], today: string): boolean {
+  return rows.some((r) => (r.valid_from == null || r.valid_from <= today) && (r.valid_to == null || r.valid_to >= today));
+}
+
 export interface ActorContext {
   profile: { id: string; role: string } | null;
   /** True if the actor has Admin-or-HR equivalent authority (see HR_ROLE_CODES above). */
@@ -42,12 +61,11 @@ export async function getActorContext(
     supabase.from("user_roles").select("role_code").eq("user_id", userId),
     supabase
       .from("role_assignments")
-      .select("role_code")
+      .select("valid_from, valid_to")
       .eq("user_id", userId)
       .eq("role_code", "SYSADMIN")
       .eq("scope_type", "company")
-      .is("revoked_at", null)
-      .limit(1),
+      .is("revoked_at", null),
   ]);
 
   const roleCodes = new Set<string>(
@@ -55,8 +73,9 @@ export async function getActorContext(
   );
   if (profile?.role) roleCodes.add(profile.role as string);
   // The DB helper (is_admin) also accepts a company-scoped SYSADMIN role_assignment even before
-  // it is mirrored into user_roles; mirror that here so the server gate matches the RLS.
-  if ((sysadminAssignments ?? []).length > 0) roleCodes.add("SYSADMIN");
+  // it is mirrored into user_roles; mirror that here (including the valid_from / valid_to window) so the
+  // server gate matches the RLS.
+  if (hasCurrentAssignment((sysadminAssignments ?? []) as RoleAssignmentWindow[], companyToday())) roleCodes.add("SYSADMIN");
 
   return {
     profile: profile as { id: string; role: string } | null,
