@@ -1,7 +1,7 @@
 # QS Module — RBAC Permission Matrix
 
 **Document Code:** DCOS-QS-RBAC-001 | **Version:** R1 | **Date:** 2026-12-09
-**Module Code:** QS (Quantity Surveying) | **Status:** R1 — owner decisions D1–D8 accepted 2026-12-09 (all as recommended); ready for the RLS migration
+**Module Code:** QS (Quantity Surveying) | **Status:** R1.9 — **on production 2026-12-09**: decisions D1–D8 accepted and built (8 migrations), rollout in 02-08-00-42
 **Tracker item:** [02-00 §2.8.1 #1](../../02-00-Module-Status-Tracker.md#281-qs-documents-still-to-write-reviewed-2026-12-09)
 
 This document defines who may see and change each QS record, and how the database must enforce it.
@@ -233,3 +233,4 @@ is a later step.
 | R1.6 | 2026-12-09 | QTO leftovers built locally (`20261209150000`): the 19 open policies and the company-only document and drawing registers now need `qto` permission (§3.7). EXT-CLT, EXT-CON, EXT-SUB, SYSADMIN and VIEW lose QTO access (D5, D6). QS no longer deletes QTO documents, drawings or packages |
 | R1.7 | 2026-12-09 | R5 to R8 built locally (`20261209160000`, test `qs_state_rules.test.sql`): state-lock and segregation-of-duties triggers, ledgers written by the database (certify trigger and two retention release RPCs; the app's direct ledger writes removed), delete only before submission (§5) |
 | R1.8 | 2026-12-09 | R10 built locally (`20261209170000`, test `qs_approval_chains.test.sql`): claim, VO and bid approval chains configured per project with defaults; decisions checked by the database; role lists removed from the app; Settings section for Directors (§5) |
+| R1.9 | 2026-12-09 | Released to production: the 8 migrations (`20261209100000`–`20261209170000`) pushed with `/dbpush`, app PR #14 merged, owner smoke test passed. Production check: 4 open policies left (WBS template reads), 0 migration drift |

@@ -1,8 +1,8 @@
 # QS Module — RBAC Production Rollout Plan
 
-**Document Code:** DCOS-QS-RBAC-002 | **Version:** R0 | **Date:** 2026-12-09
-**Module Code:** QS (Quantity Surveying) | **Status:** R0 — draft for owner review; nothing pushed yet
-**Spec:** [02-08-00-41 QS RBAC Permission Matrix](02-08-00-41-QS-RBAC-Permission-Matrix.md) (R1.8)
+**Document Code:** DCOS-QS-RBAC-002 | **Version:** R5 | **Date:** 2026-12-09
+**Module Code:** QS (Quantity Surveying) | **Status:** R5 — **done 2026-12-09**: pushed to production and live, smoke test passed
+**Spec:** [02-08-00-41 QS RBAC Permission Matrix](02-08-00-41-QS-RBAC-Permission-Matrix.md) (R1.9)
 
 This plan takes the QS permission work from the local database to production in one release: eight
 database migrations and one app change, pushed together. It says what goes out, who loses what, what to
@@ -321,3 +321,4 @@ select flow_type, jsonb_typeof(role_chain), count(*) from project_approval_flows
 | R2 | 2026-12-09 | §2.1 role counts and §3 notes use production numbers instead of the local copy |
 | R3 | 2026-12-09 | O1–O4 settled from who holds the roles: General Manager gets L2, no QS role yet |
 | R4 | 2026-12-09 | Commit list in §1.2 now includes `qs_test_accounts.test.sql`, doc 02-08-00-44 and both diagrams |
+| R5 | 2026-12-09 | Released: 8 migrations pushed with `/dbpush`, app PR #14 merged, database checks and owner smoke test passed. Rollback copies kept in `.backups/manual/` |
