@@ -177,7 +177,7 @@ export function DepartmentWorkspace() {
   const isManager = canPlanTeam(viewer);
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-auto p-4">
+    <div className="flex h-full flex-col gap-4 overflow-auto py-4">
       <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line-hairline bg-surface-card px-5 py-4 shadow-ds-1">
         <div>
           <div className="text-xs font-medium text-text-muted">DCOS / department</div>

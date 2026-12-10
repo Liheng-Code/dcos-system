@@ -146,7 +146,7 @@ export function PlanActivityRecovery() {
   const delayedTasks = new Map(delays.flatMap((d) => d.taskIds.map((t) => [t, d] as const)));
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 py-6">
       <section className="rounded-lg border border-border bg-card p-4">
         <p className="mb-3 max-w-3xl text-xs text-muted-foreground">
           Finds the smallest set of changes that brings the forecast finish back to a target, for each kind of lever. Every figure is measured by re-running the programme logic, not estimated.

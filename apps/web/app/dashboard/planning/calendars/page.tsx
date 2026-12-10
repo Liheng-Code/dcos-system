@@ -14,7 +14,7 @@ export default function CalendarsPage() {
       iconColor="text-status-ontrack-fg"
       iconBg="bg-status-ontrack-bg"
       headerLayout="inline"
-      headerClassName="shrink-0 border-b border-border px-6 py-1"
+      headerClassName="shrink-0 border-b border-border py-1"
     >
       <Suspense fallback={<div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>}>
         <PlanCalendarsTabs />

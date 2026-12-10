@@ -120,7 +120,7 @@ export function PlanQsBridge() {
   if (!rules) return <div className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
   return (
-    <div className="space-y-4 p-6">
+    <div className="space-y-4 py-6">
       <div className="flex flex-wrap items-center gap-2">
         {(["coverage", "locations", "quantities", "rules"] as Tab[]).map((t) => (
           <button
