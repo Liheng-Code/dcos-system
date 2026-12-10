@@ -19,6 +19,7 @@ import {
   syncUserRoles,
   updateEmployeeProfile,
 } from "@/lib/hr/employee-detail-service";
+import { useHrPermissions } from "@/hooks/use-hr-permissions";
 import type {
   AssignmentRow,
   AuditLog,
@@ -38,6 +39,7 @@ import type {
 } from "@/lib/hr/employee-detail-types";
 
 export function useEmployeeDetail(id: string) {
+  const { canAdmin: isHrStaff, isManager: isHrManager } = useHrPermissions();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -479,6 +481,8 @@ export function useEmployeeDetail(id: string) {
     runLifecycleAction,
     confirmProbation,
     isOwnProfile: viewerId === id,
+    isHrStaff,
+    isHrManager,
     savePayrollProfile,
     saveTaxProfile,
     saveNSSFProfile,

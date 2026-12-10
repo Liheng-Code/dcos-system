@@ -11,7 +11,7 @@ import type { LoadedEmployeeDetail } from "./use-employee-detail";
 
 // Archived banner, identity header, setup-completion chips and lifecycle actions.
 export function EmployeeHeader({ c }: { c: LoadedEmployeeDetail }) {
-  const { saving, profile, isArchived, hasPayrollProfile, hasTaxProfile, hasNSSFProfile, hasBankAccount, runLifecycleAction } = c;
+  const { saving, profile, isArchived, hasPayrollProfile, hasTaxProfile, hasNSSFProfile, hasBankAccount, runLifecycleAction , isHrManager } = c;
   return (
     <>
       {/* Archived read-only banner */}
@@ -65,7 +65,7 @@ export function EmployeeHeader({ c }: { c: LoadedEmployeeDetail }) {
             ))}
           </div>
         </div>
-        {!isArchived && (
+        {!isArchived && isHrManager && (
           <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
             <Button type="button" size="sm" variant="outline" disabled={saving} onClick={() => runLifecycleAction("submit", "Submitted for approval")}>Submit</Button>
             <Button type="button" size="sm" variant="outline" disabled={saving} onClick={() => runLifecycleAction("approve", "Approved")}>Approve</Button>

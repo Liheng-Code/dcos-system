@@ -59,6 +59,29 @@ begin
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL an employee changed their own request'; end if;
   raise notice 'PASS an employee cannot change their own request';
+  if (select count(*) from public.hr_approval_chain(pg_temp.who('staff'))) <> 1 then
+    raise exception 'FAIL an employee cannot read their own chain';
+  end if;
+  if exists (select 1 from public.hr_approval_chain(pg_temp.who('manager'))) or exists (select 1 from public.hr_approval_chains()) then
+    raise exception 'FAIL an employee can read other people''s chains';
+  end if;
+  if exists (select 1 from public.hr_my_approvees()) then
+    raise exception 'FAIL someone who approves nobody has approvees';
+  end if;
+  raise notice 'PASS an employee reads only their own chain';
+end $$;
+
+-- The manager sees the one person whose requests come to them first.
+select set_config('request.jwt.claims', jsonb_build_object('sub', pg_temp.who('manager'), 'role', 'authenticated')::text, true);
+select set_config('request.jwt.claim.sub', pg_temp.who('manager')::text, true);
+
+do $$
+begin
+  if (select array_agg(employee_id) from public.hr_my_approvees()) is distinct from array[pg_temp.who('staff')]
+     or (select step from public.hr_my_approvees()) <> 'first' then
+    raise exception 'FAIL the manager''s approvees are wrong';
+  end if;
+  raise notice 'PASS the manager sees whose requests they approve';
 end $$;
 
 reset role;

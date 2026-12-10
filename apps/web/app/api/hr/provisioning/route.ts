@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireHrAdmin } from "@/lib/hr/auth";
+import { isHrAdmin } from "@/lib/hr/duties";
+import { createUserClient } from "@/lib/supabase/server";
 import { applyProvision, buildProvisionPreview } from "@/lib/hr/provisioning";
 
 // GET  → dry-run: what the assignment rules would create for each active employee (writes nothing).
@@ -18,6 +20,10 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const auth = await requireHrAdmin();
   if (auth.error || !auth.supabase || !auth.userId) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const userClient = await createUserClient();
+  if (!(await isHrAdmin(userClient))) {
+    return NextResponse.json({ error: "Only the HR Manager can do this" }, { status: 403 });
+  }
 
   const body = await request.json().catch(() => ({}));
   const requested: string[] | undefined = Array.isArray(body.employee_ids)

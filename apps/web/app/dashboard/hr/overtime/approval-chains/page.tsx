@@ -155,6 +155,7 @@ export default function OtApprovalChainsPage() {
   const [profileMap, setProfileMap]  = useState<Map<string, ProfileRow>>(new Map());
   const [loading, setLoading]       = useState(true);
   const [canManage, setCanManage]   = useState(false);
+  const [hrOnly, setHrOnly] = useState(false);
   const [saving, setSaving]         = useState(false);
   const [modal, setModal]           = useState<{ row: StaffChainRow } | null>(null);
   const [saveError, setSaveError]   = useState<string | null>(null);
@@ -220,7 +221,8 @@ export default function OtApprovalChainsPage() {
       };
     });
 
-    setRows(computed);
+    setRows(chains.length > 0 ? computed : []);
+    setHrOnly(!chainsRes.error && chains.length === 0);
     setLoading(false);
   }
 
@@ -305,7 +307,7 @@ export default function OtApprovalChainsPage() {
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={canManage ? 7 : 6} className="text-center py-10 text-muted-foreground">
-                    No staff profiles found.
+                    {hrOnly ? "Only HR can see everyone's approval chain. Yours is under Approval chain." : "No staff profiles found."}
                   </td>
                 </tr>
               ) : rows.map((row) => (

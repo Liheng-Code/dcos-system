@@ -11,6 +11,7 @@ import { SalaryStructureSheet } from "@/components/hr/payroll/salary-structure-s
 
 interface Employee {
   id: string;
+  employee_id: string | null;
   full_name: string;
   department: string;
   job_title: string;
@@ -27,14 +28,15 @@ export default function SalarySetupPage() {
 
   useEffect(() => {
     Promise.all([
-      listProfilesOrderedByFullName("id, full_name, department, job_title, employment_type"),
+      listProfilesOrderedByFullName("id, employee_id, full_name, department, job_title, employment_type"),
       listEmployeeSalaryStructuresWithEffectiveTo("employee_id"),
     ]).then(([empRes, structRes]) => {
       const empIds = new Set((structRes.data || []).map((r: { employee_id: string }) => r.employee_id));
-      const rows = ((empRes.data || []) as Employee[]).map((e) => ({
-        ...e,
-        hasStructure: empIds.has(e.id),
-      }));
+      // Staff only: system and test logins have no staff ID. Anyone who already has a salary
+      // stays listed, so nobody who would be paid is hidden.
+      const rows = ((empRes.data || []) as Employee[])
+        .map((e) => ({ ...e, hasStructure: empIds.has(e.id) }))
+        .filter((e) => e.employee_id || e.hasStructure);
       setEmployees(rows);
       setLoading(false);
     });

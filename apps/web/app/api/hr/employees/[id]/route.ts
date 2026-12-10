@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
 import { getActorContext } from "@/lib/admin-users/actor-context";
+import { isHrStaff } from "@/lib/hr/duties";
 import { writeAuditLog, USR_EVENT_TYPES } from "@/lib/admin-users/audit-log";
 
 type Params = { params: Promise<{ id: string }> };
@@ -332,6 +333,11 @@ export async function GET(_req: NextRequest, { params }: Params) {
   } = await userClient.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  // The history shows past values of sensitive fields: HR, or the person it is about.
+  if (id !== user.id && !(await isHrStaff(userClient, user.id))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const supabase = createAdminClient();
   const [{ data, error }, { data: history, error: historyError }] = await Promise.all([
     supabase
@@ -386,8 +392,11 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   }
 
   const supabase = createAdminClient();
-  const actor = await getActorContext(supabase, user.id);
-  if (!actor.isHr) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  // HR edits anyone's record, an employee their own. Which fields each may change is decided
+  // by the database, so the update below is made as the signed-in user.
+  if (id !== user.id && !(await isHrStaff(userClient, user.id))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const { data: current, error: fetchError } = await supabase.from("profiles").select("*").eq("id", id).single();
   if (fetchError || !current) {
@@ -407,8 +416,11 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     payload[key] = updates[key] === "" ? null : updates[key];
   }
 
-  const { error: updateError } = await supabase.from("profiles").update(payload).eq("id", id);
-  if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
+  const { data: updated, error: updateError } = await userClient.from("profiles").update(payload).eq("id", id).select("id");
+  if (updateError) {
+    return NextResponse.json({ error: updateError.message }, { status: updateError.code === "42501" ? 403 : 500 });
+  }
+  if (!updated?.length) return NextResponse.json({ error: "You are not allowed to change this record" }, { status: 403 });
 
   const changedFields = updateKeys.filter((key) => current[key] !== payload[key]);
   await Promise.all(changedFields.map((key) => writeHrHistory(supabase, {

@@ -69,3 +69,18 @@ export async function resolveApprovalChain(supabase: SupabaseClient, employeeId:
     new Map(((people ?? []) as ChainPerson[]).map((person) => [person.id, person])),
   );
 }
+
+/** One row of hr_my_approvees(): someone whose requests come to the signed-in user. */
+export interface Approvee {
+  employee_id: string;
+  full_name: string | null;
+  position_name: string | null;
+  department_name: string | null;
+  step: "first" | "final";
+}
+
+export async function listMyApprovees(supabase: SupabaseClient): Promise<Approvee[]> {
+  const { data, error } = await supabase.rpc("hr_my_approvees");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Approvee[];
+}

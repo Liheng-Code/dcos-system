@@ -9,7 +9,7 @@ import { Field, NativeSelect } from "./fields";
 import type { LoadedEmployeeDetail } from "./use-employee-detail";
 
 export function PersonalTab({ c }: { c: LoadedEmployeeDetail }) {
-  const { saving, isArchived, profileForm, setProfileForm, savePersonal } = c;
+  const { saving, isArchived, profileForm, setProfileForm, savePersonal , isHrStaff, isOwnProfile } = c;
   return (
     <TabsContent value="personal" className="mt-6">
       <Card>
@@ -17,6 +17,9 @@ export function PersonalTab({ c }: { c: LoadedEmployeeDetail }) {
           <CardTitle className="text-sm font-semibold">Personal information</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
+          {!isHrStaff && !isOwnProfile && (
+            <p className="text-sm text-muted-foreground md:col-span-2">Date of birth, home address and emergency contact are shown only to this person and HR.</p>
+          )}
           <Field label="Full name (English)">
             <Input value={profileForm.full_name ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, full_name: e.target.value }))} />
           </Field>
@@ -58,11 +61,13 @@ export function PersonalTab({ c }: { c: LoadedEmployeeDetail }) {
           <Field label="Emergency address">
             <Input value={profileForm.emergency_contact_address ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, emergency_contact_address: e.target.value }))} />
           </Field>
+          {(isHrStaff || isOwnProfile) && (
           <div className="md:col-span-2 flex justify-end">
             <Button onClick={savePersonal} disabled={saving || isArchived} className="gap-2">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
             </Button>
           </div>
+          )}
         </CardContent>
       </Card>
     </TabsContent>

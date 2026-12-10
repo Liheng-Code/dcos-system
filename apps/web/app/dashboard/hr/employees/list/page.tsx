@@ -19,7 +19,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { listDepartments, listEmployeeBankAccountsWithIsPrimary, listEmployeeCertifications, listEmployeeDocuments, listEmployeeNssfProfiles, listEmployeePayrollProfiles, listEmployeeTaxProfiles, listPositions, listProfilesOrderedByEmployeeId, listTeams, updateProfilesByIds } from "@/lib/hr/hr-queries";
@@ -27,7 +27,6 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import Link from "next/link";
 import { FillMissingDialog } from "@/components/hr/employees/fill-missing-dialog";
-import { EmployeesTabs } from "@/components/hr/employees/employees-tabs";
 import { useHrPermissions } from "@/hooks/use-hr-permissions";
 import {
   type EmployeeProfile,
@@ -72,7 +71,7 @@ export default function EmployeesListPage() {
   const [probationFilter, setProbationFilter] = useState("");
   const [profileExtensionsReady, setProfileExtensionsReady] = useState(true);
   const [fillDialogOpen, setFillDialogOpen] = useState(false);
-  const { loaded: hrPermsLoaded, canAdmin: canHrAdmin } = useHrPermissions();
+  const { loaded: hrPermsLoaded, canAdmin: canHrAdmin, isManager } = useHrPermissions();
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkEmploymentType, setBulkEmploymentType] = useState("");
@@ -173,36 +172,33 @@ export default function EmployeesListPage() {
   const hasFilters = Boolean(search || departmentFilter || statusFilter || employmentFilter || managerFilter || probationFilter);
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <EmployeesTabs />
+    <div className="flex min-h-0 flex-1 flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Employee Master</h2>
+          <p className="text-muted-foreground">Search, filter, and update existing staff records</p>
+        </div>
         <div className="flex gap-2">
-          {hrPermsLoaded && canHrAdmin && (
+          {isManager && (
             <Button variant="outline" className="gap-2" onClick={() => setFillDialogOpen(true)}>
               <WandSparkles className="h-4 w-4" />
               Fill missing
             </Button>
           )}
+          {hrPermsLoaded && canHrAdmin && (
           <Button className="gap-2" asChild>
             <Link href="/dashboard/hr/employees/new">
               <Plus className="h-4 w-4" />
               New employee
             </Link>
           </Button>
+          )}
         </div>
       </div>
 
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Employee Master</h2>
-        <p className="text-muted-foreground">Search, filter, and update existing staff records</p>
-      </div>
-
-      <Card>
-        <CardHeader className="gap-1">
-          <CardTitle>Employee directory</CardTitle>
-          <CardDescription>Search, filter, and update existing staff records</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      {/* min-h keeps a few rows visible on short screens, where the page scrolls instead. */}
+      <Card className="min-h-[24rem] flex-1">
+        <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
           {!profileExtensionsReady && (
             <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3 text-sm text-status-atrisk-fg">
               Employee Master is running with the current profile schema. Apply migration
@@ -291,10 +287,10 @@ export default function EmployeesListPage() {
             <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">{error}</div>
           ) : (
             <>
-              <div className="overflow-x-auto rounded-lg border border-border">
+              <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-border">
                 <table className="w-full min-w-[1280px] text-sm">
-                  <thead>
-                    <tr className="border-b bg-muted/50 text-xs font-mono uppercase tracking-[0.09em] text-muted-foreground">
+                  <thead className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-muted [&_th]:shadow-[inset_0_-1px_0_var(--border)]">
+                    <tr className="text-xs font-mono uppercase tracking-[0.09em] text-muted-foreground">
                       <th className="w-10 px-2 py-3 text-center">
                         <Checkbox
                           checked={filtered.length > 0 && selectedIds.size === filtered.length}

@@ -19,7 +19,6 @@ import { Button } from "@/components/ui/button";
 import { listDepartments, listEmployeeCertifications, listEmployeeDocuments, listProfilesOrderedByEmployeeId } from "@/lib/hr/hr-queries";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { EmployeesTabs } from "@/components/hr/employees/employees-tabs";
 import {
   type EmployeeProfile,
   type Department,
@@ -133,21 +132,17 @@ export default function EmployeesDashboardPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <EmployeesTabs />
-        <div className="flex gap-2">
-          <Button className="gap-2" asChild>
-            <Link href="/dashboard/hr/employees/new">
-              <Plus className="h-4 w-4" />
-              New employee
-            </Link>
-          </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Employee Master</h2>
+          <p className="text-muted-foreground">Overview of workforce statistics</p>
         </div>
-      </div>
-
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Employee Master</h2>
-        <p className="text-muted-foreground">Overview of workforce statistics</p>
+        <Button className="gap-2" asChild>
+          <Link href="/dashboard/hr/employees/new">
+            <Plus className="h-4 w-4" />
+            New employee
+          </Link>
+        </Button>
       </div>
 
       <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-7">
