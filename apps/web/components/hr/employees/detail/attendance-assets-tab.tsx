@@ -9,7 +9,7 @@ import { Field } from "./fields";
 import type { LoadedEmployeeDetail } from "./use-employee-detail";
 
 export function AttendanceAssetsTab({ c }: { c: LoadedEmployeeDetail }) {
-  const { saving, isArchived, profileForm, setProfileForm, saveAttendanceAssets } = c;
+  const { saving, isArchived, profileForm, setProfileForm, saveAttendanceAssets, isHrStaff, isOwnProfile } = c;
   return (
     <TabsContent value="attendance-assets" className="mt-6">
       <Card>
@@ -29,7 +29,7 @@ export function AttendanceAssetsTab({ c }: { c: LoadedEmployeeDetail }) {
           <Field label="Safety shoe size"><Input value={profileForm.safety_shoe_size ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, safety_shoe_size: e.target.value }))} /></Field>
           <Field label="Helmet size"><Input value={profileForm.helmet_size ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, helmet_size: e.target.value }))} /></Field>
           <Field label="Vest size"><Input value={profileForm.vest_size ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, vest_size: e.target.value }))} /></Field>
-          <div className="md:col-span-2 flex justify-end"><Button onClick={saveAttendanceAssets} disabled={saving || isArchived} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Setup</Button></div>
+          {(isHrStaff || isOwnProfile) && <div className="md:col-span-2 flex justify-end"><Button onClick={saveAttendanceAssets} disabled={saving || isArchived} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Setup</Button></div>}
         </CardContent>
       </Card>
     </TabsContent>

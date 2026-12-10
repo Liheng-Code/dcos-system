@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
+import { isHrStaff } from "@/lib/hr/duties";
 
 export async function POST(request: NextRequest) {
   const userClient = await createUserClient();
@@ -17,6 +18,11 @@ export async function POST(request: NextRequest) {
 
   if (new Date(end_time) <= new Date(start_time)) {
     return NextResponse.json({ error: "end_time must be after start_time" }, { status: 400 });
+  }
+
+  // The service-role client bypasses row security, so the caller is checked here.
+  if (employee_id !== user.id && !(await isHrStaff(userClient, user.id))) {
+    return NextResponse.json({ error: "Only the employee or HR can create this request" }, { status: 403 });
   }
 
   const supabase = createAdminClient();

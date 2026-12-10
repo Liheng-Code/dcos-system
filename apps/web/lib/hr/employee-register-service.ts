@@ -43,6 +43,6 @@ export function upsertEmployeePrivate(row: Partial<EmployeePrivate> & { employee
 
 /** True when the signed-in user is HR or an administrator (public.is_hr). */
 export async function currentUserIsHr(): Promise<boolean> {
-  const { data, error } = await db().rpc("is_hr");
-  return !error && data === true;
+  const [manager, officer] = await Promise.all([db().rpc("is_hr"), db().rpc("is_hr_officer")]);
+  return manager.data === true || officer.data === true;
 }

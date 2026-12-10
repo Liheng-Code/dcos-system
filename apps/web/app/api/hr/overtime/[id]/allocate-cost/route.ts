@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
+import { isHrAdmin } from "@/lib/hr/duties";
 
 export async function POST(
   request: NextRequest,
@@ -21,17 +22,7 @@ export async function POST(
 
   const supabase = createAdminClient();
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("level")
-    .eq("id", user.id)
-    .single();
-
-  const canAllocate = profile?.level && [
-    "HR_Manager", "HR_Admin", "Super_Admin", "Admin",
-  ].includes(profile.level);
-
-  if (!canAllocate) {
+  if (!(await isHrAdmin(userClient))) {
     return NextResponse.json({ error: "Only HR admin can allocate costs" }, { status: 403 });
   }
 

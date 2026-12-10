@@ -1,9 +1,8 @@
 import { addDays, format, isWeekend, parseISO, startOfWeek } from "date-fns";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
+import { isHrStaff } from "@/lib/hr/duties";
 
 export const WORKING_ATTENDANCE = new Set(["PRESENT", "LATE", "WFH", "SITE_WORK", "BUSINESS_TRIP"]);
-export const HR_LEVELS = new Set(["HR_Manager", "HR_Admin", "HR_Officer", "Payroll_Officer", "Super_Admin", "Admin"]);
-
 export interface TimesheetUser {
   id: string;
   canManage: boolean;
@@ -34,14 +33,7 @@ export async function getTimesheetUser(): Promise<TimesheetUser | { error: Respo
     return { error: Response.json({ error: "Unauthorized" }, { status: 401 }) };
   }
 
-  const supabase = createAdminClient();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("level, role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  const canManage = HR_LEVELS.has(profile?.level ?? "") || profile?.role === "admin";
+  const canManage = await isHrStaff(userClient, user.id);
   return { id: user.id, canManage };
 }
 

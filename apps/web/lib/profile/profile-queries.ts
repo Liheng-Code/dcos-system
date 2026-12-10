@@ -8,6 +8,7 @@
 // Keep the "// @table" markers: the codemod reads them when it is run again.
 
 import { createClient } from "@/lib/supabase/client";
+import { readProfilePrivate } from "@/lib/profile/private-fields";
 
 const db = () => createClient();
 
@@ -21,10 +22,14 @@ export function listDepartments() {
 // ── profiles ──────────────────────────────────────────────────────────────────
 
 // @table profiles
-export function getProfileById(id: string | number | boolean) {
-  return db()
-    .from("profiles")
-    .select("id, employee_id, full_name, email, avatar_url, department_id, job_title, role, account_status, last_login_at, phone, current_address, gender, date_of_birth, nationality, emergency_contact_name, emergency_contact_relationship, emergency_contact_phone")
-    .eq("id", id)
-    .single();
+export async function getProfileById(id: string) {
+  const supabase = db();
+  const [row, hidden] = await Promise.all([
+    supabase.from("profiles")
+      .select("id, employee_id, full_name, email, avatar_url, department_id, job_title, role, account_status, last_login_at, phone, gender, nationality")
+      .eq("id", id)
+      .single(),
+    readProfilePrivate(supabase, id),
+  ]);
+  return { error: row.error, data: row.data ? { ...row.data, ...hidden } : null };
 }

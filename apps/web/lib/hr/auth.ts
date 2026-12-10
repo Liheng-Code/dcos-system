@@ -24,11 +24,11 @@ export async function requireHrAdmin(): Promise<HrAuthResult> {
   // roles for everyone.
   const [hrPerms, profileRes, rolesRes] = await Promise.all([
     getUserPermissions(userClient, user.id, "hr"),
-    supabase.from("profiles").select("role, level").eq("id", user.id).single(),
+    supabase.from("profiles").select("role").eq("id", user.id).single(),
     supabase.from("user_roles").select("role_code").eq("user_id", user.id),
   ])
 
-  const profile = profileRes.data as { role?: string | null; level?: string | null } | null
+  const profile = profileRes.data as { role?: string | null } | null
   const roleCodes = ((rolesRes.data ?? []) as { role_code: string | null }[]).map((r) => r.role_code)
 
   const hasRbacAdmin =
@@ -37,10 +37,8 @@ export async function requireHrAdmin(): Promise<HrAuthResult> {
     hasPermission(hrPerms.permissions, "hr", "adjust_balance", "configure")
 
   const legacyAdminRoles = ["admin", "HR_Manager", "hr_manager"]
-  const legacyAdminLevels = ["HR_Manager", "HR_Admin", "Super_Admin", "Admin"]
   const hasLegacyAdmin =
     (profile?.role != null && legacyAdminRoles.includes(profile.role)) ||
-    (profile?.level != null && legacyAdminLevels.includes(profile.level)) ||
     roleCodes.some((rc) => rc != null && ["admin", "HR_Manager", "SYSADMIN"].includes(rc))
 
   if (!hasRbacAdmin && !hasLegacyAdmin) {

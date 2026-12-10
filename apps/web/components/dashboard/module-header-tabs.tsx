@@ -68,7 +68,11 @@ function ModuleHeaderTab({ item, isActive, pathname, searchParams }: {
     );
   }
 
-  const activeChild = item.children.find(child => isItemActive(pathname, searchParams, child.href));
+  // The most specific child wins. A child that is the tab's own index page only counts on that
+  // exact page, or it would also claim every sibling route and detail page under it.
+  const activeChild = item.children
+    .filter(child => isItemActive(pathname, searchParams, child.href) && (child.href !== item.href || pathname === child.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
   const displayLabel = activeChild?.label ?? item.label;
 
   return (
@@ -89,7 +93,7 @@ function ModuleHeaderTab({ item, isActive, pathname, searchParams }: {
         <div className="absolute left-0 top-full z-50 pt-1">
           <div className="w-56 overflow-hidden rounded-lg border border-border bg-card p-1 shadow-ds-3">
             {item.children.map(child => {
-              const childActive = isItemActive(pathname, searchParams, child.href);
+              const childActive = child === activeChild;
               return (
                 <Link
                   key={child.href}

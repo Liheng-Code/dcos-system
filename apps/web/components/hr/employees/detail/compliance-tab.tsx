@@ -9,7 +9,7 @@ import { Field } from "./fields";
 import type { LoadedEmployeeDetail } from "./use-employee-detail";
 
 export function ComplianceTab({ c }: { c: LoadedEmployeeDetail }) {
-  const { saving, isArchived, profileForm, setProfileForm, saveCompliance } = c;
+  const { saving, isArchived, profileForm, setProfileForm, saveCompliance, isHrStaff } = c;
   return (
     <TabsContent value="compliance" className="mt-6">
       <Card>
@@ -27,9 +27,11 @@ export function ComplianceTab({ c }: { c: LoadedEmployeeDetail }) {
           <Field label="Work permit expiry"><Input type="date" value={profileForm.work_permit_expiry ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, work_permit_expiry: e.target.value }))} /></Field>
           <Field label="TIN"><Input value={profileForm.tax_identification_number ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, tax_identification_number: e.target.value }))} /></Field>
           <Field label="Employment contract number"><Input value={profileForm.employment_contract_number ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, employment_contract_number: e.target.value }))} /></Field>
+          {isHrStaff && (
           <div className="md:col-span-2 flex justify-end">
             <Button onClick={saveCompliance} disabled={saving || isArchived} className="gap-2">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Compliance</Button>
           </div>
+          )}
         </CardContent>
       </Card>
     </TabsContent>

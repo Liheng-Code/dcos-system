@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { EmployeesTabs } from "@/components/hr/employees/employees-tabs";
 import { useHrPermissions } from "@/hooks/use-hr-permissions";
 
 interface Option { value: string; label: string }
@@ -131,7 +130,6 @@ export default function ClassifyEmployeesPage() {
   if (!canHrAdmin) {
     return (
       <div className="space-y-4">
-        <EmployeesTabs />
         <Card>
           <CardContent className="p-6 text-sm text-muted-foreground">
             Classifying employees is limited to HR admins. Ask an HR administrator to update employment and labor categories.
@@ -145,7 +143,6 @@ export default function ClassifyEmployeesPage() {
 
   return (
     <div className="space-y-4">
-      <EmployeesTabs />
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Classify employees</h1>

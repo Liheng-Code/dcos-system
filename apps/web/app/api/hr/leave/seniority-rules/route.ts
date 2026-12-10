@@ -9,7 +9,6 @@ interface RulePayload {
   days_per_year?: number;
 }
 
-const ADMIN_LEVELS = ["HR_Manager", "HR_Admin", "Super_Admin", "Admin"];
 const ADMIN_ROLES = ["admin", "HR_Manager", "hr_manager"];
 const ADMIN_ROLE_CODES = ["admin", "HR_Manager"];
 
@@ -20,7 +19,7 @@ async function requireHrAdmin() {
 
   const supabase = createAdminClient();
   const [profileRes, rolesRes] = await Promise.all([
-    supabase.from("profiles").select("role, level").eq("id", user.id).single(),
+    supabase.from("profiles").select("role").eq("id", user.id).single(),
     supabase.from("user_roles").select("role_code").eq("user_id", user.id),
   ]);
 
@@ -28,7 +27,6 @@ async function requireHrAdmin() {
   const roleCodes = rolesRes.data?.map((role) => role.role_code) ?? [];
   const canManage =
     (profile?.role != null && ADMIN_ROLES.includes(profile.role)) ||
-    (profile?.level != null && ADMIN_LEVELS.includes(profile.level)) ||
     roleCodes.some((roleCode) => ADMIN_ROLE_CODES.includes(roleCode));
 
   if (!canManage) {

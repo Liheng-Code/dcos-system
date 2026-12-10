@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
-import { getActorContext } from "@/lib/admin-users/actor-context";
+import { isHrAdmin, isHrStaff } from "@/lib/hr/duties";
 
 export async function POST(request: NextRequest) {
   const userClient = await createUserClient();
@@ -19,8 +19,16 @@ export async function POST(request: NextRequest) {
   const supabase = createAdminClient();
 
   // The service-role client below bypasses row security, so the caller is checked here.
-  const actor = await getActorContext(supabase, user.id);
-  if (!actor.isHr) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const isManager = await isHrAdmin(userClient);
+  if (!isManager && !(await isHrStaff(userClient, user.id))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  // An HR officer adds the employee; system access, level and activation are the HR Manager's.
+  if (!isManager) {
+    delete profileFields.role;
+    delete profileFields.level;
+    if (profileFields.status !== "pending_approval") delete profileFields.status;
+  }
 
   const password = body.password ?? crypto.randomUUID().slice(0, 12) + "Ab1!";
 
