@@ -1,6 +1,10 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { PayrollAccessContext } from "@/components/hr/payroll/payroll-access-context";
+import { canViewPayrollAdmin, NO_PAYROLL_ACCESS, type PayrollAccess } from "@/lib/hr/payroll-access";
+import { createClient } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Loader2,
@@ -38,9 +42,15 @@ import { ProbationConfirmDialog } from "@/components/hr/employees/detail/probati
 
 // Employee Master detail. State and actions live in useEmployeeDetail; each tab
 // is a component under components/hr/employees/detail that renders from it.
+const PAY_TABS = ["payroll", "tax", "nssf", "bank", "salary-history", "payslips"];
+
 export default function EmployeeDetailPage() {
   const { id } = useParams<{ id: string }>();
   const controller = useEmployeeDetail(id);
+  const [payrollAccess, setPayrollAccess] = useState<PayrollAccess>(NO_PAYROLL_ACCESS);
+  useEffect(() => {
+    createClient().rpc("payroll_access").then(({ data }) => setPayrollAccess((data as PayrollAccess | null) ?? NO_PAYROLL_ACCESS));
+  }, []);
 
   if (controller.loading) {
     return (
@@ -51,9 +61,11 @@ export default function EmployeeDetailPage() {
   }
   if (!controller.profile) return null;
   const c = controller as LoadedEmployeeDetail;
+  // Pay information is for the payroll duties and for the employee themself.
+  const showPay = c.isOwnProfile || canViewPayrollAdmin(payrollAccess);
 
   return (
-    <>
+    <PayrollAccessContext.Provider value={payrollAccess}>
     <div className="space-y-6">
       <EmployeeHeader c={c} />
 
@@ -75,7 +87,7 @@ export default function EmployeeDetailPage() {
             { value: "salary-history", icon: Clock, label: "Salary history" },
             { value: "payslips", icon: FileText, label: "Payslips" },
             { value: "audit", icon: History, label: "Audit history" },
-          ].map(({ value, icon: Icon, label }) => (
+          ].filter(({ value }) => showPay || !PAY_TABS.includes(value)).map(({ value, icon: Icon, label }) => (
             <TabsTrigger
               key={value}
               value={value}
@@ -105,6 +117,6 @@ export default function EmployeeDetailPage() {
     </div>
 
       <ProbationConfirmDialog c={c} />
-    </>
+    </PayrollAccessContext.Provider>
   );
 }

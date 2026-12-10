@@ -8,8 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { CheckSquare } from "lucide-react";
 import { format } from "date-fns";
 import LeaveRequestDetail from "@/components/hr/leave/leave-request-detail";
-import { insertLeaveTaskAlert } from "@/lib/hr/leave";
-import { getLeaveBalanceByEmployeeIdAndLeaveTypeIdAndFiscalYear, getProfileById, insertLeaveNotification, listLeaveRequestsByFilterWithStatusSubmittedPendingCancellationOrderedByStartDate, updateLeaveBalanceById, updateLeaveRequestById } from "@/lib/hr/hr-queries";
+import { sendLeaveDecision, type LeaveDecisionAction } from "@/lib/hr/leave-decision-client";
+import { listLeaveRequestsByFilterWithStatusSubmittedPendingCancellationOrderedByStartDate } from "@/lib/hr/hr-queries";
 
 interface LeaveRequest {
   id: string;
@@ -70,145 +70,28 @@ export default function ApprovalsPage() {
 
   // ── Inline actions ────────────────────────────────────────
 
-  const queueNotification = async (eventType: string, recipientId: string, subject: string, body: string, requestId: string) => {
-    const supabase = createClient();
-    const { data: rec } = await getProfileById(recipientId, "full_name, email");
-    await insertLeaveNotification({
-      leave_request_id: requestId,
-      event_type: eventType,
-      recipient_id: recipientId,
-      recipient_email: rec?.email,
-      recipient_name: rec?.full_name,
-      subject,
-      body,
-    });
-  };
-
-  const handleInlineApprove = async (req: LeaveRequest) => {
+  const decide = async (req: LeaveRequest, action: LeaveDecisionAction, notes?: string) => {
     setActionLoading(req.id);
     setActionError(null);
-    const supabase = createClient();
-
     try {
-      const now = new Date().toISOString();
-      const isApprover1 = req.approver_1_id === currentUserId;
-      const isApprover2 = req.approver_2_id === currentUserId;
-      let updates: Record<string, any> = {};
-      let isFinalApproval = false;
-
-      if (isApprover1) {
-        updates = { approver_1_status: "approved", approver_1_date: now, approver_1_notes: "" };
-        isFinalApproval = !req.approver_2_id;
-        if (!isFinalApproval) {
-          await queueNotification(
-            "request_submitted", req.approver_2_id,
-            `Leave Request from ${req.profiles.full_name}`,
-            `${req.profiles.full_name}'s leave request requires your approval.`,
-            req.id
-          );
-          await insertLeaveTaskAlert(supabase, {
-            recipientId: req.approver_2_id,
-            alertType: "leave_pending_approval",
-            title: `Leave Request from ${req.profiles.full_name}`,
-            body: `${req.profiles.full_name}'s leave request requires your approval.`,
-            leaveRequestId: req.id,
-          });
-        }
-      } else if (isApprover2) {
-        updates = { approver_2_status: "approved", approver_2_date: now };
-        isFinalApproval = true;
-      }
-
-      if (isFinalApproval) {
-        updates.status = "approved";
-        const { data: balance } = await getLeaveBalanceByEmployeeIdAndLeaveTypeIdAndFiscalYear(req.employee_id, req.leave_type_id, new Date().getFullYear());
-
-        if (balance) {
-          let remaining = req.days_requested;
-          let newCarried = balance.carried_over_days;
-          let newAllocated = balance.allocated_days;
-
-          if (newCarried >= remaining) {
-            newCarried -= remaining;
-            remaining = 0;
-          } else {
-            remaining -= newCarried;
-            newCarried = 0;
-            newAllocated -= remaining;
-          }
-
-          await updateLeaveBalanceById({
-            carried_over_days: Math.max(newCarried, 0),
-            allocated_days: Math.max(newAllocated, 0),
-            used_days: balance.used_days + req.days_requested,
-            remaining_days: Math.max(balance.remaining_days - req.days_requested, 0),
-            last_updated: now,
-          }, balance.id);
-        }
-
-        const approvedBody = `Your ${req.leave_types.leave_name} request for ${req.days_requested} day(s) from ${format(new Date(req.start_date), "dd MMM yyyy")} has been approved.`;
-        await queueNotification(
-          "request_approved", req.employee_id,
-          "Your Leave Request Has Been Approved",
-          approvedBody,
-          req.id
-        );
-        await insertLeaveTaskAlert(supabase, {
-          recipientId: req.employee_id,
-          alertType: "leave_request_approved",
-          title: "Your Leave Request Has Been Approved",
-          body: approvedBody,
-          leaveRequestId: req.id,
-        });
-      }
-
-      await updateLeaveRequestById(updates, req.id);
-      fetchData();
-    } catch (err: any) {
-      setActionError(err.message || "Failed to approve request.");
+      await sendLeaveDecision(req.id, action, notes);
+      setRejectFormReqId(null);
+      setRejectNotes("");
+      await fetchData();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to record the decision.");
     } finally {
       setActionLoading(null);
     }
   };
+
+  // The same two buttons decide a new request or a request to cancel approved leave.
+  const handleInlineApprove = (req: LeaveRequest) =>
+    decide(req, req.status === "pending_cancellation" ? "approve_cancellation" : "approve");
 
   const handleInlineReject = async (req: LeaveRequest) => {
     if (!rejectNotes.trim()) { setActionError("Please provide a reason for rejection."); return; }
-    setActionLoading(req.id);
-    setActionError(null);
-    const supabase = createClient();
-
-    try {
-      const now = new Date().toISOString();
-      const isApprover1 = req.approver_1_id === currentUserId;
-      const updates = isApprover1
-        ? { status: "rejected", approver_1_status: "rejected", approver_1_date: now, approver_1_notes: rejectNotes }
-        : { status: "rejected", approver_2_status: "rejected", approver_2_date: now, approver_2_notes: rejectNotes };
-
-      await updateLeaveRequestById(updates, req.id);
-
-      const rejectedBody = `Your ${req.leave_types.leave_name} request has been rejected. Reason: ${rejectNotes}`;
-      await queueNotification(
-        "request_rejected", req.employee_id,
-        "Your Leave Request Has Been Rejected",
-        rejectedBody,
-        req.id
-      );
-      await insertLeaveTaskAlert(supabase, {
-        recipientId: req.employee_id,
-        alertType: "leave_request_rejected",
-        title: "Your Leave Request Has Been Rejected",
-        body: rejectedBody,
-        leaveRequestId: req.id,
-      });
-
-      setRejectFormReqId(null);
-      setRejectNotes("");
-      fetchData();
-    } catch (err: any) {
-      setActionError(err.message || "Failed to reject request.");
-    } finally {
-      setActionLoading(null);
-    }
+    await decide(req, req.status === "pending_cancellation" ? "deny_cancellation" : "reject", rejectNotes);
   };
 
   if (detailId) {

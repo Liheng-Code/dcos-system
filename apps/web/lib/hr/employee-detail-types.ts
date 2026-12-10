@@ -6,6 +6,19 @@ export interface Role {
   type: string;
 }
 
+export interface DepartmentOption {
+  id: string;
+  department_name: string;
+  is_active: boolean;
+}
+
+export interface PositionOption {
+  id: string;
+  position_name: string;
+  department_id: string;
+  is_active: boolean;
+}
+
 export interface Profile {
   id: string;
   employee_id: string | null;
@@ -29,6 +42,7 @@ export interface Profile {
   emergency_contact_address: string | null;
   job_title: string | null;
   department: string | null;
+  department_id: string | null;
   level: string | null;
   report_to: string | null;
   status: string;

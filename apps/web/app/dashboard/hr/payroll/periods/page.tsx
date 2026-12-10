@@ -10,7 +10,9 @@ import { Plus, Loader2, X, ChevronRight } from "lucide-react";
 import { format, getDaysInMonth } from "date-fns";
 import { toast } from "sonner";
 import Link from "next/link";
-import { insertPayrollPeriod, listPayrollPeriods, updatePayrollEntriesByPeriodId, updatePayrollPeriodById } from "@/lib/hr/hr-queries";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
+import { canTransition } from "@/lib/hr/payroll-access";
+import { insertPayrollPeriod, listPayrollPeriods, updatePayrollPeriodById } from "@/lib/hr/hr-queries";
 
 interface Period {
   id: string;
@@ -32,26 +34,13 @@ const STATUS_COLORS: Record<string, string> = {
   closed:     "bg-status-complete-bg text-status-complete-fg",
 };
 
-const STATUS_NEXT: Record<string, string> = {
-  open:       "processing",
-  processing: "approved",
-  approved:   "paid",
-  paid:       "closed",
-};
-
-const STATUS_ACTION: Record<string, string> = {
-  open:       "Mark Processing",
-  processing: "Approve",
-  approved:   "Mark Paid",
-  paid:       "Close",
-};
-
 const MONTHS = [
   "January","February","March","April","May","June",
   "July","August","September","October","November","December",
 ];
 
 export default function PayrollPeriodsPage() {
+  const access = usePayrollAccess();
   const [periods, setPeriods] = useState<Period[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -103,27 +92,11 @@ export default function PayrollPeriodsPage() {
     setCreating(false);
   }
 
-  async function advanceStatus(period: Period) {
-    const next = STATUS_NEXT[period.status];
-    if (!next) return;
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    const update: Record<string, string | null> = { status: next };
-    if (next === "approved") {
-      update.approved_by = user?.id ?? null;
-      update.approved_at = new Date().toISOString();
-    }
-    const { error } = await updatePayrollPeriodById(update, period.id);
-    if (error) { toast.error("Failed to update period status"); return; }
-
-    // Entry-level status must reach a non-"draft" state once the period is paid,
-    // since "My Payslip" only shows entries whose status isn't "draft".
-    if (next === "paid") {
-      const { error: entriesError } = await updatePayrollEntriesByPeriodId({ status: "paid" }, period.id);
-      if (entriesError) toast.error("Period marked paid, but payslips failed to publish: " + entriesError.message);
-    }
-
-    toast.success(`Period moved to ${next}`);
+  // Review and payment steps happen on Run payroll / Payroll approvals; only closing a paid period is done here.
+  async function closePeriod(period: Period) {
+    const { error } = await updatePayrollPeriodById({ status: "closed" }, period.id);
+    if (error) { toast.error(error.message); return; }
+    toast.success(`${period.label} closed`);
     load();
   }
 
@@ -134,9 +107,11 @@ export default function PayrollPeriodsPage() {
           <h2 className="text-2xl font-bold tracking-tight">Payroll periods</h2>
           <p className="text-muted-foreground text-sm">Manage monthly payroll periods and their status</p>
         </div>
-        <Button size="sm" className="gap-1" onClick={() => setShowCreate(true)}>
-          <Plus className="h-4 w-4" /> Create Period
-        </Button>
+        {access.manage && (
+          <Button size="sm" className="gap-1" onClick={() => setShowCreate(true)}>
+            <Plus className="h-4 w-4" /> Create Period
+          </Button>
+        )}
       </div>
 
       {/* Create dialog */}
@@ -233,21 +208,16 @@ export default function PayrollPeriodsPage() {
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          {p.status === "open" && (
+                          {p.status === "open" && access.manage && (
                             <Button asChild size="sm" variant="outline" className="h-7 text-xs gap-1">
                               <Link href={`/dashboard/hr/payroll/run?period=${p.id}`}>
                                 Run <ChevronRight className="h-3 w-3" />
                               </Link>
                             </Button>
                           )}
-                          {STATUS_NEXT[p.status] && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 text-xs"
-                              onClick={() => advanceStatus(p)}
-                            >
-                              {STATUS_ACTION[p.status]}
+                          {canTransition(access, p.status, "closed") && (
+                            <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => closePeriod(p)}>
+                              Close
                             </Button>
                           )}
                         </div>

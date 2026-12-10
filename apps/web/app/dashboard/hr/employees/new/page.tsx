@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { listProfilesOrderedByFullName } from "@/lib/hr/hr-queries";
-import { STANDARD_POSITION_GROUPS } from "@/lib/hr/standard-positions";
+import { listActiveDepartments, listActivePositions, listProfilesOrderedByFullName } from "@/lib/hr/hr-queries";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -72,6 +71,9 @@ export default function NewEmployeePage() {
   const [loading, setLoading] = useState(true);
   const [allEmployees, setAllEmployees] = useState<{ id: string; full_name: string }[]>([]);
 
+  const [departments, setDepartments] = useState<{ id: string; department_name: string }[]>([]);
+  const [positions, setPositions] = useState<{ id: string; position_name: string; department_id: string }[]>([]);
+
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     full_name: "",
@@ -83,8 +85,8 @@ export default function NewEmployeePage() {
     nationality: "",
     phone: "",
     current_address: "",
-    department: "",
-    job_title: "",
+    department_id: "",
+    position_id: "",
     report_to: "",
     employment_type: "",
     work_location: "",
@@ -95,12 +97,19 @@ export default function NewEmployeePage() {
   });
 
   useEffect(() => {
-    listProfilesOrderedByFullName("id, full_name")
-      .then(({ data }) => {
-        setAllEmployees((data ?? []) as { id: string; full_name: string }[]);
+    Promise.all([listProfilesOrderedByFullName("id, full_name"), listActiveDepartments(), listActivePositions()])
+      .then(([people, departmentRes, positionRes]) => {
+        setAllEmployees((people.data ?? []) as { id: string; full_name: string }[]);
+        setDepartments((departmentRes.data ?? []) as { id: string; department_name: string }[]);
+        setPositions((positionRes.data ?? []) as { id: string; position_name: string; department_id: string }[]);
         setLoading(false);
       });
   }, []);
+
+  // A position belongs to one department, so changing department clears the position.
+  function selectDepartment(departmentId: string) {
+    setForm((f) => ({ ...f, department_id: departmentId, position_id: "" }));
+  }
 
   function generatePassword() {
     const pw = crypto.randomUUID().slice(0, 12) + "Ab1!";
@@ -129,8 +138,8 @@ export default function NewEmployeePage() {
     e.preventDefault();
     if (!form.full_name.trim()) { toast.error("Full name is required"); return; }
     if (!form.email.trim()) { toast.error("Email is required"); return; }
-    if (!form.department.trim()) { toast.error("Department is required (SOP §8)"); return; }
-    if (!form.job_title.trim()) { toast.error("Job title / position is required (SOP §8)"); return; }
+    if (!form.department_id) { toast.error("Department is required (SOP §8)"); return; }
+    if (!form.position_id) { toast.error("Job title / position is required (SOP §8)"); return; }
     if (!form.employment_type) { toast.error("Employment type is required"); return; }
     const pwError = validatePassword(form.password);
     if (pwError) { toast.error(pwError); return; }
@@ -149,8 +158,10 @@ export default function NewEmployeePage() {
           nationality: form.nationality.trim() || null,
           phone: form.phone.trim() || null,
           current_address: form.current_address.trim() || null,
-          department: form.department.trim() || null,
-          job_title: form.job_title.trim() || null,
+          department_id: form.department_id,
+          position_id: form.position_id,
+          // The database sets the department name from department_id.
+          job_title: positions.find((p) => p.id === form.position_id)?.position_name ?? null,
           report_to: form.report_to || null,
           employment_type: form.employment_type || null,
           work_location: form.work_location || null,
@@ -321,18 +332,21 @@ export default function NewEmployeePage() {
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <Field label="Department *">
-            <Input value={form.department} onChange={(e) => set("department", e.target.value)} placeholder="e.g. Engineering" required />
+            <NativeSelect value={form.department_id} onChange={selectDepartment} placeholder="Select department">
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>{d.department_name}</option>
+              ))}
+            </NativeSelect>
           </Field>
           <Field label="Job title / position *">
-            <NativeSelect value={form.job_title} onChange={(v) => set("job_title", v)} placeholder="Select position">
-              {STANDARD_POSITION_GROUPS.map(({ group, positions }) => (
-                <optgroup key={group} label={group}>
-                  {positions.map((position) => (
-                    <option key={position.code} value={position.name}>
-                      {position.code} - {position.name}
-                    </option>
-                  ))}
-                </optgroup>
+            <NativeSelect
+              value={form.position_id}
+              onChange={(v) => set("position_id", v)}
+              disabled={!form.department_id}
+              placeholder={form.department_id ? "Select position" : "Select a department first"}
+            >
+              {positions.filter((p) => p.department_id === form.department_id).map((p) => (
+                <option key={p.id} value={p.id}>{p.position_name}</option>
               ))}
             </NativeSelect>
           </Field>

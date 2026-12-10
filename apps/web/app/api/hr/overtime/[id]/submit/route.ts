@@ -115,6 +115,11 @@ export async function POST(
     if (limitMap.monthly.escalation_required) needsEscalation = true;
   }
 
+  const chain = await resolveApprovalChain(supabase, ot.employee_id);
+  if (!chain.isExcluded && !chain.firstApprover) {
+    return NextResponse.json({ error: "No approver is set up for this employee. Ask HR to set a line manager." }, { status: 400 });
+  }
+
   // ── Resubmission: clear old approvals ──────────────────────────────────────
   if (ot.status === "needs_revision") {
     await supabase
@@ -123,9 +128,7 @@ export async function POST(
       .eq("ot_request_id", id);
   }
 
-  // ── Approval chain resolution ──────────────────────────────────────────────
-  const chain = await resolveApprovalChain(supabase, ot.employee_id);
-
+  // ── Approval chain ─────────────────────────────────────────────────────────
   const approvals: { approver_id: string; approver_level: number; label: string; status: string }[] = [];
   if (chain.firstApprover?.id) {
     approvals.push({
@@ -144,7 +147,7 @@ export async function POST(
     });
   }
 
-  if (needsEscalation) {
+  if (needsEscalation && !chain.isExcluded) {
     const { data: escalationApprover } = await supabase
       .from("profiles")
       .select("id")
@@ -171,7 +174,8 @@ export async function POST(
   // ── Persist ────────────────────────────────────────────────────────────────
   const { error: updateError } = await supabase
     .from("overtime_requests")
-    .update({ status: "submitted", submitted_at: now.toISOString(), planned_levels: plannedLevels })
+    // The top of the organization chart has nobody to ask, so the request is approved at once.
+    .update({ status: chain.isExcluded ? "approved" : "submitted", submitted_at: now.toISOString(), planned_levels: plannedLevels })
     .eq("id", id);
 
   if (updateError) {
@@ -221,8 +225,8 @@ export async function POST(
 
   return NextResponse.json({
     success: true,
-    status: "submitted",
-    approvals_created: 1,
+    status: chain.isExcluded ? "approved" : "submitted",
+    approvals_created: level1Only.length,
     total_planned: plannedLevels.length,
     warnings: violations.length > 0 ? violations : undefined,
     escalation: needsEscalation,

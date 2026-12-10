@@ -1,6 +1,5 @@
 "use client";
 
-import { STANDARD_POSITION_GROUPS, isStandardPositionName } from "@/lib/hr/standard-positions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,7 +10,34 @@ import { labelize, fmtDate } from "./format";
 import type { LoadedEmployeeDetail } from "./use-employee-detail";
 
 export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
-  const { id, saving, isArchived, allProfiles, profileForm, setProfileForm, setShowConfirmDialog, saveEmployment } = c;
+  const { id, saving, isArchived, allProfiles, departments, positions, profileForm, setProfileForm, setShowConfirmDialog, saveEmployment } = c;
+  // Active departments, plus the employee's current one if it has since been made inactive.
+  const departmentOptions = departments.filter((d) => d.is_active || d.id === profileForm.department_id);
+  // A name typed earlier that matches no department: shown so it is not silently lost.
+  const unlinkedDepartment = profileForm.department_id ? null : profileForm.department;
+
+  // Job titles come from the positions of the chosen department (Organization Setup).
+  const positionOptions = positions.filter(
+    (p) => p.department_id === profileForm.department_id && (p.is_active || p.id === profileForm.position_id),
+  );
+  const unlinkedTitle = profileForm.position_id ? null : profileForm.job_title;
+
+  function selectPosition(positionId: string) {
+    const title = positions.find((p) => p.id === positionId)?.position_name ?? null;
+    setProfileForm((p) => ({ ...p, position_id: positionId || null, job_title: title }));
+  }
+
+  function selectDepartment(departmentId: string) {
+    const name = departments.find((d) => d.id === departmentId)?.department_name ?? null;
+    setProfileForm((p) => ({
+      ...p,
+      department_id: departmentId || null,
+      department: name,
+      // A position belongs to one department, so a new department needs a new position.
+      ...(departmentId !== (p.department_id ?? "") ? { position_id: null, job_title: null } : {}),
+    }));
+  }
+
   return (
     <TabsContent value="employment" className="mt-6">
       <Card>
@@ -25,25 +51,31 @@ export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
             </Field>
           </div>
           <Field label="Department">
-            <NativeSelect value={profileForm.department ?? ""} onChange={(v) => setProfileForm((p) => ({ ...p, department: v }))} placeholder="Select department">
-              {["Management", "Architecture", "Structure", "MEP", "Procurement", "Quantity Surveying", "Construction", "Account & Finance", "HR & Admin"].map((d) => (
-                <option key={d} value={d}>{d}</option>
+            <NativeSelect
+              value={profileForm.department_id ?? ""}
+              onChange={selectDepartment}
+              placeholder={unlinkedDepartment ? `${unlinkedDepartment} (not linked)` : "Select department"}
+            >
+              {departmentOptions.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.department_name}{d.is_active ? "" : " (inactive)"}
+                </option>
               ))}
             </NativeSelect>
           </Field>
           <Field label="Job title / position">
-            <NativeSelect value={profileForm.job_title ?? ""} onChange={(v) => setProfileForm((p) => ({ ...p, job_title: v }))} placeholder="Select position">
-              {profileForm.job_title && !isStandardPositionName(profileForm.job_title) && (
-                <option value={profileForm.job_title}>{profileForm.job_title} (Current)</option>
-              )}
-              {STANDARD_POSITION_GROUPS.map(({ group, positions }) => (
-                <optgroup key={group} label={group}>
-                  {positions.map((position) => (
-                    <option key={position.code} value={position.name}>
-                      {position.code} - {position.name}
-                    </option>
-                  ))}
-                </optgroup>
+            <NativeSelect
+              value={profileForm.position_id ?? ""}
+              onChange={selectPosition}
+              disabled={!profileForm.department_id}
+              placeholder={
+                unlinkedTitle ? `${unlinkedTitle} (not linked)` : profileForm.department_id ? "Select position" : "Select a department first"
+              }
+            >
+              {positionOptions.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.position_name}{p.is_active ? "" : " (inactive)"}
+                </option>
               ))}
             </NativeSelect>
           </Field>

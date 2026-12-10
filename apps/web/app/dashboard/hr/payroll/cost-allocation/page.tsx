@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
 import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,7 @@ const PERIOD_STATUS_LOCKED = new Set(["locked", "exported", "paid"]);
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function CostAllocationPage() {
+  const access = usePayrollAccess();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [periods, setPeriods] = useState<Period[]>([]);
@@ -386,7 +388,7 @@ export default function CostAllocationPage() {
                       <span className="text-xs text-muted-foreground">Not allocated</span>
                     )}
                   </div>
-                  {!isLocked && (
+                  {!isLocked && (access.manage || access.finance) && (
                     <div className="flex gap-2">
                       <Button size="sm" variant="outline" onClick={() => addAllocation(row.entry_id)} className="gap-1 h-7 text-xs">
                         <Plus className="h-3 w-3" /> Add Line
@@ -464,7 +466,7 @@ export default function CostAllocationPage() {
                                 {alloc.status}
                               </Badge>
                             </td>
-                            {!isLocked && (
+                            {!isLocked && (access.manage || access.finance) && (
                               <td className="py-2 pl-2 text-right">
                                 <button onClick={() => removeAllocation(row.entry_id, idx)} className="text-muted-foreground hover:text-destructive">
                                   <Trash2 className="h-3 w-3" />

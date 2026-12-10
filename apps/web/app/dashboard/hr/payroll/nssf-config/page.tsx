@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
 import { insertNssfRules, listNssfRules, updateNssfRuleById } from "@/lib/hr/hr-queries";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ const CONTRIBUTOR_LABELS: Record<string, string> = {
 };
 
 export default function NSSFConfigPage() {
+  const access = usePayrollAccess();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [rules, setRules] = useState<NSSFRule[]>([]);
@@ -169,10 +171,12 @@ export default function NSSFConfigPage() {
           <p className="py-6 text-center text-sm text-muted-foreground">No {TYPE_LABELS[type]} rules configured.</p>
         )}
         <div className="flex justify-end">
-          <Button onClick={() => saveRules(type)} disabled={saving} className="gap-2">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            Save {TYPE_LABELS[type]} Rules
-          </Button>
+          {access.manage && (
+            <Button onClick={() => saveRules(type)} disabled={saving} className="gap-2">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              Save {TYPE_LABELS[type]} Rules
+            </Button>
+          )}
         </div>
       </div>
     );

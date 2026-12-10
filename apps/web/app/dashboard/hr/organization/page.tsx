@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Building2,
@@ -11,8 +11,8 @@ import {
   ChevronsUpDown,
   ChevronsRight,
   Loader2,
-  Minus,
   Plus,
+  Printer,
   Save,
   Search,
   Users,
@@ -25,7 +25,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { OrgChartPrint } from "@/components/hr/organization/org-chart-print";
+import { ZoomCanvas } from "@/components/hr/organization/zoom-canvas";
 import { listDepartments, listPositions, listProfilesOrderedByFullName, listTeams, updateProfileById } from "@/lib/hr/hr-queries";
+import type { PrintPaper } from "@/lib/hr/org-chart-view";
 import { cn } from "@/lib/utils";
 
 type EmployeeStatus = "active" | "inactive" | "resigned";
@@ -180,8 +183,12 @@ export default function OrganizationPage() {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [managerDraft, setManagerDraft] = useState("");
-  const [zoom, setZoom] = useState(0.95);
+  const [layoutVersion, setLayoutVersion] = useState(0);
+  const [hiddenCount, setHiddenCount] = useState(0);
   const [detailCollapsed, setDetailCollapsed] = useState(false);
+  const [paper, setPaper] = useState<PrintPaper>("A3");
+  const [printing, setPrinting] = useState(false);
+  const finishPrinting = useCallback(() => setPrinting(false), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -205,7 +212,12 @@ export default function OrganizationPage() {
         return;
       }
 
-      const nextProfiles = (profileRes.data ?? []) as EmployeeProfile[];
+      // Accounts without an employee ID (system and test logins) are not staff, so they are left out.
+      // One that somebody reports to is kept, so no reporting line is broken.
+      const accounts = (profileRes.data ?? []) as EmployeeProfile[];
+      const managerIds = new Set(accounts.map((profile) => profile.report_to));
+      const nextProfiles = accounts.filter((profile) => profile.employee_id || managerIds.has(profile.id));
+      setHiddenCount(accounts.length - nextProfiles.length);
       setProfiles(nextProfiles);
       setDepartments((departmentRes.data ?? []) as Department[]);
       setTeams((teamRes.data ?? []) as Team[]);
@@ -229,6 +241,20 @@ export default function OrganizationPage() {
   const orgTree = useMemo(() => buildOrgTree(profiles), [profiles]);
   const allTreeProfiles = useMemo(() => flattenNodes(orgTree.roots), [orgTree.roots]);
   const selected = selectedId ? profileMap.get(selectedId) ?? null : null;
+
+  // The printed chart is the company as it stands: active staff and their managers, whatever is filtered on screen.
+  const printIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const profile of profiles) {
+      if (profile.status !== "active") continue;
+      let cursor: EmployeeProfile | undefined = profile;
+      while (cursor && !ids.has(cursor.id)) {
+        ids.add(cursor.id);
+        cursor = cursor.report_to ? profileMap.get(cursor.report_to) : undefined;
+      }
+    }
+    return ids;
+  }, [profileMap, profiles]);
 
   const departmentOptions = useMemo(() => {
     const names = new Set<string>();
@@ -330,11 +356,13 @@ export default function OrganizationPage() {
 
   function expandAll() {
     setExpandedIds(new Set(profiles.map((profile) => profile.id)));
+    setLayoutVersion((v) => v + 1);
   }
 
   function collapseAll() {
     const rootIds = orgTree.roots.map((node) => node.profile.id);
     setExpandedIds(new Set(rootIds));
+    setLayoutVersion((v) => v + 1);
   }
 
   async function saveManager() {
@@ -390,6 +418,19 @@ export default function OrganizationPage() {
                 <CardDescription>Employee reporting hierarchy based on Employee Master manager assignments</CardDescription>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={paper}
+                  onChange={(event) => setPaper(event.target.value as PrintPaper)}
+                  aria-label="Paper size"
+                  className="h-8 rounded-md border border-border bg-background px-2 text-sm"
+                >
+                  <option value="A3">A3</option>
+                  <option value="A4">A4</option>
+                </select>
+                <Button variant="outline" size="sm" onClick={() => setPrinting(true)} disabled={printIds.size === 0 || printing} className="gap-2">
+                  <Printer className="h-4 w-4" />
+                  Print / PDF
+                </Button>
                 <Button variant="outline" size="sm" onClick={expandAll} className="gap-2">
                   <ChevronsUpDown className="h-4 w-4" />
                   Expand
@@ -397,13 +438,6 @@ export default function OrganizationPage() {
                 <Button variant="outline" size="sm" onClick={collapseAll} className="gap-2">
                   <ChevronsDownUp className="h-4 w-4" />
                   Collapse
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => setZoom((value) => Math.max(0.7, value - 0.1))} aria-label="Zoom out">
-                  <Minus className="h-4 w-4" />
-                </Button>
-                <span className="w-12 text-center text-xs text-muted-foreground">{Math.round(zoom * 100)}%</span>
-                <Button variant="outline" size="sm" onClick={() => setZoom((value) => Math.min(1.25, value + 0.1))} aria-label="Zoom in">
-                  <Plus className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -452,33 +486,32 @@ export default function OrganizationPage() {
                     {orgTree.cyclicIds.size > 0 && <span>{orgTree.cyclicIds.size} employee(s) are in circular reporting lines.</span>}
                   </div>
                 )}
-                <div className="overflow-auto rounded-lg border border-border bg-muted/20 p-4">
-                  <div className="min-w-max origin-top-left transition-transform" style={{ transform: `scale(${zoom})`, transformOrigin: "top left" }}>
-                    <div className="flex flex-col items-center gap-8 pb-8 pr-8">
-                      {orgTree.roots.map((node) => (
-                        <OrgTreeNode
-                          key={node.profile.id}
-                          node={node}
-                          level={0}
-                          selectedId={selectedId}
-                          expandedIds={expandedIds}
-                          visibleIds={matchingIds}
-                          teamMap={teamMap}
-                          positionMap={positionMap}
-                          missingManagerIds={orgTree.missingManagerIds}
-                          cyclicIds={orgTree.cyclicIds}
-                          onSelect={(profile) => {
-                            setSelectedId(profile.id);
-                            setManagerDraft(profile.report_to ?? "");
-                          }}
-                          onToggle={toggleNode}
-                        />
-                      ))}
-                    </div>
+                <ZoomCanvas fitKey={`${search}|${departmentFilter}|${statusFilter}|${layoutVersion}`}>
+                  <div className="flex items-start justify-center gap-8 pb-8">
+                    {orgTree.roots.map((node) => (
+                      <OrgTreeNode
+                        key={node.profile.id}
+                        node={node}
+                        level={0}
+                        selectedId={selectedId}
+                        expandedIds={expandedIds}
+                        visibleIds={matchingIds}
+                        teamMap={teamMap}
+                        positionMap={positionMap}
+                        missingManagerIds={orgTree.missingManagerIds}
+                        cyclicIds={orgTree.cyclicIds}
+                        onSelect={(profile) => {
+                          setSelectedId(profile.id);
+                          setManagerDraft(profile.report_to ?? "");
+                        }}
+                        onToggle={toggleNode}
+                      />
+                    ))}
                   </div>
-                </div>
+                </ZoomCanvas>
                 <p className="text-xs text-muted-foreground">
-                  Showing {matchingIds.size} of {allTreeProfiles.length} employees. Filters keep matching employees and their manager path visible.
+                  Showing {matchingIds.size} of {allTreeProfiles.length} employees. Filters keep matching employees and their manager path visible. Scroll to zoom, drag to move.
+                  {hiddenCount > 0 && ` ${hiddenCount} account(s) with no employee ID are hidden.`}
                 </p>
               </>
             )}
@@ -502,6 +535,28 @@ export default function OrganizationPage() {
           onSave={saveManager}
         />
       </div>
+
+      {printing && (
+        <OrgChartPrint paper={paper} employeeCount={printIds.size} onDone={finishPrinting}>
+          {orgTree.roots.map((node) => (
+            <OrgTreeNode
+              key={node.profile.id}
+              printing
+              node={node}
+              level={0}
+              selectedId={null}
+              expandedIds={printIds}
+              visibleIds={printIds}
+              teamMap={teamMap}
+              positionMap={positionMap}
+              missingManagerIds={orgTree.missingManagerIds}
+              cyclicIds={orgTree.cyclicIds}
+              onSelect={() => {}}
+              onToggle={() => {}}
+            />
+          ))}
+        </OrgChartPrint>
+      )}
     </div>
   );
 }
@@ -543,7 +598,9 @@ function OrgTreeNode({
   cyclicIds,
   onSelect,
   onToggle,
+  printing = false,
 }: {
+  printing?: boolean;
   node: OrgNode;
   level: number;
   selectedId: string | null;
@@ -562,8 +619,34 @@ function OrgTreeNode({
 
   if (!visibleIds.has(node.profile.id) && visibleChildren.length === 0) return null;
 
+  const stacked = visibleChildren.length > 1 && visibleChildren.every((child) => child.children.length === 0);
+  const renderChild = (child: OrgNode) => (
+    <OrgTreeNode
+      node={child}
+      level={level + 1}
+      selectedId={selectedId}
+      expandedIds={expandedIds}
+      visibleIds={visibleIds}
+      teamMap={teamMap}
+      positionMap={positionMap}
+      missingManagerIds={missingManagerIds}
+      cyclicIds={cyclicIds}
+      onSelect={onSelect}
+      onToggle={onToggle}
+      printing={printing}
+    />
+  );
+
   return (
     <div className="flex flex-col items-center">
+      {printing ? (
+        <div className="w-44 rounded-lg border border-foreground/40 bg-card px-2 py-2 text-center">
+          <p className="text-sm font-semibold">{node.profile.full_name}</p>
+          <p className="text-xs">{positionMap.get(node.profile.position_id ?? "")?.position_name ?? node.profile.job_title ?? "-"}</p>
+          <p className="text-xs text-muted-foreground">{labelize(node.profile.department)}</p>
+          <p className="text-xs text-muted-foreground">{node.profile.employee_id}</p>
+        </div>
+      ) : (
       <EmployeeNodeCard
         profile={node.profile}
         selected={node.profile.id === selectedId}
@@ -574,12 +657,15 @@ function OrgTreeNode({
         warning={missingManagerIds.has(node.profile.id) || cyclicIds.has(node.profile.id)}
         onSelect={() => onSelect(node.profile)}
       />
+      )}
 
-      {hasChildren && (
+      {hasChildren && <div className={cn("h-2 w-0.5", isExpanded && "bg-link")} />}
+
+      {hasChildren && !printing && (
         <button
           type="button"
           onClick={() => onToggle(node.profile.id)}
-          className="mt-2 inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-1 text-xs text-muted-foreground shadow-ds-1 hover:bg-muted"
+          className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-1 text-xs text-muted-foreground shadow-ds-1 hover:bg-muted"
         >
           {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
           {visibleChildren.length}
@@ -588,27 +674,62 @@ function OrgTreeNode({
 
       {hasChildren && isExpanded && (
         <>
-          <div className="h-5 w-px bg-border" />
-          <div className="flex gap-5">
-            {visibleChildren.map((child) => (
-              <div key={child.profile.id} className="relative flex flex-col items-center">
-                <div className="absolute -top-0 h-px w-full bg-border" />
-                <OrgTreeNode
-                  node={child}
-                  level={level + 1}
-                  selectedId={selectedId}
-                  expandedIds={expandedIds}
-                  visibleIds={visibleIds}
-                  teamMap={teamMap}
-                  positionMap={positionMap}
-                  missingManagerIds={missingManagerIds}
-                  cyclicIds={cyclicIds}
-                  onSelect={onSelect}
-                  onToggle={onToggle}
-                />
+          <div className="h-5 w-0.5 bg-link" />
+          {stacked ? (
+            // A team with nobody under them is listed downwards, which keeps the chart narrow.
+            <div className="flex flex-col">
+              {/* Carries the line from under the manager across to the rail on the left. */}
+              <div className="relative h-4">
+                <div className="absolute left-0 right-[calc(50%-1px)] top-0 h-full rounded-tl-[10px] border-l-2 border-t-2 border-link" />
               </div>
-            ))}
-          </div>
+              {visibleChildren.map((child, index) => {
+                const isLast = index === visibleChildren.length - 1;
+                return (
+                  <div key={child.profile.id} className={cn("relative pl-6", index > 0 && "pt-3")}>
+                    {isLast ? (
+                      <div className="absolute left-0 top-0 h-[calc(50%+1px)] w-5 rounded-bl-[10px] border-b-2 border-l-2 border-link" />
+                    ) : (
+                      <>
+                        <div className="absolute left-0 top-0 h-full w-0.5 bg-link" />
+                        <div className="absolute left-0 top-[calc(50%-1px)] h-0.5 w-5 bg-link" />
+                      </>
+                    )}
+                    <div className="absolute left-[17px] top-1/2 -translate-y-1/2 border-y-[5px] border-l-[7px] border-y-transparent border-l-link" />
+                    {renderChild(child)}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex items-start">
+              {visibleChildren.map((child, index) => {
+                const isOnly = visibleChildren.length === 1;
+                const isFirst = index === 0;
+                const isLast = index === visibleChildren.length - 1;
+                return (
+                  <div key={child.profile.id} className="relative flex flex-col items-center px-2.5">
+                    <div className="relative h-6 w-0">
+                      <div className="absolute bottom-0 left-0 -translate-x-1/2 border-x-[5px] border-t-[7px] border-x-transparent border-t-link" />
+                    </div>
+                    {isOnly || (!isFirst && !isLast) ? (
+                      <div className="absolute left-[calc(50%-1px)] top-0 h-5 w-0.5 bg-link" />
+                    ) : (
+                      <div
+                        className={cn(
+                          "absolute top-0 h-5 border-t-2 border-link",
+                          isFirst
+                            ? "left-[calc(50%-1px)] right-0 rounded-tl-[10px] border-l-2"
+                            : "left-0 right-[calc(50%-1px)] rounded-tr-[10px] border-r-2",
+                        )}
+                      />
+                    )}
+                    {!isOnly && !isFirst && !isLast && <div className="absolute inset-x-0 top-0 h-0.5 bg-link" />}
+                    {renderChild(child)}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </>
       )}
     </div>
@@ -659,7 +780,7 @@ function EmployeeNodeCard({
       </div>
       <div className="mt-3 space-y-1">
         <p className="truncate text-sm">{positionName ?? profile.job_title ?? "-"}</p>
-        <p className="truncate text-xs text-muted-foreground">{labelize(profile.department)} · {teamName ?? "-"}</p>
+        <p className="truncate text-xs text-muted-foreground">{labelize(profile.department)}{teamName ? ` · ${teamName}` : ""}</p>
       </div>
       <div className="mt-3 flex items-center justify-between gap-2">
         <Badge variant="outline" className={cn("capitalize", STATUS_CLASSES[profile.status])}>{profile.status}</Badge>
@@ -703,7 +824,7 @@ function EmployeePanel({
   if (!selected) {
     return (
       <Card className="xl:sticky xl:top-6 xl:self-start">
-        <CardHeader className="flex-row items-start justify-between space-y-0">
+        <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
           <div className="space-y-1">
             <CardTitle>Employee details</CardTitle>
             <CardDescription>Select a chart node to view details and edit reporting line</CardDescription>
@@ -757,7 +878,7 @@ function EmployeePanel({
 
   return (
     <Card className="xl:sticky xl:top-6 xl:self-start">
-      <CardHeader className="flex-row items-start justify-between space-y-0">
+      <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
         <div className="space-y-1">
           <CardTitle>Employee details</CardTitle>
           <CardDescription>Quick manager edit writes back to Employee Master</CardDescription>

@@ -2,7 +2,9 @@
 
 import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { PayrollAccessContext } from "@/components/hr/payroll/payroll-access-context";
+import { canViewPayrollAdmin, NO_PAYROLL_ACCESS, type PayrollAccess } from "@/lib/hr/payroll-access";
 import { createClient } from "@/lib/supabase/client";
 import { checkHrPermissions, type HrPermissions } from "@/lib/hr/permissions";
 import { cn } from "@/lib/utils";
@@ -171,13 +173,19 @@ interface ApprovalNavRow {
   status: string;
 }
 
+const PAYROLL_SETUP_PAGES = ["config", "setup", "tax-config", "nssf-config", "seniority-config"];
+
 export default function HRLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const inLeave = pathname.startsWith("/dashboard/hr/leave");
   const inPayroll = pathname.startsWith("/dashboard/hr/payroll");
   const inOvertime = pathname.startsWith("/dashboard/hr/overtime");
   const inAttendance = pathname.startsWith("/dashboard/hr/attendance");
+  const router = useRouter();
   const [perms, setPerms] = useState<HrPermissions | null>(null);
+  // Payroll duties are narrower than HR administration (see lib/hr/payroll-access.ts). null = still checking.
+  const [payrollAccess, setPayrollAccess] = useState<PayrollAccess | null>(null);
+  const payrollAdmin = payrollAccess === null ? null : canViewPayrollAdmin(payrollAccess);
   const [approvalCount, setApprovalCount] = useState(0);
   const [myPendingCount, setMyPendingCount] = useState(0);
   const [otNotifCount, setOtNotifCount] = useState(0);
@@ -190,6 +198,7 @@ export default function HRLayout({ children }: { children: ReactNode }) {
       if (data.user) {
         const uid = data.user.id;
         checkHrPermissions(supabase, uid).then(setPerms);
+        supabase.rpc("payroll_access").then(({ data: access }) => setPayrollAccess((access as PayrollAccess | null) ?? NO_PAYROLL_ACCESS));
         listLeaveRequestsByFilterWithStatusSubmittedPendingCancellation(`approver_1_id.eq."${uid}",approver_2_id.eq."${uid}"`)
           .then(({ data: rows }) => {
             if (!rows) return;
@@ -222,6 +231,16 @@ export default function HRLayout({ children }: { children: ReactNode }) {
       }
     });
   }, []);
+
+  // Everyone has their own payslip and notifications; every other payroll page is administration.
+  const payrollPageIsOwn = PAYROLL_ALL_GROUPS.some((group) => group.items.some((item) => pathname.startsWith(item.href)));
+  const payrollBlocked = inPayroll && !payrollPageIsOwn && payrollAdmin !== true;
+  const sendToPayslip = payrollAdmin === false && pathname === "/dashboard/hr/payroll";
+  const payrollViewOnly = payrollAccess !== null && !payrollAccess.manage
+    && PAYROLL_SETUP_PAGES.some((page) => pathname.startsWith(`/dashboard/hr/payroll/${page}`));
+  useEffect(() => {
+    if (sendToPayslip) router.replace("/dashboard/hr/payroll/my-payslip");
+  }, [router, sendToPayslip]);
 
   // Outside leave/payroll/overtime/attendance sections, the main sidebar's HR Management
   // folder provides navigation — just the shared header tab bar, no second sidebar needed.
@@ -297,10 +316,9 @@ export default function HRLayout({ children }: { children: ReactNode }) {
 
   // ── Payroll sub-nav ──────────────────────────────────────────────────────
   if (inPayroll) {
-    const isHrAdmin = perms?.canAdmin || perms?.isApprover;
     const payrollGroups = [
       ...PAYROLL_ALL_GROUPS,
-      ...(isHrAdmin ? PAYROLL_ADMIN_GROUPS : []),
+      ...(payrollAdmin ? PAYROLL_ADMIN_GROUPS : []),
     ];
 
     // Find active page metadata for the panel header
@@ -366,7 +384,25 @@ export default function HRLayout({ children }: { children: ReactNode }) {
               </div>{/* end nav card */}
             </div>{/* end sticky */}
           </aside>
-          <main className="flex-1 min-w-0">{children}</main>
+          <main className="flex-1 min-w-0">
+            {!payrollBlocked ? (
+              <PayrollAccessContext.Provider value={payrollAccess ?? NO_PAYROLL_ACCESS}>
+                {payrollViewOnly && (
+                  <p className="mb-4 rounded-lg border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground">
+                    View only. Salaries and payroll setup are changed by the HR Manager.
+                  </p>
+                )}
+                {children}
+              </PayrollAccessContext.Provider>
+            ) : payrollAdmin === null || sendToPayslip ? (
+              <p className="py-12 text-center text-muted-foreground">Checking access...</p>
+            ) : (
+              <div className="rounded-lg border border-border bg-card p-8 text-center">
+                <p className="font-semibold">Payroll administration is restricted</p>
+                <p className="mt-1 text-sm text-muted-foreground">Only the HR Manager, Finance Manager, General Manager and Managing Director can open this page.</p>
+              </div>
+            )}
+          </main>
         </div>
       </div>
     );

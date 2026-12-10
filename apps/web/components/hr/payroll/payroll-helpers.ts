@@ -14,22 +14,21 @@ export type PayrollEventType =
   | "payroll_rejected";
 
 /**
- * Queue payroll notifications for all users holding any of the given role codes
- * (e.g. ["HR"], ["AC"], ["L0","L1","L2"]).
+ * Queue a payroll notification for whoever holds one of the duties (payroll_duty_holders),
+ * leaving out the person who just acted. Needs the service-role client.
  */
-export async function notifyPayrollRoles(
+export async function notifyPayrollDuties(
   supabase: SupabaseClient,
   periodId: string,
   eventType: PayrollEventType,
-  roleCodes: string[],
+  duties: string[],
+  actorId: string,
   subject: string,
   body: string,
 ) {
-  const { data: roleUsers } = await supabase
-    .from("user_roles")
-    .select("user_id")
-    .in("role_code", roleCodes);
-  const userIds = [...new Set((roleUsers ?? []).map((r) => r.user_id as string))];
+  const { data: holders, error } = await supabase.rpc("payroll_duty_holders", { p_duties: duties });
+  if (error) throw error;
+  const userIds = ((holders ?? []) as string[]).filter((id) => id !== actorId);
   if (userIds.length === 0) return;
 
   const { data: recipients } = await supabase

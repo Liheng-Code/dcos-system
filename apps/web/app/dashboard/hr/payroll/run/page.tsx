@@ -28,6 +28,8 @@ import { format, getDaysInMonth, eachDayOfInterval, isWeekend } from "date-fns";
 import { toast } from "sonner";
 import { attendanceDeduction, summariseMonth, type AttendanceDeductionSetting, type AttendanceMonthSummary, type LeaveInfo, type MonthDayRow } from "@/lib/hr/payroll-attendance";
 import Link from "next/link";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
+import { canTransition, transitionOwner } from "@/lib/hr/payroll-access";
 import {
   calculatePIT,
   calculateNSSF_EE,
@@ -317,8 +319,11 @@ function ReviewPanel({
   showRejectForm, rejectComment, onRejectCommentChange,
   onAdvance, onOpenReject, onCancelReject, onConfirmReject,
 }: ReviewPanelProps) {
+  const access = usePayrollAccess();
   const stage = REVIEW_STAGE_MAP[periodStatus];
   if (!stage) return null;
+  const mayAdvance = canTransition(access, periodStatus, stage.toStatus);
+  const mayReject = periodStatus !== "calculated" && canTransition(access, periodStatus, "calculated");
 
   return (
     <Card>
@@ -361,7 +366,10 @@ function ReviewPanel({
           </div>
         ) : (
           <div className="flex items-center gap-2 flex-wrap">
-            <Button
+            {!mayAdvance && (
+              <p className="text-sm text-muted-foreground">Waiting for the {transitionOwner(periodStatus, stage.toStatus)}</p>
+            )}
+            {mayAdvance && <Button
               onClick={() => onAdvance(stage.toStatus, stage.action)}
               disabled={transitioning || (periodStatus === "calculated" && criticalCount > 0)}
               className="gap-2"
@@ -371,8 +379,8 @@ function ReviewPanel({
               {periodStatus === "calculated" && criticalCount > 0 && (
                 <Badge className="bg-status-blocked-dot text-white ml-1">{criticalCount} issues</Badge>
               )}
-            </Button>
-            <Button
+            </Button>}
+            {mayReject && <Button
               variant="outline"
               onClick={onOpenReject}
               disabled={transitioning}
@@ -380,7 +388,7 @@ function ReviewPanel({
             >
               <XCircle className="h-4 w-4" />
               Reject
-            </Button>
+            </Button>}
           </div>
         )}
       </CardContent>
@@ -395,6 +403,11 @@ interface LockExportPanelProps {
 }
 
 function LockExportPanel({ periodStatus, transitioning, onAdvance }: LockExportPanelProps) {
+  const access = usePayrollAccess();
+  const toStatus = periodStatus === "locked" ? "exported" : "locked";
+  if (!canTransition(access, periodStatus, toStatus)) {
+    return <p className="text-sm text-muted-foreground">Waiting for the {transitionOwner(periodStatus, toStatus)}</p>;
+  }
   return (
     <Card>
       <CardContent className="pt-5 pb-5">
@@ -424,7 +437,11 @@ interface MarkPaidPanelProps {
 }
 
 function MarkPaidPanel({ periodStatus, transitioning, onAdvance }: MarkPaidPanelProps) {
+  const access = usePayrollAccess();
   if (periodStatus !== "exported") return null;
+  if (!canTransition(access, "exported", "paid")) {
+    return <p className="text-sm text-muted-foreground">Waiting for the {transitionOwner("exported", "paid")}</p>;
+  }
   return (
     <Card>
       <CardContent className="pt-5 pb-5">
@@ -597,6 +614,7 @@ function EmployeeDrawer({ row, onClose }: { row: PreviewRow; onClose: () => void
 // ─── Main component ───────────────────────────────────────────────────────────
 
 function RunPayrollInner() {
+  const access = usePayrollAccess();
   const searchParams = useSearchParams();
   const preselectedPeriodId = searchParams.get("period");
 
@@ -1171,7 +1189,10 @@ function RunPayrollInner() {
           </Card>
 
           {/* Step panel — only the current step's controls are shown */}
-          {stepKey === "calculate" && (
+          {stepKey === "calculate" && !access.manage && (
+            <p className="text-sm text-muted-foreground">Waiting for the HR Manager to calculate this payroll</p>
+          )}
+          {stepKey === "calculate" && access.manage && (
             <CalculatePanel
               calculating={calculating}
               canCalculate={!!selectedPeriodId}

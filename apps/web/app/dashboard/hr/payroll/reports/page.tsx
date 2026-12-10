@@ -272,7 +272,7 @@ function ComplianceExportsPanel({
   const deadlines = filingDeadlines(selectedPeriod.period_year, selectedPeriod.period_month);
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="py-4 space-y-4">
       <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg/40 p-3 flex items-start gap-2 text-xs text-status-atrisk-fg">
         <Info className="h-4 w-4 shrink-0 mt-0.5" />
         <p>

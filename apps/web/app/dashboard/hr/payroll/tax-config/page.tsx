@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
 import { insertTosBrackets, insertTosDependentRelief, listTosBrackets, listTosDependentRelief, listTosExchangeRates, listTosFlatRates, updateTosBracketById, updateTosDependentReliefById, updateTosExchangeRateById, updateTosFlatRateById, upsertTosExchangeRates } from "@/lib/hr/hr-queries";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -92,6 +93,7 @@ function hasBracketOverlap(brackets: Bracket[]): boolean {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function TaxConfigPage() {
+  const access = usePayrollAccess();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -280,9 +282,11 @@ export default function TaxConfigPage() {
           <div>
             <div className="flex flex-row items-center justify-between pb-3">
               <h3 className="text-sm font-semibold">Cambodia TOS Brackets (KHR / Month)</h3>
-              <Button size="sm" variant="outline" onClick={addBracket} className="gap-1">
-                <Plus className="h-3.5 w-3.5" /> Add Bracket
-              </Button>
+              {access.manage && (
+                <Button size="sm" variant="outline" onClick={addBracket} className="gap-1">
+                  <Plus className="h-3.5 w-3.5" /> Add Bracket
+                </Button>
+              )}
             </div>
             <div className="rounded-lg border border-border overflow-hidden">
               <div className="overflow-x-auto">
@@ -409,9 +413,11 @@ export default function TaxConfigPage() {
           )}
 
           <div className="flex justify-end">
-            <Button onClick={saveBrackets} disabled={saving || overlapping} className="gap-2">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Brackets
-            </Button>
+            {access.manage && (
+              <Button onClick={saveBrackets} disabled={saving || overlapping} className="gap-2">
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Brackets
+              </Button>
+            )}
           </div>
         </TabsContent>
 
@@ -456,9 +462,11 @@ export default function TaxConfigPage() {
             <p className="py-6 text-center text-sm text-muted-foreground">No relief rules configured.</p>
           )}
           <div className="flex justify-end">
-            <Button onClick={saveRelief} disabled={saving} className="gap-2">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Relief
-            </Button>
+            {access.manage && (
+              <Button onClick={saveRelief} disabled={saving} className="gap-2">
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Relief
+              </Button>
+            )}
           </div>
         </TabsContent>
 
@@ -494,9 +502,11 @@ export default function TaxConfigPage() {
             </div>
           ))}
           <div className="flex justify-end">
-            <Button onClick={saveFlatRates} disabled={saving} className="gap-2">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
-            </Button>
+            {access.manage && (
+              <Button onClick={saveFlatRates} disabled={saving} className="gap-2">
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
+              </Button>
+            )}
           </div>
         </TabsContent>
 
@@ -540,9 +550,11 @@ export default function TaxConfigPage() {
                   onChange={(e) => setCurrentRate((p) => ({ ...p, rate_khr_per_usd: Number(e.target.value) }))}
                 />
               </div>
-              <Button onClick={saveExchangeRate} disabled={saving} className="gap-2">
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Rate
-              </Button>
+              {access.manage && (
+                <Button onClick={saveExchangeRate} disabled={saving} className="gap-2">
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Rate
+                </Button>
+              )}
             </div>
           </div>
 

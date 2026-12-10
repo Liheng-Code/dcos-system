@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -75,6 +76,7 @@ const DEFAULT_WORKING_TIME = { days_per_month: "26", hours_per_day: "8" };
 const DEFAULT_OT_MULTIPLIERS = { ot150: "1.5", ot200: "2.0", holiday: "2.0" };
 
 export default function PayrollConfigPage() {
+  const access = usePayrollAccess();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [workingTime, setWorkingTime] = useState(DEFAULT_WORKING_TIME);
@@ -280,10 +282,12 @@ export default function PayrollConfigPage() {
               )}
 
               <div>
-                <Button onClick={saveSettings} disabled={saving} className="gap-2">
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  {saving ? "Saving…" : "Save Settings"}
-                </Button>
+                {access.manage && (
+                  <Button onClick={saveSettings} disabled={saving} className="gap-2">
+                    {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                    {saving ? "Saving…" : "Save Settings"}
+                  </Button>
+                )}
               </div>
             </>
           )}
