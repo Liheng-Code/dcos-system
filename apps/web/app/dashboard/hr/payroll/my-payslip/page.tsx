@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Loader2, ScrollText, Printer } from "lucide-react";
@@ -20,7 +20,7 @@ interface Period {
 interface EntryLine {
   amount: number;
   note: string | null;
-  payroll_component_types: { name: string; category: string };
+  payroll_component_types: { code: string; name: string; category: string };
 }
 
 interface Entry {
@@ -43,6 +43,7 @@ interface Entry {
 }
 
 interface Profile {
+  employee_id: string | null;
   full_name: string;
   department: string;
   job_title: string;
@@ -65,6 +66,19 @@ function MyPayslipInner() {
   const [bank, setBank] = useState<BankAccount | null>(null);
   const [loadingEntry, setLoadingEntry] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string>("");
+  const printRef = useRef<HTMLDivElement>(null);
+
+  // The payslip prints in the light colours whatever theme the screen uses.
+  useEffect(() => {
+    const light = () => printRef.current?.setAttribute("data-theme", "light");
+    const restore = () => printRef.current?.removeAttribute("data-theme");
+    window.addEventListener("beforeprint", light);
+    window.addEventListener("afterprint", restore);
+    return () => {
+      window.removeEventListener("beforeprint", light);
+      window.removeEventListener("afterprint", restore);
+    };
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -74,7 +88,7 @@ function MyPayslipInner() {
       setCurrentUserId(uid);
 
       const [profRes, bankRes, periodsRes] = await Promise.all([
-        getProfileById(uid, "full_name, department, job_title"),
+        getProfileById(uid, "employee_id, full_name, department, job_title"),
         getEmployeeBankAccountByEmployeeIdWithIsPrimary(uid, "bank_name, account_number"),
         listPayrollPeriods("id, label, period_year, period_month, start_date, end_date"),
       ]);
@@ -121,6 +135,8 @@ function MyPayslipInner() {
 
   return (
     <div className="space-y-6 max-w-3xl">
+      {/* White paper; no page margin, so the browser adds no date or address lines. */}
+      <style>{"@media print { @page { size: A4; margin: 0 } html, body { background: white !important } .print-area { padding: 12mm } }"}</style>
       <div className="flex items-center justify-between">
         <div className="-ml-56">
           <h2 className="text-2xl font-bold tracking-tight">My Payslip</h2>
@@ -169,12 +185,13 @@ function MyPayslipInner() {
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : entry && selectedPeriod && profile ? (
-            <div className="print-area ml-6 print:ml-0">
+            <div ref={printRef} className="print-area ml-6 text-foreground print:ml-0">
             <PayslipCard
               data={{
                 period_label: selectedPeriod.label,
                 period_start: selectedPeriod.start_date,
                 period_end: selectedPeriod.end_date,
+                employee_code: profile.employee_id ?? undefined,
                 full_name: profile.full_name,
                 department: profile.department,
                 job_title: profile.job_title,
@@ -198,6 +215,7 @@ function MyPayslipInner() {
                   name: l.payroll_component_types?.name ?? "Unknown",
                   category: l.payroll_component_types?.category ?? "earning",
                   amount: l.amount,
+                  code: l.payroll_component_types?.code,
                   note: l.note ?? undefined,
                 })),
               }}
