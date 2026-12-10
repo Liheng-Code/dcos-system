@@ -15192,6 +15192,7 @@ export type Database = {
           id: string
           is_working: boolean
           reason: string | null
+          source: string | null
         }
         Insert: {
           calendar_id: string
@@ -15199,6 +15200,7 @@ export type Database = {
           id?: string
           is_working?: boolean
           reason?: string | null
+          source?: string | null
         }
         Update: {
           calendar_id?: string
@@ -15206,6 +15208,7 @@ export type Database = {
           id?: string
           is_working?: boolean
           reason?: string | null
+          source?: string | null
         }
         Relationships: [
           {

@@ -87,7 +87,11 @@ export default function EmployeeDetailPage() {
             { value: "salary-history", icon: Clock, label: "Salary history" },
             { value: "payslips", icon: FileText, label: "Payslips" },
             { value: "audit", icon: History, label: "Audit history" },
-          ].filter(({ value }) => showPay || !PAY_TABS.includes(value)).map(({ value, icon: Icon, label }) => (
+          ]
+            .filter(({ value }) => showPay || !PAY_TABS.includes(value))
+            // System access is the HR Manager's.
+            .filter(({ value }) => c.isHrManager || value !== "system-access")
+            .filter(({ value }) => c.isHrStaff || c.isOwnProfile || (value !== "compliance" && value !== "audit")).map(({ value, icon: Icon, label }) => (
             <TabsTrigger
               key={value}
               value={value}

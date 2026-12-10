@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 export interface HrPermissions {
   canAdmin: boolean
   isApprover: boolean
+  /** HR administrators and HR officers read company-wide attendance reports. */
+  canViewAttendanceReports: boolean
 }
 
 interface NestedRole {
@@ -62,5 +64,7 @@ export async function checkHrPermissions(
 
   const isApprover = canAdmin || hasSupervisoryRole || hasConfigEntry || hasRequestHistory;
 
-  return { canAdmin, isApprover };
+  const canViewAttendanceReports = canAdmin || allRoles.some((r) => r.role_code === "HR");
+
+  return { canAdmin, isApprover, canViewAttendanceReports };
 }

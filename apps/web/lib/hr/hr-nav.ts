@@ -23,7 +23,16 @@ export const HR_GROUPS: ModuleNavGroup[] = [
       { label: "Needs Attention", href: "/dashboard/hr/attention" },
       { label: "Organization Setup", href: "/dashboard/hr/organization" },
       { label: "Assignment Rules", href: "/dashboard/hr/organization/assignment-rules" },
-      { label: "Employee Master", href: "/dashboard/hr/employees" },
+      {
+        label: "Employee Master",
+        href: "/dashboard/hr/employees",
+        children: [
+          { label: "Employee Dashboard", href: "/dashboard/hr/employees" },
+          { label: "Detail List", href: "/dashboard/hr/employees/list" },
+          { label: "Classify", href: "/dashboard/hr/employees/classify" },
+          { label: "Register", href: "/dashboard/hr/employees/register" },
+        ],
+      },
       { label: "Resource Allocation", href: "/dashboard/hr/resources" },
       { label: "Employee Assets", href: "/dashboard/hr/assets" },
       { label: "Training & Competency", href: "/dashboard/hr/training" },

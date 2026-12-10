@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { ModulePageLayout } from "@/components/dashboard/module-page-layout";
 import { ModuleHeaderTabs } from "@/components/dashboard/module-header-tabs";
 import { getActiveHrGroup } from "@/lib/hr/hr-nav";
+import { useHrPermissions } from "@/hooks/use-hr-permissions";
 import {
   LogOut,
   CheckSquare,
@@ -86,7 +87,7 @@ const OT_GROUPS = [
       { href: "/dashboard/hr/overtime/apply",        label: "Apply for OT",     icon: Clock },
       { href: "/dashboard/hr/overtime/my-requests",  label: "My Requests",      icon: FileText },
       { href: "/dashboard/hr/overtime/notifications",label: "Notifications",    icon: Bell },
-      { href: "/dashboard/hr/overtime/approval-chain",label: "My approval chain", icon: GitBranch },
+      { href: "/dashboard/hr/overtime/approval-chain",label: "Approval chain", icon: GitBranch },
     ],
   },
   {
@@ -144,7 +145,7 @@ const LEAVE_GROUPS = [
       { href: "/dashboard/hr/leave/who-is-on-leave",label: "Who's on Leave",    icon: Users2 },
       { href: "/dashboard/hr/leave/replacement",    label: "Replacement leave", icon: RefreshCw },
       { href: "/dashboard/hr/leave/notifications",  label: "Notifications",     icon: Bell },
-      { href: "/dashboard/hr/leave/approval-chain", label: "My approval chain", icon: GitBranch },
+      { href: "/dashboard/hr/leave/approval-chain", label: "Approval chain", icon: GitBranch },
     ],
   },
   {
@@ -157,7 +158,7 @@ const LEAVE_GROUPS = [
     label: "ADMIN",
     items: [
       { href: "/dashboard/hr/leave/admin",          label: "HR config",         icon: Settings },
-      { href: "/dashboard/hr/leave/approval-chains",label: "Approval chains",   icon: GitBranch },
+      { href: "/dashboard/hr/leave/approval-chains",label: "All chains",   icon: GitBranch },
       { href: "/dashboard/hr/leave/probation-policy",label: "Probation policy", icon: Shield },
       { href: "/dashboard/hr/leave/reports",        label: "Leave reports",     icon: BarChart2 },
       { href: "/dashboard/administration/year-end", label: "Year-end run",      icon: RefreshCw },
@@ -175,6 +176,27 @@ interface ApprovalNavRow {
 
 const PAYROLL_SETUP_PAGES = ["config", "setup", "tax-config", "nssf-config", "seniority-config"];
 
+// Attendance pages not everyone may open (the database enforces the same rules).
+const ATTENDANCE_PAGE_ACCESS: Record<string, keyof HrPermissions> = {
+  "/dashboard/hr/attendance/supervisor": "canAdmin",
+  "/dashboard/hr/attendance/shifts": "canAdmin",
+  "/dashboard/hr/attendance/sites": "canAdmin",
+  "/dashboard/hr/attendance/reports": "canViewAttendanceReports",
+};
+
+const HR_ADMIN_ONLY_PAGES = ["/dashboard/hr/employees/classify"];
+
+function visibleHrGroup(pathname: string, canHrAdmin: boolean) {
+  const group = getActiveHrGroup(pathname);
+  if (!group || canHrAdmin) return group;
+  return {
+    ...group,
+    items: group.items.map((item) => item.children
+      ? { ...item, children: item.children.filter((child) => !HR_ADMIN_ONLY_PAGES.includes(child.href)) }
+      : item),
+  };
+}
+
 export default function HRLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const inLeave = pathname.startsWith("/dashboard/hr/leave");
@@ -191,6 +213,8 @@ export default function HRLayout({ children }: { children: ReactNode }) {
   const [otNotifCount, setOtNotifCount] = useState(0);
   const [otApprovalCount, setOtApprovalCount] = useState(0);
   const [payrollNotifCount, setPayrollNotifCount] = useState(0);
+  // Classifying employees is for HR administrators, so others do not see it in the menu.
+  const { loaded: hrPermsLoaded, canAdmin: canHrAdmin } = useHrPermissions();
 
   useEffect(() => {
     const supabase = createClient();
@@ -246,7 +270,7 @@ export default function HRLayout({ children }: { children: ReactNode }) {
   // folder provides navigation — just the shared header tab bar, no second sidebar needed.
   if (!inLeave && !inPayroll && !inOvertime && !inAttendance) {
     return (
-      <ModulePageLayout headerTabs={<ModuleHeaderTabs activeGroup={getActiveHrGroup(pathname)} />}>
+      <ModulePageLayout headerTabs={<ModuleHeaderTabs activeGroup={visibleHrGroup(pathname, hrPermsLoaded && canHrAdmin)} />}>
         {children}
       </ModulePageLayout>
     );
@@ -254,7 +278,14 @@ export default function HRLayout({ children }: { children: ReactNode }) {
 
   // ── Attendance sub-nav ───────────────────────────────────────────────────
   if (inAttendance) {
-    const allAttendanceItems = ATTENDANCE_GROUPS.flatMap((g) => g.items);
+    const mayOpen = (href: string) => {
+      const needed = ATTENDANCE_PAGE_ACCESS[href];
+      return !needed || perms?.[needed] === true;
+    };
+    const attendanceGroups = ATTENDANCE_GROUPS
+      .map((group) => ({ ...group, items: group.items.filter((item) => mayOpen(item.href)) }))
+      .filter((group) => group.items.length > 0);
+    const allAttendanceItems = attendanceGroups.flatMap((g) => g.items);
     const activeItem = allAttendanceItems.find((item) => pathname === item.href);
 
     return (
@@ -276,7 +307,7 @@ export default function HRLayout({ children }: { children: ReactNode }) {
                 )}
                 {!activeItem && <div className="mb-4" />}
                 <nav className="flex flex-col gap-0.5">
-                  {ATTENDANCE_GROUPS.map((group, gi) => (
+                  {attendanceGroups.map((group, gi) => (
                     <div key={gi} className={gi > 0 ? "mt-4" : ""}>
                       {group.label && (
                         <p className="px-3 pb-1 pt-0.5 text-xs font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground/60">
@@ -308,7 +339,16 @@ export default function HRLayout({ children }: { children: ReactNode }) {
               </div>
             </div>
           </aside>
-          <main className="flex-1 min-w-0">{children}</main>
+          <main className="flex-1 min-w-0">
+            {mayOpen(pathname) ? children : perms === null ? (
+              <p className="py-12 text-center text-muted-foreground">Checking access...</p>
+            ) : (
+              <div className="rounded-lg border border-border bg-card p-8 text-center">
+                <p className="font-semibold">This page is for HR</p>
+                <p className="mt-1 text-sm text-muted-foreground">Attendance setup and entry for other people are handled by HR &amp; Administration.</p>
+              </div>
+            )}
+          </main>
         </div>
       </div>
     );
@@ -330,7 +370,9 @@ export default function HRLayout({ children }: { children: ReactNode }) {
         <ModuleHeaderTabs activeGroup={getActiveHrGroup(pathname)} />
         <div className="flex items-start gap-4 p-0">
           <aside className="w-52 flex-shrink-0">
-            <div className="sticky mt-[4.75rem] top-[calc(1.5rem+4.75rem)]">
+            {/* Page titles are pulled left over this column, so the card starts below them
+                (and below the view-only notice when that is showing). */}
+            <div className={cn("sticky top-[calc(1.5rem+4.75rem)]", payrollViewOnly ? "mt-[8.375rem]" : "mt-[4.75rem]")}>
               {/* Nav card — starts flush with the right panel */}
               <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-ds-1">
                 <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-blueprint-50" />
@@ -388,7 +430,7 @@ export default function HRLayout({ children }: { children: ReactNode }) {
             {!payrollBlocked ? (
               <PayrollAccessContext.Provider value={payrollAccess ?? NO_PAYROLL_ACCESS}>
                 {payrollViewOnly && (
-                  <p className="mb-4 rounded-lg border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground">
+                  <p className="-ml-56 mb-4 rounded-lg border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground">
                     View only. Salaries and payroll setup are changed by the HR Manager.
                   </p>
                 )}

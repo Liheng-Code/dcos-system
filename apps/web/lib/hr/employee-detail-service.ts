@@ -2,6 +2,7 @@
 // call the page makes goes through here.
 
 import { createClient } from "@/lib/supabase/client";
+import { PROFILE_OPEN_COLUMNS, readProfilePrivate } from "@/lib/profile/private-fields";
 import type {
   AssignmentQueryRow,
   AssignmentRow,
@@ -43,12 +44,22 @@ export type EmployeeRecordTable =
   | "employee_nssf_profiles"
   | "employee_bank_accounts";
 
+/** One profile, with the private fields when the viewer may see them. */
+async function readEmployeeRow(id: string) {
+  const supabase = createClient();
+  const [row, hidden] = await Promise.all([
+    supabase.from("profiles").select(PROFILE_OPEN_COLUMNS).eq("id", id).single(),
+    readProfilePrivate(supabase, id),
+  ]);
+  return { ...row, data: row.data ? { ...(row.data as unknown as Record<string, unknown>), ...hidden } : null };
+}
+
 /** Everything the detail page shows on first load. Null if the employee cannot be read. */
 export async function loadEmployeeDetail(id: string): Promise<EmployeeDetailData | null> {
   const supabase = createClient();
 
   const [pRes, allRes, ppRes, tpRes, npRes, baRes, ssRes, psRes, docRes, checklistRes, assignmentRes, deptRes, posRes] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", id).single(),
+    readEmployeeRow(id),
     supabase.from("profiles").select("id, full_name").order("full_name"),
     supabase.from("employee_payroll_profiles").select("*").eq("employee_id", id).order("effective_date", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("employee_tax_profiles").select("*").eq("employee_id", id).order("effective_date", { ascending: false }).limit(1).maybeSingle(),
@@ -149,14 +160,16 @@ export async function loadEmployeeDetail(id: string): Promise<EmployeeDetailData
 }
 
 export async function fetchEmployeeProfile(id: string): Promise<Profile | null> {
-  const { data } = await createClient().from("profiles").select("*").eq("id", id).single();
+  const { data } = await readEmployeeRow(id);
   return (data as Profile | null) ?? null;
 }
 
 /** Direct update of profile columns. Returns the error message, or null on success. */
 export async function updateEmployeeProfile(id: string, fields: Record<string, unknown>): Promise<string | null> {
-  const { error } = await createClient().from("profiles").update(fields).eq("id", id);
-  return error ? error.message : null;
+  const { data, error } = await createClient().from("profiles").update(fields).eq("id", id).select("id");
+  if (error) return error.message;
+  // Row security filters out a record you may not change without raising an error.
+  return data?.length ? null : "You are not allowed to change this record";
 }
 
 /** Marks probation completed, confirmed today by the signed-in user. */

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { MyApprovees } from "@/components/hr/my-approvees";
 import { createClient } from "@/lib/supabase/client";
 import { resolveApprovalChain, type ApprovalChainResult } from "@/lib/hr/approval-chain";
 import { Card, CardContent } from "@/components/ui/card";
@@ -98,7 +99,7 @@ export default function OtApprovalChainPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="-ml-56">
-          <h2 className="text-2xl font-bold tracking-tight">My approval chain</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Approval chain</h2>
           <p className="text-muted-foreground">
             Who approves your overtime requests
             {isManual && (
@@ -216,6 +217,8 @@ export default function OtApprovalChainPage() {
           {" "}Requests exceeding the monthly limit (60h) require a third escalation approver.
         </p>
       )}
+
+      <MyApprovees />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
+import { hasPayrollDuty, isHrStaff } from "@/lib/hr/duties";
 
 const OT_TYPE_TO_TS_MAP: Record<string, string> = {
   weekday: "1.5x",
@@ -38,17 +39,7 @@ export async function POST(
   const { id } = await params;
   const supabase = createAdminClient();
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("level")
-    .eq("id", user.id)
-    .single();
-
-  const canVerify = profile?.level && [
-    "HR_Manager", "HR_Admin", "HR_Officer", "Payroll_Officer", "Super_Admin", "Admin",
-  ].includes(profile.level);
-
-  if (!canVerify) {
+  if (!(await isHrStaff(userClient, user.id)) && !(await hasPayrollDuty(userClient))) {
     return NextResponse.json({ error: "Only HR and Payroll can verify OT" }, { status: 403 });
   }
 

@@ -18,6 +18,7 @@ import {
   type PlanCalendarRow,
   type WorkCalendar,
 } from "./work-calendar";
+import { COMPANY_SOURCE, type HolidayImport } from "./holiday-import";
 
 export const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
@@ -30,6 +31,8 @@ export interface CalendarException extends PlanCalendarExceptionRow {
   id: string;
   calendar_id: string;
   reason?: string | null;
+  /** "company" = imported from HR's holiday list; null = added by hand. */
+  source?: string | null;
 }
 export interface CalendarSet {
   rows: CalendarRow[];
@@ -42,7 +45,8 @@ export type CalendarEdit =
   | { kind: "update"; calendarId: string; patch: CalendarPatch }
   | { kind: "add_exception"; calendarId: string; date: string; isWorking: boolean; reason: string | null }
   | { kind: "remove_exception"; calendarId: string; exceptionId: string }
-  | { kind: "delete"; calendarId: string };
+  | { kind: "delete"; calendarId: string }
+  | ({ kind: "import_holidays"; calendarId: string } & HolidayImport);
 
 /** The calendars as they would be after the edit (inputs unchanged). */
 export function applyCalendarEdit(set: CalendarSet, edit: CalendarEdit): CalendarSet {
@@ -62,6 +66,17 @@ export function applyCalendarEdit(set: CalendarSet, edit: CalendarEdit): Calenda
     }
     case "remove_exception":
       return { rows: set.rows, exceptions: set.exceptions.filter((e) => e.id !== edit.exceptionId) };
+    case "import_holidays": {
+      const removed = new Set(edit.remove.map((r) => r.id));
+      const renamed = new Map(edit.rename.map((r) => [r.id, r.reason]));
+      const kept = set.exceptions
+        .filter((e) => !removed.has(e.id))
+        .map((e) => (renamed.has(e.id) ? { ...e, reason: renamed.get(e.id)! } : e));
+      const added = edit.add.map((h) => ({
+        id: `new:${h.date}`, calendar_id: edit.calendarId, exception_date: h.date, is_working: false, reason: h.reason, source: COMPANY_SOURCE,
+      }));
+      return { rows: set.rows, exceptions: [...kept, ...added] };
+    }
     case "delete":
       return { rows: set.rows.filter((r) => r.id !== edit.calendarId), exceptions: set.exceptions.filter((e) => e.calendar_id !== edit.calendarId) };
   }
@@ -263,5 +278,6 @@ export function describeEdit(set: CalendarSet, edit: CalendarEdit): string {
       return `Remove the ${e?.is_working ? "extra working day" : "holiday"} ${e?.exception_date ?? ""} from ${name}`;
     }
     case "delete": return `Delete ${name}`;
+    case "import_holidays": return `Import company holidays into ${name}`;
   }
 }

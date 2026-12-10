@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
+import { isHrStaff } from "@/lib/hr/duties";
 
 export async function GET(
   _request: NextRequest,
@@ -67,6 +68,10 @@ export async function PATCH(
 
   if (!existing) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  if (existing.employee_id !== user.id && !(await isHrStaff(userClient, user.id))) {
+    return NextResponse.json({ error: "Only the employee or HR can edit this request" }, { status: 403 });
   }
 
   if (existing.status !== "draft" && existing.status !== "needs_revision") {

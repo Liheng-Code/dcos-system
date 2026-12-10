@@ -13,7 +13,7 @@ import { getProfileById, listLeaveBalancesByEmployeeIdAndFiscalYearOrderedByLeav
 
 const ADMIN_LINKS = [
   { href: "/dashboard/administration/leave-types",    label: "Leave types",     icon: Settings },
-  { href: "/dashboard/hr/leave/approval-chains",       label: "Approval chains", icon: GitBranch },
+  { href: "/dashboard/hr/leave/approval-chains",       label: "All chains", icon: GitBranch },
   { href: "/dashboard/administration/team-capacity",  label: "Team capacity",   icon: Users },
   { href: "/dashboard/hr/leave/seniority-rules", label: "Seniority rules", icon: TrendingUp },
   { href: "/dashboard/hr/leave/reports",               label: "Leave reports",   icon: BarChart2 },

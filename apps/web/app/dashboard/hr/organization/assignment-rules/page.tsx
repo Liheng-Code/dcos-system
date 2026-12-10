@@ -1,5 +1,6 @@
 "use client";
 
+import { useHrPermissions } from "@/hooks/use-hr-permissions";
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Loader2, Pencil, Play, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -130,6 +131,8 @@ function BoolField({ label, value, onChange }: { label: string; value: string; o
 }
 
 export default function AssignmentRulesPage() {
+  // HR officers read the rules; only the HR Manager changes or applies them.
+  const { isManager } = useHrPermissions();
   const [rules, setRules] = useState<AssignmentRule[]>([]);
   const [lookups, setLookups] = useState<Lookups | null>(null);
   const [loading, setLoading] = useState(true);
@@ -265,7 +268,7 @@ export default function AssignmentRulesPage() {
             shift, site and payroll, tax and NSSF profiles. Lowest priority number wins; a more specific rule wins a tie.
           </p>
         </div>
-        <Button onClick={openCreate}><Plus className="mr-1 h-4 w-4" /> New rule</Button>
+        {isManager && <Button onClick={openCreate}><Plus className="mr-1 h-4 w-4" /> New rule</Button>}
       </div>
 
       <Card>
@@ -303,10 +306,14 @@ export default function AssignmentRulesPage() {
                     <td className="p-3 font-medium">{r.name}</td>
                     <td className="p-3">{matches.length ? matches.map((m) => <Badge key={String(m)} variant="outline" className="mr-1">{m}</Badge>) : <span className="text-muted-foreground">Everyone</span>}</td>
                     <td className="p-3 text-muted-foreground">{sets.join(" · ") || "-"}</td>
-                    <td className="p-3"><input type="checkbox" checked={r.is_active} onChange={() => toggleActive(r)} aria-label={`Toggle ${r.name}`} /></td>
+                    <td className="p-3"><input type="checkbox" checked={r.is_active} disabled={!isManager} onChange={() => toggleActive(r)} aria-label={`Toggle ${r.name}`} /></td>
                     <td className="p-3 text-right">
-                      <Button variant="ghost" size="icon" onClick={() => openEdit(r)} aria-label="Edit"><Pencil className="h-4 w-4" /></Button>
-                      <Button variant="ghost" size="icon" onClick={() => remove(r)} aria-label="Delete"><Trash2 className="h-4 w-4" /></Button>
+                      {isManager && (
+                        <>
+                          <Button variant="ghost" size="icon" onClick={() => openEdit(r)} aria-label="Edit"><Pencil className="h-4 w-4" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => remove(r)} aria-label="Delete"><Trash2 className="h-4 w-4" /></Button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 );
@@ -326,9 +333,11 @@ export default function AssignmentRulesPage() {
             <Button variant="outline" onClick={runPreview} disabled={previewing || rules.length === 0}>
               {previewing ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1 h-4 w-4" />} Run preview
             </Button>
+            {isManager && (
             <Button onClick={apply} disabled={!preview || withActions === 0 || applying}>
               {applying ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Play className="mr-1 h-4 w-4" />} Apply to {withActions}
             </Button>
+            )}
           </div>
         </CardHeader>
         {preview && (

@@ -28,6 +28,7 @@ import { Label } from "@/components/ui/label";
 import { OrgChartPrint } from "@/components/hr/organization/org-chart-print";
 import { ZoomCanvas } from "@/components/hr/organization/zoom-canvas";
 import { listDepartments, listPositions, listProfilesOrderedByFullName, listTeams, updateProfileById } from "@/lib/hr/hr-queries";
+import { useHrPermissions } from "@/hooks/use-hr-permissions";
 import { isFormerStaff, withoutFormerStaff, type PrintPaper } from "@/lib/hr/org-chart-view";
 import { cn } from "@/lib/utils";
 
@@ -175,6 +176,7 @@ export default function OrganizationPage() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [positions, setPositions] = useState<Position[]>([]);
   const [loading, setLoading] = useState(true);
+  const { isManager } = useHrPermissions();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -533,6 +535,7 @@ export default function OrganizationPage() {
           onToggleCollapsed={() => setDetailCollapsed((current) => !current)}
           onManagerChange={setManagerDraft}
           onSave={saveManager}
+          canEdit={isManager}
         />
       </div>
 
@@ -805,6 +808,7 @@ function EmployeePanel({
   onToggleCollapsed,
   onManagerChange,
   onSave,
+  canEdit,
 }: {
   selected: EmployeeProfile | null;
   directReports: EmployeeProfile[];
@@ -820,6 +824,7 @@ function EmployeePanel({
   onToggleCollapsed: () => void;
   onManagerChange: (value: string) => void;
   onSave: () => void;
+  canEdit: boolean;
 }) {
   if (!selected) {
     return (
@@ -827,7 +832,7 @@ function EmployeePanel({
         <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
           <div className="space-y-1">
             <CardTitle>Employee details</CardTitle>
-            <CardDescription>Select a chart node to view details and edit reporting line</CardDescription>
+            <CardDescription>Select a chart node to view details</CardDescription>
           </div>
           <Button
             variant="ghost"
@@ -914,6 +919,7 @@ function EmployeePanel({
           <DetailRow label="Direct reports" value={`${directReports.length}`} />
         </div>
 
+        {canEdit ? (
         <div className="space-y-2">
           <Label htmlFor="manager">Manager</Label>
           <NativeSelect value={managerDraft} onChange={onManagerChange} placeholder="Top level">
@@ -928,6 +934,9 @@ function EmployeePanel({
             Save Reporting Line
           </Button>
         </div>
+        ) : (
+          <DetailRow label="Manager" value={profileMap.get(selected.report_to ?? "")?.full_name ?? "Top level"} />
+        )}
 
         <div className="space-y-2">
           <p className="text-sm font-medium">Direct reports</p>

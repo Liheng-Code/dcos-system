@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Plus, Search, Lock, Link2, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useHrPermissions } from "@/hooks/use-hr-permissions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,6 +105,7 @@ export function EmployeeRegister() {
   const [departments, setDepartments] = useState<OrgDepartment[]>([]);
   const [positions, setPositions] = useState<OrgPosition[]>([]);
   const [isHr, setIsHr] = useState(false);
+  const { isManager } = useHrPermissions();
   const [filter, setFilter] = useState<RegisterFilter>({ search: "", status: "active", departmentId: "all", login: "all" });
 
   const [open, setOpen] = useState(false);
@@ -136,6 +138,8 @@ export function EmployeeRegister() {
 
   const linked = !!editing?.profile_id;
   const canEditCore = isHr && !linked;
+  // An HR officer adds an employee; later changes of manager or status are the HR Manager's.
+  const managerOnly = !!editing && !isManager;
 
   async function openEmployee(e: RegisterEmployee | null) {
     setEditing(e);
@@ -411,6 +415,7 @@ export function EmployeeRegister() {
               <Label htmlFor="manager_employee_id">Manager</Label>
               <select
                 id="manager_employee_id"
+                disabled={managerOnly}
                 className={selectClass}
                 value={form.manager_employee_id}
                 onChange={(e) => setForm({ ...form, manager_employee_id: e.target.value })}
@@ -442,7 +447,7 @@ export function EmployeeRegister() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="status">Status</Label>
-              <select id="status" className={selectClass} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+              <select id="status" disabled={managerOnly} className={selectClass} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
                 {EMPLOYEE_STATUSES.map((s) => (
                   <option key={s} value={s}>{EMPLOYEE_STATUS_LABELS[s]}</option>
                 ))}

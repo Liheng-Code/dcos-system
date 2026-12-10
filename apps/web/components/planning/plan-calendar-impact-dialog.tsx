@@ -65,6 +65,7 @@ export function PlanCalendarImpactDialog({
           <p className="rounded-md border border-status-blocked-line bg-status-blocked-bg px-3 py-2 text-sm text-status-blocked-fg">{current.error}</p>
         ) : p && (
           <div className="space-y-3 text-sm">
+            {edit?.kind === "import_holidays" && <HolidayChanges edit={edit} />}
             <div className="grid grid-cols-3 gap-2">
               <Stat label="Project finish now" value={fmt(p.finishBefore)} />
               <Stat label="After the change" value={fmt(p.finishAfter)} />
@@ -130,6 +131,36 @@ export function PlanCalendarImpactDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function HolidayChanges({ edit }: { edit: Extract<CalendarEdit, { kind: "import_holidays" }> }) {
+  const rows = [
+    ...edit.add.map((h) => ({ ...h, change: "Add" })),
+    ...edit.rename.map((h) => ({ ...h, change: "Rename" })),
+    ...edit.remove.map((h) => ({ ...h, change: "Remove" })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  return (
+    <div className="space-y-1">
+      <div className="max-h-40 overflow-auto rounded-md border border-border">
+        <table className="w-full text-xs">
+          <tbody>
+            {rows.map((r) => (
+              <tr key={`${r.change}:${r.date}`} className="border-b border-border last:border-0">
+                <td className="px-2 py-1 whitespace-nowrap">{fmt(r.date)}</td>
+                <td className="px-2">{r.reason ?? "—"}</td>
+                <td className="px-2 text-right text-muted-foreground">{r.change}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {edit.worked.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Left as working days, as set in this calendar: {edit.worked.map((w) => fmt(w.date)).join(", ")}.
+        </p>
+      )}
+    </div>
   );
 }
 

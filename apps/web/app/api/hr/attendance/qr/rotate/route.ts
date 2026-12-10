@@ -7,14 +7,9 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await userClient.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  // Only HR_Manager/admin can generate or replace a site's fixed QR.
-  const { data: profile } = await createAdminClient()
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile || !["admin", "HR_Manager", "hr_manager"].includes(profile.role)) {
+  // Only an HR administrator can generate or replace a site's fixed QR.
+  const { data: isHrAdmin } = await userClient.rpc("is_hr_admin");
+  if (!isHrAdmin) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

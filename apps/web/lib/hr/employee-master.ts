@@ -66,12 +66,12 @@ export interface EmployeeCertification {
 export const STATUS_OPTIONS: EmployeeStatus[] = ["active", "inactive", "resigned"];
 export const EMPLOYMENT_TYPES = ["permanent", "contract", "temporary", "intern"];
 export const PROBATION_STATUSES = ["not_applicable", "active", "completed", "extended", "failed"];
-export const EXTENDED_PROFILE_FIELDS = ["date_of_birth", "nationality", "phone", "address", "contract_end_date"];
+export const EXTENDED_PROFILE_FIELDS = ["nationality", "phone", "contract_end_date"];
 
 export const PROFILE_SELECT_BASE =
   "id, employee_id, full_name, email, role, avatar_url, gender, job_title, department, level, report_to, status, team_id, position_id, grade, employment_type, join_date, probation_status, probation_end_date";
 export const PROFILE_SELECT_EXTENDED =
-  "id, employee_id, full_name, email, role, avatar_url, gender, date_of_birth, nationality, phone, address, job_title, department, level, report_to, status, team_id, position_id, grade, employment_type, join_date, probation_status, probation_end_date, contract_end_date";
+  "id, employee_id, full_name, email, role, avatar_url, gender, nationality, phone, job_title, department, level, report_to, status, team_id, position_id, grade, employment_type, join_date, probation_status, probation_end_date, contract_end_date";
 
 export const STATUS_CLASSES: Record<string, string> = {
   active: "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg",

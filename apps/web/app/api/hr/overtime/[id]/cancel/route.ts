@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
+import { isHrStaff } from "@/lib/hr/duties";
 
 export async function POST(
   _request: NextRequest,
@@ -30,13 +31,7 @@ export async function POST(
 
   const isOwner = ot.employee_id === user.id;
   if (!isOwner) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("level")
-      .eq("id", user.id)
-      .single();
-    const isHR = profile?.level && ["HR_Manager", "HR_Admin", "HR_Officer", "Super_Admin", "Admin"].includes(profile.level);
-    if (!isHR) {
+    if (!(await isHrStaff(userClient, user.id))) {
       return NextResponse.json({ error: "Only the employee or HR can cancel" }, { status: 403 });
     }
   }

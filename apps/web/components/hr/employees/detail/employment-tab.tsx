@@ -10,7 +10,7 @@ import { labelize, fmtDate } from "./format";
 import type { LoadedEmployeeDetail } from "./use-employee-detail";
 
 export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
-  const { id, saving, isArchived, allProfiles, departments, positions, profileForm, setProfileForm, setShowConfirmDialog, saveEmployment } = c;
+  const { id, saving, isArchived, allProfiles, departments, positions, profileForm, setProfileForm, setShowConfirmDialog, saveEmployment, isHrStaff, isHrManager } = c;
   // Active departments, plus the employee's current one if it has since been made inactive.
   const departmentOptions = departments.filter((d) => d.is_active || d.id === profileForm.department_id);
   // A name typed earlier that matches no department: shown so it is not silently lost.
@@ -84,6 +84,7 @@ export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
               <Input type="email" value={profileForm.email ?? ""} onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))} />
             </Field>
           </div>
+          <fieldset disabled={!isHrManager} className="min-w-0">
           <Field label="Line manager">
             <NativeSelect value={profileForm.report_to ?? ""} onChange={(v) => setProfileForm((p) => ({ ...p, report_to: v }))} placeholder="—">
               {allProfiles.filter((p) => p.id !== id).map((p) => (
@@ -91,6 +92,7 @@ export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
               ))}
             </NativeSelect>
           </Field>
+          </fieldset>
           <Field label="Employment type">
             <NativeSelect value={profileForm.employment_type ?? ""} onChange={(v) => setProfileForm((p) => ({ ...p, employment_type: v }))} placeholder="—">
               {["permanent", "contract", "temporary", "intern"].map((t) => (
@@ -175,16 +177,20 @@ export function EmploymentTab({ c }: { c: LoadedEmployeeDetail }) {
               </div>
             </div>
           )}
+          <fieldset disabled={!isHrManager} className="min-w-0">
           <Field label="Status">
             <NativeSelect value={profileForm.status ?? "active"} onChange={(v) => setProfileForm((p) => ({ ...p, status: v }))}>
               {["active", "inactive", "resigned", "terminated"].map((s) => <option key={s} value={s}>{labelize(s)}</option>)}
             </NativeSelect>
           </Field>
+          </fieldset>
+          {isHrStaff && (
           <div className="md:col-span-2 flex justify-end">
             <Button onClick={saveEmployment} disabled={saving || isArchived} className="gap-2">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
             </Button>
           </div>
+          )}
         </CardContent>
       </Card>
     </TabsContent>
