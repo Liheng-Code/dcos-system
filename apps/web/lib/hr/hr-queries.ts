@@ -1083,7 +1083,7 @@ export function getPayrollEntryByPeriodIdAndEmployeeId(periodId: string | number
         tax_relief_khr, taxable_income, exchange_rate, status,
         payroll_entry_lines (
           amount, note,
-          payroll_component_types (name, category)
+          payroll_component_types (code, name, category)
         )
       `)
     .eq("period_id", periodId)
