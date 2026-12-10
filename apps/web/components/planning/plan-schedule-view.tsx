@@ -51,7 +51,7 @@ import { ScheduleToolbar } from "./schedule-toolbar";
 import { ScheduleViewBar } from "./schedule-view-bar";
 import { GROUP_ROW_PREFIX, filterTree, groupTree, isFilterActive, type GroupBy, type ViewFilter } from "@/lib/planning/sheet-view";
 import { SheetGrid } from "./sheet-grid";
-import { ROW_HEIGHT, type SheetRow } from "./sheet-types";
+import { ROW_HEIGHT, rowWidthFrom, visibleOrderedColumns, type SheetRow } from "./sheet-types";
 import { autoCollapsedIds, filterIncomplete, visibleRowsFrom } from "./sheet-utils";
 import { useColumnPreferences } from "./use-column-preferences";
 import { useDateFormatPreference } from "./use-date-format-preference";
@@ -64,6 +64,9 @@ const GRID_W_KEY = "dcos.schedule.gridW";
 const GRID_W_MIN = 320;
 const GRID_W_MAX = 1200;
 const GRID_W_DEFAULT = 720;
+/** Gantt Chart remembers its own splitter, and only once the user has dragged it. */
+const GANTT_GRID_W_KEY = "dcos.gantt.gridW";
+const GRID_SCROLLBAR_W = 18;
 
 interface PlanScheduleViewProps {
   /** Start with the Gantt pane collapsed (Planning ▸ Sheet renders it this way). */
@@ -147,7 +150,9 @@ export function PlanScheduleView({
     x: number;
     y: number;
   } | null>(null);
-  const [gridW, setGridW] = useState(GRID_W_DEFAULT);
+  /** null = default width: fit the visible columns (Gantt), or GRID_W_DEFAULT (Sheet). */
+  const [gridW, setGridW] = useState<number | null>(null);
+  const gridWKey = isSheet ? GRID_W_KEY : GANTT_GRID_W_KEY;
 
   // MS-Project "Project" tools
   const [projDialog, setProjDialog] = useState<
@@ -194,19 +199,19 @@ export function PlanScheduleView({
 
   // Restore the persisted splitter position after mount (localStorage is client-only).
   useEffect(() => {
-    const saved = Number(window.localStorage.getItem(GRID_W_KEY));
+    const saved = Number(window.localStorage.getItem(gridWKey));
     if (saved >= GRID_W_MIN && saved <= GRID_W_MAX) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setGridW(saved);
     }
-  }, []);
+  }, [gridWKey]);
   useEffect(() => {
     try {
-      window.localStorage.setItem(GRID_W_KEY, String(gridW));
+      if (gridW !== null) window.localStorage.setItem(gridWKey, String(gridW));
     } catch {
       /* ignore */
     }
-  }, [gridW]);
+  }, [gridW, gridWKey]);
 
   // -------------------------------------------------------------------------
   // Rows — one list drives BOTH panes, so they can never fall out of alignment.
@@ -710,7 +715,7 @@ export function PlanScheduleView({
     (e: ReactMouseEvent) => {
       e.preventDefault();
       const startX = e.clientX;
-      const startW = gridW;
+      const startW = gridPaneRef.current?.offsetWidth ?? GRID_W_DEFAULT;
       const onMove = (ev: MouseEvent) => {
         setGridW(Math.min(GRID_W_MAX, Math.max(GRID_W_MIN, startW + (ev.clientX - startX))));
       };
@@ -725,7 +730,7 @@ export function PlanScheduleView({
       window.addEventListener("mousemove", onMove);
       window.addEventListener("mouseup", onUp);
     },
-    [gridW],
+    [],
   );
 
   // -------------------------------------------------------------------------
@@ -886,6 +891,10 @@ export function PlanScheduleView({
     );
   }
 
+  const defaultGridW = isSheet
+    ? GRID_W_DEFAULT
+    : rowWidthFrom(columnPrefs.widths, visibleOrderedColumns(columnPrefs.order, columnPrefs.visibility)) + GRID_SCROLLBAR_W;
+
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
       {readOnlyView && (
@@ -1011,7 +1020,8 @@ export function PlanScheduleView({
           ref={gridPaneRef}
           onScroll={() => syncFrom("grid")}
           className={cn("shrink-0 overflow-auto", !hasRightPane && "flex-1")}
-          style={hasRightPane ? { width: gridW } : undefined}
+          // The max keeps part of the chart on screen when the columns are wider than the window.
+          style={hasRightPane ? { width: gridW ?? defaultGridW, maxWidth: "calc(100% - 240px)" } : undefined}
         >
           <SheetGrid
             data={gridData}
@@ -1051,7 +1061,10 @@ export function PlanScheduleView({
               aria-orientation="vertical"
               title="Drag to resize · double-click to reset"
               onMouseDown={handleResizeStart}
-              onDoubleClick={() => setGridW(GRID_W_DEFAULT)}
+              onDoubleClick={() => {
+                window.localStorage.removeItem(gridWKey);
+                setGridW(null);
+              }}
               className="group relative z-10 flex w-1.5 shrink-0 cursor-col-resize items-center justify-center bg-border transition-colors hover:bg-primary/40"
             >
               <span className="absolute inset-y-0 -left-1.5 -right-1.5" />

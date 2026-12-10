@@ -7,10 +7,14 @@ import {
   applyScheduleDates,
   deletePlanCalendarById,
   deletePlanCalendarExceptionById,
+  getProjectTaskDateEdge,
+  listCompanyHolidays,
   insertPlanCalendarException,
   updatePlanCalendarById,
 } from "./planning-queries";
 import { DEFAULT_FLOAT_THRESHOLDS } from "./schedule-engine";
+import { COMPANY_SOURCE, planHolidayImport, type HolidayImport } from "./holiday-import";
+import { todayISO } from "./work-calendar";
 import { recordScheduleCalculation } from "./schedule-calculation-service";
 import {
   WEEKDAYS,
@@ -45,7 +49,7 @@ async function loadCalendarSet(projectId: string): Promise<CalendarSet> {
   if (!list.length) return { rows: [], exceptions: [] };
   const { data: exc, error: e2 } = await db()
     .from("plan_calendar_exceptions")
-    .select("id, calendar_id, exception_date, is_working, reason")
+    .select("id, calendar_id, exception_date, is_working, reason, source")
     .in("calendar_id", list.map((r) => r.id))
     .limit(20000);
   if (e2) throw new Error(e2.message);
@@ -121,8 +125,55 @@ async function saveEdit(projectId: string, edit: CalendarEdit): Promise<void> {
     case "delete":
       ({ error } = await deletePlanCalendarById(edit.calendarId));
       break;
+    case "import_holidays": {
+      if (edit.remove.length) {
+        const r = await db().from("plan_calendar_exceptions").delete().in("id", edit.remove.map((x) => x.id));
+        if (r.error) throw new Error(r.error.message);
+      }
+      for (const x of edit.rename) {
+        const r = await db().from("plan_calendar_exceptions").update({ reason: x.reason }).eq("id", x.id);
+        if (r.error) throw new Error(r.error.message);
+      }
+      if (edit.add.length) {
+        ({ error } = await db().from("plan_calendar_exceptions").insert(edit.add.map((h) => ({
+          calendar_id: edit.calendarId, exception_date: h.date, is_working: false, reason: h.reason, source: COMPANY_SOURCE,
+        }))));
+      }
+      break;
+    }
   }
   if (error) throw new Error(error.message);
+}
+
+export interface HolidayImportCheck {
+  plan: HolidayImport;
+  /** Holidays are considered from here: the programme start, or today when nothing is scheduled. */
+  from: string;
+  /** Last year HR has entered holidays for. */
+  listedToYear: number | null;
+  /** Year the programme currently finishes in. */
+  programmeToYear: number | null;
+}
+
+/** What importing HR's company holidays would change in one calendar. Reads only. */
+export async function checkCompanyHolidays(projectId: string, calendarId: string): Promise<HolidayImportCheck> {
+  const [holidays, exceptions, first, last] = await Promise.all([
+    listCompanyHolidays(),
+    db().from("plan_calendar_exceptions").select("id, exception_date, is_working, reason, source").eq("calendar_id", calendarId).limit(5000),
+    getProjectTaskDateEdge(projectId, "start_date", true),
+    getProjectTaskDateEdge(projectId, "end_date", false),
+  ]);
+  const failed = holidays.error ?? exceptions.error ?? first.error ?? last.error;
+  if (failed) throw new Error(failed.message);
+  const list = holidays.data ?? [];
+  const from = first.data?.start_date ?? todayISO();
+  const year = (iso: string | null | undefined) => (iso ? Number(iso.slice(0, 4)) : null);
+  return {
+    plan: planHolidayImport(list, exceptions.data ?? [], from),
+    from,
+    listedToYear: year(list.at(-1)?.holiday_date),
+    programmeToYear: year(last.data?.end_date),
+  };
 }
 
 /**
