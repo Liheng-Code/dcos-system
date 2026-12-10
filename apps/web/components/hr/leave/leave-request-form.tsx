@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { resolveApprovalChain } from "@/lib/hr/approval-chain";
 import { insertLeaveTaskAlert } from "@/lib/hr/leave";
 import {
   buildOccupiedDayPortions,
@@ -318,18 +317,6 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
     return null;
   };
 
-  // ── Approver resolution ───────────────────────────────────
-  const resolveApprovers = async (): Promise<{ a1: string | null; a2: string | null }> => {
-    if (!currentUser) return { a1: null, a2: null };
-    const supabase = createClient();
-
-    const result = await resolveApprovalChain(supabase, currentUser.id);
-    return {
-      a1: result.firstApprover?.id ?? null,
-      a2: result.finalApprover?.id ?? null,
-    };
-  };
-
   // ── Notify an approver ────────────────────────────────────
   const notifyApprover = async (
     requestId: string,
@@ -369,10 +356,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
     setValidationError(null);
     setSubmitting(true);
 
-    const supabase = createClient();
     try {
-      const { a1, a2 } = await resolveApprovers();
-
       const { data: request, error: insertError } = await insertLeaveRequest({
           employee_id: currentUser.id,
           requested_by_id: currentUser.id,
@@ -386,10 +370,6 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
           reason,
           status: "submitted",
           submission_date: new Date().toISOString(),
-          approver_1_id: a1,
-          approver_1_status: a1 ? "pending" : null,
-          approver_2_id: a2 && a2 !== a1 ? a2 : null,
-          approver_2_status: a2 && a2 !== a1 ? "pending" : null,
         });
 
       if (insertError) {
@@ -398,10 +378,9 @@ export default function LeaveRequestForm({ onSuccess, onCancel, title, descripti
         return;
       }
 
-      if (request && a1) {
-        // Notify only the first approver in the chain
-        // The second approver will be notified when the first approves
-        await notifyApprover(request.id, a1);
+      // The database chose the approvers. Only the first is told now; the second hears when the first approves.
+      if (request?.approver_1_id) {
+        await notifyApprover(request.id, request.approver_1_id);
       }
 
       onSuccess();

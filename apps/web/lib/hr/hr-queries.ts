@@ -157,6 +157,14 @@ export function listDepartments() {
   return db().from("departments").select("id, department_name").order("department_name");
 }
 
+export function listActiveDepartments() {
+  return db().from("departments").select("id, department_name").eq("is_active", true).order("sort_order").order("department_name");
+}
+
+export function listActivePositions() {
+  return db().from("positions").select("id, position_name, department_id").eq("is_active", true).order("sort_order").order("position_name");
+}
+
 // ── employee_assets ───────────────────────────────────────────────────────────
 
 // @table employee_assets
@@ -627,7 +635,7 @@ export function getLeaveRequestById(id: string | number | boolean) {
 
 // @table leave_requests
 export function insertLeaveRequest(row: object) {
-  return db().from("leave_requests").insert([row]).select("id").single();
+  return db().from("leave_requests").insert([row]).select("id, approver_1_id").single();
 }
 
 // @table leave_requests

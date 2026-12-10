@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
 import { listEmployeeSalaryStructuresWithEffectiveTo, listProfilesOrderedByFullName } from "@/lib/hr/hr-queries";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,7 @@ interface Employee {
 }
 
 export default function SalarySetupPage() {
+  const access = usePayrollAccess();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -100,7 +102,7 @@ export default function SalarySetupPage() {
                       <span className="text-xs text-muted-foreground">Not set</span>
                     )}
                     <Button size="sm" variant="outline" onClick={() => setSelected(emp)} className="gap-1 h-7 text-xs">
-                      <Settings2 className="h-3.5 w-3.5" /> Edit
+                      <Settings2 className="h-3.5 w-3.5" /> {access.manage ? "Edit" : "View"}
                     </Button>
                   </div>
                 </div>

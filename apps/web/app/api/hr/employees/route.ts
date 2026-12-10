@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
+import { getActorContext } from "@/lib/admin-users/actor-context";
 
 export async function POST(request: NextRequest) {
   const userClient = await createUserClient();
@@ -16,6 +17,10 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = createAdminClient();
+
+  // The service-role client below bypasses row security, so the caller is checked here.
+  const actor = await getActorContext(supabase, user.id);
+  if (!actor.isHr) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const password = body.password ?? crypto.randomUUID().slice(0, 12) + "Ab1!";
 
@@ -42,6 +47,8 @@ export async function POST(request: NextRequest) {
   if (profileFields.current_address != null) updateFields.current_address = profileFields.current_address;
   if (profileFields.department != null) updateFields.department = profileFields.department;
   if (profileFields.job_title != null) updateFields.job_title = profileFields.job_title;
+  if (profileFields.department_id != null) updateFields.department_id = profileFields.department_id;
+  if (profileFields.position_id != null) updateFields.position_id = profileFields.position_id;
   if (profileFields.level != null) updateFields.level = profileFields.level;
   if (profileFields.report_to != null) updateFields.report_to = profileFields.report_to;
   if (profileFields.employment_type != null) updateFields.employment_type = profileFields.employment_type;

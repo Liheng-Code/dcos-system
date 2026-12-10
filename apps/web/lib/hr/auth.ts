@@ -50,6 +50,20 @@ export async function requireHrAdmin(): Promise<HrAuthResult> {
   return { error: null, status: 200, supabase, userId: user.id, isAdmin: true }
 }
 
+/** Payroll is narrower than HR administration: HR Manager, Finance Manager, GM and MD (database: is_payroll_admin). */
+export async function requirePayrollAdmin(): Promise<HrAuthResult> {
+  const userClient = await createUserClient()
+  const { data: { user } } = await userClient.auth.getUser()
+  if (!user) return { error: "Unauthorized", status: 401, supabase: null, userId: null, isAdmin: false }
+
+  // Asked as the signed-in user: the check reads auth.uid().
+  const { data: allowed } = await userClient.rpc("is_payroll_admin")
+  if (allowed !== true) {
+    return { error: "Only the HR Manager, Finance Manager, General Manager or Managing Director can do this", status: 403, supabase: null, userId: null, isAdmin: false }
+  }
+  return { error: null, status: 200, supabase: createAdminClient(), userId: user.id, isAdmin: true }
+}
+
 export interface HrActorResult {
   userId: string
   supabase: ReturnType<typeof createAdminClient>

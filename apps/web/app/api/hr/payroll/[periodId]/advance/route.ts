@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireHrAdmin } from "@/lib/hr/auth";
-import { notifyPayrollRoles, notifyPayrollEmployees, type PayrollEventType } from "@/components/hr/payroll/payroll-helpers";
+import { requirePayrollAdmin } from "@/lib/hr/auth";
+import { createUserClient } from "@/lib/supabase/server";
+import { dutiesToAct } from "@/lib/hr/payroll-access";
+import { notifyPayrollDuties, notifyPayrollEmployees, type PayrollEventType } from "@/components/hr/payroll/payroll-helpers";
 
 interface PayrollPeriodRow {
   id: string;
@@ -35,14 +37,13 @@ const EXPECTED_FROM_STATUS: Record<string, string> = Object.fromEntries(
 // Reject can only happen from these in-review statuses, always back to "calculated".
 const REJECTABLE_FROM_STATUSES = ["hr_reviewed", "finance_verified", "director_approved"];
 
-// "to" status -> closest matching notification event for forward transitions.
-const FORWARD_EVENT_TYPE: Record<string, PayrollEventType> = {
-  hr_reviewed: "payroll_calculated",
-  finance_verified: "submitted_to_finance",
-  director_approved: "director_approved",
-  locked: "payroll_locked",
-  exported: "payroll_exported",
-  paid: "payroll_paid",
+// What the next person in line is told when a run arrives at a status.
+const NEXT_STEP_NOTICE: Record<string, { event: PayrollEventType; subject: string; ask: string }> = {
+  hr_reviewed: { event: "submitted_to_finance", subject: "Payroll to verify", ask: "is waiting for Finance to verify it" },
+  finance_verified: { event: "submitted_to_director", subject: "Payroll to approve", ask: "is waiting for GM / MD approval" },
+  director_approved: { event: "director_approved", subject: "Payroll to lock", ask: "is approved and waiting to be locked" },
+  locked: { event: "payroll_locked", subject: "Payroll to export", ask: "is locked and waiting for Finance to export it" },
+  exported: { event: "payroll_exported", subject: "Payroll to pay", ask: "is exported and waiting to be marked paid" },
 };
 
 function periodLabel(period: PayrollPeriodRow): string {
@@ -63,7 +64,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ periodId: string }> },
 ) {
-  const auth = await requireHrAdmin();
+  const auth = await requirePayrollAdmin();
   if (!auth.supabase || !auth.userId) {
     return NextResponse.json({ success: false, message: auth.error ?? "Unauthorized" }, { status: auth.status });
   }
@@ -138,26 +139,22 @@ export async function POST(
     updates.rejection_comment = null;
   }
 
-  const { error: updateError } = await supabase
+  // Written as the signed-in user: payroll_period_guard decides whether this person owns the step.
+  const userClient = await createUserClient();
+  const { data: moved, error: updateError } = await userClient
     .from("payroll_periods")
     .update(updates)
-    .eq("id", periodId);
+    .eq("id", periodId)
+    .select("id");
 
+  if (updateError?.code === "42501" || (!updateError && !moved?.length)) {
+    return NextResponse.json(
+      { success: false, message: updateError?.message ?? "You cannot move this payroll" },
+      { status: 403 },
+    );
+  }
   if (updateError) {
     return NextResponse.json({ success: false, message: updateError.message }, { status: 500 });
-  }
-
-  // Entry-level status must reach a non-"draft" state for the period to be paid,
-  // since "My Payslip" only shows entries whose status isn't "draft".
-  if (toStatus === "paid") {
-    const { error: entriesError } = await supabase
-      .from("payroll_entries")
-      .update({ status: "paid" })
-      .eq("period_id", periodId);
-
-    if (entriesError) {
-      return NextResponse.json({ success: false, message: entriesError.message }, { status: 500 });
-    }
   }
 
   const { error: auditError } = await supabase.from("payroll_audit_log").insert({
@@ -178,11 +175,12 @@ export async function POST(
   try {
     const label = periodLabel(period);
     if (isReject) {
-      await notifyPayrollRoles(
+      await notifyPayrollDuties(
         supabase,
         periodId,
         "payroll_rejected",
-        ["admin", "HR_Manager"],
+        dutiesToAct("calculated"),
+        userId,
         `Payroll Rejected — ${label}`,
         `Payroll for ${label} was sent back from "${fromStatus.replace(/_/g, " ")}" to "calculated" for correction. Reason: ${comment}`,
       );
@@ -200,15 +198,16 @@ export async function POST(
         `Your Salary Has Been Paid — ${label}`,
         `Your salary for ${label} has been paid.`,
       );
-    } else {
-      const eventType = FORWARD_EVENT_TYPE[toStatus];
-      await notifyPayrollRoles(
+    } else if (NEXT_STEP_NOTICE[toStatus]) {
+      const notice = NEXT_STEP_NOTICE[toStatus];
+      await notifyPayrollDuties(
         supabase,
         periodId,
-        eventType,
-        ["admin", "HR_Manager"],
-        `Payroll ${toStatus.replace(/_/g, " ")} — ${label}`,
-        `Payroll for ${label} has moved to status "${toStatus.replace(/_/g, " ")}".`,
+        notice.event,
+        dutiesToAct(toStatus),
+        userId,
+        `${notice.subject} — ${label}`,
+        `Payroll for ${label} ${notice.ask}.`,
       );
     }
   } catch (notifyError) {

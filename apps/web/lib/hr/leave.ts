@@ -1,6 +1,5 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { eachDayOfInterval, format, isBefore, parseISO } from "date-fns";
-import { resolveApprovalChain } from "@/lib/hr/approval-chain";
 import {
   buildOccupiedDayPortions,
   computeLeaveDays,
@@ -274,6 +273,23 @@ interface DecisionRequestRow {
   leave_types: { leave_name: string } | null;
 }
 
+async function queueLeaveNotification(
+  admin: SupabaseClient,
+  params: { requestId: string; eventType: string; recipientId: string; subject: string; body: string },
+): Promise<void> {
+  const { data } = await admin.from("profiles").select("full_name, email").eq("id", params.recipientId).maybeSingle();
+  const recipient = data as { full_name: string | null; email: string | null } | null;
+  await admin.from("leave_notifications").insert({
+    leave_request_id: params.requestId,
+    event_type: params.eventType,
+    recipient_id: params.recipientId,
+    recipient_email: recipient?.email,
+    recipient_name: recipient?.full_name,
+    subject: params.subject,
+    body: params.body,
+  });
+}
+
 export async function decideLeaveRequest(
   admin: SupabaseClient,
   input: DecideLeaveRequestInput,
@@ -322,6 +338,13 @@ export async function decideLeaveRequest(
       body: `Your ${leaveName} request has been rejected. Reason: ${notes}`,
       leaveRequestId: requestId,
     });
+    await queueLeaveNotification(admin, {
+      requestId,
+      eventType: "request_rejected",
+      recipientId: request.employee_id,
+      subject: "Your Leave Request Has Been Rejected",
+      body: `Your ${leaveName} request has been rejected. Reason: ${notes}`,
+    });
 
     return {
       ok: true,
@@ -356,6 +379,13 @@ export async function decideLeaveRequest(
         title: `Leave Request from ${employeeName}`,
         body: `${employeeName}'s leave request requires your approval.`,
         leaveRequestId: requestId,
+      });
+      await queueLeaveNotification(admin, {
+        requestId,
+        eventType: "request_submitted",
+        recipientId: request.approver_2_id,
+        subject: `Leave Request from ${employeeName}`,
+        body: `${employeeName}'s leave request requires your approval.`,
       });
     }
   } else {
@@ -430,6 +460,13 @@ export async function decideLeaveRequest(
       body: `Your ${leaveName} request for ${request.days_requested} day(s) from ${request.start_date} has been approved.`,
       leaveRequestId: requestId,
     });
+    await queueLeaveNotification(admin, {
+      requestId,
+      eventType: "request_approved",
+      recipientId: request.employee_id,
+      subject: "Your Leave Request Has Been Approved",
+      body: `Your ${leaveName} request for ${request.days_requested} day(s) from ${request.start_date} has been approved.`,
+    });
   }
 
   await admin.from("leave_requests").update(updates).eq("id", requestId);
@@ -444,6 +481,84 @@ export async function decideLeaveRequest(
     isFinalApproval,
     nextApproverName,
   };
+}
+
+// ── Cancelling approved leave ───────────────────────────────────────────────
+
+/** Approving returns the days and removes the LEAVE attendance; refusing leaves the leave approved. */
+export async function decideLeaveCancellation(
+  admin: SupabaseClient,
+  input: { requestId: string; actorId: string; approve: boolean },
+): Promise<{ ok: true } | { ok: false; error: "not_found" | "not_pending" | "not_your_turn" }> {
+  const { requestId, actorId, approve } = input;
+  const { data } = await admin
+    .from("leave_requests")
+    .select("employee_id, leave_type_id, start_date, end_date, days_requested, status, approver_1_id, approver_2_id, leave_types(leave_name)")
+    .eq("id", requestId)
+    .maybeSingle();
+  const request = data as unknown as (Pick<DecisionRequestRow, "employee_id" | "leave_type_id" | "start_date" | "end_date" | "days_requested" | "status" | "approver_1_id" | "approver_2_id" | "leave_types">) | null;
+  if (!request) return { ok: false, error: "not_found" };
+  if (request.status !== "pending_cancellation") return { ok: false, error: "not_pending" };
+
+  // With no approver at all (top of the chart), the employee's own cancellation goes straight through.
+  const nobodyToAsk = !request.approver_1_id && !request.approver_2_id;
+  const mayDecide = [request.approver_1_id, request.approver_2_id].includes(actorId) || (nobodyToAsk && request.employee_id === actorId);
+  if (!mayDecide) return { ok: false, error: "not_your_turn" };
+
+  const leaveName = request.leave_types?.leave_name ?? "Leave";
+
+  if (!approve) {
+    await admin.from("leave_requests").update({ status: "approved" }).eq("id", requestId);
+    await queueLeaveNotification(admin, {
+      requestId,
+      eventType: "cancellation_denied",
+      recipientId: request.employee_id,
+      subject: "Leave Cancellation Was Denied",
+      body: `Your request to cancel your ${leaveName} leave was denied. Your leave remains approved.`,
+    });
+    return { ok: true };
+  }
+
+  await admin
+    .from("leave_requests")
+    .update({ status: "withdrawn", cancellation_approved_by: actorId, payroll_reversal_needed: true })
+    .eq("id", requestId);
+
+  const { data: balanceData } = await admin
+    .from("leave_balances")
+    .select("id, used_days, remaining_days")
+    .eq("employee_id", request.employee_id)
+    .eq("leave_type_id", request.leave_type_id)
+    .eq("fiscal_year", new Date().getFullYear())
+    .maybeSingle();
+  const balance = balanceData as { id: string; used_days: number; remaining_days: number } | null;
+  if (balance) {
+    await admin
+      .from("leave_balances")
+      .update({
+        used_days: Math.max(balance.used_days - request.days_requested, 0),
+        remaining_days: balance.remaining_days + request.days_requested,
+        last_updated: new Date().toISOString(),
+      })
+      .eq("id", balance.id);
+  }
+
+  await admin
+    .from("attendance_records")
+    .delete()
+    .eq("employee_id", request.employee_id)
+    .eq("attendance_type", "LEAVE")
+    .gte("attendance_date", request.start_date)
+    .lte("attendance_date", request.end_date);
+
+  await queueLeaveNotification(admin, {
+    requestId,
+    eventType: "request_withdrawn",
+    recipientId: request.employee_id,
+    subject: "Your Leave Has Been Cancelled",
+    body: `Your ${leaveName} leave cancellation has been approved. ${request.days_requested} day(s) returned to your balance.`,
+  });
+  return { ok: true };
 }
 
 // ── Apply (create) leave request ────────────────────────────────────────────
@@ -793,12 +908,6 @@ export async function createLeaveRequest(
     };
   }
 
-  // Approver resolution — identical call to resolveApprovers() (lines 353-362).
-  const chain = await resolveApprovalChain(admin, employeeId);
-  const approver1Id = chain.firstApprover?.id ?? null;
-  const approver2IdRaw = chain.finalApprover?.id ?? null;
-  const approver2Id = approver2IdRaw && approver2IdRaw !== approver1Id ? approver2IdRaw : null;
-
   // Insert — same shape/status as handleSubmit's insert (lines 411-431).
   const { data: request, error: insertError } = await admin
     .from("leave_requests")
@@ -815,12 +924,9 @@ export async function createLeaveRequest(
       reason,
       status: "submitted",
       submission_date: new Date().toISOString(),
-      approver_1_id: approver1Id,
-      approver_1_status: approver1Id ? "pending" : null,
-      approver_2_id: approver2Id,
-      approver_2_status: approver2Id ? "pending" : null,
     })
-    .select("id")
+    // The database chooses the approvers from the organization chart.
+    .select("id, approver_1_id")
     .single();
 
   // 23P01: the overlap trigger caught a clash this check missed (e.g. a
@@ -831,6 +937,8 @@ export async function createLeaveRequest(
   if (insertError || !request) {
     throw new Error(insertError?.message ?? "Failed to create leave request");
   }
+
+  const approver1Id = (request as { approver_1_id: string | null }).approver_1_id;
 
   // Notify only the first approver — the second is notified when the first
   // approves (see decideLeaveRequest's forwarding branch above), same as

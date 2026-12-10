@@ -136,12 +136,6 @@ export default function EmployeesDashboardPage() {
       <div className="flex items-center justify-between">
         <EmployeesTabs />
         <div className="flex gap-2">
-          <Button variant="outline" className="gap-2" asChild>
-            <Link href="/dashboard/hr/employees/list">
-              <Users className="h-4 w-4" />
-              View detail list
-            </Link>
-          </Button>
           <Button className="gap-2" asChild>
             <Link href="/dashboard/hr/employees/new">
               <Plus className="h-4 w-4" />

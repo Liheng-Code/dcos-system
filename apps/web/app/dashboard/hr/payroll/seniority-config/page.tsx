@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
 import { insertPayrollSeniorityRules, listPayrollSeniorityRules, updatePayrollSeniorityRuleById } from "@/lib/hr/hr-queries";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ const STATUS_COLORS: Record<string, string> = {
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export default function SeniorityConfigPage() {
+  const access = usePayrollAccess();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [rules, setRules] = useState<SeniorityRuleRow[]>([]);
@@ -104,10 +106,14 @@ export default function SeniorityConfigPage() {
           <p className="text-muted-foreground text-sm">Cambodia twice-yearly seniority payment (Prakas 443: 7.5 days of wages every June and December)</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={addRule} variant="outline" size="sm" className="gap-1"><Plus className="h-4 w-4" /> New rule</Button>
-          <Button onClick={saveRules} disabled={saving} size="sm" className="gap-1">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
-          </Button>
+          {access.manage && (
+            <Button onClick={addRule} variant="outline" size="sm" className="gap-1"><Plus className="h-4 w-4" /> New rule</Button>
+          )}
+          {access.manage && (
+            <Button onClick={saveRules} disabled={saving} size="sm" className="gap-1">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
+            </Button>
+          )}
         </div>
       </div>
 

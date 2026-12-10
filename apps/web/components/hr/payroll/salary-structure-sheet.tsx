@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +39,7 @@ interface Props {
 }
 
 export function SalaryStructureSheet({ employee, onClose }: Props) {
+  const access = usePayrollAccess();
   const [componentTypes, setComponentTypes] = useState<ComponentType[]>([]);
   const [lines, setLines] = useState<StructureLine[]>([]);
   const [bank, setBank] = useState<BankAccount>({ bank_name: "", account_number: "", account_name: "", branch: "" });
@@ -188,9 +190,11 @@ export function SalaryStructureSheet({ employee, onClose }: Props) {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h4 className="text-sm font-semibold">Salary components</h4>
-                <Button type="button" size="sm" variant="outline" onClick={addLine} className="gap-1 h-7 text-xs">
-                  <Plus className="h-3 w-3" /> Add
-                </Button>
+                {access.manage && (
+                  <Button type="button" size="sm" variant="outline" onClick={addLine} className="gap-1 h-7 text-xs">
+                    <Plus className="h-3 w-3" /> Add
+                  </Button>
+                )}
               </div>
 
               {lines.length === 0 ? (
@@ -217,9 +221,11 @@ export function SalaryStructureSheet({ employee, onClose }: Props) {
                         className="w-28 text-right"
                         placeholder="0.00"
                       />
-                      <button onClick={() => removeLine(idx)} className="text-muted-foreground hover:text-status-blocked-fg transition-colors">
-                        <X className="h-4 w-4" />
-                      </button>
+                      {access.manage && (
+                        <button onClick={() => removeLine(idx)} className="text-muted-foreground hover:text-status-blocked-fg transition-colors">
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -262,10 +268,12 @@ export function SalaryStructureSheet({ employee, onClose }: Props) {
         {/* Footer */}
         <div className="border-t border-border px-6 py-4 flex justify-end gap-2">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} disabled={saving || loading} className="gap-1">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            Save
-          </Button>
+          {access.manage && (
+            <Button onClick={handleSave} disabled={saving || loading} className="gap-1">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              Save
+            </Button>
+          )}
         </div>
       </div>
     </div>

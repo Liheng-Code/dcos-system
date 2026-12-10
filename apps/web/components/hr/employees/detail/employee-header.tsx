@@ -25,7 +25,7 @@ export function EmployeeHeader({ c }: { c: LoadedEmployeeDetail }) {
       <div className="rounded-xl border border-border bg-background p-5">
         <div className="flex items-start gap-4">
           <Button variant="ghost" size="icon" asChild className="-ml-2 mt-0.5 shrink-0">
-            <Link href="/dashboard/hr/employees"><ArrowLeft className="h-4 w-4" /></Link>
+            <Link href="/dashboard/hr/employees/list" aria-label="Back to detail list"><ArrowLeft className="h-4 w-4" /></Link>
           </Button>
           <div className="flex flex-1 items-center gap-4">
             <div className="relative">

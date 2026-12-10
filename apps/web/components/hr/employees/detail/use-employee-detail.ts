@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { createClient } from "@/lib/supabase/client";
 import {
   confirmEmployeeProbation,
   employeeApi,
@@ -23,11 +24,13 @@ import type {
   AuditLog,
   BankAccount,
   ChecklistStatusRow,
+  DepartmentOption,
   EmployeeDocumentRow,
   HrHistoryLog,
   NSSFProfile,
   PayrollProfile,
   PayslipRow,
+  PositionOption,
   Profile,
   Role,
   SalaryLine,
@@ -40,7 +43,14 @@ export function useEmployeeDetail(id: string) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [viewerId, setViewerId] = useState<string | null>(null);
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data }) => setViewerId(data.user?.id ?? null));
+  }, []);
   const [allProfiles, setAllProfiles] = useState<{ id: string; full_name: string }[]>([]);
+
+  const [departments, setDepartments] = useState<DepartmentOption[]>([]);
+  const [positions, setPositions] = useState<PositionOption[]>([]);
 
   // Tab data
   const [payrollProfile, setPayrollProfile] = useState<PayrollProfile>({
@@ -99,6 +109,8 @@ export function useEmployeeDetail(id: string) {
       setProfileForm({ ...p, current_address: p.current_address ?? p.address ?? null });
       setSysForm({ role: p.role ?? "viewer", status: p.status ?? "pending", suspended_reason: p.suspended_reason ?? "" });
       setAllProfiles(detail.allProfiles);
+      setDepartments(detail.departments);
+      setPositions(detail.positions);
 
       if (detail.payrollProfile) {
         setPayrollProfile(detail.payrollProfile);
@@ -179,7 +191,10 @@ export function useEmployeeDetail(id: string) {
     const systemStatus = (newStatus === "resigned" || newStatus === "terminated") ? "disabled" : newStatus;
 
     const error = await updateEmployeeProfile(id, {
+      // Both columns: the database takes the department name from department_id when one is set.
+      department_id: profileForm.department_id || null,
       department: profileForm.department || null,
+      position_id: profileForm.position_id || null,
       job_title: profileForm.job_title || null,
       level: profileForm.level || null,
       employment_type: profileForm.employment_type || null,
@@ -439,6 +454,8 @@ export function useEmployeeDetail(id: string) {
     profile,
     isArchived: profile?.status === "archived",
     allProfiles,
+    departments,
+    positions,
     profileForm, setProfileForm,
     payrollProfile, setPayrollProfile, hasPayrollProfile,
     taxProfile, setTaxProfile, hasTaxProfile,
@@ -461,6 +478,7 @@ export function useEmployeeDetail(id: string) {
     saveAttendanceAssets,
     runLifecycleAction,
     confirmProbation,
+    isOwnProfile: viewerId === id,
     savePayrollProfile,
     saveTaxProfile,
     saveNSSFProfile,

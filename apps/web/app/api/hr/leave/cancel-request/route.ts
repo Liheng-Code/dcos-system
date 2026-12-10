@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { decideLeaveCancellation } from "@/lib/hr/leave";
 import { createAdminClient, createUserClient } from "@/lib/supabase/server";
 
 export async function POST(req: NextRequest) {
@@ -47,6 +48,11 @@ export async function POST(req: NextRequest) {
 
     if (updateError) {
       return NextResponse.json({ error: updateError.message }, { status: 500 });
+    }
+
+    if (!leaveReq.approver_1_id && !leaveReq.approver_2_id) {
+      await decideLeaveCancellation(supabase, { requestId, actorId: user.id, approve: true });
+      return NextResponse.json({ success: true });
     }
 
     // Notify all approvers

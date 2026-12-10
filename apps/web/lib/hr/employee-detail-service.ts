@@ -7,10 +7,12 @@ import type {
   AssignmentRow,
   BankAccount,
   ChecklistStatusRow,
+  DepartmentOption,
   EmployeeDocumentRow,
   NSSFProfile,
   PayrollProfile,
   PayslipRow,
+  PositionOption,
   Profile,
   Role,
   SalaryLine,
@@ -20,6 +22,8 @@ import type {
 export interface EmployeeDetailData {
   profile: Profile;
   allProfiles: { id: string; full_name: string }[];
+  departments: DepartmentOption[];
+  positions: PositionOption[];
   // Null when the employee has no saved record of that kind yet.
   payrollProfile: PayrollProfile | null;
   taxProfile: TaxProfile | null;
@@ -43,7 +47,7 @@ export type EmployeeRecordTable =
 export async function loadEmployeeDetail(id: string): Promise<EmployeeDetailData | null> {
   const supabase = createClient();
 
-  const [pRes, allRes, ppRes, tpRes, npRes, baRes, ssRes, psRes, docRes, checklistRes, assignmentRes] = await Promise.all([
+  const [pRes, allRes, ppRes, tpRes, npRes, baRes, ssRes, psRes, docRes, checklistRes, assignmentRes, deptRes, posRes] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", id).single(),
     supabase.from("profiles").select("id, full_name").order("full_name"),
     supabase.from("employee_payroll_profiles").select("*").eq("employee_id", id).order("effective_date", { ascending: false }).limit(1).maybeSingle(),
@@ -70,6 +74,8 @@ export async function loadEmployeeDetail(id: string): Promise<EmployeeDetailData
       .select("id, project_id, role_in_project, allocation_percent, start_date, end_date, status, projects(project_name, project_code)")
       .eq("employee_id", id)
       .order("start_date", { ascending: false }),
+    supabase.from("departments").select("id, department_name, is_active").order("sort_order").order("department_name"),
+    supabase.from("positions").select("id, position_name, department_id, is_active").order("sort_order").order("position_name"),
   ]);
 
   if (pRes.error || !pRes.data) return null;
@@ -125,6 +131,8 @@ export async function loadEmployeeDetail(id: string): Promise<EmployeeDetailData
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     profile: pRes.data as any,
     allProfiles: (allRes.data ?? []) as { id: string; full_name: string }[],
+    departments: (deptRes.data ?? []) as DepartmentOption[],
+    positions: (posRes.data ?? []) as PositionOption[],
     payrollProfile,
     taxProfile,
     nssfProfile,

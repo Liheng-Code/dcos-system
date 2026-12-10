@@ -2,26 +2,27 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { computeApprovalChainFromData, type ProfileData, type RoleData } from "@/lib/hr/approval-chain";
+import { describeChain, type ChainPerson, type ChainRow } from "@/lib/hr/approval-chain";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Pencil, X } from "lucide-react";
-import { deleteLeaveApproverConfigByEmployeeIdWithConfigTypePersonal, getProfileByIdOfRole, insertLeaveApproverConfig, listLeaveApproverConfigWithConfigTypePersonalAndIsActive, listProfilesOrderedByFullName, listUserRoles, listUserRolesByUserIdWithRoleCodeHRManagerAdmin } from "@/lib/hr/hr-queries";
+import { deleteLeaveApproverConfigByEmployeeIdWithConfigTypePersonal, getProfileByIdOfRole, insertLeaveApproverConfig, listProfilesOrderedByFullName, listUserRolesByUserIdWithRoleCodeHRManagerAdmin } from "@/lib/hr/hr-queries";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface ProfileRow {
   id: string;
+  employee_id: string | null;
   full_name: string;
   email: string;
   job_title: string | null;
   report_to: string | null;
 }
 
-type ChainStatus = "complete" | "missing_first" | "missing_hr" | "excluded" | "functional";
+type ChainStatus = "complete" | "no_manager" | "no_approver" | "excluded";
 
 interface StaffChainRow {
   profile: ProfileRow;
-  myRoleLabel: string;
+  reportsTo: string;
   isExcluded: boolean;
   firstApprover: { name: string | null; roleLabel: string } | null;
   hrApprover: { name: string | null };
@@ -38,10 +39,9 @@ function statusBadge(status: ChainStatus, hasOverride: boolean) {
     return <Badge className="bg-trade-finishes/10 text-trade-finishes text-xs border-0">Manual</Badge>;
   switch (status) {
     case "complete":     return <Badge className="bg-status-ontrack-bg text-status-ontrack-fg text-xs border-0"> Complete</Badge>;
-    case "missing_first": return <Badge className="bg-status-atrisk-bg text-status-atrisk-fg text-xs border-0"> Missing first</Badge>;
-    case "missing_hr":  return <Badge className="bg-status-blocked-bg text-status-blocked-fg text-xs border-0"> No HR manager</Badge>;
-    case "excluded":    return <Badge className="bg-surface-sunken text-text-muted text-xs border-0">Excluded (L0)</Badge>;
-    case "functional":  return <Badge className="bg-tone-info-bg text-tone-info-fg text-xs border-0">HR direct</Badge>;
+    case "no_manager":   return <Badge className="bg-status-atrisk-bg text-status-atrisk-fg text-xs border-0"> No line manager</Badge>;
+    case "no_approver":  return <Badge className="bg-status-blocked-bg text-status-blocked-fg text-xs border-0"> No approver</Badge>;
+    case "excluded":     return <Badge className="bg-surface-sunken text-text-muted text-xs border-0">Not required</Badge>;
   }
 }
 
@@ -87,7 +87,7 @@ function ChainModal({
         {/* Employee info */}
         <div className="rounded-lg bg-muted/50 px-4 py-3">
           <p className="font-medium text-sm">{row.profile.full_name}</p>
-          <p className="text-xs text-muted-foreground">{row.myRoleLabel || "Functional role"}</p>
+          <p className="text-xs text-muted-foreground">{row.reportsTo ? `Reports to ${row.reportsTo}` : "No line manager"}</p>
           <p className="text-xs text-muted-foreground">{row.profile.email}</p>
         </div>
 
@@ -123,7 +123,7 @@ function ChainModal({
               onChange={(e) => setA2(e.target.value)}
               className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
-              <option value="">— Select final approver —</option>
+              <option value="">— No second approval —</option>
               {others.map((p) => (
                 <option key={p.id} value={p.id}>{label(p)}</option>
               ))}
@@ -137,7 +137,7 @@ function ChainModal({
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Manual assignments override the role-hierarchy chain for this employee only.
+          A manual assignment replaces the organization chart for this employee only. Clear both boxes to follow the chart again.
         </p>
 
         {/* Actions */}
@@ -145,7 +145,7 @@ function ChainModal({
           <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
           <Button
             onClick={() => onSave(row.profile.id, a1, a2)}
-            disabled={saving || !a2}
+            disabled={saving || (!a1 && !!a2)}
           >
             {saving ? "Saving…" : "Save"}
           </Button>
@@ -173,10 +173,9 @@ export default function ApprovalChainsPage() {
     const { data: userData } = await supabase.auth.getUser();
     const uid = userData.user?.id;
 
-    const [profilesRes, rolesRes, overridesRes, meRoleRes, meProfileRes] = await Promise.all([
-      listProfilesOrderedByFullName("id, full_name, email, job_title, report_to"),
-      listUserRoles(),
-      listLeaveApproverConfigWithConfigTypePersonalAndIsActive(),
+    const [profilesRes, chainsRes, meRoleRes, meProfileRes] = await Promise.all([
+      listProfilesOrderedByFullName("id, employee_id, full_name, email, job_title, report_to"),
+      supabase.rpc("hr_approval_chains"),
       uid
         ? listUserRolesByUserIdWithRoleCodeHRManagerAdmin(uid)
         : Promise.resolve({ data: [] }),
@@ -184,11 +183,11 @@ export default function ApprovalChainsPage() {
         ? getProfileByIdOfRole(uid)
         : Promise.resolve({ data: null }),
     ]);
+    if (chainsRes.error) setSaveError(chainsRes.error.message);
 
     const profiles   = (profilesRes.data  ?? []) as ProfileRow[];
-    const allRoles   = (rolesRes.data     ?? []) as any[];
-    const overrides  = (overridesRes.data ?? []) as { employee_id: string; approver_level: number; approver_id: string }[];
-    const meRoles    = (meRoleRes.data    ?? []) as any[];
+    const chains     = (chainsRes.data    ?? []) as (ChainRow & { employee_id: string })[];
+    const meRoles    = (meRoleRes.data    ?? []) as unknown[];
     const isProfileAdmin = (meProfileRes.data as { role?: string } | null)?.role === "admin";
 
     setCanManage(meRoles.length > 0 || isProfileAdmin);
@@ -197,67 +196,25 @@ export default function ApprovalChainsPage() {
     setAllProfiles(profiles);
     setProfileMap(pMap);
 
-    // Build per-employee override map
-    const overrideMap = new Map<string, { a1: string | null; a2: string | null }>();
-    for (const ov of overrides) {
-      const entry = overrideMap.get(ov.employee_id) ?? { a1: null, a2: null };
-      if (ov.approver_level === 1) entry.a1 = ov.approver_id;
-      if (ov.approver_level === 2) entry.a2 = ov.approver_id;
-      overrideMap.set(ov.employee_id, entry);
-    }
+    const chainMap = new Map(chains.map((chain) => [chain.employee_id, chain]));
 
-    // Build role maps
-    const personRolesMap = new Map<string, any[]>();
-    const roleHolderMap  = new Map<string, ProfileRow>();
-    for (const ur of allRoles) {
-      const role = ur.roles;
-      if (!role) continue;
-      const arr = personRolesMap.get(ur.user_id) ?? [];
-      arr.push(role);
-      personRolesMap.set(ur.user_id, arr);
-      if (!roleHolderMap.has(ur.role_code)) {
-        const prof = pMap.get(ur.user_id);
-        if (prof) roleHolderMap.set(ur.role_code, prof);
-      }
-    }
-
-    const computed: StaffChainRow[] = profiles.map((profile) => {
-      const ov = overrideMap.get(profile.id) ?? null;
-      const ovA1Id = ov?.a1 ?? null;
-      const ovA2Id = ov?.a2 ?? null;
-
-      const personRoles = (personRolesMap.get(profile.id) ?? []) as RoleData[];
-
-      const result = computeApprovalChainFromData(
-        profile as ProfileData,
-        personRoles,
-        ovA1Id,
-        ovA2Id,
-        pMap as Map<string, ProfileData>,
-        roleHolderMap as Map<string, ProfileData>,
-      );
+    // Accounts without an employee ID (system and test logins) are not staff, as on the organization chart.
+    const staff = profiles.filter((profile) => profile.employee_id);
+    const computed: StaffChainRow[] = staff.map((profile) => {
+      const chain = chainMap.get(profile.id) ?? { first_approver: null, final_approver: null, no_approval: false, is_manual: false };
+      const result = describeChain(chain, profile.report_to || null, pMap as Map<string, ChainPerson>);
 
       const status: ChainStatus = result.isExcluded
         ? "excluded"
-        : result.source === "manual"
-          ? result.firstApprover && result.finalApprover
-            ? "complete"
-            : result.finalApprover
-              ? "functional"
-              : "missing_hr"
-          : result.isFunctionalOnly
-            ? result.finalApprover?.full_name
-              ? "functional"
-              : "missing_hr"
-            : !result.firstApprover?.full_name
-              ? "missing_first"
-              : !result.finalApprover?.full_name
-                ? "missing_hr"
-                : "complete";
+        : !result.firstApprover
+          ? "no_approver"
+          : !profile.report_to && result.source === "auto"
+            ? "no_manager"
+            : "complete";
 
       return {
-        profile: profile as any,
-        myRoleLabel: result.myRoleLevel ?? (result.isFunctionalOnly ? "Functional" : ""),
+        profile,
+        reportsTo: profile.report_to ? pMap.get(profile.report_to)?.full_name ?? "" : "",
         isExcluded: result.isExcluded,
         firstApprover: result.firstApprover
           ? { name: result.firstApprover.full_name, roleLabel: result.firstApprover.roleLabel }
@@ -311,7 +268,7 @@ export default function ApprovalChainsPage() {
 
   // ── Default HR id for pre-filling final approver ────────────────────────────
   const complete = rows.filter((r) => r.status === "complete").length;
-  const warnings = rows.filter((r) => r.status === "missing_first" || r.status === "missing_hr").length;
+  const warnings = rows.filter((r) => r.status === "no_manager" || r.status === "no_approver").length;
 
   return (
     <div className="space-y-6">
@@ -321,7 +278,7 @@ export default function ApprovalChainsPage() {
         <div className="-ml-56">
           <h2 className="text-2xl font-bold tracking-tight">All approval chains</h2>
           <p className="text-muted-foreground">
-            Leave approval chains for all staff — auto-derived from role hierarchy
+            Leave approval chains for all staff — line manager from the organization chart, then HR
           </p>
         </div>
         {!loading && (
@@ -348,7 +305,7 @@ export default function ApprovalChainsPage() {
             <thead className="bg-muted/50 border-b border-border">
               <tr>
                 <th className="text-left font-medium py-3 px-4">Employee</th>
-                <th className="text-left font-medium py-3 px-4">Role / level</th>
+                <th className="text-left font-medium py-3 px-4">Reports to</th>
                 <th className="text-left font-medium py-3 px-4">First approver</th>
                 <th className="text-left font-medium py-3 px-4">Approver role</th>
                 <th className="text-left font-medium py-3 px-4">Final approver</th>
@@ -374,7 +331,7 @@ export default function ApprovalChainsPage() {
                     )}
                   </td>
 
-                  <td className="py-3 px-4 text-sm">{row.myRoleLabel || "—"}</td>
+                  <td className="py-3 px-4 text-sm">{row.reportsTo || "—"}</td>
 
                   <td className="py-3 px-4">
                     {row.isExcluded ? (
@@ -382,7 +339,7 @@ export default function ApprovalChainsPage() {
                     ) : row.firstApprover?.name ? (
                       <span className="font-medium">{row.firstApprover.name}</span>
                     ) : row.firstApprover === null ? (
-                      <span className="text-muted-foreground text-xs">Direct to HR</span>
+                      <span className="text-status-blocked-fg text-xs">Not assigned</span>
                     ) : (
                       <span className="text-status-atrisk-fg text-xs">Not assigned</span>
                     )}
@@ -398,7 +355,7 @@ export default function ApprovalChainsPage() {
                     ) : row.hrApprover.name ? (
                       <span className="font-medium">{row.hrApprover.name}</span>
                     ) : (
-                      <span className="text-status-blocked-fg text-xs">Not assigned</span>
+                      <span className="text-muted-foreground text-xs">Not needed</span>
                     )}
                   </td>
 
@@ -434,8 +391,8 @@ export default function ApprovalChainsPage() {
       )}
 
       <p className="text-xs text-muted-foreground">
-        Chains auto-derive from RBAC role assignments. L0 is excluded from leave.
-        Manual assignments (purple badge) override the hierarchy for that employee only.
+        Chains follow the organization chart. The person at the top needs no approval.
+        Manual assignments (purple badge) replace the chart for that employee only.
       </p>
 
       {/* Modal */}

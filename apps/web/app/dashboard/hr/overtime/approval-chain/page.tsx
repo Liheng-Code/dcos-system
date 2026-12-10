@@ -20,11 +20,10 @@ interface ChainStep {
   isEscalation: boolean;
 }
 
-type PageState = "loading" | "excluded" | "chain" | "functional";
+type PageState = "loading" | "excluded" | "chain";
 
 export default function OtApprovalChainPage() {
   const [pageState, setPageState] = useState<PageState>("loading");
-  const [myRoleLabel, setMyRoleLabel] = useState("");
   const [steps, setSteps] = useState<ChainStep[]>([]);
   const [canManage, setCanManage] = useState(false);
   const [isManual, setIsManual] = useState(false);
@@ -48,7 +47,6 @@ export default function OtApprovalChainPage() {
       const result: ApprovalChainResult = await resolveApprovalChain(supabase, uid);
 
       if (result.isExcluded) {
-        setMyRoleLabel(result.myRoleLevel ?? "");
         setPageState("excluded");
         return;
       }
@@ -90,10 +88,9 @@ export default function OtApprovalChainPage() {
         isEscalation: true,
       });
 
-      setMyRoleLabel(result.myRoleLevel ?? "");
       setSteps(newSteps);
       setIsManual(result.source === "manual");
-      setPageState(result.isFunctionalOnly ? "functional" : "chain");
+      setPageState("chain");
     });
   }, []);
 
@@ -104,12 +101,6 @@ export default function OtApprovalChainPage() {
           <h2 className="text-2xl font-bold tracking-tight">My approval chain</h2>
           <p className="text-muted-foreground">
             Who approves your overtime requests
-            {myRoleLabel && (
-              <>
-                {" · "}
-                <span className="font-medium text-foreground">{myRoleLabel}</span>
-              </>
-            )}
             {isManual && (
               <Badge className="ml-2 bg-trade-finishes/10 text-trade-finishes text-xs border-0 align-middle">
                 Configured by HR
@@ -141,25 +132,18 @@ export default function OtApprovalChainPage() {
               <ShieldAlert className="h-5 w-5 text-text-link" />
             </div>
             <div>
-              <p className="font-semibold text-tone-info-fg">Super admin — OT approval not required</p>
+              <p className="font-semibold text-tone-info-fg">You are at the top of the organization chart</p>
               <p className="text-sm text-text-link mt-1">
-                Your account (<span className="font-medium">{myRoleLabel}</span>) is excluded from
-                the overtime approval process.
+                Your overtime requests need no approval. They are approved as soon as you submit them.
               </p>
             </div>
           </CardContent>
         </Card>
       )}
 
-      {(pageState === "chain" || pageState === "functional") && steps.length > 0 && (
+      {pageState === "chain" && steps.length > 0 && (
         <Card>
           <CardContent className="pt-6 pb-4">
-            {pageState === "functional" && (
-              <p className="text-xs text-muted-foreground mb-5">
-                No internal level role assigned. Your OT is approved directly by HR.
-              </p>
-            )}
-
             <div>
               {steps.map((step, i) => (
                 <div key={step.stepNumber} className="flex items-start gap-4">
@@ -228,7 +212,7 @@ export default function OtApprovalChainPage() {
         <p className="text-xs text-muted-foreground">
           {isManual
             ? "Your approval chain has been configured by HR with manual assignments."
-            : "Your approval chain is derived from your role level in the organization hierarchy."}
+            : "Your approval chain follows the organization chart: your line manager, then HR & Administration."}
           {" "}Requests exceeding the monthly limit (60h) require a third escalation approver.
         </p>
       )}

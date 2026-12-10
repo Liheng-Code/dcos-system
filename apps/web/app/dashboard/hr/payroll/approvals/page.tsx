@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { CheckSquare, Loader2, XCircle, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
+import { canTransition, transitionOwner } from "@/lib/hr/payroll-access";
 
 interface PendingPeriod {
   id: string;
@@ -47,6 +49,7 @@ function periodLabel(p: PendingPeriod) {
 }
 
 export default function PayrollApprovalsPage() {
+  const access = usePayrollAccess();
   const [periods, setPeriods] = useState<PendingPeriod[]>([]);
   const [loading, setLoading] = useState(true);
   const [rejectFormId, setRejectFormId] = useState<string | null>(null);
@@ -216,6 +219,10 @@ export default function PayrollApprovalsPage() {
                           </Button>
                         </div>
                       </div>
+                    ) : !stage || !canTransition(access, period.status, stage.toStatus) ? (
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        Waiting for the {stage ? transitionOwner(period.status, stage.toStatus) : "next step"}
+                      </p>
                     ) : (
                       <div className="mt-3 flex gap-2">
                         <Button

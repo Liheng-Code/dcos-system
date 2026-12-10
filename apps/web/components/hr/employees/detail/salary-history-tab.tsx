@@ -5,18 +5,23 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TabsContent } from "@/components/ui/tabs";
 import { fmtDate, fmtMoney } from "./format";
+import { usePayrollAccess } from "@/components/hr/payroll/payroll-access-context";
+import { canViewPayrollAdmin } from "@/lib/hr/payroll-access";
 import type { LoadedEmployeeDetail } from "./use-employee-detail";
 
 export function SalaryHistoryTab({ c }: { c: LoadedEmployeeDetail }) {
   const { salaryLines } = c;
+  const access = usePayrollAccess();
   return (
     <TabsContent value="salary-history" className="mt-6">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-3">
           <CardTitle className="text-sm font-semibold">Salary history</CardTitle>
-          <Button size="sm" variant="outline" asChild>
-            <Link href={`/dashboard/hr/payroll/setup`}>Edit salary structure</Link>
-          </Button>
+          {canViewPayrollAdmin(access) && (
+            <Button size="sm" variant="outline" asChild>
+              <Link href={`/dashboard/hr/payroll/setup`}>{access.manage ? "Edit salary structure" : "Salary setup"}</Link>
+            </Button>
+          )}
         </CardHeader>
         <CardContent className="p-0">
           {salaryLines.length === 0 ? (
