@@ -28,7 +28,7 @@ import { Label } from "@/components/ui/label";
 import { OrgChartPrint } from "@/components/hr/organization/org-chart-print";
 import { ZoomCanvas } from "@/components/hr/organization/zoom-canvas";
 import { listDepartments, listPositions, listProfilesOrderedByFullName, listTeams, updateProfileById } from "@/lib/hr/hr-queries";
-import type { PrintPaper } from "@/lib/hr/org-chart-view";
+import { isFormerStaff, withoutFormerStaff, type PrintPaper } from "@/lib/hr/org-chart-view";
 import { cn } from "@/lib/utils";
 
 type EmployeeStatus = "active" | "inactive" | "resigned";
@@ -223,8 +223,9 @@ export default function OrganizationPage() {
       setTeams((teamRes.data ?? []) as Team[]);
       setPositions((positionRes.data ?? []) as Position[]);
       setExpandedIds(new Set(nextProfiles.map((profile) => profile.id)));
-      setSelectedId(nextProfiles[0]?.id ?? null);
-      setManagerDraft(nextProfiles[0]?.report_to ?? "");
+      const first = withoutFormerStaff(nextProfiles)[0];
+      setSelectedId(first?.id ?? null);
+      setManagerDraft(first?.report_to ?? "");
       setLoading(false);
     }
 
@@ -238,7 +239,9 @@ export default function OrganizationPage() {
   const profileMap = useMemo(() => new Map(profiles.map((profile) => [profile.id, profile])), [profiles]);
   const teamMap = useMemo(() => new Map(teams.map((team) => [team.id, team])), [teams]);
   const positionMap = useMemo(() => new Map(positions.map((position) => [position.id, position])), [positions]);
-  const orgTree = useMemo(() => buildOrgTree(profiles), [profiles]);
+  // People who have left are shown only when their status is picked in the filter.
+  const chartProfiles = useMemo(() => (statusFilter ? profiles : withoutFormerStaff(profiles)), [profiles, statusFilter]);
+  const orgTree = useMemo(() => buildOrgTree(chartProfiles), [chartProfiles]);
   const allTreeProfiles = useMemo(() => flattenNodes(orgTree.roots), [orgTree.roots]);
   const selected = selectedId ? profileMap.get(selectedId) ?? null : null;
 
@@ -269,7 +272,7 @@ export default function OrganizationPage() {
     const query = search.trim().toLowerCase();
     const ids = new Set<string>();
 
-    for (const profile of profiles) {
+    for (const profile of chartProfiles) {
       const teamName = profile.team_id ? teamMap.get(profile.team_id)?.team_name ?? "" : "";
       const positionName = profile.position_id ? positionMap.get(profile.position_id)?.position_name ?? "" : "";
       const managerName = profile.report_to ? profileMap.get(profile.report_to)?.full_name ?? "" : "";
@@ -293,10 +296,6 @@ export default function OrganizationPage() {
       ids.add(profile.id);
     }
 
-    if (!query && !departmentFilter && !statusFilter) {
-      profiles.forEach((profile) => ids.add(profile.id));
-    }
-
     for (const id of [...ids]) {
       let cursor = profileMap.get(id);
       const seen = new Set<string>();
@@ -310,7 +309,7 @@ export default function OrganizationPage() {
     }
 
     return ids;
-  }, [departmentFilter, positionMap, profileMap, profiles, search, statusFilter, teamMap]);
+  }, [chartProfiles, departmentFilter, positionMap, profileMap, search, statusFilter, teamMap]);
 
   const stats = useMemo(() => {
     const active = profiles.filter((profile) => profile.status === "active").length;
@@ -342,6 +341,7 @@ export default function OrganizationPage() {
     if (!selected) return [];
     return profiles
       .filter((profile) => profile.id !== selected.id && !descendantIds.has(profile.id))
+      .filter((profile) => !isFormerStaff(profile.status) || profile.id === selected.report_to)
       .sort((a, b) => a.full_name.localeCompare(b.full_name));
   }, [descendantIds, profiles, selected]);
 
