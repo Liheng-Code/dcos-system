@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { listPlanCalendarExceptionsByCalendarId } from "@/lib/planning/planning-queries";
 import type { CalendarEdit } from "@/lib/planning/calendar-change";
+import { checkCompanyHolidays, type HolidayImportCheck } from "@/lib/planning/calendar-change-service";
+import { COMPANY_SOURCE, holidayChangeCount } from "@/lib/planning/holiday-import";
 import { PlanCalendarImpactDialog } from "./plan-calendar-impact-dialog";
-import { Plus, Loader2, Trash2, CalendarDays, ChevronDown } from "lucide-react";
+import { Plus, Loader2, Trash2, CalendarDays, ChevronDown, Download, Info } from "lucide-react";
 import { useProject } from "@/components/dashboard/project-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +39,30 @@ export function PlanCalendarExceptions({ calendarId, calendarName }: { calendarI
     return () => { active = false; };
   }, [calendarId]);
 
+  // HR's company holiday list compared with this calendar; checked again after every save.
+  const [holidayCheck, setHolidayCheck] = useState<HolidayImportCheck | null>(null);
+  const [checkNonce, setCheckNonce] = useState(0);
+  useEffect(() => {
+    if (!calendarId || !selectedProjectId) return;
+    let active = true;
+    checkCompanyHolidays(selectedProjectId, calendarId)
+      .then((result) => { if (active) setHolidayCheck(result); })
+      .catch((error) => { if (active) toast.error(error instanceof Error ? error.message : "Company holidays could not be read"); });
+    return () => { active = false; };
+  }, [calendarId, selectedProjectId, checkNonce]);
+
+  const holidayChanges = holidayCheck ? holidayChangeCount(holidayCheck.plan) : 0;
+  const missingYears = holidayCheck?.listedToYear && holidayCheck.programmeToYear && holidayCheck.programmeToYear > holidayCheck.listedToYear;
+
+  function reviewHolidays() {
+    if (!holidayCheck) return;
+    if (!holidayChanges) {
+      toast.info("This calendar already matches the company holiday list.");
+      return;
+    }
+    setPending({ kind: "import_holidays", calendarId, ...holidayCheck.plan });
+  }
+
   function resetForm() { setExceptionDate(""); setIsWorking(false); setReason(""); }
 
   function handleSubmit(e: React.FormEvent) {
@@ -54,6 +80,7 @@ export function PlanCalendarExceptions({ calendarId, calendarName }: { calendarI
     setPending(null);
     if (added) resetForm();
     setSaving(true);
+    setCheckNonce((n) => n + 1);
     const { data, error } = await listPlanCalendarExceptionsByCalendarId(calendarId);
     if (error) toast.error(error.message);
     if (data) setRows(data);
@@ -75,6 +102,11 @@ export function PlanCalendarExceptions({ calendarId, calendarName }: { calendarI
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {calendarId && (
+            <Button size="sm" variant="outline" className="h-8" disabled={!holidayCheck} onClick={reviewHolidays}>
+              <Download className="mr-1 h-4 w-4" />Import company holidays
+            </Button>
+          )}
+          {calendarId && (
             <Button size="sm" variant={showForm ? "secondary" : "default"} className="h-8" onClick={() => setShowForm(value => !value)}>
               <Plus className="mr-1 h-4 w-4" />{showForm ? "Cancel" : "Add exception"}
               {!showForm && <ChevronDown className="ml-1 h-3.5 w-3.5" />}
@@ -82,6 +114,23 @@ export function PlanCalendarExceptions({ calendarId, calendarName }: { calendarI
           )}
         </div>
       </div>
+
+      {calendarId && holidayCheck && (holidayChanges > 0 || missingYears) && (
+        <div className="flex items-start gap-2 border-t border-status-atrisk-line bg-status-atrisk-bg px-4 py-2 text-xs text-status-atrisk-fg">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <div className="space-y-0.5">
+            {holidayChanges > 0 && (
+              <p>
+                {holidayChanges} company holiday change{holidayChanges === 1 ? "" : "s"} from HR not in this calendar.{" "}
+                <button type="button" className="font-semibold underline" onClick={reviewHolidays}>Review</button>
+              </p>
+            )}
+            {missingYears && (
+              <p>HR has entered holidays up to {holidayCheck.listedToYear}; this programme runs to {holidayCheck.programmeToYear}.</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {calendarId && (
         <>
@@ -124,7 +173,7 @@ export function PlanCalendarExceptions({ calendarId, calendarName }: { calendarI
                     <td className="px-4 py-2.5 font-medium tabular-nums">{r.exception_date?.slice(0, 10)}</td>
                     <td className="px-4 py-2.5">
                       <span className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-xs font-medium ${r.is_working ? "border-status-ontrack-dot/20 bg-status-ontrack-dot/10 text-status-ontrack-fg" : "border-status-atrisk-dot/20 bg-status-atrisk-dot/10 text-status-atrisk-fg"}`}>
-                        {r.is_working ? "Extra working day" : "Holiday"}
+                        {r.is_working ? "Extra working day" : r.source === COMPANY_SOURCE ? "Company holiday" : "Holiday"}
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground">{r.reason || "—"}</td>

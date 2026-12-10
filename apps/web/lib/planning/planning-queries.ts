@@ -199,6 +199,29 @@ export function upsertPlanCalendarExceptionReturning(row: object) {
     .single();
 }
 
+// ── company holidays (owned by HR: HR config → Public holidays) ──────────────
+
+// @table leave_public_holidays
+export function listCompanyHolidays() {
+  return db()
+    .from("leave_public_holidays")
+    .select("holiday_date, holiday_name")
+    .eq("is_active", true)
+    .order("holiday_date");
+}
+
+// @table wbs_tasks
+export function getProjectTaskDateEdge(projectId: string, column: "start_date" | "end_date", ascending: boolean) {
+  return db()
+    .from("wbs_tasks")
+    .select("start_date, end_date")
+    .eq("project_id", projectId)
+    .not(column, "is", null)
+    .order(column, { ascending })
+    .limit(1)
+    .maybeSingle();
+}
+
 // ── plan_calendars ────────────────────────────────────────────────────────────
 
 // @table plan_calendars
