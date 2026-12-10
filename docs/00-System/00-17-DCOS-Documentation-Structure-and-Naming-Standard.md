@@ -73,35 +73,36 @@ docs/
 │       ├── 01-03-01-DCOS-Naming-Convention-Standard.md
 │       └── _assets/                                            # Numbered DOCX, PDF, and HTML files
 │
-├── 02-Modules/                                                # Business Modules (1:1 with Codebase)
+├── 02-Modules/                                                # Business Modules, in left-sidebar order
 │   ├── README.md
-│   ├── 02-01-Administration/                                  # User Management, RBAC & Licensing
-│   │   └── 02-01-01-User-Management/
-│   ├── 02-02-Project/                                         # Project Setup & Stakeholders
-│   │   ├── 02-02-01-Project-Setup/
-│   │   │   ├── 02-02-01-01-Pre-Contract/
-│   │   │   └── Guild/
-│   │   └── 02-02-02-Stakeholder-Management/
-│   ├── 02-03-WBS-and-Tasks/                                   # WBS Tree & Task Spine
-│   │   ├── 02-03-01-WBS-Management/
-│   │   └── 02-03-02-Task-Management/
-│   ├── 02-04-Planning-and-Scheduling/                         # CPM Engine, Working Calendars
-│   │   └── 02-04-04-Activity-Database/
-│   ├── 02-05-Quantity-Surveying/                              # QS & Commercial Management
-│   │   ├── 02-05-01-Cost-and-BOQ-Core/
-│   │   └── 02-05-04-IPC-Progress-Claims/
-│   ├── 02-06-Procurement/                                     # Requisitions, RFQ & Bid Comparison
-│   ├── 02-07-Inventory/                                        # Warehouse & Materials Master
-│   ├── 02-08-Construction/                                    # Site Execution, Daily Reports, QA/QC
-│   │   └── 02-08-01-Daily-Site-Reporting/
-│   ├── 02-09-HR-and-Workforce/                                # Employee Master, Attendance & Leave
-│   │   ├── 02-09-01-Employee-Master/
-│   │   ├── 02-09-02-Leave-Management/
-│   │   ├── 02-09-03-Attendance/
-│   │   ├── 02-09-04-Overtime/
-│   │   ├── 02-09-05-Payroll/
-│   │   └── 02-09-06-Asset-Management/
-│   └── 02-10-CWIMS/                                           # Water & Infrastructure Telemetry
+│   ├── 02-00-Module-Status-Tracker.md                          # Status of every sidebar group
+│   ├── 02-01-Project/                                          # sidebar groups: Projects, WBS, Tasks
+│   │   ├── 02-01-01-Projects/
+│   │   ├── 02-01-02-WBS/
+│   │   └── 02-01-03-Tasks/
+│   ├── 02-02-Reporting/
+│   ├── 02-03-Document-Control/
+│   ├── 02-04-Planning/
+│   │   ├── 02-04-00-Module-Wide/                               # docs that cover the whole module
+│   │   ├── 02-04-01-Schedule/
+│   │   ├── 02-04-02-Resources-and-Reports/
+│   │   ├── 02-04-03-Productivity/
+│   │   ├── 02-04-04-Work-Library/
+│   │   └── 02-04-05-BOQ-to-Programme/
+│   ├── 02-05-Design/
+│   ├── 02-06-Procurement/
+│   ├── 02-07-Inventory/                                        # includes the CWIMS reference package
+│   ├── 02-08-Quantity-Surveying/                               # 00-Module-Wide, then one folder per sidebar group
+│   │   └── 02-08-05-Cost-Control/02-08-05-01-IPC-Progress-Claims/
+│   ├── 02-09-Construction/
+│   │   └── 02-09-01-Site-and-Quality/02-09-01-01-Daily-Reporting/
+│   ├── 02-10-HR/
+│   │   ├── 02-10-01-Workforce/
+│   │   └── 02-10-02-Time-and-Payroll/
+│   ├── 02-11-Account/
+│   └── 02-12-Administration/
+│       ├── 02-12-01-User-Management/
+│       └── 02-12-02-Stakeholders/
 │
 ├── 03-Operations-SOP/                                         # Standard Operating Procedures
 │   ├── README.md

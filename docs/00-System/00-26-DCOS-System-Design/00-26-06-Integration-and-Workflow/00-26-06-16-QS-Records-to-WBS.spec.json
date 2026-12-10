@@ -1,0 +1,445 @@
+{
+ "theme": "dark",
+ "canvas": {
+  "width": 1360,
+  "height": 1010,
+  "margin": 40
+ },
+ "title": "CONSTRUCTION-DCOS — QS Records under the WBS",
+ "subtitle": "How each QS record reaches a WBS node, as built · 02.08 Integration Architecture · V1.0 Draft · 2026-12-09",
+ "title_bar": {
+  "x": 40,
+  "y": 12,
+  "width": 1280,
+  "height": 64
+ },
+ "diagram_name": "QS Records under WBS",
+ "aria": "QS records in three bands: BOQ items, tender BOQ items, cost transactions, subcontract items and back charges link directly to a WBS node or task; claim items, VO items, budget revisions and contingency drawdowns link through a BOQ item, and Sub-IPC items through a subcontract item; claim, VO, subcontract, tender and risk headers link to the project only.",
+ "nodes": [
+  {
+   "id": "l_proj",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 96,
+   "w": 1200,
+   "h": 90,
+   "title": "PROJECT"
+  },
+  {
+   "id": "proj",
+   "role": "box",
+   "color": "blue",
+   "x": 490,
+   "y": 120,
+   "w": 300,
+   "h": 46,
+   "title": "Project",
+   "sub": [
+    "projects"
+   ]
+  },
+  {
+   "id": "l_wbs",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 236,
+   "w": 1200,
+   "h": 100,
+   "title": "WBS"
+  },
+  {
+   "id": "node",
+   "role": "box",
+   "color": "slate",
+   "x": 302,
+   "y": 266,
+   "w": 436,
+   "h": 52,
+   "title": "WBS node",
+   "sub": [
+    "wbs_nodes · building · level · zone · element"
+   ]
+  },
+  {
+   "id": "task",
+   "role": "box",
+   "color": "slate",
+   "x": 782,
+   "y": 266,
+   "w": 196,
+   "h": 52,
+   "title": "WBS task",
+   "sub": [
+    "wbs_tasks · activity"
+   ]
+  },
+  {
+   "id": "l_dir",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 386,
+   "w": 1200,
+   "h": 112,
+   "title": "1 · DIRECT WBS LINK"
+  },
+  {
+   "id": "tboq",
+   "role": "box",
+   "color": "amber",
+   "x": 62,
+   "y": 416,
+   "w": 196,
+   "h": 60,
+   "title": "Tender BOQ item",
+   "sub": [
+    "tender_boq_items",
+    "priced tender line"
+   ]
+  },
+  {
+   "id": "boq",
+   "role": "box",
+   "color": "amber",
+   "x": 302,
+   "y": 416,
+   "w": 196,
+   "h": 60,
+   "title": "BOQ item",
+   "sub": [
+    "qs_boq_items",
+    "contract & budget line"
+   ]
+  },
+  {
+   "id": "ct",
+   "role": "box",
+   "color": "amber",
+   "x": 542,
+   "y": 416,
+   "w": 196,
+   "h": 60,
+   "title": "Cost transaction",
+   "sub": [
+    "qs_cost_transactions",
+    "actual cost · has boq_item_id"
+   ]
+  },
+  {
+   "id": "si",
+   "role": "box",
+   "color": "amber",
+   "x": 782,
+   "y": 416,
+   "w": 196,
+   "h": 60,
+   "title": "Subcontract item",
+   "sub": [
+    "subcontract_items",
+    "subcontract line"
+   ]
+  },
+  {
+   "id": "bc",
+   "role": "box",
+   "color": "amber",
+   "x": 1022,
+   "y": 416,
+   "w": 196,
+   "h": 60,
+   "title": "Back charge",
+   "sub": [
+    "subcontract_back_charges",
+    "links a WBS task"
+   ]
+  },
+  {
+   "id": "l_via",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 548,
+   "w": 1200,
+   "h": 210,
+   "title": "2 · LINKED THROUGH A PARENT LINE"
+  },
+  {
+   "id": "g_via",
+   "role": "group",
+   "color": "amber",
+   "x": 62,
+   "y": 578,
+   "w": 676,
+   "h": 160,
+   "title": "Through a BOQ item"
+  },
+  {
+   "id": "v0",
+   "role": "module",
+   "color": "amber",
+   "x": 78,
+   "y": 618,
+   "w": 316,
+   "h": 46,
+   "title": "Claim item",
+   "sub": [
+    "qs_claim_items · in a progress claim"
+   ]
+  },
+  {
+   "id": "v1",
+   "role": "module",
+   "color": "amber",
+   "x": 406,
+   "y": 618,
+   "w": 316,
+   "h": 46,
+   "title": "VO item",
+   "sub": [
+    "qs_vo_items · in a variation order"
+   ]
+  },
+  {
+   "id": "v2",
+   "role": "module",
+   "color": "amber",
+   "x": 78,
+   "y": 676,
+   "w": 316,
+   "h": 46,
+   "title": "Budget revision",
+   "sub": [
+    "qs_budget_revisions"
+   ]
+  },
+  {
+   "id": "v3",
+   "role": "module",
+   "color": "amber",
+   "x": 406,
+   "y": 676,
+   "w": 316,
+   "h": 46,
+   "title": "Contingency drawdown",
+   "sub": [
+    "qs_contingency_drawdowns · may cite a VO"
+   ]
+  },
+  {
+   "id": "sipc",
+   "role": "box",
+   "color": "amber",
+   "x": 782,
+   "y": 578,
+   "w": 196,
+   "h": 60,
+   "title": "Sub-IPC item",
+   "sub": [
+    "subcontract_ipc_items",
+    "in a subcontract IPC"
+   ]
+  },
+  {
+   "id": "l_hdr",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 808,
+   "w": 1200,
+   "h": 100,
+   "title": "3 · HEADERS · PROJECT LINK ONLY"
+  },
+  {
+   "id": "h0",
+   "role": "box",
+   "color": "amber",
+   "x": 62,
+   "y": 834,
+   "w": 196,
+   "h": 60,
+   "title": "Tender",
+   "sub": [
+    "tender_register",
+    "pre-contract"
+   ]
+  },
+  {
+   "id": "h1",
+   "role": "box",
+   "color": "amber",
+   "x": 302,
+   "y": 834,
+   "w": 196,
+   "h": 60,
+   "title": "Progress claim",
+   "sub": [
+    "qs_progress_claims",
+    "+ retention · advance ledgers"
+   ]
+  },
+  {
+   "id": "h2",
+   "role": "box",
+   "color": "amber",
+   "x": 542,
+   "y": 834,
+   "w": 196,
+   "h": 60,
+   "title": "Variation order",
+   "sub": [
+    "qs_variation_orders",
+    "holds VO items"
+   ]
+  },
+  {
+   "id": "h3",
+   "role": "box",
+   "color": "amber",
+   "x": 782,
+   "y": 834,
+   "w": 196,
+   "h": 60,
+   "title": "Subcontract",
+   "sub": [
+    "subcontracts",
+    "holds items & IPCs"
+   ]
+  },
+  {
+   "id": "h4",
+   "role": "box",
+   "color": "amber",
+   "x": 1022,
+   "y": 834,
+   "w": 196,
+   "h": 60,
+   "title": "Risk item",
+   "sub": [
+    "qs_risk_items",
+    "risk register"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "task",
+   "to": "node",
+   "from_pt": [
+    782,
+    292
+   ],
+   "to_pt": [
+    738,
+    292
+   ],
+   "label": "under"
+  },
+  {
+   "from": "l_wbs",
+   "to": "proj",
+   "from_pt": [
+    640,
+    236
+   ],
+   "to_pt": [
+    640,
+    166
+   ],
+   "label": "belongs to"
+  },
+  {
+   "from": "tboq",
+   "to": "boq",
+   "from_pt": [
+    258,
+    446
+   ],
+   "to_pt": [
+    302,
+    446
+   ],
+   "label": "copied"
+  },
+  {
+   "from": "l_dir",
+   "to": "l_wbs",
+   "from_pt": [
+    640,
+    386
+   ],
+   "to_pt": [
+    640,
+    336
+   ],
+   "label": "wbs_node_id · wbs_task_id"
+  },
+  {
+   "from": "g_via",
+   "to": "boq",
+   "from_pt": [
+    400,
+    578
+   ],
+   "to_pt": [
+    400,
+    476
+   ],
+   "label": "boq_item_id"
+  },
+  {
+   "from": "sipc",
+   "to": "si",
+   "from_pt": [
+    880,
+    578
+   ],
+   "to_pt": [
+    880,
+    476
+   ],
+   "label": "subcontract_item_id"
+  },
+  {
+   "from": "l_hdr",
+   "to": "proj",
+   "from_pt": [
+    1240,
+    858
+   ],
+   "to_pt": [
+    790,
+    143
+   ],
+   "label": "project_id only",
+   "via": [
+    [
+     1290,
+     858
+    ],
+    [
+     1290,
+     143
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  {
+   "color": "amber",
+   "label": "QS record (table name below title)"
+  },
+  {
+   "color": "slate",
+   "label": "WBS"
+  },
+  {
+   "color": "blue",
+   "label": "Project"
+  }
+ ],
+ "legend_y": 938,
+ "note_y": 970,
+ "note": "As built. Line records reach the project through their header or WBS node. A header's WBS spread comes from its lines: a claim covers the WBS nodes of its items' BOQ lines."
+}

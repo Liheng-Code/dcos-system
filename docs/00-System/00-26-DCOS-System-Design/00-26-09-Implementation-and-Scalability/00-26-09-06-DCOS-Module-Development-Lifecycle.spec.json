@@ -1,0 +1,437 @@
+{
+ "theme": "dark",
+ "canvas": {
+  "width": 1600,
+  "height": 630,
+  "margin": 40
+ },
+ "title": "CONSTRUCTION-DCOS — Module Development Lifecycle",
+ "subtitle": "How every module is defined, built and released · 14 Implementation · V1.0 Draft · 2026-12-08",
+ "title_bar": {
+  "x": 40,
+  "y": 12,
+  "width": 1520,
+  "height": 64
+ },
+ "diagram_name": "Module Development Lifecycle",
+ "aria": "Module lifecycle: six define-and-design steps ending in owner approval, then development, automated CI tests and user acceptance; failed acceptance goes to defect correction and back to development, passed acceptance goes to production release and monitoring.",
+ "nodes": [
+  {
+   "id": "l_def",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 96,
+   "w": 1520,
+   "h": 134,
+   "title": "1 · DEFINE & DESIGN"
+  },
+  {
+   "id": "l_build",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 280,
+   "w": 1004,
+   "h": 244,
+   "title": "2 · BUILD & TEST"
+  },
+  {
+   "id": "l_rel",
+   "role": "layer",
+   "color": "layer",
+   "x": 1078,
+   "y": 280,
+   "w": 482,
+   "h": 244,
+   "title": "3 · RELEASE & RUN"
+  },
+  {
+   "id": "scope",
+   "role": "box",
+   "color": "neutral",
+   "x": 62,
+   "y": 136,
+   "w": 204,
+   "h": 70,
+   "title": "Define scope",
+   "sub": [
+    "System Owner",
+    "module scope & goals"
+   ]
+  },
+  {
+   "id": "req",
+   "role": "box",
+   "color": "neutral",
+   "x": 316,
+   "y": 136,
+   "w": 204,
+   "h": 70,
+   "title": "Review requirements",
+   "sub": [
+    "Developer",
+    "business rules · gaps"
+   ]
+  },
+  {
+   "id": "arch",
+   "role": "box",
+   "color": "neutral",
+   "x": 570,
+   "y": 136,
+   "w": 204,
+   "h": 70,
+   "title": "Architecture review",
+   "sub": [
+    "Architect",
+    "fit · module boundaries"
+   ]
+  },
+  {
+   "id": "dbapi",
+   "role": "box",
+   "color": "neutral",
+   "x": 824,
+   "y": 136,
+   "w": 204,
+   "h": 70,
+   "title": "Database & API design",
+   "sub": [
+    "Developer",
+    "tables · RLS · API"
+   ]
+  },
+  {
+   "id": "integ",
+   "role": "box",
+   "color": "neutral",
+   "x": 1078,
+   "y": 136,
+   "w": 204,
+   "h": 70,
+   "title": "Integration review",
+   "sub": [
+    "Developer",
+    "links · roles · permissions"
+   ]
+  },
+  {
+   "id": "appr",
+   "role": "box",
+   "color": "red",
+   "x": 1332,
+   "y": 136,
+   "w": 204,
+   "h": 70,
+   "title": "Owner approval",
+   "sub": [
+    "System Owner",
+    "go / no-go to build"
+   ]
+  },
+  {
+   "id": "dev",
+   "role": "box",
+   "color": "neutral",
+   "x": 62,
+   "y": 320,
+   "w": 204,
+   "h": 70,
+   "title": "Development",
+   "sub": [
+    "Developer",
+    "code · migrations"
+   ]
+  },
+  {
+   "id": "test",
+   "role": "box",
+   "color": "neutral",
+   "x": 316,
+   "y": 320,
+   "w": 204,
+   "h": 70,
+   "title": "Automated tests",
+   "sub": [
+    "CI on every pull request",
+    "types · lint · tests · build"
+   ]
+  },
+  {
+   "id": "uat",
+   "role": "box",
+   "color": "neutral",
+   "x": 570,
+   "y": 320,
+   "w": 204,
+   "h": 70,
+   "title": "User acceptance test",
+   "sub": [
+    "System Owner + users",
+    "local app (staging planned)"
+   ]
+  },
+  {
+   "id": "acc",
+   "role": "box",
+   "color": "red",
+   "x": 824,
+   "y": 320,
+   "w": 204,
+   "h": 70,
+   "title": "Acceptance passed?",
+   "sub": [
+    "System Owner"
+   ]
+  },
+  {
+   "id": "fix",
+   "role": "box",
+   "color": "neutral",
+   "x": 316,
+   "y": 430,
+   "w": 204,
+   "h": 70,
+   "title": "Defect correction",
+   "sub": [
+    "Developer",
+    "fix & re-test"
+   ]
+  },
+  {
+   "id": "rel",
+   "role": "box",
+   "color": "neutral",
+   "x": 1078,
+   "y": 320,
+   "w": 204,
+   "h": 70,
+   "title": "Production release",
+   "sub": [
+    "merge · /dbpush",
+    "switch on in release.ts"
+   ]
+  },
+  {
+   "id": "mon",
+   "role": "box",
+   "color": "neutral",
+   "x": 1332,
+   "y": 320,
+   "w": 204,
+   "h": 70,
+   "title": "Monitoring",
+   "sub": [
+    "Vercel logs · perf-check",
+    "alerts planned"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "scope",
+   "to": "req",
+   "from_pt": [
+    266,
+    171
+   ],
+   "to_pt": [
+    316,
+    171
+   ],
+   "label": "then"
+  },
+  {
+   "from": "req",
+   "to": "arch",
+   "from_pt": [
+    520,
+    171
+   ],
+   "to_pt": [
+    570,
+    171
+   ],
+   "label": "then"
+  },
+  {
+   "from": "arch",
+   "to": "dbapi",
+   "from_pt": [
+    774,
+    171
+   ],
+   "to_pt": [
+    824,
+    171
+   ],
+   "label": "then"
+  },
+  {
+   "from": "dbapi",
+   "to": "integ",
+   "from_pt": [
+    1028,
+    171
+   ],
+   "to_pt": [
+    1078,
+    171
+   ],
+   "label": "then"
+  },
+  {
+   "from": "integ",
+   "to": "appr",
+   "from_pt": [
+    1282,
+    171
+   ],
+   "to_pt": [
+    1332,
+    171
+   ],
+   "label": "then"
+  },
+  {
+   "from": "appr",
+   "to": "dev",
+   "from_pt": [
+    1434,
+    206
+   ],
+   "to_pt": [
+    164,
+    320
+   ],
+   "label": "approved",
+   "via": [
+    [
+     1434,
+     255
+    ],
+    [
+     164,
+     255
+    ]
+   ]
+  },
+  {
+   "from": "dev",
+   "to": "test",
+   "from_pt": [
+    266,
+    355
+   ],
+   "to_pt": [
+    316,
+    355
+   ],
+   "label": "PR"
+  },
+  {
+   "from": "test",
+   "to": "uat",
+   "from_pt": [
+    520,
+    355
+   ],
+   "to_pt": [
+    570,
+    355
+   ],
+   "label": "pass"
+  },
+  {
+   "from": "uat",
+   "to": "acc",
+   "from_pt": [
+    774,
+    355
+   ],
+   "to_pt": [
+    824,
+    355
+   ],
+   "label": "results"
+  },
+  {
+   "from": "acc",
+   "to": "rel",
+   "from_pt": [
+    1028,
+    355
+   ],
+   "to_pt": [
+    1078,
+    355
+   ],
+   "label": "Yes"
+  },
+  {
+   "from": "rel",
+   "to": "mon",
+   "from_pt": [
+    1282,
+    355
+   ],
+   "to_pt": [
+    1332,
+    355
+   ],
+   "label": "watch"
+  },
+  {
+   "from": "acc",
+   "to": "fix",
+   "from_pt": [
+    926,
+    390
+   ],
+   "to_pt": [
+    520,
+    465
+   ],
+   "label": "No",
+   "via": [
+    [
+     926,
+     465
+    ]
+   ]
+  },
+  {
+   "from": "fix",
+   "to": "dev",
+   "from_pt": [
+    316,
+    465
+   ],
+   "to_pt": [
+    164,
+    390
+   ],
+   "label": "rework",
+   "via": [
+    [
+     164,
+     465
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  {
+   "color": "neutral",
+   "label": "Lifecycle step"
+  },
+  {
+   "color": "red",
+   "label": "System Owner gate"
+  }
+ ],
+ "legend_y": 556,
+ "note_y": 588,
+ "note": "All steps are in use today. Not built yet: staging environment for UAT and production alerting (see 00-26-05-06). Released modules are switched on in release.ts."
+}
