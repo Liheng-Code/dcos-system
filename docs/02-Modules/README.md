@@ -23,7 +23,7 @@ It lists every sidebar group with its release status and next step.
 | **02-07** | [`02-07-Inventory/`](./02-07-Inventory/) | Overview, Stock Operations | Module-wide pack (+ CWIMS reference), Overview |
 | **02-08** | [`02-08-Quantity-Surveying/`](./02-08-Quantity-Surveying/) | Tender & Estimate, Cost & Rate Library, Cost & Estimation, Cost Database, Cost Control, Subcon Mgmt, Quantity Take-off, Contract Admin | 6 of 8 groups |
 | **02-09** | [`02-09-Construction/`](./02-09-Construction/) | Site & Quality, HSE | Site & Quality (Daily Reporting) |
-| **02-10** | [`02-10-HR/`](./02-10-HR/) | Workforce, Time & Payroll | Both groups |
+| **02-10** | [`02-10-HR-Management/`](./02-10-HR-Management/) | Workforce, Time & Payroll | Both groups |
 | **02-11** | [`02-11-Account/`](./02-11-Account/) | Overview, Reports | None yet |
 | **02-12** | [`02-12-Administration/`](./02-12-Administration/) | Settings, Users, Roles, Departments, Security, Audit logs, License, Stakeholders, Master libraries, Work Library, MDM | User Management, Stakeholders |
 
@@ -45,7 +45,7 @@ Planning "doc 21" is now `02-04-05-21-…` and "doc 35" is `02-04-00-35-…`. Th
 | 02-06-Procurement | 02-06-Procurement (pack moved to 02-06-00-Module-Wide) |
 | 02-07-Inventory | 02-07-Inventory (pack moved to 02-07-00-Module-Wide) |
 | 02-08-Construction | 02-09-Construction |
-| 02-09-HR-and-Workforce | 02-10-HR |
+| 02-09-HR-and-Workforce | 02-10-HR-Management |
 | 02-10-CWIMS | merged into 02-07-Inventory |
 
 **When a sidebar module or group is added, renamed or moved:** add, rename or move its folder here too,

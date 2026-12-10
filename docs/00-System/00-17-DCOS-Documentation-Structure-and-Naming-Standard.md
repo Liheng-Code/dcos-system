@@ -96,7 +96,7 @@ docs/
 │   │   └── 02-08-05-Cost-Control/02-08-05-01-IPC-Progress-Claims/
 │   ├── 02-09-Construction/
 │   │   └── 02-09-01-Site-and-Quality/02-09-01-01-Daily-Reporting/
-│   ├── 02-10-HR/
+│   ├── 02-10-HR-Management/
 │   │   ├── 02-10-01-Workforce/
 │   │   └── 02-10-02-Time-and-Payroll/
 │   ├── 02-11-Account/

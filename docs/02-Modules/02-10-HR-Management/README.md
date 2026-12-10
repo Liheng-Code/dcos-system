@@ -7,7 +7,7 @@ A group marked "no docs yet" has no folder: create it with the name shown when i
 
 | Folder | Sidebar group | Files |
 |---|---|---|
-| [02-10-01-Workforce/](./02-10-01-Workforce/) | Workforce (subfolders: Employee-Master) | 5 |
+| [02-10-01-Workforce/](./02-10-01-Workforce/) | Workforce (subfolders: Employee-Master) | 6 |
 | [02-10-02-Time-and-Payroll/](./02-10-02-Time-and-Payroll/) | Time & Payroll (subfolders: Attendance, Overtime, Leave-Management, Payroll) | 13 |
 
 File names follow [the naming standard](../../00-System/00-17-DCOS-Documentation-Structure-and-Naming-Standard.md):
