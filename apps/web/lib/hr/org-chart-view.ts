@@ -46,3 +46,24 @@ export function printScale(area: Size, content: Size) {
   if (content.width <= 0 || content.height <= 0) return 1;
   return Math.min(1, area.width / content.width, area.height / content.height);
 }
+
+const FORMER_STATUSES = new Set(["inactive", "disabled", "resigned", "terminated", "retired", "deceased", "archived"]);
+
+export function isFormerStaff(status: string | null) {
+  return FORMER_STATUSES.has(status ?? "");
+}
+
+/** Current staff, plus anyone who has left but still sits in one of their reporting lines. */
+export function withoutFormerStaff<T extends { id: string; report_to: string | null; status: string | null }>(people: T[]): T[] {
+  const byId = new Map(people.map((person) => [person.id, person]));
+  const keep = new Set<string>();
+  for (const person of people) {
+    if (isFormerStaff(person.status)) continue;
+    let cursor: T | undefined = person;
+    while (cursor && !keep.has(cursor.id)) {
+      keep.add(cursor.id);
+      cursor = cursor.report_to ? byId.get(cursor.report_to) : undefined;
+    }
+  }
+  return people.filter((person) => keep.has(person.id));
+}

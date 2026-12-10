@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_ZOOM, MIN_ZOOM, fitView, printScale, zoomAt } from "../org-chart-view";
+import { MAX_ZOOM, MIN_ZOOM, fitView, printScale, withoutFormerStaff, zoomAt } from "../org-chart-view";
 
 describe("zoomAt", () => {
   it("keeps the content under the pointer in place", () => {
@@ -43,5 +43,20 @@ describe("printScale", () => {
 
   it("does not enlarge a small chart", () => {
     expect(printScale({ width: 1500, height: 800 }, { width: 300, height: 200 })).toBe(1);
+  });
+});
+
+describe("withoutFormerStaff", () => {
+  const person = (id: string, status: string, report_to: string | null = null) => ({ id, status, report_to });
+  const ids = (people: { id: string }[]) => people.map((p) => p.id);
+
+  it("hides people who have left", () => {
+    const people = [person("a", "active"), person("b", "inactive"), person("c", "resigned", "a"), person("d", "probation", "a")];
+    expect(ids(withoutFormerStaff(people))).toEqual(["a", "d"]);
+  });
+
+  it("keeps a former manager whose team has not been reassigned", () => {
+    const people = [person("top", "resigned"), person("mid", "inactive", "top"), person("staff", "active", "mid")];
+    expect(ids(withoutFormerStaff(people))).toEqual(["top", "mid", "staff"]);
   });
 });
