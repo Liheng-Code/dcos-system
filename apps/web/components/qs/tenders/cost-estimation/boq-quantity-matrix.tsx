@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { Loader2, Save, Undo2, Copy, Sparkles, Filter, Search, Check, Calculator } from "lucide-react";
+import { Loader2, Save, Undo2, Copy, Sparkles, Filter, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,12 +21,21 @@ import {
   type TenderBoqItem,
 } from "@/lib/qs/tender-cost-service";
 import { inferLevelType } from "@/lib/level-library";
+import { TABLE_HEAD } from "./summary-ui";
 
 interface Props {
   items: TenderBoqItem[];
   isLocked?: boolean;
   onSaved: () => void;
+  /** The grid box: sized by the BOQ page to the rest of the screen, so it scrolls and not the page. */
+  boxRef?: (el: HTMLDivElement | null) => void;
+  maxHeight?: number;
 }
+
+// Header frozen at the top and totals at the bottom of the grid box. Above the frozen side columns of the body (z-10).
+const MATRIX_HEAD = TABLE_HEAD.replace("z-10", "z-30");
+// Solid, so rows scrolling under the frozen cells don't show through.
+const FROZEN_BG = "bg-surface-sunken";
 
 interface MatrixCell {
   id: string;
@@ -74,7 +83,7 @@ function sortLevelsNatural(levels: string[]): string[] {
 
 const fmt = (n: number) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
+export function BoqQuantityMatrix({ items, isLocked = false, onSaved, boxRef, maxHeight }: Props) {
   const [dirtyQuantities, setDirtyQuantities] = useState<Record<string, number>>({});
   const [saving, setSaving] = useState(false);
   const [selectedDiscipline, setSelectedDiscipline] = useState<string>("All");
@@ -323,11 +332,11 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
       </div>
 
       {/* Spreadsheet Matrix Grid */}
-      <div className="rounded-lg border border-border bg-background overflow-x-auto shadow-xs">
+      <div ref={boxRef} style={{ maxHeight }} className="rounded-lg border border-border bg-background overflow-auto shadow-xs">
         <table className="w-full text-xs border-collapse">
-          <thead>
-            <tr className="bg-muted/70 border-b border-border text-muted-foreground font-semibold">
-              <th className="sticky left-0 z-20 bg-muted/90 px-3 py-2.5 text-left min-w-[240px] border-r">
+          <thead className={MATRIX_HEAD}>
+            <tr className="border-b border-border">
+              <th className={`sticky left-0 z-20 ${FROZEN_BG} px-3 py-2.5 text-left min-w-[240px] border-r`}>
                 Element Description (CBS)
               </th>
               <th className="px-2 py-2.5 text-center min-w-[50px] border-r">Unit</th>
@@ -344,10 +353,10 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
                 </th>
               ))}
 
-              <th className="sticky right-[100px] z-10 bg-muted/90 px-3 py-2.5 text-right min-w-[90px] border-r font-bold">
+              <th className={`sticky right-[128px] z-20 ${FROZEN_BG} px-3 py-2.5 text-right min-w-[90px] border-r font-bold`}>
                 Total qty
               </th>
-              <th className="sticky right-0 z-10 bg-muted/90 px-3 py-2.5 text-right min-w-[100px] font-bold">
+              <th className={`sticky right-0 z-20 ${FROZEN_BG} px-3 py-2.5 text-right w-[130px] min-w-[130px] font-bold`}>
                 Total ($)
               </th>
             </tr>
@@ -433,7 +442,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
                   })}
 
                   {/* Row Totals */}
-                  <td className="sticky right-[100px] z-10 bg-background group-hover:bg-muted/40 px-3 py-2 text-right border-r font-mono font-semibold">
+                  <td className="sticky right-[128px] z-10 bg-background group-hover:bg-muted/40 px-3 py-2 text-right border-r font-mono font-semibold">
                     {fmt(row.totalQty)}
                   </td>
                   <td className="sticky right-0 z-10 bg-background group-hover:bg-muted/40 px-3 py-2 text-right font-mono font-bold text-foreground">
@@ -445,9 +454,9 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
           </tbody>
 
           {/* Matrix Footer (Location Totals) */}
-          <tfoot className="bg-muted/80 border-t-2 border-border font-bold">
+          <tfoot className={`sticky bottom-0 z-30 ${FROZEN_BG} font-bold [&_td]:border-t-2 [&_td]:border-t-border`}>
             <tr>
-              <td className="font-mono sticky left-0 z-20 bg-muted/90 px-3 py-2.5 text-left border-r uppercase text-[11px] tracking-[0.09em]">
+              <td className={`font-mono sticky left-0 z-20 ${FROZEN_BG} px-3 py-2.5 text-left border-r uppercase text-[11px] tracking-[0.09em]`}>
                 Total level cost
               </td>
               <td className="border-r" />
@@ -459,8 +468,8 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved }: Props) {
                 </td>
               ))}
 
-              <td className="sticky right-[100px] z-10 bg-muted/90 px-3 py-2.5 border-r text-right" />
-              <td className="sticky right-0 z-10 bg-muted/90 px-3 py-2.5 text-right font-mono text-xs text-text-link font-extrabold">
+              <td className={`sticky right-[128px] z-20 ${FROZEN_BG} px-3 py-2.5 border-r text-right`} />
+              <td className={`sticky right-0 z-20 ${FROZEN_BG} px-3 py-2.5 text-right font-mono text-xs text-text-link font-extrabold`}>
                 ${fmt(columnTotals.grandTotal)}
               </td>
             </tr>

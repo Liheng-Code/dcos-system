@@ -1,0 +1,51 @@
+{
+ "theme": "dark",
+ "canvas": {"width": 1600, "height": 880, "margin": 40},
+ "title": "QS Local ↔ DCOS — what flows which way",
+ "subtitle": "Proposal · 00-26-06-18 · plan 02-08-00-45 · 2026-12-11",
+ "title_bar": {"x": 40, "y": 12, "width": 1520, "height": 64},
+ "diagram_name": "QS Local-DCOS Data Flow",
+ "aria": "Data flow between the local QS workspace and DCOS: the library syncs to DCOS, new item requests go back to the Library Owner, project setup IDs go to the local side, the filled templates go to DCOS, corrections and approved quotes come back, and one versioned rule set is used by both the local checker and the DCOS import.",
+ "nodes": [
+  {"id": "c_local", "role": "layer", "color": "layer", "x": 40, "y": 100, "w": 440, "h": 660, "title": "LOCAL — Excel + AI agents (execution)"},
+  {"id": "c_dcos", "role": "layer", "color": "layer", "x": 1120, "y": 100, "w": 440, "h": 660, "title": "DCOS (control)"},
+
+  {"id": "l1", "role": "box", "color": "teal",    "x": 60, "y": 140, "w": 400, "h": 56, "title": "QS Standard library", "sub": ["Excel master for now · Library Owner"]},
+  {"id": "l2", "role": "box", "color": "purple",  "x": 60, "y": 230, "w": 400, "h": 56, "title": "Library Owner decides", "sub": ["approve NEW-xxx · retire and map old codes"]},
+  {"id": "l3", "role": "box", "color": "neutral", "x": 60, "y": 320, "w": 400, "h": 56, "title": "Project setup file", "sub": ["project code · buildings · levels"]},
+  {"id": "l4", "role": "box", "color": "green",   "x": 60, "y": 410, "w": 400, "h": 56, "title": "AI agents: QTO → BoQ → Rate → Cost", "sub": ["local checker runs the same rules"]},
+  {"id": "l5", "role": "box", "color": "green",   "x": 60, "y": 500, "w": 400, "h": 56, "title": "Agent fixes", "sub": ["re-run · export next revision"]},
+  {"id": "l6", "role": "box", "color": "amber",   "x": 60, "y": 590, "w": 400, "h": 56, "title": "Rate Library", "sub": ["company rates by Library Code"]},
+
+  {"id": "r1", "role": "box", "color": "teal",   "x": 1140, "y": 140, "w": 400, "h": 56, "title": "Library copy", "sub": ["read-only · search · validation"], "planned": true},
+  {"id": "r2", "role": "box", "color": "blue",   "x": 1140, "y": 230, "w": 400, "h": 56, "title": "New item queue", "sub": ["NEW-xxx lines flagged · blocks approval"], "planned": true},
+  {"id": "r3", "role": "box", "color": "blue",   "x": 1140, "y": 320, "w": 400, "h": 56, "title": "Project & tender", "sub": ["project code · buildings · levels"]},
+  {"id": "r4", "role": "box", "color": "blue",   "x": 1140, "y": 410, "w": 400, "h": 56, "title": "Import & validate", "sub": ["draft revision · changes vs last"], "planned": true},
+  {"id": "r5", "role": "box", "color": "purple", "x": 1140, "y": 500, "w": 400, "h": 56, "title": "Review & approve", "sub": ["comments by line · approval · lock"], "planned": true},
+  {"id": "r6", "role": "box", "color": "amber",  "x": 1140, "y": 590, "w": 400, "h": 56, "title": "Procurement quotes", "sub": ["RFQ · approved supplier quotes"]},
+
+  {"id": "rules", "role": "box", "color": "slate", "x": 560, "y": 684, "w": 480, "h": 56, "title": "Validation rules — one set, versioned", "sub": ["used by the local checker and the DCOS import"], "planned": true}
+ ],
+ "edges": [
+  {"from": "l1", "to": "r1", "from_pt": [460, 168], "to_pt": [1140, 168], "label": "1. Library sync: codes, units, rules, Old → New map", "planned": true},
+  {"from": "r2", "to": "l2", "from_pt": [1140, 258], "to_pt": [460, 258], "label": "2. New item requests (NEW-xxx)", "planned": true},
+  {"from": "r3", "to": "l3", "from_pt": [1140, 348], "to_pt": [460, 348], "label": "3. Setup export: the IDs the agent must use", "planned": true},
+  {"from": "l4", "to": "r4", "from_pt": [460, 438], "to_pt": [1140, 438], "label": "4. Filled BoQ template, revision n", "planned": true},
+  {"from": "r5", "to": "l5", "from_pt": [1140, 528], "to_pt": [460, 528], "label": "5. Corrections file: review comments by line", "planned": true},
+  {"from": "r6", "to": "l6", "from_pt": [1140, 618], "to_pt": [460, 618], "label": "6. Approved quotes → company rates", "planned": true},
+  {"from": "rules", "to": "c_local", "from_pt": [560, 712], "to_pt": [480, 712], "label": "checks"},
+  {"from": "rules", "to": "c_dcos", "from_pt": [1040, 712], "to_pt": [1120, 712], "label": "checks"}
+ ],
+ "legend": [
+  {"color": "neutral", "label": "File"},
+  {"color": "teal", "label": "QS Standard library"},
+  {"color": "green", "label": "AI agent"},
+  {"color": "amber", "label": "Rates & quotes"},
+  {"color": "purple", "label": "People decide"},
+  {"color": "blue", "label": "DCOS"},
+  {"color": "layer", "planned": true, "label": "Needs building"}
+ ],
+ "legend_y": 790,
+ "note": "Each data type flows one way only. Flow 1 reverses in Phase 6, when DCOS becomes the library master. Solid = exists today, dashed = needs building.",
+ "note_y": 822
+}

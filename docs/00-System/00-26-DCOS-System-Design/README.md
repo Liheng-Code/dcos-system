@@ -101,6 +101,8 @@ MDR 02.08 Integration Architecture.
 - [00-26-06-14 QS Core Integration Pipeline](./00-26-06-Integration-and-Workflow/00-26-06-14-QS-Core-Integration-Pipeline.drawio.svg) (editable, QS sub-module flow with build status: dashed = planned, [spec](./00-26-06-Integration-and-Workflow/00-26-06-14-QS-Core-Integration-Pipeline.spec.json))
 - [00-26-06-15 Module records → WBS → Project](./00-26-06-Integration-and-Workflow/00-26-06-15-Module-to-WBS-to-Project.drawio.svg) (editable, as built, [spec](./00-26-06-Integration-and-Workflow/00-26-06-15-Module-to-WBS-to-Project.spec.json))
 - [00-26-06-16 QS records under the WBS](./00-26-06-Integration-and-Workflow/00-26-06-16-QS-Records-to-WBS.drawio.svg) (editable, as built, drill-down of 00-26-06-15, [spec](./00-26-06-Integration-and-Workflow/00-26-06-16-QS-Records-to-WBS.spec.json))
+- [00-26-06-17 QS pipeline: local AI execution, DCOS control](./00-26-06-Integration-and-Workflow/00-26-06-17-QS-Local-AI-to-DCOS-Pipeline.drawio.svg) (editable, proposal, plan 02-08-00-45, [spec](./00-26-06-Integration-and-Workflow/00-26-06-17-QS-Local-AI-to-DCOS-Pipeline.spec.json))
+- [00-26-06-18 QS local ↔ DCOS data flow](./00-26-06-Integration-and-Workflow/00-26-06-18-QS-Local-DCOS-Data-Flow.drawio.svg) (editable, proposal, plan 02-08-00-45, [spec](./00-26-06-Integration-and-Workflow/00-26-06-18-QS-Local-DCOS-Data-Flow.spec.json))
 
 ## 00-26-07 Reporting
 

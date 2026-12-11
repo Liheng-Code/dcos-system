@@ -7,7 +7,6 @@ import { useProject } from "@/components/dashboard/project-context";
 import { useTenderPermissions } from "@/hooks/use-tender-permissions";
 import { Loader2, Calculator } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BoqItemMappingTab } from "@/components/qs/tenders/cost-estimation/boq-item-mapping-tab";
 import { BoqTab } from "@/components/qs/tenders/cost-estimation/boq-tab";
 import { PriceListTab } from "@/components/qs/tenders/cost-estimation/price-list-tab";
 import { PreliminariesTab } from "@/components/qs/tenders/cost-estimation/preliminaries-tab";
@@ -19,23 +18,34 @@ import { CostSummaryTab } from "@/components/qs/tenders/cost-estimation/cost-sum
 import { ProjectBudgetTab } from "@/components/qs/tenders/cost-estimation/project-budget-tab";
 import { CostPerM2Tab } from "@/components/qs/tenders/cost-estimation/cost-per-m2-tab";
 import { ExcludeItemsTab } from "@/components/qs/tenders/cost-estimation/exclude-items-tab";
+import { useSavedState } from "@/components/qs/tenders/cost-estimation/use-saved-view";
 
-type Tab = "bid" | "boq" | "boq_mapping" | "price_list" | "preliminaries" | "cover" | "subquotes" | "risks" | "cost_summary" | "project_budget" | "cost_per_m2" | "exclude_items";
+type Tab = "bid" | "boq" | "price_list" | "preliminaries" | "cover" | "subquotes" | "risks" | "cost_summary" | "project_budget" | "cost_per_m2" | "exclude_items";
 
-const TABS: { key: Tab; label: string; permissionAction?: string }[] = [
-  { key: "bid", label: "Bid summary", permissionAction: "tender_bid_summary" },
-  { key: "cost_summary", label: "Cost summary", permissionAction: "tender_cost_summary" },
-  { key: "cost_per_m2", label: "Cost($/m2)", permissionAction: "tender_cost_per_m2" },
-  { key: "project_budget", label: "Project budget", permissionAction: "tender_budget" },
-  { key: "cover", label: "Cover page", permissionAction: "tender_cover" },
-  { key: "boq", label: "Tender BOQ", permissionAction: "tender_boq" },
-  { key: "boq_mapping", label: "BOQ item mapping", permissionAction: "tender_boq" },
-  { key: "price_list", label: "Price list", permissionAction: "tender_price_list" },
-  { key: "preliminaries", label: "Preliminaries", permissionAction: "tender_preliminaries" },
-  { key: "exclude_items", label: "Exclude items", permissionAction: "tender_exclude_items" },
-  { key: "subquotes", label: "Sub quotes", permissionAction: "tender_sub_quotes" },
-  { key: "risks", label: "Risk items", permissionAction: "tender_risks" },
+type Stage = "build" | "price" | "summary";
+
+// In work order: build the BOQ, price it, then summarise and bid.
+const STAGES: { key: Stage; label: string }[] = [
+  { key: "build", label: "Build BOQ" },
+  { key: "price", label: "Price" },
+  { key: "summary", label: "Summary" },
 ];
+
+const TABS: { key: Tab; stage: Stage; label: string; permissionAction?: string }[] = [
+  { key: "boq", stage: "build", label: "BOQ", permissionAction: "tender_boq" },
+  { key: "price_list", stage: "price", label: "Price list", permissionAction: "tender_price_list" },
+  { key: "subquotes", stage: "price", label: "Sub quotes", permissionAction: "tender_sub_quotes" },
+  { key: "preliminaries", stage: "price", label: "Prelims", permissionAction: "tender_preliminaries" },
+  { key: "risks", stage: "price", label: "Risks", permissionAction: "tender_risks" },
+  { key: "exclude_items", stage: "price", label: "Exclusions", permissionAction: "tender_exclude_items" },
+  { key: "cost_summary", stage: "summary", label: "Cost summary", permissionAction: "tender_cost_summary" },
+  { key: "cost_per_m2", stage: "summary", label: "Cost/m²", permissionAction: "tender_cost_per_m2" },
+  { key: "project_budget", stage: "summary", label: "Budget", permissionAction: "tender_budget" },
+  { key: "bid", stage: "summary", label: "Bid", permissionAction: "tender_bid_summary" },
+  { key: "cover", stage: "summary", label: "Cover", permissionAction: "tender_cover" },
+];
+
+const isTab = (v: unknown): v is Tab => TABS.some((t) => t.key === v);
 
 export default function CostEstimationPage() {
   return (
@@ -52,9 +62,15 @@ function CostEstimationContent() {
   const { can, loaded: permsLoaded } = useTenderPermissions();
   const [tenders, setTenders] = useState<{ id: string; tender_no: string; title: string }[]>([]);
   const tabParam = searchParams.get("tab");
-  const [tab, setTab] = useState<Tab>(TABS.some((t) => t.key === tabParam) ? (tabParam as Tab) : "bid");
+  // A page in the link wins; otherwise the page the user was last on.
+  const [savedTab, setTab] = useSavedState<Tab>("tab", "boq", isTab);
+  // The old Item mapping page now opens as a panel on the BOQ page; links to it (from Planning) still work.
+  const mappingLink = tabParam === "boq_mapping";
+  const [linkTab] = useState(() => (mappingLink ? "boq" : isTab(tabParam) ? tabParam : null));
+  const [linkUsed, setLinkUsed] = useState(false);
+  const tab = linkTab && !linkUsed ? linkTab : savedTab;
   const [loading, setLoading] = useState(true);
-  const [selectedTenderId, setSelectedTenderId] = useState<string>(tenderParam ?? "");
+  const [pickedTenderId, setPickedTenderId] = useState<string | null>(null);
 
   const visibleTabs = useMemo(() => {
     if (!permsLoaded) return [];
@@ -70,9 +86,12 @@ function CostEstimationContent() {
     });
   }, [selectedProjectId]);
 
-  useEffect(() => {
-    if (tenderParam) setSelectedTenderId(tenderParam);
-  }, [tenderParam]);
+  // A project has at most one tender: with a project chosen in the top bar, that tender is the one.
+  // Otherwise the tender picked here, or the one in the link; only tenders in the list count.
+  const projectTender = selectedProjectId && tenders.length === 1 ? tenders[0] : null;
+  const wantedTenderId = pickedTenderId ?? tenderParam ?? "";
+  const selectedTenderId = projectTender?.id ?? (tenders.some((t) => t.id === wantedTenderId) ? wantedTenderId : "");
+  const selectedTender = tenders.find((t) => t.id === selectedTenderId);
 
   // Pricing is frozen by the DB from Internal Review onward (tender_is_locked, migration
   // 20260928000002_tender_gates.sql); say so up front rather than failing on every save.
@@ -96,11 +115,8 @@ function CostEstimationContent() {
   const lockedStage = isLocked ? locked?.stage ?? null : null;
   const isClosedOut = lockedStage === "awarded" || lockedStage === "unsuccessful" || lockedStage === "closed";
 
-  useEffect(() => {
-    if (selectedTenderId && tenders.length > 0 && !tenders.find(t => t.id === selectedTenderId)) {
-      setSelectedTenderId("");
-    }
-  }, [selectedProjectId, tenders]);
+
+  const visibleStages = STAGES.filter((s) => visibleTabs.some((t) => t.stage === s.key));
 
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>;
 
@@ -108,22 +124,26 @@ function CostEstimationContent() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Cost Estimation</h1>
-        <p className="text-sm text-muted-foreground">Tender BOQ, price list, preliminaries, bid build-up, and tender cost summary</p>
+        <p className="text-sm text-muted-foreground">
+          {selectedTender ? `${selectedTender.tender_no} · ${selectedTender.title}` : "Build the tender BOQ, price it, then prepare the bid"}
+        </p>
       </div>
 
+      {!projectTender && (
       <div className="flex items-center gap-3">
         <label className="text-xs font-medium shrink-0">Select tender:</label>
-        <select value={selectedTenderId} onChange={(e) => setSelectedTenderId(e.target.value)}
+        <select value={selectedTenderId} onChange={(e) => setPickedTenderId(e.target.value)}
           className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm max-w-md">
           <option value="">Choose a tender...</option>
           {tenders.map((t) => (<option key={t.id} value={t.id}>{t.tender_no} — {t.title}</option>))}
         </select>
       </div>
+      )}
 
       {selectedTenderId ? (
         <>
           {isLocked && (
-            <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3 text-sm text-status-atrisk-fg dark:border-status-atrisk-fg dark:bg-status-atrisk-fg/40 dark:text-status-atrisk-line">
+            <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-3 text-sm text-status-atrisk-fg">
               {isClosedOut ? (
                 <>
                   Pricing for this tender is locked — the tender is {lockedStage === "awarded" ? "Awarded" : lockedStage === "unsuccessful" ? "Unsuccessful" : "Closed"},
@@ -137,20 +157,27 @@ function CostEstimationContent() {
               )}
             </div>
           )}
-          <div className="flex gap-1 border-b border-border overflow-x-auto">
-            {visibleTabs.map((t) => (
-              <button key={t.key} onClick={() => setTab(t.key)}
-                className={cn("px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
-                  tab === t.key ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
-                )}>
-                {t.label}
-              </button>
+          {/* One row of pages, grouped by stage in work order; the stage is a label, not another menu. */}
+          <div className="flex items-end overflow-x-auto border-b border-border" role="tablist" aria-label="Cost Estimation pages">
+            {visibleStages.map((st, i) => (
+              <div key={st.key} className={cn("flex shrink-0 items-end", i > 0 && "ml-3 border-l border-border pl-3")}>
+                <span className="mb-2.5 mr-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+                  {i + 1}. {st.label}
+                </span>
+                {visibleTabs.filter((t) => t.stage === st.key).map((t) => (
+                  <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => { setLinkUsed(true); setTab(t.key); }}
+                    className={cn("whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+                      tab === t.key ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
+                    )}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
 
           {tab === "bid" && <BidSummaryTab tenderId={selectedTenderId} />}
-          {tab === "boq" && <BoqTab tenderId={selectedTenderId} isLocked={isLocked} />}
-          {tab === "boq_mapping" && <BoqItemMappingTab key={selectedTenderId} tenderId={selectedTenderId} isLocked={isLocked} />}
+          {tab === "boq" && <BoqTab key={selectedTenderId} tenderId={selectedTenderId} isLocked={isLocked} openMapping={mappingLink && !linkUsed} />}
           {tab === "price_list" && <PriceListTab tenderId={selectedTenderId} />}
           {tab === "preliminaries" && <PreliminariesTab tenderId={selectedTenderId} />}
           {tab === "cover" && <CoverSummaryTab tenderId={selectedTenderId} />}
@@ -164,7 +191,7 @@ function CostEstimationContent() {
       ) : (
         <div className="rounded-lg border border-border px-6 py-16 text-center text-sm text-muted-foreground">
           <Calculator className="mx-auto h-12 w-12 mb-3 text-muted-foreground/50" />
-          <p>Select a tender above to view or create cost estimation data</p>
+          <p>Choose a tender above, or pick its project in the top bar.</p>
         </div>
       )}
     </div>

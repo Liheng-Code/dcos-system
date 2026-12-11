@@ -83,7 +83,7 @@ export function TenderPlanningBridgeDialog({ tenderId, open, onOpenChange, onSuc
       // 1. Get tender project ID
       const { data: t, error: tErr } = await supabase
         .from("tender_register")
-        .select("id, project_id, projects(id, name, project_code)")
+        .select("id, project_id, projects(id, name:project_name, project_code)")
         .eq("id", tenderId)
         .single();
       if (tErr) throw new Error(tErr.message);
