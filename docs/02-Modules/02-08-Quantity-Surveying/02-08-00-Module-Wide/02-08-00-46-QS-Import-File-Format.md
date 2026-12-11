@@ -94,7 +94,7 @@ Tender **Cost Estimation › BOQ › Add lines › CMED BoQ file** applies the B
 - lines added by hand in DCOS, and lines from other BoQ documents, are not touched;
 - Material + Plant becomes material net cost and Labour becomes labour net cost, both with 0% margin; Cost Summary markups are not imported;
 - the tender BOQ keeps 2 decimals, and any difference from the Excel total is shown before accepting;
-- each line gets the DCOS budget code equal to its Budget Package. A code already on a line is kept. Where DCOS has no such code the line is left without one;
+- each line gets the DCOS budget code equal to its Budget Package. A code already on a line is kept. Where DCOS has no such code the line is left without one. Since migration `20261211120000` the DCOS budget codes follow the CMED BoQ template's Budget sheet (same numbers and names; DCOS keeps its extra group headers, C.12, Z.01.xx, Z.30.xx and Z.70), so only "(allocate)" lines (provisional sums) arrive without a code;
 - the tender price lock applies. Change the shared rules in the local checker and DCOS together.
 
 DCOS cannot tell whether a BoQ quantity matches the take-off. The BoQ quantity is a typed value, so run the local checker on both files before sending the BoQ.
