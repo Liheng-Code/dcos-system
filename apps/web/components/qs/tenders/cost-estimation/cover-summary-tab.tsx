@@ -8,6 +8,7 @@ import { getTenderRegisterById } from "@/lib/qs/qs-queries";
 import { getTenderCoverSummary, getBidSummaries, getTenderSubmissionData, type TenderCoverSummary, type TenderBidSummary } from "@/lib/qs/tender-cost-service";
 import { printTenderCoverSummary, printTenderSubmission } from "@/lib/print-service";
 import { useTenderPermissions } from "@/hooks/use-tender-permissions";
+import { Loading, PageBar, TABLE_HEAD } from "./summary-ui";
 
 const fmt = (n: number) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -70,46 +71,45 @@ export function CoverSummaryTab({ tenderId }: { tenderId: string }) {
     }
   }
 
-  if (loading || !summary || !tender) return <div className="flex items-center justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
+  if (loading || !summary || !tender) return <Loading />;
 
   const bs = summary.bidSummary;
   const preVatSubtotal = bs
-    ? Number(bs.direct_cost) + Number(bs.preliminaries) + Number(bs.subcontract_cost) + Number(bs.overhead_amount) + Number(bs.profit_amount) + Number(bs.contingency) + Number(bs.risk_allowance)
+    ? Number(bs.total_bid_price) - Number(bs.vat_amount) // so subtotal + VAT equals the tender price to the cent
     : 0;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-muted-foreground">Bid revision:</label>
-          <select
-            value={selectedRevisionId}
-            onChange={(e) => load(e.target.value)}
-            className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
-          >
-            {revisions.map((r) => <option key={r.id} value={r.id}>Revision {r.revision_no} — {r.status}</option>)}
-          </select>
-        </div>
+      <PageBar title="Cover" note="The tender cost summary as it will be printed for submission.">
+        <label className="text-xs font-medium text-muted-foreground" htmlFor="cover-revision">Bid revision</label>
+        <select
+          id="cover-revision"
+          value={selectedRevisionId}
+          onChange={(e) => load(e.target.value)}
+          className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm"
+        >
+          {revisions.map((r) => <option key={r.id} value={r.id}>Revision {r.revision_no} — {r.status}</option>)}
+        </select>
         {can("tender_cover", "export") && (
-        <div className="flex gap-2">
-          <Button size="sm" onClick={handlePrint} disabled={!bs}>
-            <Printer className="mr-1 h-4 w-4" /> Print Cost Summary
+        <>
+          <Button size="sm" variant="outline" onClick={handlePrint} disabled={!bs}>
+            <Printer className="mr-1 h-4 w-4" /> Print cost summary
           </Button>
           <Button size="sm" variant="default" onClick={handlePrintSubmission} disabled={printingSubmission}>
-            {printingSubmission ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <FileText className="mr-1 h-4 w-4" />} Print Full Submission
+            {printingSubmission ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <FileText className="mr-1 h-4 w-4" />} Print full submission
           </Button>
-        </div>
+        </>
         )}
-      </div>
+      </PageBar>
 
-      <div className="rounded-lg border border-border p-4">
-        <h3 className="text-sm font-semibold mb-1">TENDER COST SUMMARY — {tender.tender_no}</h3>
+      <div className="rounded-lg border border-border bg-card p-5">
+        <h3 className="text-sm font-semibold uppercase tracking-wide mb-1">Tender cost summary — {tender.tender_no}</h3>
         <p className="text-xs text-muted-foreground mb-3">{tender.title} {tender.project_location ? `· ${tender.project_location}` : ""}</p>
 
-        <p className="text-xs font-semibold text-muted-foreground mb-2">1. elemental cost summary</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">1. Elemental cost summary</p>
         <div className="rounded-lg border border-border overflow-hidden mb-4">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50">
+            <thead className={TABLE_HEAD}>
               <tr>
                 <th className="text-left px-3 py-1.5 font-medium">Code</th>
                 <th className="text-left px-3 py-1.5 font-medium">Description</th>
@@ -135,7 +135,7 @@ export function CoverSummaryTab({ tenderId }: { tenderId: string }) {
           </table>
         </div>
 
-        <p className="text-xs font-semibold text-muted-foreground mb-2">2. commercial build-up to tender price</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">2. Commercial build-up to tender price</p>
         {bs ? (
           <table className="text-sm max-w-md">
             <tbody>
@@ -151,7 +151,7 @@ export function CoverSummaryTab({ tenderId }: { tenderId: string }) {
             </tbody>
           </table>
         ) : (
-          <p className="text-sm text-muted-foreground">No bid summary revision yet — create one in the Bid Summary tab.</p>
+          <p className="text-sm text-muted-foreground">No bid revision yet. Create one on the Bid page.</p>
         )}
       </div>
     </div>

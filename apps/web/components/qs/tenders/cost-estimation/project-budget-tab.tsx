@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell, LabelList,
@@ -12,10 +11,9 @@ import {
   getPreliminariesTotal,
   type TenderBidSummary,
 } from "@/lib/qs/tender-cost-service";
-import { useTenderPermissions } from "@/hooks/use-tender-permissions";
+import { EmptyState, FigureStrip, Loading, PageBar, Panel, money } from "./summary-ui";
 
-const fmt = (n: number) =>
-  `$ ${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmt = money;
 const fmtPct = (n: number) => `${Number(n).toFixed(1)}%`;
 const fmtShort = (n: number) => {
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
@@ -28,8 +26,6 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
   const [bidSummary, setBidSummary] = useState<TenderBidSummary | null>(null);
   const [directWorks, setDirectWorks] = useState(0);
   const [preliminaries, setPreliminaries] = useState(0);
-
-  const { can } = useTenderPermissions();
 
   useEffect(() => {
     setLoading(true);
@@ -47,20 +43,13 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
       .finally(() => setLoading(false));
   }, [tenderId]);
 
-  if (loading)
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+  if (loading) return <Loading />;
 
   if (!bidSummary) {
     return (
-      <div className="rounded-lg border border-dashed border-border px-6 py-16 text-center text-sm text-muted-foreground">
-        <p className="font-medium">No bid summary revision found</p>
-        <p className="mt-1">
-          Create a bid summary revision in the Bid Summary tab first.
-        </p>
+      <div className="space-y-4">
+        <PageBar title="Budget" note="Net cost, tender price and margin from the latest bid revision." />
+        <EmptyState title="No bid revision yet">Create one on the Bid page first.</EmptyState>
       </div>
     );
   }
@@ -100,127 +89,47 @@ export function ProjectBudgetTab({ tenderId }: { tenderId: string }) {
     "var(--status-draft-fg)",
   ];
 
-  return (
-    <div className="space-y-6">
-      {/* KPI cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold">{fmt(netCost)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Net cost</p>
-        </div>
-        <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold">{fmt(sellingCost)}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Selling Cost (Tender Price)
-          </p>
-        </div>
-        <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold text-status-ontrack-fg">
-            {fmt(marginCost)}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">Margin cost</p>
-        </div>
-        <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold text-status-ontrack-fg">
-            {fmtPct(marginPct)}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">Margin %</p>
-        </div>
-      </div>
+  const status = bs.status.replace(/_/g, " ");
 
-      {/* Bar chart */}
+  return (
+    <div className="space-y-4">
+      <PageBar
+        title="Budget"
+        note={<>From bid <span className="font-medium text-foreground">Revision {bs.revision_no}</span> ({status}), with direct works and preliminaries as they stand now.</>}
+      />
+      <FigureStrip figures={[
+        { label: "Net cost", value: fmt(netCost), hint: "direct works + prelims + subcontract" },
+        { label: "Tender price", value: fmt(sellingCost), hint: "selling cost, incl. VAT", main: true },
+        { label: "Margin", value: fmt(marginCost), tone: marginCost >= 0 ? "good" : "warn" },
+        { label: "Margin %", value: fmtPct(marginPct), hint: "of net cost", tone: marginCost >= 0 ? "good" : "warn" },
+      ]} />
+
+      {Math.abs(Number(bs.total_bid_price || 0) - sellingCost) >= 0.01 && (
+        <p className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-3 py-2 text-xs text-status-atrisk-fg">
+          The bid revision says {fmt(Number(bs.total_bid_price || 0))}; the BOQ has changed since. Recalculate the revision on the Bid page.
+        </p>
+      )}
+
       {barData.length > 0 && (
-        <div className="rounded-lg border border-border p-4">
-          <h3 className="text-sm font-semibold mb-4">Cost breakdown</h3>
-          <ResponsiveContainer width="100%" height={400}>
-            <BarChart
-              data={barData}
-              margin={{ top: 8, right: 16, left: 8, bottom: 0 }}
-            >
-              <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-                stroke="var(--line-hairline)"
-              />
-              <XAxis
-                dataKey="name"
-                tick={{ fontSize: 11 }}
-                interval={0}
-                angle={-35}
-                textAnchor="end"
-                height={65}
-              />
-              <YAxis
-                tick={{ fontSize: 12 }}
-                tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
-                width={60}
-              />
-              <Tooltip
-                formatter={(value) => fmt(Number(value))}
-                labelStyle={{ fontWeight: 600 }}
-              />
-              <Bar dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={48}>
+        <Panel title="Build-up of the tender price" aside={`${barData.length} parts`}>
+          <ResponsiveContainer width="100%" height={320}>
+            <BarChart data={barData} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line-hairline)" />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} height={30} />
+              <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => fmtShort(Number(v))} width={56} />
+              <Tooltip formatter={(value) => fmt(Number(value))} labelStyle={{ fontWeight: 600 }} />
+              <Bar dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={56}>
                 {barData.map((_, i) => (
                   <Cell key={i} fill={barColors[i % barColors.length]} />
                 ))}
-                <LabelList
-                  dataKey="amount"
-                  position="top"
-                  formatter={(v) => fmtShort(Number(v))}
-                  style={{ fontSize: 11 }}
-                />
+                <LabelList dataKey="amount" position="top" formatter={(v) => fmtShort(Number(v))} style={{ fontSize: 10 }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </Panel>
       )}
 
-      {/* Margin summary */}
-      <div className="rounded-lg border border-border p-4">
-        <div className="flex items-center justify-between">
-          <div className="text-sm">
-            <span className="text-muted-foreground">Margin: </span>
-            <span className="font-semibold text-status-ontrack-fg">
-              {fmt(marginCost)}
-            </span>
-            <span className="text-muted-foreground ml-2">
-              ({fmtPct(marginPct)})
-            </span>
-          </div>
-          <div className="text-sm text-right">
-            <span className="text-muted-foreground">Tender price: </span>
-            <span className="font-bold text-lg">{fmt(sellingCost)}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Revision info */}
-      <div className="rounded-lg border border-border p-4">
-        <div className="flex items-center justify-between text-sm">
-          <div>
-            <p className="text-muted-foreground">
-              Active Revision:{" "}
-              <span className="font-semibold text-foreground">
-                Revision {bs.revision_no}
-              </span>
-            </p>
-            <p className="text-muted-foreground text-xs mt-0.5">
-              Status: {bs.status.replace(/_/g, " ")}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-muted-foreground">Bid reference total</p>
-            <p className="text-lg font-bold">
-              {fmt(Number(bs.total_bid_price || 0))}
-            </p>
-          </div>
-        </div>
-        {bs.notes && (
-          <p className="mt-2 text-xs text-muted-foreground border-t border-border pt-2">
-            {bs.notes}
-          </p>
-        )}
-      </div>
+      {bs.notes && <p className="text-xs text-muted-foreground">Note on this revision: {bs.notes}</p>}
     </div>
   );
 }

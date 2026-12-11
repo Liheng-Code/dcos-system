@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, Fragment, useRef, useMemo } from "react";
-import { Loader2, Plus, Trash2, Upload, ChevronDown, ChevronRight, Library, RefreshCw, Tag, Columns3, Sparkles, Blocks, Database, Layers, GitMerge, GitBranchPlus } from "lucide-react";
+import { Loader2, Plus, Trash2, Upload, ChevronDown, ChevronRight, Library, RefreshCw, Tag, Columns3, Sparkles, Blocks, Database, Layers, GitMerge, GitBranchPlus, MoreHorizontal, RotateCcw, CheckCircle2, TriangleAlert, FileCheck2, History, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,10 +34,22 @@ import {
 import {
   alternateAmount, groupAlternatesByItem, summarizeAlternates, type TenderBoqItemAlternate,
 } from "@/lib/qs/boq-alternates";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useFillHeight } from "./use-fill-height";
+import { TABLE_HEAD } from "./summary-ui";
+import { clearSaved, isString, isStringArray, useSavedState } from "./use-saved-view";
 import { BoqAlternateDialog } from "./boq-alternate-dialog";
 import { AlternateSubRows, AlternateToggle, formatDelta, deltaClass } from "./boq-alternate-rows";
 import { TenderCostImportDialog } from "./tender-cost-import-dialog";
 import { useTenderPermissions } from "@/hooks/use-tender-permissions";
+import { BoqImportTab } from "./boq-import-tab";
+import { BoqRevisionsDialog } from "./boq-revisions-dialog";
+import { BoqItemMappingTab } from "./boq-item-mapping-tab";
+import { BoqNamedViews, type BoqViewSnapshot } from "./boq-named-views";
+import { listBoqImports } from "@/lib/qs/boq-import/boq-import-service";
 import { BoqElementLibraryPickerDialog, type BoqElementLibrarySelection } from "./boq-element-library-picker-dialog";
 import { PriceListPickerDialog } from "./price-list-picker-dialog";
 import { AiBoqDraftDialog } from "./ai-boq-draft-dialog";
@@ -57,6 +69,20 @@ const emptyForm = {
 };
 
 /** Small BOQ-item mapping indicator (doc 24): green linked, amber needs review, grey unmapped, blue assembly. */
+/** How a line stands against the BOQ item list (dwl_work_items), which the programme is generated from. */
+type MappingFilter = "" | "unlinked" | "review" | "linked";
+const MAPPING_FILTERS: { value: MappingFilter; label: string }[] = [
+  { value: "", label: "All BOQ item links" },
+  { value: "unlinked", label: "Not linked to a BOQ item" },
+  { value: "review", label: "BOQ item needs review" },
+  { value: "linked", label: "Linked to a BOQ item" },
+];
+const isMappingFilter = (v: unknown): v is MappingFilter => MAPPING_FILTERS.some((f) => f.value === v);
+function mappingOf(item: TenderBoqItem): Exclude<MappingFilter, ""> {
+  if (!item.dwl_work_item_id) return "unlinked";
+  return item.dwl_match_status === "auto" ? "review" : "linked";
+}
+
 function MappingDot({ item }: { item: TenderBoqItem }) {
   const linked = !!item.dwl_work_item_id;
   const review = linked && item.dwl_match_status === "auto";
@@ -67,7 +93,30 @@ function MappingDot({ item }: { item: TenderBoqItem }) {
 
 const fmt = (n: number) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLocked?: boolean }) {
+// Header row frozen at the top of the table box. The box fills the rest of the screen (useFillHeight), so only
+// the lines scroll and there is one scroll bar. Set apart from the lines: solid background (it covers rows scrolling under it),
+// small capitals, and a rule underneath drawn as a shadow so it stays when the header sticks.
+const BOQ_HEAD = TABLE_HEAD;
+
+type ViewLevel = "main" | "detail" | "flat" | "matrix";
+const isViewLevel = (v: unknown): v is ViewLevel => v === "main" || v === "detail" || v === "flat" || v === "matrix";
+/** Simple shows what the line costs; Pricing shows how the rate is built (net, margin, rate). */
+type DetailMode = "simple" | "pricing";
+const isDetailMode = (v: unknown): v is DetailMode => v === "simple" || v === "pricing";
+const SIMPLE_COLUMNS = ["description", "unit", "qty", "total_rate", "amount"];
+/** Line checks the summary strip counts; clicking one shows only those lines. */
+type LineIssue = "" | "uncoded" | "norate" | "zeroqty";
+const UNCODED = "Unclassified";
+function lineIssue(item: TenderBoqItem, issue: LineIssue, budgetCode: string): boolean {
+  if (issue === "uncoded") return budgetCode === UNCODED;
+  // Amount, not rate: lump-sum lines can carry an amount with no unit rate.
+  if (issue === "norate") return Number(item.quantity ?? 0) > 0 && Number(item.total_amount ?? 0) === 0;
+  if (issue === "zeroqty") return Number(item.quantity ?? 0) === 0;
+  return true;
+}
+
+/** openMapping: open the BOQ item mapping tools straight away (links to the old Item mapping page). */
+export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { tenderId: string; isLocked?: boolean; openMapping?: boolean }) {
   const [grouped, setGrouped] = useState<BoqItemsGrouped | null>(null);
   const [budgetCodes, setBudgetCodes] = useState<BudgetCode[]>([]);
   const [wbsLevels, setWbsLevels] = useState<WbsProjectNode[]>([]);
@@ -80,6 +129,11 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
   const [showForm, setShowForm] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showAiDraft, setShowAiDraft] = useState(false);
+  const [showBoqImport, setShowBoqImport] = useState(false);
+  const [showRevisions, setShowRevisions] = useState(false);
+  const [showMapping, setShowMapping] = useState(openMapping);
+  // How many CMED BoQ files this tender has; the Revisions button shows only when there are some.
+  const [importCount, setImportCount] = useState(0);
   const [showWbsTemplate, setShowWbsTemplate] = useState(false);
   const [showPlanningBridge, setShowPlanningBridge] = useState(false);
   const [showCostLibrary, setShowCostLibrary] = useState(false);
@@ -88,7 +142,11 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  const [viewLevel, setViewLevel] = useState<"main" | "detail" | "flat" | "matrix">("detail");
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const [fitTableBox, tableMaxHeight] = useFillHeight(summaryRef);
+  const [viewLevel, setViewLevel] = useSavedState<ViewLevel>("boq.view", "detail", isViewLevel);
+  const [detailMode, setDetailMode] = useSavedState<DetailMode>("boq.detailMode", "simple", isDetailMode);
+  const [issue, setIssue] = useState<LineIssue>("");
   const [alternates, setAlternates] = useState<TenderBoqItemAlternate[]>([]);
   const [expandedAlt, setExpandedAlt] = useState<Set<string>>(new Set());
   const [altDialog, setAltDialog] = useState<{ item: TenderBoqItem; alternate: TenderBoqItemAlternate | null } | null>(null);
@@ -118,19 +176,20 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
     { id: "rate_source", label: "Rate source", align: "left" as const },
     { id: "building_code", label: "Building", align: "left" as const },
   ], []);
-  const defaultVisible = useMemo(() => new Set(allFlatColumns.slice(0, 11).map((c) => c.id)), [allFlatColumns]);
-  const [visibleColumns, setVisibleColumns] = useState<Set<string>>(defaultVisible);
+  const columnIds = useMemo(() => allFlatColumns.map((c) => c.id), [allFlatColumns]);
+  // Saved column choices; ids no longer known are dropped, new columns appear in the order.
+  const [savedVisible, setSavedVisible] = useSavedState("boq.columns", columnIds.slice(0, 11), isStringArray);
+  const visibleColumns = useMemo(() => new Set(savedVisible.filter((id) => columnIds.includes(id))), [savedVisible, columnIds]);
   const [showColumnPicker, setShowColumnPicker] = useState(false);
 
   function toggleColumn(colId: string) {
-    setVisibleColumns((prev) => {
-      const next = new Set(prev);
-      next.has(colId) ? next.delete(colId) : next.add(colId);
-      return next;
-    });
+    setSavedVisible((prev) => (prev.includes(colId) ? prev.filter((id) => id !== colId) : [...prev, colId]));
   }
 
-  const [columnOrder, setColumnOrder] = useState<string[]>(() => allFlatColumns.map((c) => c.id));
+  const [savedOrder, setColumnOrder] = useSavedState("boq.columnOrder", columnIds, isStringArray);
+  const columnOrder = useMemo(
+    () => [...savedOrder.filter((id) => columnIds.includes(id)), ...columnIds.filter((id) => !savedOrder.includes(id))],
+    [savedOrder, columnIds]);
   const [dragColId, setDragColId] = useState<string | null>(null);
 
   function handleColDragStart(e: React.DragEvent, colId: string) {
@@ -175,11 +234,13 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
     : [], [grouped]);
 
   // BOQ flat-view filters
-  const [filterLevel, setFilterLevel] = useState("");
-  const [filterSection, setFilterSection] = useState("");
-  const [filterSubSection, setFilterSubSection] = useState("");
-  const [filterSubElement, setFilterSubElement] = useState("");
-  const [filterBudgetCode, setFilterBudgetCode] = useState("");
+  // Filters hold values of this tender's lines, so they are saved per tender.
+  const [filterLevel, setFilterLevel] = useSavedState(`boq.filter.${tenderId}.level`, "", isString);
+  const [filterSection, setFilterSection] = useSavedState(`boq.filter.${tenderId}.section`, "", isString);
+  const [filterSubSection, setFilterSubSection] = useSavedState(`boq.filter.${tenderId}.subSection`, "", isString);
+  const [filterSubElement, setFilterSubElement] = useSavedState(`boq.filter.${tenderId}.subElement`, "", isString);
+  const [filterBudgetCode, setFilterBudgetCode] = useSavedState(`boq.filter.${tenderId}.budgetCode`, "", isString);
+  const [filterMapping, setFilterMapping] = useSavedState<MappingFilter>(`boq.filter.${tenderId}.mapping`, "", isMappingFilter);
 
   const filterOptions = useMemo(() => {
     const levels = new Set<string>();
@@ -203,7 +264,14 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
     };
   }, [flatItems]);
 
-  const hasActiveFilters = filterLevel || filterSection || filterSubSection || filterSubElement || filterBudgetCode;
+  const hasActiveFilters = filterLevel || filterSection || filterSubSection || filterSubElement || filterBudgetCode || filterMapping || issue;
+
+  // Counted over every line, not the filtered ones, so the warnings don't vanish while filtering.
+  const issueCounts = useMemo(() => ({
+    uncoded: flatItems.filter((i) => lineIssue(i, "uncoded", i._budgetCode)).length,
+    norate: flatItems.filter((i) => lineIssue(i, "norate", i._budgetCode)).length,
+    zeroqty: flatItems.filter((i) => lineIssue(i, "zeroqty", i._budgetCode)).length,
+  }), [flatItems]);
 
   function clearFilters() {
     setFilterLevel("");
@@ -211,6 +279,8 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
     setFilterSubSection("");
     setFilterSubElement("");
     setFilterBudgetCode("");
+    setFilterMapping("");
+    setIssue("");
   }
 
   const filteredGrouped = useMemo(() => {
@@ -226,6 +296,8 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
               if (filterSubSection && (item.sub_section || "") !== filterSubSection) return false;
               if (filterSubElement && (item.sub_element || "") !== filterSubElement) return false;
               if (filterBudgetCode && bc.code !== filterBudgetCode) return false;
+              if (issue && !lineIssue(item, issue, bc.code)) return false;
+              if (filterMapping && mappingOf(item) !== filterMapping) return false;
               return true;
             });
             return { ...ss, items: itemsFiltered, subtotal: itemsFiltered.reduce((s, i) => s + (i.total_amount ?? 0), 0) };
@@ -238,7 +310,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
     }).filter((g) => g.budgetCodes.length > 0) };
     result.grandTotal = result.groups.reduce((s, g) => s + g.subtotal, 0);
     return result;
-  }, [grouped, hasActiveFilters, filterLevel, filterSection, filterSubSection, filterSubElement, filterBudgetCode]);
+  }, [grouped, hasActiveFilters, filterLevel, filterSection, filterSubSection, filterSubElement, filterBudgetCode, filterMapping, issue]);
 
   const filteredFlatItems = useMemo(() => {
     if (!hasActiveFilters) return flatItems;
@@ -248,9 +320,38 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
       if (filterSubSection && (item.sub_section || "") !== filterSubSection) return false;
       if (filterSubElement && (item.sub_element || "") !== filterSubElement) return false;
       if (filterBudgetCode && item._budgetCode !== filterBudgetCode) return false;
+      if (issue && !lineIssue(item, issue, item._budgetCode)) return false;
+      if (filterMapping && mappingOf(item) !== filterMapping) return false;
       return true;
     });
-  }, [flatItems, hasActiveFilters, filterLevel, filterSection, filterSubSection, filterSubElement, filterBudgetCode]);
+  }, [flatItems, hasActiveFilters, filterLevel, filterSection, filterSubSection, filterSubElement, filterBudgetCode, filterMapping, issue]);
+
+  // What a named view saves and brings back.
+  const viewSnapshot = useMemo<BoqViewSnapshot>(() => ({
+    view: viewLevel,
+    detailMode,
+    columns: [...visibleColumns],
+    columnOrder,
+    filters: {
+      level: filterLevel, section: filterSection, subSection: filterSubSection, subElement: filterSubElement,
+      budgetCode: filterBudgetCode, mapping: filterMapping,
+    },
+  }), [viewLevel, detailMode, visibleColumns, columnOrder, filterLevel, filterSection, filterSubSection, filterSubElement, filterBudgetCode, filterMapping]);
+
+  function applyView(s: BoqViewSnapshot) {
+    if (isViewLevel(s.view)) setViewLevel(s.view);
+    if (isDetailMode(s.detailMode)) setDetailMode(s.detailMode);
+    setSavedVisible(s.columns);
+    setColumnOrder(s.columnOrder);
+    const f = s.filters;
+    setFilterLevel(f.level ?? "");
+    setFilterSection(f.section ?? "");
+    setFilterSubSection(f.subSection ?? "");
+    setFilterSubElement(f.subElement ?? "");
+    setFilterBudgetCode(f.budgetCode ?? "");
+    setFilterMapping(isMappingFilter(f.mapping) ? f.mapping : "");
+    setIssue("");
+  }
 
   const columnPickerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -369,6 +470,11 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
 
   useEffect(() => { load(); }, [load]);
 
+  const countImports = useCallback(() => {
+    listBoqImports(tenderId).then((rows) => setImportCount(rows.length)).catch(() => setImportCount(0));
+  }, [tenderId]);
+  useEffect(() => { countImports(); }, [countImports]);
+
   async function handleCreate() {
     setSaving(true);
     try {
@@ -404,6 +510,21 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
   function closeForm() {
     setShowForm(false);
     setForm(emptyForm);
+  }
+
+  // Back to the default view, columns and no filters. Other tenders' filters are kept.
+  function resetView() {
+    clearSaved("boq.view");
+    clearSaved("boq.column");
+    clearSaved(`boq.filter.${tenderId}.`);
+    clearSaved("boq.detailMode");
+    setViewLevel("detail");
+    setDetailMode("simple");
+    setIssue("");
+    setSavedVisible(columnIds.slice(0, 11));
+    setColumnOrder(columnIds);
+    for (const set of [setFilterLevel, setFilterSection, setFilterSubSection, setFilterSubElement, setFilterBudgetCode]) set("");
+    setFilterMapping("");
   }
 
   function openManualForm() {
@@ -738,18 +859,40 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{(filteredGrouped ?? grouped)?.groups.reduce((n, g) => n + g.budgetCodes.reduce((m, b) => m + b.sections.reduce((k, s) => k + s.subSections.reduce((j, ss) => j + ss.items.length, 0), 0), 0), 0) ?? 0} item(s) · Direct Works ${fmt((filteredGrouped ?? grouped)?.grandTotal ?? 0)}</p>
-        {altSummary.length > 0 && (
-          <p className="basis-full text-xs text-muted-foreground">
-            Alternates (memo, not in tender total):{" "}
-            {altSummary.map((r, i) => (
-              <span key={r.altNo}>
-                {i > 0 && "; "}
-                Alt {r.altNo} — {r.lines} line{r.lines !== 1 ? "s" : ""}, value ${fmt(r.value)}, Δ <span className={deltaClass(r.delta)}>{formatDelta(r.delta)}</span>
-              </span>
-            ))}
-          </p>
-        )}
+        {flatItems.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-muted-foreground mr-1">Filter:</span>
+            <select value={filterBudgetCode} onChange={(e) => setFilterBudgetCode(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
+              <option value="">All budget codes</option>
+              {filterOptions.budgetCodes.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select value={filterLevel} onChange={(e) => setFilterLevel(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
+              <option value="">All levels</option>
+              {filterOptions.levels.map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
+            <select value={filterSection} onChange={(e) => setFilterSection(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
+              <option value="">All sections</option>
+              {filterOptions.sections.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+            <select value={filterSubSection} onChange={(e) => setFilterSubSection(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
+              <option value="">All sub sections</option>
+              {filterOptions.subSections.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+            <select value={filterSubElement} onChange={(e) => setFilterSubElement(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
+              <option value="">All sub elements</option>
+              {filterOptions.subElements.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+            <select value={filterMapping} onChange={(e) => setFilterMapping(e.target.value as MappingFilter)} aria-label="BOQ item link"
+              className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
+              {MAPPING_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
+            </select>
+            {hasActiveFilters && (
+              <button onClick={clearFilters} className="text-xs text-muted-foreground hover:text-foreground underline ml-1">
+                Clear
+              </button>
+            )}
+        </div>
+        ) : <span />}
         <div className="flex flex-wrap gap-2 items-center justify-end">
           <div className="flex rounded-md border border-border overflow-hidden mr-2">
             <button
@@ -769,6 +912,21 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
               className={`px-3 py-1.5 text-xs font-medium transition-colors ${viewLevel === "matrix" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted/50"}`}
             >Matrix (LBS)</button>
           </div>
+          {viewLevel === "detail" && (
+            <div className="flex rounded-md border border-border overflow-hidden mr-2" role="group" aria-label="Columns shown">
+              <button
+                onClick={() => setDetailMode("simple")}
+                title="Unit, quantity, rate and amount"
+                className={`px-3 py-1.5 text-xs font-medium transition-colors ${detailMode === "simple" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted/50"}`}
+              >Simple</button>
+              <button
+                onClick={() => setDetailMode("pricing")}
+                title="Net cost, margin and rate for labour and material"
+                className={`px-3 py-1.5 text-xs font-medium transition-colors ${detailMode === "pricing" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted/50"}`}
+              >Pricing</button>
+            </div>
+          )}
+          <BoqNamedViews current={viewSnapshot} onApply={applyView} />
           {viewLevel === "flat" && (
             <div className="relative" ref={columnPickerRef}>
               <Button size="sm" variant="outline" onClick={() => setShowColumnPicker(!showColumnPicker)}>
@@ -803,91 +961,63 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
             </div>
           )}
           {isLocked && can("tender_boq", "can_create") && (
-            <span className="text-xs text-status-atrisk-fg">Pricing locked — adding items (incl. Assign from Cost Library) is disabled</span>
-          )}
-          {canSaveDatabase && (
-          <Button size="sm" variant="outline" onClick={() => setShowSaveDatabase(true)} disabled={!grouped || flattenBoqItemsGrouped(grouped).length === 0} title="Save a frozen copy of this BOQ to Quantity Surveying → Cost Database">
-            <Database className="mr-1 h-4 w-4" /> Save to Cost Database
-          </Button>
+            <span className="text-xs text-status-atrisk-fg">Pricing locked — adding lines is disabled</span>
           )}
           {canAdd && (
-          <Button size="sm" variant="outline" onClick={() => setShowCostDatabase(true)} disabled={saving}>
-            <Database className="mr-1 h-4 w-4" /> Assign from Cost Database
-          </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button size="sm" disabled={saving} />}>
+                {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} Add lines
+                <ChevronDown className="ml-1 h-3.5 w-3.5" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>From a library</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => setShowCostLibrary(true)}><Blocks /> Cost Library</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setShowElementPicker(true)}><Library /> Element Library</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setShowPriceListPicker(true)}><Tag /> Price list</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setShowCostDatabase(true)}><Database /> Cost Database</DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>From a file or drawing</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => setShowBoqImport(true)}><FileCheck2 /> CMED BoQ file (checked)</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setShowImport(true)}><Upload /> Import spreadsheet</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setShowAiDraft(true)}><Sparkles /> AI draft from drawing</DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={openManualForm}><Plus /> Add one line by hand</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
-          {canAdd && (
-          <Button size="sm" variant="outline" onClick={() => setShowImport(true)}>
-            <Upload className="mr-1 h-4 w-4" /> Import
-          </Button>
+          {importCount > 0 && (
+            <Button size="sm" variant="outline" onClick={() => setShowRevisions(true)}>
+              <History className="mr-1 h-4 w-4" /> Revisions
+              <span className="ml-1 rounded-full bg-muted px-1.5 text-[10px] font-semibold">{importCount}</span>
+            </Button>
           )}
-          {canAdd && (
-          <Button size="sm" onClick={() => setShowCostLibrary(true)} disabled={saving}>
-            <Blocks className="mr-1 h-4 w-4" /> Assign from Cost Library
-          </Button>
-          )}
-          {canAdd && (
-          <Button size="sm" variant="outline" onClick={() => setShowElementPicker(true)} disabled={saving}>
-            {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Library className="mr-1 h-4 w-4" />} Add from Element Library
-          </Button>
-          )}
-          {canAdd && (
-          <>
-          <Button size="sm" variant="outline" onClick={() => setShowPlanningBridge(true)} disabled={saving} className="border-status-complete-line hover:bg-surface-info-soft/50">
-            <GitMerge className="mr-1 h-4 w-4 text-text-link" /> Sync to Schedule
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setShowWbsTemplate(true)} disabled={saving} className="border-status-complete-line hover:bg-surface-info-soft/50">
-            <Layers className="mr-1 h-4 w-4 text-text-link" /> Apply WBS Template
-          </Button>
-          </>
-          )}
-          {canAdd && (
-          <Button size="sm" variant="outline" onClick={() => setShowAiDraft(true)} disabled={saving}>
-            <Sparkles className="mr-1 h-4 w-4" /> AI Draft from Drawing
-          </Button>
-          )}
-          {canAdd && (
-          <Button size="sm" variant="outline" onClick={() => setShowPriceListPicker(true)} disabled={saving}>
-            {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Tag className="mr-1 h-4 w-4" />} Add from Price List
-          </Button>
-          )}
-          {canAdd && (
-          <Button size="sm" variant="outline" onClick={openManualForm}>
-            <Plus className="mr-1 h-4 w-4" /> Add Item
-          </Button>
-          )}
+          <DropdownMenu>
+              <DropdownMenuTrigger render={<Button size="sm" variant="outline" disabled={saving} aria-label="More actions" />}>
+                <MoreHorizontal className="mr-1 h-4 w-4" /> More
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                {canAdd && (
+                  <>
+                    <DropdownMenuItem onClick={() => setShowPlanningBridge(true)}><GitMerge /> Sync to Schedule</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setShowWbsTemplate(true)}><Layers /> Apply WBS Template</DropdownMenuItem>
+                  </>
+                )}
+                <DropdownMenuItem onClick={() => setShowMapping(true)}><Link2 /> Map lines to BOQ items</DropdownMenuItem>
+                {canSaveDatabase && (
+                  <DropdownMenuItem onClick={() => setShowSaveDatabase(true)} disabled={!grouped || flattenBoqItemsGrouped(grouped).length === 0}>
+                    <Database /> Save a copy to Cost Database
+                  </DropdownMenuItem>
+                )}
+                {(canAdd || canSaveDatabase) && <DropdownMenuSeparator />}
+                <DropdownMenuItem onClick={resetView}><RotateCcw /> Reset view</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
         </div>
       </div>
-
-      {flatItems.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2">
-          <span className="text-xs font-medium text-muted-foreground mr-1">Filter:</span>
-          <select value={filterBudgetCode} onChange={(e) => setFilterBudgetCode(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-            <option value="">All budget codes</option>
-            {filterOptions.budgetCodes.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-          <select value={filterLevel} onChange={(e) => setFilterLevel(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-            <option value="">All levels</option>
-            {filterOptions.levels.map((l) => <option key={l} value={l}>{l}</option>)}
-          </select>
-          <select value={filterSection} onChange={(e) => setFilterSection(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-            <option value="">All sections</option>
-            {filterOptions.sections.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-          <select value={filterSubSection} onChange={(e) => setFilterSubSection(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-            <option value="">All sub sections</option>
-            {filterOptions.subSections.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-          <select value={filterSubElement} onChange={(e) => setFilterSubElement(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-            <option value="">All sub elements</option>
-            {filterOptions.subElements.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-          {hasActiveFilters && (
-            <button onClick={clearFilters} className="text-xs text-muted-foreground hover:text-foreground underline ml-1">
-              Clear
-            </button>
-          )}
-        </div>
-      )}
 
       {showForm && (
         <Card>
@@ -995,13 +1125,13 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
       )}
 
       {!grouped || grouped.groups.length === 0 ? (
-        <div className="rounded-lg border px-6 py-8 text-center text-sm text-muted-foreground">No BOQ items yet — import your Raw Data spreadsheet or add items manually</div>
+        <div className="rounded-lg border px-6 py-8 text-center text-sm text-muted-foreground">No BOQ lines yet. Use Add lines to start, for example from a library or a CMED BoQ file.</div>
       ) : display.groups.length === 0 ? (
         <div className="rounded-lg border px-6 py-8 text-center text-sm text-muted-foreground">No items match the selected filters</div>
       ) : viewLevel === "main" ? (
-        <div className="rounded-lg border border-border overflow-hidden">
+        <div ref={fitTableBox} style={{ maxHeight: tableMaxHeight }} className="overflow-auto rounded-lg border border-border">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50">
+            <thead className={BOQ_HEAD}>
               <tr>
                 <th className="text-left px-3 py-2 font-medium">Group</th>
                 <th className="text-right px-3 py-2 font-medium">Budget Codes</th>
@@ -1032,9 +1162,9 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
           </table>
         </div>
       ) : viewLevel === "flat" ? (
-        <div className="rounded-lg border border-border overflow-x-auto">
+        <div ref={fitTableBox} style={{ maxHeight: tableMaxHeight }} className="overflow-auto rounded-lg border border-border">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50">
+            <thead className={BOQ_HEAD}>
               <tr>
                 {orderedColumns.filter((c) => visibleColumns.has(c.id)).map((col) => (
                   <th key={col.id} className={`px-3 py-2 font-medium text-xs whitespace-nowrap ${col.align === "right" ? "text-right" : "text-left"}`}>
@@ -1154,48 +1284,58 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
         </div>
       ) : viewLevel === "matrix" ? (
         <BoqQuantityMatrix
+          boxRef={fitTableBox}
+          maxHeight={tableMaxHeight}
           items={flatItems}
           isLocked={isLocked}
           onSaved={() => void load()}
         />
       ) : (
-        <div className="rounded-lg border border-border overflow-hidden">
+        <div ref={fitTableBox} style={{ maxHeight: tableMaxHeight }} className="overflow-auto rounded-lg border border-border">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50">
+            <thead className={BOQ_HEAD}>
               <tr>
                 <th className="text-left px-3 py-2 font-medium">Item</th>
                 <th className="text-left px-3 py-2 font-medium">Unit</th>
                 <th className="text-right px-3 py-2 font-medium">Qty</th>
-                <th className="text-right px-3 py-2 font-medium">Labor Net($)</th>
-                <th className="text-right px-3 py-2 font-medium">Labor Margin(%)</th>
-                <th className="text-right px-3 py-2 font-medium">Labor Rate($)</th>
-                <th className="text-right px-3 py-2 font-medium">Material Net($)</th>
-                <th className="text-right px-3 py-2 font-medium">Material Margin(%)</th>
-                <th className="text-right px-3 py-2 font-medium">Material Rate($)</th>
-                <th className="text-right px-3 py-2 font-medium">Total Rate($)</th>
+                {detailMode === "pricing" && (
+                  <>
+                    <th className="text-right px-3 py-2 font-medium">Labor Net($)</th>
+                    <th className="text-right px-3 py-2 font-medium">Labor Margin(%)</th>
+                    <th className="text-right px-3 py-2 font-medium">Labor Rate($)</th>
+                    <th className="text-right px-3 py-2 font-medium">Material Net($)</th>
+                    <th className="text-right px-3 py-2 font-medium">Material Margin(%)</th>
+                    <th className="text-right px-3 py-2 font-medium">Material Rate($)</th>
+                  </>
+                )}
+                <th className="text-right px-3 py-2 font-medium">{detailMode === "pricing" ? "Total Rate($)" : "Rate($)"}</th>
                 <th className="text-right px-3 py-2 font-medium">Amount</th>
                 <th className="w-10" />
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {display.groups.map((g) => (
-                <Fragment key={`g-${g.codeLetter}`}>
-                  <tr className="bg-surface-sunken cursor-pointer" onClick={() => toggle(g.codeLetter)}>
-                    <td className="px-3 py-2 font-semibold flex items-center gap-1" colSpan={10}>
-                      {collapsed.has(g.codeLetter) ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                      {g.codeLetter} — {g.groupName}
-                    </td>
-                    <td className="px-3 py-2 text-right font-semibold">${fmt(g.subtotal)}</td>
-                    <td />
-                  </tr>
-                  {!collapsed.has(g.codeLetter) && g.budgetCodes.map((bc) => (
+              {display.groups.flatMap((g) => g.budgetCodes).map((bc) => {
+                const uncoded = bc.code === UNCODED;
+                const bcKey = `bc:${bc.code}`;
+                const lines = bc.sections.reduce((k, sec) => k + sec.subSections.reduce((j, ss) => j + ss.items.length, 0), 0);
+                return (
                     <Fragment key={`bc-${bc.budgetCodeId}-${bc.code}`}>
-                      <tr className="bg-surface-page">
-                        <td className="px-3 py-1.5 pl-6 font-medium text-xs" colSpan={10}>{bc.code} — {bc.description}</td>
-                        <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(bc.subtotal)}</td>
+                      <tr
+                        className={`cursor-pointer ${uncoded ? "bg-status-atrisk-bg" : "bg-surface-sunken"}`}
+                        onClick={() => toggle(bcKey)}
+                      >
+                        <td className="px-3 py-2" colSpan={detailMode === "pricing" ? 10 : 4}>
+                          <div className="flex items-center gap-1.5 font-semibold">
+                            {collapsed.has(bcKey) ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                            {uncoded ? <span className="text-status-atrisk-fg">No budget code</span> : <span>{bc.code} — {bc.description}</span>}
+                            <span className="text-xs font-normal text-muted-foreground">· {lines} line{lines !== 1 ? "s" : ""}</span>
+                            {uncoded && <span className="text-xs font-normal text-status-atrisk-fg">· To do: give these lines a budget code</span>}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2 text-right font-semibold">${fmt(bc.subtotal)}</td>
                         <td />
                       </tr>
-                      {bc.sections.map((sec) => (
+                      {!collapsed.has(bcKey) && bc.sections.map((sec) => (
                         <Fragment key={`sec-${bc.budgetCodeId}-${sec.section}`}>
                           {sec.subSections.map((ss) => (
                             <Fragment key={`ss-${bc.budgetCodeId}-${sec.section}-${ss.subSection}`}>
@@ -1215,7 +1355,7 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                                 return (
                                 <Fragment key={item.id}>
                                 <tr>
-                                  <td className="px-3 py-1.5 pl-10 text-xs">
+                                  <td className="px-3 py-1.5 pl-8 text-xs">
                                     <div className="flex items-center gap-1">
                                       <AlternateToggle count={itemAlts.length} expanded={altExpanded} onToggle={() => toggleAltExpanded(item.id)} />
                                       <span>{item.description}</span>
@@ -1243,12 +1383,16 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                                   </td>
                                   <td className="px-3 py-1.5 text-xs">{item.unit}</td>
                                   <td className="px-3 py-1.5 text-right text-xs">{fmt(item.quantity)}</td>
-                                  <td className="px-3 py-1.5 text-right text-xs">${fmt(laborNet)}</td>
-                                  <td className="px-3 py-1.5 text-right text-xs">{fmt(laborMargin)}%</td>
-                                  <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(laborRate)}</td>
-                                  <td className="px-3 py-1.5 text-right text-xs">${fmt(materialNet)}</td>
-                                  <td className="px-3 py-1.5 text-right text-xs">{fmt(materialMargin)}%</td>
-                                  <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(materialRate)}</td>
+                                  {detailMode === "pricing" && (
+                                    <>
+                                      <td className="px-3 py-1.5 text-right text-xs">${fmt(laborNet)}</td>
+                                      <td className="px-3 py-1.5 text-right text-xs">{fmt(laborMargin)}%</td>
+                                      <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(laborRate)}</td>
+                                      <td className="px-3 py-1.5 text-right text-xs">${fmt(materialNet)}</td>
+                                      <td className="px-3 py-1.5 text-right text-xs">{fmt(materialMargin)}%</td>
+                                      <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(materialRate)}</td>
+                                    </>
+                                  )}
                                   <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(totalRate)}</td>
                                   <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(item.total_amount)}</td>
                                   <td className="px-2 py-1.5">
@@ -1284,7 +1428,8 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                                   <AlternateSubRows
                                     item={item}
                                     alternates={itemAlts}
-                                    mode="detail"
+                                    mode={detailMode === "pricing" ? "detail" : "flat"}
+                                    flatColumnIds={SIMPLE_COLUMNS}
                                     canEdit={canEditAlt}
                                     onEdit={openAltEdit}
                                     onDelete={setDeleteAltTarget}
@@ -1299,11 +1444,53 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
                         </Fragment>
                       ))}
                     </Fragment>
-                  ))}
-                </Fragment>
-              ))}
+                );
+              })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {grouped && grouped.groups.length > 0 && (
+        <div ref={summaryRef} className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+          <p className="text-sm font-medium">{(filteredGrouped ?? grouped)?.groups.reduce((n, g) => n + g.budgetCodes.reduce((m, b) => m + b.sections.reduce((k, s) => k + s.subSections.reduce((j, ss) => j + ss.items.length, 0), 0), 0), 0) ?? 0} item(s) · Direct Works ${fmt((filteredGrouped ?? grouped)?.grandTotal ?? 0)}</p>
+          <div className="flex flex-wrap items-center gap-1.5" aria-label="Line checks">
+            {issueCounts.uncoded + issueCounts.norate + issueCounts.zeroqty === 0 ? (
+              <span className="flex items-center gap-1 rounded-full border border-status-ontrack-line bg-status-ontrack-bg px-2.5 py-0.5 text-xs font-medium text-status-ontrack-fg">
+                <CheckCircle2 className="h-3.5 w-3.5" /> Every line has a budget code, a rate and a quantity
+              </span>
+            ) : (
+              ([
+                ["uncoded", "no budget code"],
+                ["norate", "no price"],
+                ["zeroqty", "quantity 0"],
+              ] as const).filter(([key]) => issueCounts[key] > 0).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={issue === key}
+                  onClick={() => setIssue(issue === key ? "" : key)}
+                  title={issue === key ? "Show all lines again" : "Show only these lines"}
+                  className={`flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${issue === key ? "border-status-atrisk-fg bg-background text-status-atrisk-fg ring-2 ring-status-atrisk-line" : "border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg hover:border-status-atrisk-fg"}`}
+                >
+                  <TriangleAlert className="h-3.5 w-3.5" />
+                  {issueCounts[key]} line{issueCounts[key] !== 1 ? "s" : ""}: {label}
+                  {issue === key && <span className="font-normal">· showing only these, click to show all</span>}
+                </button>
+              ))
+            )}
+          </div>
+          {altSummary.length > 0 && (
+            <p className="basis-full text-xs text-muted-foreground">
+              Alternates (memo, not in tender total):{" "}
+              {altSummary.map((r, i) => (
+                <span key={r.altNo}>
+                  {i > 0 && "; "}
+                  Alt {r.altNo} — {r.lines} line{r.lines !== 1 ? "s" : ""}, value ${fmt(r.value)}, Δ <span className={deltaClass(r.delta)}>{formatDelta(r.delta)}</span>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       )}
 
@@ -1413,6 +1600,29 @@ export function BoqTab({ tenderId, isLocked = false }: { tenderId: string; isLoc
         tenderId={tenderId}
         itemCount={grouped ? flattenBoqItemsGrouped(grouped).length : 0}
         total={grouped?.grandTotal ?? 0}
+      />
+
+      <Dialog open={showBoqImport} onOpenChange={(o) => { setShowBoqImport(o); if (!o) countImports(); }}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
+          <DialogHeader>
+            <DialogTitle>Add lines from a CMED BoQ file</DialogTitle>
+          </DialogHeader>
+          <BoqImportTab tenderId={tenderId} onAccepted={() => { void load(); countImports(); }} />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={showMapping} onOpenChange={(o) => { setShowMapping(o); if (!o) void load(); }}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-6xl">
+          <DialogHeader>
+            <DialogTitle>Map lines to BOQ items</DialogTitle>
+          </DialogHeader>
+          {showMapping && <BoqItemMappingTab tenderId={tenderId} isLocked={isLocked} />}
+        </DialogContent>
+      </Dialog>
+      <BoqRevisionsDialog
+        tenderId={tenderId}
+        open={showRevisions}
+        onOpenChange={setShowRevisions}
+        onOpenImport={() => { setShowRevisions(false); setShowBoqImport(true); }}
       />
 
       {showAiDraft && (

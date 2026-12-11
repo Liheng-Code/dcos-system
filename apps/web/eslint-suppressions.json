@@ -317,11 +317,6 @@
       "count": 1
     }
   },
-  "app/dashboard/tenders/cost-estimation/page.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 2
-    }
-  },
   "app/dashboard/tenders/cost-library/page.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1

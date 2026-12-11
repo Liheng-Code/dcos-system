@@ -33,6 +33,8 @@ export const QS_GROUPS: ModuleNavGroup[] = [
     // Level 1 (dwl_resources + prices): one resource table, one typed tab per
     // resource type, then the cross-type price register and supplier side.
     items: [
+      // The company standard (CMED QS Standard Library): codes, units and descriptions, loaded from Excel.
+      { label: "Standard Library", href: "/dashboard/qs/standard-library" },
       { label: "Material Master", href: "/dashboard/qs/dwl-materials" },
       { label: "Material Divisions", href: "/dashboard/qs/dwl-material-divisions" },
       { label: "Labor Rates", href: "/dashboard/qs/dwl-labor-rates" },

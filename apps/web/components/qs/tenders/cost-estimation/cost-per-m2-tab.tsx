@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, Loader2, Ruler } from "lucide-react";
+import { Ruler } from "lucide-react";
 import { toast } from "sonner";
 import { useQsPermissions } from "@/hooks/use-qs-permissions";
 import { CostPerM2Footnote } from "@/components/qs/cost-per-m2-dashboard";
@@ -10,6 +10,7 @@ import {
   type TenderCostPerM2Summary, type FloorCostLine,
 } from "@/lib/qs/tender-cost-service";
 import { cn } from "@/lib/utils";
+import { EmptyState, FigureStrip, Loading, PageBar, Panel, TABLE_HEAD } from "./summary-ui";
 
 const money = (value: number) => new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0,
@@ -40,7 +41,6 @@ export function CostPerM2Tab({ tenderId }: { tenderId: string }) {
   const [summary, setSummary] = useState<TenderCostPerM2Summary | null>(null);
   const [floorData, setFloorData] = useState<{ floors: FloorCostLine[]; unallocated: FloorCostLine | null; blendedTotal: FloorCostLine } | null>(null);
   const [loading, setLoading] = useState(true);
-  const [floorExpanded, setFloorExpanded] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -59,20 +59,10 @@ export function CostPerM2Tab({ tenderId }: { tenderId: string }) {
 
   useEffect(() => { void load(); }, [load]);
 
-  if (!loaded || loading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
+  if (!loaded || loading) return <Loading />;
 
   if (!can("cost_per_m2", "view")) {
-    return (
-      <div className="rounded-lg border border-dashed border-border py-16 text-center text-sm text-muted-foreground">
-        You don&apos;t have permission to view Cost($/m2) figures for this tender.
-      </div>
-    );
+    return <EmptyState title="No access">You don&apos;t have permission to view Cost($/m²) figures for this tender.</EmptyState>;
   }
 
   if (!summary) return null;
@@ -81,77 +71,50 @@ export function CostPerM2Tab({ tenderId }: { tenderId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-border p-4">
-        <h3 className="text-sm font-semibold">Gross Floor Area (from WBS)</h3>
-        {summary.gfaTotal != null ? (
-          <p className="mt-1 text-2xl font-bold">{summary.gfaTotal.toLocaleString()} m²</p>
-        ) : (
-          <p className="mt-1 text-sm text-muted-foreground">No GFA values found in WBS level nodes.</p>
-        )}
-      </div>
+      <PageBar title="Cost per m²" note="Direct works plus preliminaries, divided by the gross floor area set on the WBS levels." />
+      <FigureStrip figures={[
+        {
+          label: "Gross floor area",
+          value: summary.gfaTotal != null ? `${summary.gfaTotal.toLocaleString()} m²` : "—",
+          hint: summary.gfaTotal != null ? "from WBS levels" : "No GFA on the WBS levels yet",
+          tone: summary.gfaTotal != null ? "default" : "warn",
+        },
+        { label: "Direct works", value: money(summary.directWorksTotal) },
+        { label: "Preliminaries", value: money(summary.preliminariesTotal) },
+        {
+          label: "Blended $/m²",
+          value: rate(summary.blendedRate),
+          hint: `${money(summary.combinedTotal)} ÷ ${summary.gfaTotal?.toLocaleString() ?? "—"} m²`,
+          main: true,
+        },
+      ]} />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold">{money(summary.directWorksTotal)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Direct works total</p>
-        </div>
-        <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold">{money(summary.preliminariesTotal)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Preliminaries total</p>
-        </div>
-        <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold">{rate(summary.blendedRate)}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Blended $/m² &mdash; {money(summary.combinedTotal)} ÷ {summary.gfaTotal?.toLocaleString() ?? "—"} m²
-          </p>
-        </div>
-      </div>
-
-      {hasFloors && (
-        <section className="rounded-lg border border-border bg-surface-card shadow-ds-1">
-          <button
-            onClick={() => setFloorExpanded(!floorExpanded)}
-            className="flex w-full items-center gap-2 px-4 py-3 text-left"
-          >
-            {floorExpanded
-              ? <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-              : <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
-            <h3 className="text-sm font-semibold">Cost breakdown by floor</h3>
-            <span className="ml-auto text-xs text-muted-foreground">
-              {floorData.floors.length} level{floorData.floors.length !== 1 ? "s" : ""}
-            </span>
-          </button>
-
-          {floorExpanded && (
-            <div className="overflow-x-auto border-t border-border">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-line-hairline text-left text-xs text-muted-foreground">
-                    <th className="px-4 py-2 font-medium">Level</th>
-                    <th className="px-4 py-2 font-medium">Description</th>
-                    <th className="px-4 py-2 font-medium text-right">GFA (m²)</th>
-                    <th className="px-4 py-2 font-medium text-right">Direct Cost</th>
-                    <th className="px-4 py-2 font-medium text-right">Prelims</th>
-                    <th className="px-4 py-2 font-medium text-right">Total cost</th>
-                    <th className="px-4 py-2 font-medium text-right">$/m²</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {floorData.floors.map((f) => (
-                    <FloorRow key={f.levelCode} line={f} />
-                  ))}
-                  {floorData.unallocated && (
-                    <FloorRow line={floorData.unallocated} />
-                  )}
-                  <FloorRow line={floorData.blendedTotal} isTotal />
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      )}
-
-      {!hasFloors && (
+      {hasFloors ? (
+        <Panel title="By level" aside={`${floorData.floors.length} level${floorData.floors.length !== 1 ? "s" : ""}`} className="[&>div:last-child]:p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className={TABLE_HEAD}>
+                <tr className="text-left">
+                  <th className="px-4 py-2">Level</th>
+                  <th className="px-4 py-2">Description</th>
+                  <th className="px-4 py-2 text-right">GFA (m²)</th>
+                  <th className="px-4 py-2 text-right">Direct Cost</th>
+                  <th className="px-4 py-2 text-right">Prelims</th>
+                  <th className="px-4 py-2 text-right">Total cost</th>
+                  <th className="px-4 py-2 text-right">$/m²</th>
+                </tr>
+              </thead>
+              <tbody>
+                {floorData.floors.map((f) => (
+                  <FloorRow key={f.levelCode} line={f} />
+                ))}
+                {floorData.unallocated && <FloorRow line={floorData.unallocated} />}
+                <FloorRow line={floorData.blendedTotal} isTotal />
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      ) : (
         <p className="flex items-start gap-2 text-xs text-muted-foreground">
           <Ruler className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           Tender-phase rate only: a single blended figure against total GFA. Tag BOQ items with floor levels and set WBS level GFA values to see the per-floor breakdown.

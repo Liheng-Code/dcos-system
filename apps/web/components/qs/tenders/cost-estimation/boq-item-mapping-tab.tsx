@@ -276,7 +276,7 @@ export function BoqItemMappingTab({ tenderId, isLocked = false }: { tenderId: st
   return (
     <div className="space-y-4">
       {isLocked && (
-        <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-2 text-xs text-status-atrisk-fg dark:border-status-atrisk-fg dark:bg-status-atrisk-fg/40 dark:text-status-atrisk-line">
+        <div className="rounded-lg border border-status-atrisk-line bg-status-atrisk-bg px-4 py-2 text-xs text-status-atrisk-fg">
           The tender BOQ is locked; mappings can be viewed but not changed.
         </div>
       )}

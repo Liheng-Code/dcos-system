@@ -1,0 +1,69 @@
+{
+ "theme": "dark",
+ "canvas": {"width": 1600, "height": 700, "margin": 40},
+ "title": "QS Pipeline — Local AI execution, DCOS control",
+ "subtitle": "Proposal · 00-26-06-17 · plan 02-08-00-45 · Drawings → QTO → BoQ → Rate → Cost → DCOS · 2026-12-11",
+ "title_bar": {"x": 40, "y": 12, "width": 1200, "height": 64},
+ "diagram_name": "QS Pipeline",
+ "aria": "Proposed QS pipeline: an AI agent works locally from drawings through survey, questions, take-off plan, scripted measurement, mark-up check, BoQ, rate and cost to the filled BoQ template; DCOS imports, validates, reviews, approves and controls the budget; corrections go back to the local side as a new revision; the QS Standard rules guide every step.",
+ "nodes": [
+  {"id": "c_local", "role": "layer", "color": "layer", "x": 40, "y": 100, "w": 1200, "h": 270, "title": "LOCAL — AI AGENT EXECUTION (your PC · Excel templates)"},
+
+  {"id": "r1_0", "role": "box", "color": "neutral", "x": 62,   "y": 140, "w": 191, "h": 56, "title": "1 Drawings in", "sub": ["PDF · DXF · specs · rev."]},
+  {"id": "r1_1", "role": "box", "color": "green",   "x": 303,  "y": 140, "w": 191, "h": 56, "title": "2 Survey the set", "sub": ["scales · layers · gaps"]},
+  {"id": "r1_2", "role": "box", "color": "purple",  "x": 544,  "y": 140, "w": 191, "h": 56, "title": "3 You answer", "sub": ["unclear items, no guessing"]},
+  {"id": "r1_3", "role": "box", "color": "green",   "x": 785,  "y": 140, "w": 191, "h": 56, "title": "4 Take-off plan", "sub": ["item → drawing → method"]},
+  {"id": "r1_4", "role": "box", "color": "green",   "x": 1026, "y": 140, "w": 191, "h": 56, "title": "5 Measure by script", "sub": ["lengths · areas · counts"]},
+
+  {"id": "r2_4", "role": "box", "color": "purple",  "x": 1026, "y": 290, "w": 191, "h": 56, "title": "6 You check mark-up", "sub": ["coloured drawing · checks"]},
+  {"id": "r2_3", "role": "box", "color": "amber",   "x": 785,  "y": 290, "w": 191, "h": 56, "title": "7 BoQ", "sub": ["Library Code → desc. · unit"]},
+  {"id": "r2_2", "role": "box", "color": "amber",   "x": 544,  "y": 290, "w": 191, "h": 56, "title": "8 Rate", "sub": ["RFQ → build-up → market"]},
+  {"id": "r2_1", "role": "box", "color": "amber",   "x": 303,  "y": 290, "w": 191, "h": 56, "title": "9 Cost", "sub": ["totals · markups · USD/m²"]},
+  {"id": "r2_0", "role": "box", "color": "neutral", "x": 62,   "y": 290, "w": 191, "h": 56, "title": "10 BoQ file", "sub": ["QTO checked locally"]},
+
+  {"id": "c_dcos", "role": "layer", "color": "layer", "x": 40, "y": 420, "w": 1200, "h": 120, "title": "DCOS CONTROL"},
+  {"id": "d0", "role": "box", "color": "blue",   "x": 62,   "y": 460, "w": 191, "h": 56, "title": "Import", "sub": ["upload · new revision"], "planned": true},
+  {"id": "d1", "role": "box", "color": "blue",   "x": 303,  "y": 460, "w": 191, "h": 56, "title": "Validate", "sub": ["codes · units · evidence"], "planned": true},
+  {"id": "d2", "role": "box", "color": "purple", "x": 544,  "y": 460, "w": 191, "h": 56, "title": "Review", "sub": ["compare last revision"], "planned": true},
+  {"id": "d3", "role": "box", "color": "purple", "x": 785,  "y": 460, "w": 191, "h": 56, "title": "Approve", "sub": ["QS · management"]},
+  {"id": "d4", "role": "box", "color": "blue",   "x": 1026, "y": 460, "w": 191, "h": 56, "title": "Budget & control", "sub": ["BOQ · cost · VO · IPC"]},
+
+  {"id": "c_std", "role": "layer", "color": "layer", "x": 1290, "y": 100, "w": 270, "h": 440, "title": "QS STANDARD — FIXED RULES"},
+  {"id": "s0", "role": "box", "color": "teal", "x": 1310, "y": 140, "w": 230, "h": 52, "title": "Library codes", "sub": ["~677 items · hierarchy"]},
+  {"id": "s1", "role": "box", "color": "teal", "x": 1310, "y": 207, "w": 230, "h": 52, "title": "Units & decimals", "sub": ["m3 · m2 · m · kg · Nos"]},
+  {"id": "s2", "role": "box", "color": "teal", "x": 1310, "y": 274, "w": 230, "h": 52, "title": "Measurement rules", "sub": ["QS-QTO-STD-002"]},
+  {"id": "s3", "role": "box", "color": "teal", "x": 1310, "y": 341, "w": 230, "h": 52, "title": "Rate Library", "sub": ["company rates by code"]},
+  {"id": "s4", "role": "box", "color": "teal", "x": 1310, "y": 408, "w": 230, "h": 52, "title": "Drawing memory", "sub": ["layers · symbols learned"], "planned": true}
+ ],
+ "edges": [
+  {"from": "r1_0", "to": "r1_1", "from_pt": [253, 168], "to_pt": [303, 168], "label": "read"},
+  {"from": "r1_1", "to": "r1_2", "from_pt": [494, 168], "to_pt": [544, 168], "label": "ask"},
+  {"from": "r1_2", "to": "r1_3", "from_pt": [735, 168], "to_pt": [785, 168], "label": "agree"},
+  {"from": "r1_3", "to": "r1_4", "from_pt": [976, 168], "to_pt": [1026, 168], "label": "run"},
+  {"from": "r1_4", "to": "r2_4", "from_pt": [1121, 196], "to_pt": [1121, 290], "label": "quantities + mark-up"},
+  {"from": "r2_4", "to": "r2_3", "from_pt": [1026, 318], "to_pt": [976, 318], "label": "OK"},
+  {"from": "r2_3", "to": "r2_2", "from_pt": [785, 318], "to_pt": [735, 318], "label": "price"},
+  {"from": "r2_2", "to": "r2_1", "from_pt": [544, 318], "to_pt": [494, 318], "label": "sum"},
+  {"from": "r2_1", "to": "r2_0", "from_pt": [303, 318], "to_pt": [253, 318], "label": "export"},
+  {"from": "r2_0", "to": "d0", "from_pt": [228, 346], "to_pt": [228, 460], "label": "upload"},
+  {"from": "d0", "to": "d1", "from_pt": [253, 488], "to_pt": [303, 488], "label": "check"},
+  {"from": "d1", "to": "d2", "from_pt": [494, 488], "to_pt": [544, 488], "label": "pass"},
+  {"from": "d2", "to": "d3", "from_pt": [735, 488], "to_pt": [785, 488], "label": "agree"},
+  {"from": "d3", "to": "d4", "from_pt": [976, 488], "to_pt": [1026, 488], "label": "lock"},
+  {"from": "d2", "to": "c_local", "from_pt": [639, 460], "to_pt": [639, 370], "label": "corrections → redo locally", "planned": true},
+  {"from": "c_std", "to": "c_local", "from_pt": [1290, 233], "to_pt": [1240, 233], "label": "guide"},
+  {"from": "c_std", "to": "c_dcos", "from_pt": [1290, 488], "to_pt": [1240, 488], "label": "check"}
+ ],
+ "legend": [
+  {"color": "neutral", "label": "Input / output file"},
+  {"color": "green", "label": "AI agent: take-off"},
+  {"color": "amber", "label": "AI agent: pricing"},
+  {"color": "purple", "label": "You decide"},
+  {"color": "blue", "label": "DCOS system"},
+  {"color": "teal", "label": "QS Standard"},
+  {"color": "layer", "planned": true, "label": "Needs building"}
+ ],
+ "legend_y": 590,
+ "note": "Proposal. Quantities are fixed locally only and re-imported as a new revision; approval happens only in DCOS. Dashed = not built yet in DCOS.",
+ "note_y": 625
+}

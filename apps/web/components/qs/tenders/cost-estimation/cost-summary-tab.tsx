@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell, LabelList,
@@ -12,9 +11,8 @@ import {
   type TenderBoqItem,
   type TenderPreliminariesItem,
 } from "@/lib/qs/tender-cost-service";
+import { EmptyState, FigureStrip, Loading, PageBar, Panel, money } from "./summary-ui";
 
-const fmt = (n: number) =>
-  `$ ${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fmtShort = (n: number) => {
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `$${(n / 1_000).toFixed(0)}k`;
@@ -41,23 +39,22 @@ function MiniChart({ title, data }: { title: string; data: { name: string; amoun
   if (data.length === 0) return null;
   const needsRotation = data.length > 6;
   return (
-    <div className="rounded-lg border border-border p-4">
-      <h3 className="text-sm font-semibold mb-3">{title}</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={data} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
+    <Panel title={title} aside={`${data.length} ${data.length === 1 ? "item" : "items"}`}>
+      <ResponsiveContainer width="100%" height={260}>
+        <BarChart data={data} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line-hairline)" />
-          <XAxis dataKey="name" tick={{ fontSize: 12 }} interval={0} angle={needsRotation ? -35 : 0} textAnchor={needsRotation ? "end" : "middle"} height={needsRotation ? 60 : 30} />
-          <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} width={60} />
-          <Tooltip formatter={(value) => fmt(Number(value))} labelStyle={{ fontWeight: 600 }} />
-          <Bar dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={56}>
+          <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} angle={needsRotation ? -35 : 0} textAnchor={needsRotation ? "end" : "middle"} height={needsRotation ? 60 : 30} />
+          <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => fmtShort(Number(v))} width={56} />
+          <Tooltip formatter={(value) => money(Number(value))} labelStyle={{ fontWeight: 600 }} />
+          <Bar dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={48}>
             {data.map((_, i) => (
               <Cell key={i} fill={barColors[i % barColors.length]} />
             ))}
-            <LabelList dataKey="amount" position="top" formatter={(v) => fmtShort(Number(v))} style={{ fontSize: 11 }} />
+            <LabelList dataKey="amount" position="top" formatter={(v) => fmtShort(Number(v))} style={{ fontSize: 10 }} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </Panel>
   );
 }
 
@@ -74,7 +71,7 @@ export function CostSummaryTab({ tenderId }: { tenderId: string }) {
       .finally(() => setLoading(false));
   }, [tenderId]);
 
-  if (loading) return <div className="flex items-center justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
+  if (loading) return <Loading />;
 
   const grandTotal = boqItems.reduce((s, i) => s + Number(i.total_amount ?? 0), 0);
   const prelimTotal = prelimItems.reduce((s, i) => s + Number(i.amount ?? 0), 0);
@@ -84,28 +81,27 @@ export function CostSummaryTab({ tenderId }: { tenderId: string }) {
   const byBudgetCode = groupByKey(boqItems, "budget_code");
   const prelimChartData = prelimItems.map((p) => ({ name: p.code || p.description || "Item", amount: Number(p.amount ?? 0) })).sort((a, b) => b.amount - a.amount);
 
-  return (
-    <div className="space-y-6">
-      {/* Summary cards */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold">{fmt(grandTotal)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Direct works total</p>
-        </div>
-        <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold">{fmt(prelimTotal)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Preliminaries total</p>
-        </div>
-        <div className="rounded-lg border border-border p-4 text-center">
-          <p className="text-2xl font-bold">{fmt(grandTotal + prelimTotal)}</p>
-          <p className="text-xs text-muted-foreground mt-1">Combined total</p>
-        </div>
-      </div>
+  const uncoded = boqItems.filter((i) => !i.budget_codes?.code).length;
 
-      <MiniChart title="Direct works by floor / level" data={byFloor} />
-      <MiniChart title="Direct works by trade / section" data={byTrade} />
-      <MiniChart title="Direct works by budget code" data={byBudgetCode} />
-      <MiniChart title="Preliminaries breakdown" data={prelimChartData} />
+  return (
+    <div className="space-y-4">
+      <PageBar title="Cost summary" note="Where the money goes: direct works by level, section and budget code, and the preliminaries." />
+      <FigureStrip figures={[
+        { label: "Direct works", value: money(grandTotal), hint: `${boqItems.length} BOQ lines` },
+        { label: "Preliminaries", value: money(prelimTotal), hint: `${prelimItems.length} items` },
+        { label: "Combined", value: money(grandTotal + prelimTotal), main: true },
+        ...(uncoded ? [{ label: "Without budget code", value: uncoded, hint: "lines, shown as Unclassified", tone: "warn" as const }] : []),
+      ]} />
+      {boqItems.length === 0 && prelimItems.length === 0 ? (
+        <EmptyState title="Nothing to summarise yet">Add BOQ lines or preliminaries first.</EmptyState>
+      ) : (
+        <div className="grid gap-4 xl:grid-cols-2">
+          <MiniChart title="Direct works by level" data={byFloor} />
+          <MiniChart title="Direct works by section" data={byTrade} />
+          <MiniChart title="Direct works by budget code" data={byBudgetCode} />
+          <MiniChart title="Preliminaries" data={prelimChartData} />
+        </div>
+      )}
     </div>
   );
 }
