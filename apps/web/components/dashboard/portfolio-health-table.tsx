@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { ChartCard } from "@/components/dashboard/chart-card";
@@ -100,11 +100,10 @@ function RulesDialog({ settings, onClose, onSaved }: { settings: HealthSettings;
   );
 }
 
-export function PortfolioHealthTable({ filters }: { filters: PortfolioFilters }) {
-  const { setSelectedProjectId } = useProject();
+/** One load of portfolio_health and the S-curves, shared by the health map, health mix and table. */
+export function usePortfolioHealth(filters: PortfolioFilters) {
   const [data, setData] = useState<PortfolioHealth | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [rulesOpen, setRulesOpen] = useState(false);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -114,6 +113,14 @@ export function PortfolioHealthTable({ filters }: { filters: PortfolioFilters })
       .catch((e: unknown) => { if (alive) setError(e instanceof Error ? e.message : "Could not load project health"); });
     return () => { alive = false; };
   }, [version, filters]);
+
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  return { data, error, reload };
+}
+
+export function PortfolioHealthTable({ data, error, onRulesSaved }: { data: PortfolioHealth | null; error: string | null; onRulesSaved: () => void }) {
+  const { setSelectedProjectId } = useProject();
+  const [rulesOpen, setRulesOpen] = useState(false);
 
   const rows = useMemo(
     () => [...(data?.rows ?? [])].sort((a, b) => RANK[a.health.overall] - RANK[b.health.overall] || a.name.localeCompare(b.name)),
@@ -172,7 +179,7 @@ export function PortfolioHealthTable({ filters }: { filters: PortfolioFilters })
         <RulesDialog
           settings={data.settings}
           onClose={() => setRulesOpen(false)}
-          onSaved={() => { setRulesOpen(false); setVersion((v) => v + 1); }}
+          onSaved={() => { setRulesOpen(false); onRulesSaved(); }}
         />
       )}
     </>
