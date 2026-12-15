@@ -51,6 +51,25 @@ describe("groupAttention", () => {
     expect(tasks.total).toBe(8);
     expect(tasks.preview).toHaveLength(PREVIEW_SIZE);
   });
+
+  it("makes a waiting item due the age limit after it started, keeping the start date", () => {
+    const waiting = (id: string, started: string): AttentionItem => ({ ...item("vo_approvals", id, started), waits: true });
+    const [vos] = groupAttention([waiting("old", "2026-10-01T09:00:00Z"), waiting("new", "2026-10-12")], TODAY, 7);
+    expect(vos.preview.map((i) => [i.id, i.due, i.started, i.bucket])).toEqual([
+      ["old", "2026-10-08", "2026-10-01T09:00:00Z", "overdue"],
+      ["new", "2026-10-19", "2026-10-12", "soon"],
+    ]);
+    // a longer limit moves the same item out of overdue
+    expect(groupAttention([waiting("old", "2026-10-01")], TODAY, 14)[0].preview[0].bucket).toBe("soon");
+  });
+
+  it("lists procurement and money before design, and HSE last", () => {
+    const keys = groupAttention([
+      item("permits", "p", "2026-10-20"), item("incidents", "i", "2026-10-20"), item("rfis", "r", "2026-10-20"),
+      item("deliveries", "d", "2026-10-20"), item("claim_approvals", "c", "2026-10-20"),
+    ], TODAY).map((g) => g.source.key);
+    expect(keys).toEqual(["deliveries", "claim_approvals", "rfis", "incidents", "permits"]);
+  });
 });
 
 describe("rfiHref", () => {

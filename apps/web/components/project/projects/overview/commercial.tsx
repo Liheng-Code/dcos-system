@@ -42,34 +42,6 @@ function StatusPill({ status }: { status: string }) {
   );
 }
 
-/** Headline commercial figures on the Overview. */
-export function CommercialStrip({ project }: { project: Project }) {
-  const rows = useCommercialRows(project.id);
-  if (!rows) return <div className="h-20 animate-pulse rounded-xl bg-muted" />;
-  const s = summariseCommercial(project.contract_value, rows.vos, rows.claims);
-  const c = project.currency ?? "USD";
-  const latest = s.latestClaim;
-  const figures: { label: string; value: string; sub?: string }[] = [
-    { label: "Contract value", value: money(c, s.contractValue) },
-    { label: "Approved variations", value: money(c, s.approvedVariations.amount), sub: `${s.approvedVariations.count} VO${s.approvedVariations.count === 1 ? "" : "s"}` },
-    { label: "Pending variations", value: money(c, s.pendingVariations.amount), sub: `${s.pendingVariations.count} awaiting approval` },
-    { label: "Certified to date", value: money(c, s.certifiedToDate), sub: `${money(c, s.paidToDate)} paid` },
-    { label: "Certified, unpaid", value: money(c, s.certifiedUnpaid) },
-    { label: "Latest claim", value: latest ? `IPC ${latest.claim_number}` : "—", sub: latest ? `${label(latest.status)} · period to ${day(latest.period_end)}` : "No claims yet" },
-  ];
-  return (
-    <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3 xl:grid-cols-6">
-      {figures.map((f) => (
-        <div key={f.label} className="bg-card px-4 py-3">
-          <p className="text-[11px] font-medium font-mono uppercase tracking-[0.09em]r text-muted-foreground">{f.label}</p>
-          <p className="mt-1 truncate text-base font-semibold tabular-nums">{f.value}</p>
-          {f.sub && <p className="truncate text-xs capitalize text-muted-foreground">{f.sub}</p>}
-        </div>
-      ))}
-    </section>
-  );
-}
-
 function TabFrame({ title, href, projectId, linkLabel, children }: { title: string; href: string; projectId: string; linkLabel: string; children: ReactNode }) {
   const { setSelectedProjectId } = useProject();
   return (
