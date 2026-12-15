@@ -1,0 +1,90 @@
+-- Project Overview cockpit, phase O1 (doc 02-01-00-02): one read of the numbers the project's Overview tab needs,
+-- so the page does not run one query per discipline. Security invoker, so RLS applies: a caller only counts the rows
+-- they may read. Additive: a function only. Later phases (O2-O5) extend the returned object with discipline blocks.
+--
+-- Health counts use exactly the rules of portfolio_health() (doc 02-01-00-01), so a project gets the same colour on
+-- its own Overview as on the All Projects dashboard. The app adds SPI and CPI from project_scurve() and applies
+-- portfolio_health_settings.
+--
+-- cash is null unless the caller may view this project's QS claims (company or project scope), the same rule as
+-- portfolio_money(). Certified = certified_amount of certified and paid claims; paid = paid claims.
+
+create or replace function public.project_overview_summary(p_project_id uuid)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = public
+as $$
+  select case when pr.id is null then null else jsonb_build_object(
+    'settings', (select to_jsonb(s) - 'id' - 'updated_by' - 'updated_at' from public.portfolio_health_settings s limit 1),
+    'project', jsonb_build_object(
+      'id', pr.id,
+      'status', pr.project_status,
+      'type', pr.project_type,
+      'currency', coalesce(pr.currency, 'USD'),
+      'contract_value', pr.contract_value,
+      'progress', coalesce(pr.progress_percentage, 0),
+      'start_date', pr.start_date,
+      'end_date', pr.end_date,
+      'data_date', pr.data_date
+    ),
+    'health', jsonb_build_object(
+      'tasks', (select count(*) from public.wbs_tasks t where t.project_id = pr.id),
+      'delayed_tasks', (select count(*) from public.wbs_tasks t where t.project_id = pr.id
+                          and t.delay_status in ('delayed', 'blocked')),
+      'hse_open', (select count(*) from public.hse_incidents h where h.project_id = pr.id
+                     and h.status in ('reported', 'investigating')),
+      'pending_approvals', w.n,
+      'oldest_pending_days', coalesce(w.oldest_days, 0)
+    ),
+    'tasks', (
+      select jsonb_build_object(
+        'total', count(*),
+        'done', count(*) filter (where t.status in ('approved', 'closed', 'completed')),
+        'cancelled', count(*) filter (where t.status = 'cancelled'),
+        'overdue', count(*) filter (where t.end_date < current_date
+                                     and t.status not in ('approved', 'closed', 'completed', 'cancelled'))
+      )
+      from public.wbs_tasks t where t.project_id = pr.id
+    ),
+    'cash', case
+      when public.qs_has_permission('qs', 'claims', 'view')
+        or public.qs_has_project_permission('qs', 'claims', 'view', pr.id)
+      then (
+        select jsonb_build_object(
+          'certified', coalesce(sum(coalesce(q.certified_amount, 0)) filter (where q.status in ('certified', 'paid')), 0),
+          'paid', coalesce(sum(coalesce(q.certified_amount, 0)) filter (where q.status = 'paid'), 0),
+          'claims', count(*) filter (where q.status in ('certified', 'paid'))
+        )
+        from public.qs_progress_claims q where q.project_id = pr.id
+      )
+      else null
+    end
+  ) end
+  from (select 1) one
+  left join public.projects pr on pr.id = p_project_id
+  left join lateral (
+    select count(*)::int as n,
+           max(floor(extract(epoch from now() - at) / 86400))::int as oldest_days
+    from (
+      select coalesce(x.status_changed_at, x.created_at) as at from public.procurement_prs x
+        where x.project_id = pr.id and x.approval_status in ('submitted', 'under_budget_review')
+      union all
+      select coalesce(x.submitted_at, x.created_at) from public.procurement_pos x
+        where x.project_id = pr.id and x.status = 'submitted'
+      union all
+      select coalesce(x.submitted_at, x.created_at) from public.qs_progress_claims x
+        where x.project_id = pr.id and x.status in ('internal_review', 'pm_endorsed', 'submitted')
+      union all
+      select coalesce(x.submitted_at, x.created_at) from public.qs_variation_orders x
+        where x.project_id = pr.id and x.status = 'submitted'
+    ) q
+  ) w on true;
+$$;
+
+revoke execute on function public.project_overview_summary(uuid) from public, anon;
+grant execute on function public.project_overview_summary(uuid) to authenticated;
+
+comment on function public.project_overview_summary(uuid) is
+  'Project Overview cockpit (doc 02-01-00-02): health counts (same rules as portfolio_health), task totals and, for QS claim viewers, certified and paid. Security invoker.';

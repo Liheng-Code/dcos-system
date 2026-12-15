@@ -1,8 +1,14 @@
 // "Needs attention" on a project's Overview: open items with a due date, grouped per module
 // and bucketed as overdue / due within 7 days / later, the way Procore's Project Overview does.
+// Items that wait rather than fall due (approvals, open incidents and observations) are due a set number
+// of days after they started: the amber approval-age limit of the health rules (doc 02-01-00-02, O5).
 
 export type AttentionSourceKey =
   | "tasks"
+  | "deliveries"
+  | "procurement_approvals"
+  | "vo_approvals"
+  | "claim_approvals"
   | "rfis"
   | "technical_queries"
   | "coordination"
@@ -10,7 +16,9 @@ export type AttentionSourceKey =
   | "inspections"
   | "submittals"
   | "documents"
-  | "permits";
+  | "permits"
+  | "incidents"
+  | "observations";
 
 export interface AttentionSource {
   key: AttentionSourceKey;
@@ -23,6 +31,10 @@ export interface AttentionSource {
 
 export const ATTENTION_SOURCES: AttentionSource[] = [
   { key: "tasks", label: "Tasks", href: "/dashboard/tasks", dueLabel: "Finish" },
+  { key: "deliveries", label: "Deliveries", href: "/dashboard/procurement/po", dueLabel: "Delivery expected" },
+  { key: "procurement_approvals", label: "PRs and POs waiting for approval", href: "/dashboard/procurement/pr", dueLabel: "Approval due (age limit after submission)" },
+  { key: "vo_approvals", label: "Variations waiting for approval", href: "/dashboard/qs/variations", dueLabel: "Approval due (age limit after submission)" },
+  { key: "claim_approvals", label: "Claims in approval", href: "/dashboard/qs/claims", dueLabel: "Approval due (age limit after submission)" },
   { key: "rfis", label: "RFIs", href: "/dashboard/design/arc/rfi", dueLabel: "Response due" },
   { key: "technical_queries", label: "Technical queries", href: "/dashboard/design/str/technical-queries", dueLabel: "Response due" },
   { key: "coordination", label: "Design coordination", href: "/dashboard/design/coordination", dueLabel: "Due" },
@@ -30,6 +42,8 @@ export const ATTENTION_SOURCES: AttentionSource[] = [
   { key: "inspections", label: "Inspection requests", href: "/dashboard/qaqc?sub=inspections", dueLabel: "Inspection" },
   { key: "submittals", label: "Submittals", href: "/dashboard/documents/submittals", dueLabel: "Consultant due" },
   { key: "documents", label: "Documents in review", href: "/dashboard/documents/controller", dueLabel: "Consultant due" },
+  { key: "incidents", label: "Open incidents", href: "/dashboard/hse/incidents", dueLabel: "Close-out due (age limit after the incident)" },
+  { key: "observations", label: "Open safety observations", href: "/dashboard/hse/observations", dueLabel: "Close-out due (age limit after the observation)" },
   { key: "permits", label: "Work permits", href: "/dashboard/hse/permits", dueLabel: "Expires" },
 ];
 
@@ -39,8 +53,10 @@ export interface AttentionItem {
   /** Register number (RFI-012, NCR-003 …) when the record has one. */
   ref: string | null;
   title: string;
-  /** ISO date (yyyy-mm-dd or a timestamp); only dated items are loaded. */
+  /** ISO date (yyyy-mm-dd or a timestamp); only dated items are loaded. For a waiting item, the date it started. */
   due: string;
+  /** Waits rather than falls due: due = started + the age limit (see groupAttention). */
+  waits?: boolean;
   /** Overrides the source page, e.g. an RFI's own discipline register. */
   href?: string;
 }
@@ -53,8 +69,8 @@ export interface AttentionGroup {
   soon: number;
   later: number;
   total: number;
-  /** Most urgent first, at most PREVIEW_SIZE. */
-  preview: (AttentionItem & { bucket: AttentionBucket })[];
+  /** Most urgent first, at most PREVIEW_SIZE. A waiting item keeps its start date or timestamp in started. */
+  preview: (AttentionItem & { bucket: AttentionBucket; started?: string })[];
 }
 
 export const PREVIEW_SIZE = 5;
@@ -68,7 +84,7 @@ export function isoDay(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-function addDays(day: string, days: number): string {
+export function addDays(day: string, days: number): string {
   const [y, m, d] = day.split("-").map(Number);
   return isoDay(new Date(y, m - 1, d + days));
 }
@@ -81,12 +97,16 @@ export function bucketOf(due: string, today: string): AttentionBucket {
   return "later";
 }
 
-/** Groups items by source in ATTENTION_SOURCES order; sources with nothing open are left out. */
-export function groupAttention(items: AttentionItem[], today: string): AttentionGroup[] {
+/**
+ * Groups items by source in ATTENTION_SOURCES order; sources with nothing open are left out.
+ * waitDays: a waiting item falls due this many days after it started (default 7, the default amber age limit).
+ */
+export function groupAttention(items: AttentionItem[], today: string, waitDays = 7): AttentionGroup[] {
   const groups: AttentionGroup[] = [];
   for (const source of ATTENTION_SOURCES) {
     const mine = items
       .filter((i) => i.source === source.key)
+      .map((i): AttentionItem & { started?: string } => (i.waits ? { ...i, started: i.due, due: waitDue(i.due, waitDays) } : i))
       .map((i) => ({ ...i, bucket: bucketOf(i.due, today) }))
       .sort((a, b) => a.due.localeCompare(b.due));
     if (!mine.length) continue;
@@ -105,4 +125,9 @@ export function groupAttention(items: AttentionItem[], today: string): Attention
 /** RFIs have one register per discipline; "all" opens the architectural one. */
 export function rfiHref(discipline: string | null): string {
   return discipline === "str" || discipline === "mep" ? `/dashboard/design/${discipline}/rfi` : "/dashboard/design/arc/rfi";
+}
+
+/** The date a waiting item falls due: its start date (or timestamp) plus the age limit, as yyyy-mm-dd. */
+export function waitDue(started: string, limitDays: number): string {
+  return addDays(started.slice(0, 10), limitDays);
 }

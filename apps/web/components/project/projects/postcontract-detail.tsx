@@ -190,7 +190,7 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
   function renderTabContent() {
     switch (activeTab) {
       case "overview":
-        return <ProjectOverview project={project} onUpdated={onUpdate} />;
+        return <ProjectOverview project={project} onUpdated={onUpdate} onOpenTab={(t) => setActiveTab(t as TabId)} />;
 
       case "settings":
         return <ProjectSettings project={project} onProjectUpdated={onUpdate} section={settingsSection} />;
