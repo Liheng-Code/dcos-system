@@ -12,8 +12,9 @@ import { downloadCsv } from "@/lib/csv-export";
 import { portfolioCsvName, portfolioCsvRows, type PortfolioExportKind } from "@/lib/portfolio-export";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CostChart, ProgressChart } from "@/components/dashboard/portfolio-tab-charts";
 
-// All Projects versions of the Cost and Progress tabs (doc 02-01-00-01, phase 4). One row per current delivery
+// All Projects versions of the Cost and Progress tabs (doc 02-01-00-01, phase 4; charts above the tables, phase C3). One row per current delivery
 // project, from the same data as the health table. Clicking a row opens that project's own dashboard.
 
 function useHealth(filters: PortfolioFilters) {
@@ -77,7 +78,9 @@ export function PortfolioProgressView({ filters }: { filters: PortfolioFilters }
   const { data, error } = useHealth(filters);
   const rows = useMemo(() => [...(data?.rows ?? [])].sort((a, b) => (a.spi ?? 9) - (b.spi ?? 9) || a.name.localeCompare(b.name)), [data]);
   return (
-    <ChartCard
+    <div className="flex flex-col gap-6">
+      {!error && <ProgressChart rows={rows} loading={!data} />}
+      <ChartCard
       title="Progress by project"
       description="Planned against earned progress at each project's data date, slowest schedule first. Click a project for its own dashboard."
       loading={!data && !error}
@@ -102,7 +105,8 @@ export function PortfolioProgressView({ filters }: { filters: PortfolioFilters }
           ])}
         />
       )}
-    </ChartCard>
+      </ChartCard>
+    </div>
   );
 }
 
@@ -126,7 +130,9 @@ export function PortfolioCostView({ filters }: { filters: PortfolioFilters }) {
     );
   }
   return (
-    <ChartCard
+    <div className="flex flex-col gap-6">
+      {!error && <CostChart rows={rows} loading={!data || allowed === null} />}
+      <ChartCard
       title="Cost by project"
       description="Budget, cost booked and forecast per project, in each project's own currency, lowest cost index first. Click a project for its own dashboard."
       loading={(!data && !error) || allowed === null}
@@ -155,6 +161,7 @@ export function PortfolioCostView({ filters }: { filters: PortfolioFilters }) {
           })}
         />
       )}
-    </ChartCard>
+      </ChartCard>
+    </div>
   );
 }
