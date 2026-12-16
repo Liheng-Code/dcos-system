@@ -44,25 +44,37 @@ function bestActiveHref(pathname: string, searchParams: URLSearchParams, items: 
   return bestHref;
 }
 
-function ModuleHeaderTab({ item, isActive, pathname, searchParams }: {
+/** card: pill tabs in a boxed bar (default). flat: underlined text tabs on a rule, for pages whose own header
+ *  carries more navigation, so the module bar doesn't read as one more panel. */
+export type ModuleHeaderTabsVariant = "card" | "flat";
+
+function tabClass(variant: ModuleHeaderTabsVariant, isActive: boolean) {
+  if (variant === "flat") {
+    return cn(
+      "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+      isActive ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+    );
+  }
+  return cn(
+    "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+    isActive
+      ? "bg-primary/10 text-primary font-semibold shadow-ds-1 ring-1 ring-primary/15"
+      : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
+  );
+}
+
+function ModuleHeaderTab({ item, isActive, pathname, searchParams, variant }: {
   item: ModuleNavTabItem;
   isActive: boolean;
   pathname: string;
   searchParams: URLSearchParams;
+  variant: ModuleHeaderTabsVariant;
 }) {
   const [open, setOpen] = useState(false);
 
   if (!item.children?.length) {
     return (
-      <Link
-        href={item.href}
-        className={cn(
-          "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-          isActive
-            ? "bg-primary/10 text-primary font-semibold shadow-ds-1 ring-1 ring-primary/15"
-            : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
-        )}
-      >
+      <Link href={item.href} className={tabClass(variant, isActive)}>
         {item.label}
       </Link>
     );
@@ -79,12 +91,7 @@ function ModuleHeaderTab({ item, isActive, pathname, searchParams }: {
     <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <Link
         href={item.href}
-        className={cn(
-          "inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-          isActive
-            ? "bg-primary/10 text-primary font-semibold shadow-ds-1 ring-1 ring-primary/15"
-            : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
-        )}
+        className={cn(tabClass(variant, isActive), "inline-flex items-center gap-1")}
       >
         {displayLabel}
         <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")} />
@@ -118,14 +125,16 @@ function ModuleHeaderTab({ item, isActive, pathname, searchParams }: {
   );
 }
 
-function ModuleHeaderTabsInner({ activeGroup }: { activeGroup: ModuleNavGroup }) {
+function ModuleHeaderTabsInner({ activeGroup, variant }: { activeGroup: ModuleNavGroup; variant: ModuleHeaderTabsVariant }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { isNavItemActive } = useModuleSettings();
   const bestHref = bestActiveHref(pathname, searchParams, activeGroup.items);
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 shadow-ds-1 shrink-0">
+    <div className={variant === "flat"
+      ? "flex flex-wrap items-end gap-1 border-b border-border shrink-0"
+      : "flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 shadow-ds-1 shrink-0"}>
       {activeGroup.items.map(item => {
         if (item.hidden || !isNavItemActive(item.href)) return null;
         const isActive = item.href === bestHref || (item.children?.some(c => c.href === bestHref) ?? false);
@@ -136,6 +145,7 @@ function ModuleHeaderTabsInner({ activeGroup }: { activeGroup: ModuleNavGroup })
             isActive={isActive}
             pathname={pathname}
             searchParams={searchParams}
+            variant={variant}
           />
         );
       })}
@@ -145,11 +155,11 @@ function ModuleHeaderTabsInner({ activeGroup }: { activeGroup: ModuleNavGroup })
 
 // Renders a horizontal tab bar for the active module group. Pass the group
 // resolved by the calling layout (e.g. getActiveProcurementGroup(pathname)).
-export function ModuleHeaderTabs({ activeGroup }: { activeGroup: ModuleNavGroup | null }) {
+export function ModuleHeaderTabs({ activeGroup, variant = "card" }: { activeGroup: ModuleNavGroup | null; variant?: ModuleHeaderTabsVariant }) {
   if (!activeGroup) return null;
   return (
     <Suspense fallback={null}>
-      <ModuleHeaderTabsInner activeGroup={activeGroup} />
+      <ModuleHeaderTabsInner activeGroup={activeGroup} variant={variant} />
     </Suspense>
   );
 }

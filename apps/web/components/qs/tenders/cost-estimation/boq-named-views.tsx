@@ -1,18 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Bookmark, BookmarkPlus, Check, ChevronDown, X } from "lucide-react";
+import { BookmarkPlus, Check, ChevronDown, Columns3, Eye, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useSavedState } from "./use-saved-view";
+import type { ColumnPreset } from "./boq-columns";
 
-/** Everything a named view brings back. Filters hold line values (levels, codes), so a view made on one
- *  tender can filter out every line of another; the BOQ then offers Clear. */
+/** Everything a named view brings back. `view` is the grouping or "matrix" (older views hold main / detail / flat,
+ *  converted on apply). Filters hold line values (levels, codes), so a view made on one tender can filter out every
+ *  line of another; the BOQ then offers Clear. */
 export interface BoqViewSnapshot {
   view: string;
   detailMode: string;
@@ -38,8 +41,18 @@ const isNamedViews = (v: unknown): v is NamedView[] =>
 
 const same = (a: BoqViewSnapshot, b: BoqViewSnapshot) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Saved BOQ views for this person, in this browser: save the current one under a name, pick one to go back to it. */
-export function BoqNamedViews({ current, onApply }: { current: BoqViewSnapshot; onApply: (s: BoqViewSnapshot) => void }) {
+interface Props {
+  current: BoqViewSnapshot;
+  onApply: (s: BoqViewSnapshot) => void;
+  /** Which column set is showing; "custom" after Choose columns. */
+  preset: ColumnPreset | "custom";
+  onPreset: (p: ColumnPreset) => void;
+  onChooseColumns: () => void;
+  onReset: () => void;
+}
+
+/** One View menu: the column set, this person's saved views (in this browser), and reset. */
+export function BoqViewMenu({ current, onApply, preset, onPreset, onChooseColumns, onReset }: Props) {
   const [views, setViews] = useSavedState<NamedView[]>("boq.namedViews", [], isNamedViews);
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState("");
@@ -58,12 +71,25 @@ export function BoqNamedViews({ current, onApply }: { current: BoqViewSnapshot; 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button size="sm" variant="outline" aria-label="Saved views" />}>
-          <Bookmark className="mr-1 h-3.5 w-3.5" />
-          <span className="max-w-[10rem] truncate">{active ? active.name : "Views"}</span>
+        <DropdownMenuTrigger render={<Button size="sm" variant="outline" aria-label="View" />}>
+          <Eye className="mr-1 h-3.5 w-3.5" />
+          <span className="text-muted-foreground">View:</span>
+          <span className="ml-1 max-w-[9rem] truncate">{active ? active.name : preset === "pricing" ? "Pricing" : preset === "simple" ? "Simple" : "Custom"}</span>
           <ChevronDown className="ml-1 h-3.5 w-3.5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Columns</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={preset} onValueChange={(v) => { if (v === "simple" || v === "pricing") onPreset(v); }}>
+              <DropdownMenuRadioItem value="simple" closeOnClick>Simple <span className="ml-auto text-[11px] text-muted-foreground">qty, rate, amount</span></DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="pricing" closeOnClick>Pricing <span className="ml-auto text-[11px] text-muted-foreground">net, margin, rate</span></DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+            <DropdownMenuItem onClick={onChooseColumns}>
+              <Columns3 /> Choose columns…
+              {preset === "custom" && <span className="ml-auto text-[11px] text-muted-foreground">custom</span>}
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuLabel>My saved views</DropdownMenuLabel>
             {views.length === 0 && <p className="px-2 py-1.5 text-xs text-muted-foreground">None yet. Set up the view, then save it.</p>}
@@ -82,11 +108,12 @@ export function BoqNamedViews({ current, onApply }: { current: BoqViewSnapshot; 
                 </button>
               </DropdownMenuItem>
             ))}
+            <DropdownMenuItem onClick={() => { setName(active?.name ?? ""); setNaming(true); }}>
+              <BookmarkPlus /> Save current view…
+            </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => { setName(active?.name ?? ""); setNaming(true); }}>
-            <BookmarkPlus /> Save current view…
-          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onReset}><RotateCcw /> Reset view</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -99,7 +126,7 @@ export function BoqNamedViews({ current, onApply }: { current: BoqViewSnapshot; 
             <label htmlFor="view-name" className="text-sm font-medium">Name</label>
             <Input id="view-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Pricing review, Level 1 only" maxLength={40} />
             <p className="text-xs text-muted-foreground">
-              Keeps the view, Simple or Pricing, the columns and the filters. Only you see it, in this browser.
+              Keeps the grouping, the columns and the filters. Only you see it, in this browser.
               {replacing && " A view with this name will be replaced."}
             </p>
             <DialogFooter>
