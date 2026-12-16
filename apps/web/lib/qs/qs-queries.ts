@@ -1931,3 +1931,24 @@ export function dwlFindMaterialMatches(args: object) {
 export function listDwlVMaterialDuplicates() {
   return db().from("dwl_v_material_duplicates").select("fingerprint, copies, codes, names").order("copies", { ascending: false });
 }
+
+// The tables behind the Price parts of Cost Estimation.
+const TENDER_PRICE_PART_TABLES = {
+  price_list: "tender_price_list",
+  subquotes: "tender_sub_quotes",
+  preliminaries: "tender_preliminaries_items",
+  risks: "tender_risk_items",
+  exclude_items: "tender_exclude_items",
+} as const;
+export type TenderPricePart = keyof typeof TENDER_PRICE_PART_TABLES;
+
+/** How many rows each Price part of a tender has (counts only, no rows fetched). */
+export async function countTenderPriceParts(tenderId: string): Promise<Record<TenderPricePart, number>> {
+  const entries = await Promise.all(
+    (Object.entries(TENDER_PRICE_PART_TABLES) as [TenderPricePart, string][]).map(async ([part, table]) => {
+      const { count } = await db().from(table).select("id", { count: "exact", head: true }).eq("tender_id", tenderId);
+      return [part, count ?? 0] as const;
+    }),
+  );
+  return Object.fromEntries(entries) as Record<TenderPricePart, number>;
+}

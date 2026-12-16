@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, Fragment, useRef, useMemo } from "react";
-import { Loader2, Plus, Trash2, Upload, ChevronDown, ChevronRight, Library, RefreshCw, Tag, Columns3, Sparkles, Blocks, Database, Layers, GitMerge, GitBranchPlus, MoreHorizontal, RotateCcw, CheckCircle2, TriangleAlert, FileCheck2, History, Link2 } from "lucide-react";
+import { Loader2, Plus, Trash2, Upload, ChevronDown, ChevronRight, Library, Tag, Sparkles, Blocks, Database, Layers, GitMerge, GitBranchPlus, MoreHorizontal, CheckCircle2, TriangleAlert, FileCheck2, History, Link2, Search, Rows3, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -36,19 +36,27 @@ import {
 } from "@/lib/qs/boq-alternates";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useFillHeight } from "./use-fill-height";
 import { TABLE_HEAD } from "./summary-ui";
-import { clearSaved, isString, isStringArray, useSavedState } from "./use-saved-view";
+import { clearSaved, isString, isStringArray, readSaved, useSavedState } from "./use-saved-view";
 import { BoqAlternateDialog } from "./boq-alternate-dialog";
-import { AlternateSubRows, AlternateToggle, formatDelta, deltaClass } from "./boq-alternate-rows";
+import { formatDelta, deltaClass } from "./boq-alternate-rows";
 import { TenderCostImportDialog } from "./tender-cost-import-dialog";
 import { useTenderPermissions } from "@/hooks/use-tender-permissions";
 import { BoqImportTab } from "./boq-import-tab";
 import { BoqRevisionsDialog } from "./boq-revisions-dialog";
 import { BoqItemMappingTab } from "./boq-item-mapping-tab";
-import { BoqNamedViews, type BoqViewSnapshot } from "./boq-named-views";
+import { BoqViewMenu, type BoqViewSnapshot } from "./boq-named-views";
+import { BoqFilterButton, BoqFilterChips, type FilterDef } from "./boq-filters";
+import { BoqColumnPicker } from "./boq-column-picker";
+import { BoqLinePanel } from "./boq-line-panel";
+import {
+  BOQ_COLUMNS, BOQ_COLUMN_IDS, COLUMN_PRESETS, LAYOUTS, UNCODED, elementOf, groupLines, isLayout, layoutFromLegacy,
+  locationOf, matchesSearch, normaliseColumns, presetOf, rateParts,
+  type BoqColumnId, type BoqGrouping, type BoqLayout, type BoqLine, type ColumnPreset,
+} from "./boq-columns";
 import { listBoqImports } from "@/lib/qs/boq-import/boq-import-service";
 import { BoqElementLibraryPickerDialog, type BoqElementLibrarySelection } from "./boq-element-library-picker-dialog";
 import { PriceListPickerDialog } from "./price-list-picker-dialog";
@@ -94,19 +102,17 @@ function MappingDot({ item }: { item: TenderBoqItem }) {
 const fmt = (n: number) => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // Header row frozen at the top of the table box. The box fills the rest of the screen (useFillHeight), so only
-// the lines scroll and there is one scroll bar. Set apart from the lines: solid background (it covers rows scrolling under it),
-// small capitals, and a rule underneath drawn as a shadow so it stays when the header sticks.
+// the lines scroll and there is one scroll bar.
 const BOQ_HEAD = TABLE_HEAD;
 
-type ViewLevel = "main" | "detail" | "flat" | "matrix";
-const isViewLevel = (v: unknown): v is ViewLevel => v === "main" || v === "detail" || v === "flat" || v === "matrix";
-/** Simple shows what the line costs; Pricing shows how the rate is built (net, margin, rate). */
-type DetailMode = "simple" | "pricing";
-const isDetailMode = (v: unknown): v is DetailMode => v === "simple" || v === "pricing";
-const SIMPLE_COLUMNS = ["description", "unit", "qty", "total_rate", "amount"];
 /** Line checks the summary strip counts; clicking one shows only those lines. */
 type LineIssue = "" | "uncoded" | "norate" | "zeroqty";
-const UNCODED = "Unclassified";
+const isLineIssue = (v: string): v is LineIssue => v === "" || v === "uncoded" || v === "norate" || v === "zeroqty";
+const LINE_ISSUES: { value: Exclude<LineIssue, "">; label: string }[] = [
+  { value: "uncoded", label: "No budget code" },
+  { value: "norate", label: "No price" },
+  { value: "zeroqty", label: "Quantity 0" },
+];
 function lineIssue(item: TenderBoqItem, issue: LineIssue, budgetCode: string): boolean {
   if (issue === "uncoded") return budgetCode === UNCODED;
   // Amount, not rate: lump-sum lines can carry an amount with no unit rate.
@@ -114,6 +120,12 @@ function lineIssue(item: TenderBoqItem, issue: LineIssue, budgetCode: string): b
   if (issue === "zeroqty") return Number(item.quantity ?? 0) === 0;
   return true;
 }
+
+/** Columns shown before Simple / Pricing became column sets: the Detail view's choice. */
+const initialColumns = (): string[] => COLUMN_PRESETS[readSaved("boq.detailMode", isString) === "pricing" ? "pricing" : "simple"];
+/** Shown in the line panel, so hidden from the table while it is open. */
+const PANEL_COLUMNS = new Set<BoqColumnId>(["location", "element", "budget_code", "discipline", "item_code", "rate_source"]);
+const fullOrder = (first: BoqColumnId[]): BoqColumnId[] => [...first, ...BOQ_COLUMN_IDS.filter((id) => !first.includes(id))];
 
 /** openMapping: open the BOQ item mapping tools straight away (links to the old Item mapping page). */
 export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { tenderId: string; isLocked?: boolean; openMapping?: boolean }) {
@@ -144,98 +156,59 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const summaryRef = useRef<HTMLDivElement>(null);
   const [fitTableBox, tableMaxHeight] = useFillHeight(summaryRef);
-  const [viewLevel, setViewLevel] = useSavedState<ViewLevel>("boq.view", "detail", isViewLevel);
-  const [detailMode, setDetailMode] = useSavedState<DetailMode>("boq.detailMode", "simple", isDetailMode);
+  // Grouping, or the quantity matrix. The old Main / Detail / Flat choice is converted the first time.
+  const [layout, setLayout] = useSavedState<BoqLayout>("boq.layout", layoutFromLegacy(readSaved("boq.view", isString) ?? "detail"), isLayout);
+  const grouping: BoqGrouping = layout === "matrix" ? "none" : layout;
   const [issue, setIssue] = useState<LineIssue>("");
+  const [search, setSearch] = useState("");
+  // The line whose details show in the side panel.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [alternates, setAlternates] = useState<TenderBoqItemAlternate[]>([]);
-  const [expandedAlt, setExpandedAlt] = useState<Set<string>>(new Set());
   const [altDialog, setAltDialog] = useState<{ item: TenderBoqItem; alternate: TenderBoqItemAlternate | null } | null>(null);
   const [promoteTarget, setPromoteTarget] = useState<{ item: TenderBoqItem; alt: TenderBoqItemAlternate } | null>(null);
   const [deleteAltTarget, setDeleteAltTarget] = useState<TenderBoqItemAlternate | null>(null);
   const [altBusy, setAltBusy] = useState(false);
 
-  const allFlatColumns = useMemo(() => [
-    { id: "description", label: "Description", align: "left" as const },
-    { id: "unit", label: "Unit", align: "left" as const },
-    { id: "qty", label: "Qty", align: "right" as const },
-    { id: "labor_net", label: "Labor net($)", align: "right" as const },
-    { id: "labor_margin", label: "Labor margin(%)", align: "right" as const },
-    { id: "labor_rate", label: "Labor rate($)", align: "right" as const },
-    { id: "material_net", label: "Material net($)", align: "right" as const },
-    { id: "material_margin", label: "Material margin(%)", align: "right" as const },
-    { id: "material_rate", label: "Material rate($)", align: "right" as const },
-    { id: "total_rate", label: "Total rate($)", align: "right" as const },
-    { id: "amount", label: "Amount", align: "right" as const },
-    { id: "level", label: "Level", align: "left" as const },
-    { id: "budget_code", label: "Budget Code", align: "left" as const },
-    { id: "section", label: "Section", align: "left" as const },
-    { id: "sub_section", label: "Sub Section", align: "left" as const },
-    { id: "sub_element", label: "Sub element", align: "left" as const },
-    { id: "discipline", label: "Discipline", align: "left" as const },
-    { id: "item_code", label: "Item Code", align: "left" as const },
-    { id: "rate_source", label: "Rate source", align: "left" as const },
-    { id: "building_code", label: "Building", align: "left" as const },
-  ], []);
-  const columnIds = useMemo(() => allFlatColumns.map((c) => c.id), [allFlatColumns]);
-  // Saved column choices; ids no longer known are dropped, new columns appear in the order.
-  const [savedVisible, setSavedVisible] = useSavedState("boq.columns", columnIds.slice(0, 11), isStringArray);
-  const visibleColumns = useMemo(() => new Set(savedVisible.filter((id) => columnIds.includes(id))), [savedVisible, columnIds]);
+  // Columns: the visible ones, and the order of all. Saved ids from before Location / Element were merged are converted.
+  const [savedVisible, setSavedVisible] = useSavedState("boq.table.columns", initialColumns(), isStringArray);
+  const visibleList = useMemo(() => normaliseColumns(savedVisible), [savedVisible]);
+  const visibleColumns = useMemo(() => new Set(visibleList), [visibleList]);
+  const [savedOrder, setColumnOrder] = useSavedState<string[]>("boq.table.order", fullOrder(normaliseColumns(initialColumns())), isStringArray);
+  const columnOrder = useMemo(() => fullOrder(normaliseColumns(savedOrder)), [savedOrder]);
+  const shownColumns = useMemo(
+    () => columnOrder.filter((id) => visibleColumns.has(id)).map((id) => BOQ_COLUMNS.find((c) => c.id === id)!),
+    [columnOrder, visibleColumns]);
+  const preset = presetOf(shownColumns.map((c) => c.id));
   const [showColumnPicker, setShowColumnPicker] = useState(false);
 
-  function toggleColumn(colId: string) {
-    setSavedVisible((prev) => (prev.includes(colId) ? prev.filter((id) => id !== colId) : [...prev, colId]));
+  function applyPreset(p: ColumnPreset) {
+    setSavedVisible(COLUMN_PRESETS[p]);
+    setColumnOrder(fullOrder(COLUMN_PRESETS[p]));
   }
 
-  const [savedOrder, setColumnOrder] = useSavedState("boq.columnOrder", columnIds, isStringArray);
-  const columnOrder = useMemo(
-    () => [...savedOrder.filter((id) => columnIds.includes(id)), ...columnIds.filter((id) => !savedOrder.includes(id))],
-    [savedOrder, columnIds]);
-  const [dragColId, setDragColId] = useState<string | null>(null);
-
-  function handleColDragStart(e: React.DragEvent, colId: string) {
-    setDragColId(colId);
-    e.dataTransfer.effectAllowed = "move";
-  }
-
-  function handleColDragOver(e: React.DragEvent, targetId: string) {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    if (!dragColId || dragColId === targetId) return;
-    setColumnOrder((prev) => {
-      const next = [...prev];
-      const fromIdx = next.indexOf(dragColId);
-      const toIdx = next.indexOf(targetId);
-      if (fromIdx === -1 || toIdx === -1) return prev;
-      next.splice(fromIdx, 1);
-      next.splice(toIdx, 0, dragColId);
-      return next;
+  function toggleColumn(id: BoqColumnId) {
+    if (id === "description") return;
+    setSavedVisible((prev) => {
+      const cur = normaliseColumns(prev);
+      return cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
     });
   }
 
-  function handleColDragEnd() {
-    setDragColId(null);
-  }
-
-  const orderedColumns = useMemo(
-    () => columnOrder.map((id) => allFlatColumns.find((c) => c.id === id)).filter(Boolean) as typeof allFlatColumns,
-    [columnOrder, allFlatColumns]
-  );
-
-  const flatItems = useMemo(() => grouped
+  const flatItems = useMemo<BoqLine[]>(() => grouped
     ? grouped.groups.flatMap((g) =>
         g.budgetCodes.flatMap((bc) =>
           bc.sections.flatMap((sec) =>
             sec.subSections.flatMap((ss) =>
-              ss.items.map((item) => ({ ...item, _group: `${g.codeLetter} — ${g.groupName}`, _budgetCode: bc.code }))
+              ss.items.map((item) => ({ ...item, _budgetCode: bc.code, _budgetName: bc.description }))
             )
           )
         )
       )
     : [], [grouped]);
 
-  // BOQ flat-view filters
   // Filters hold values of this tender's lines, so they are saved per tender.
   const [filterLevel, setFilterLevel] = useSavedState(`boq.filter.${tenderId}.level`, "", isString);
+  const [filterBuilding, setFilterBuilding] = useSavedState(`boq.filter.${tenderId}.building`, "", isString);
   const [filterSection, setFilterSection] = useSavedState(`boq.filter.${tenderId}.section`, "", isString);
   const [filterSubSection, setFilterSubSection] = useSavedState(`boq.filter.${tenderId}.subSection`, "", isString);
   const [filterSubElement, setFilterSubElement] = useSavedState(`boq.filter.${tenderId}.subElement`, "", isString);
@@ -243,28 +216,23 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
   const [filterMapping, setFilterMapping] = useSavedState<MappingFilter>(`boq.filter.${tenderId}.mapping`, "", isMappingFilter);
 
   const filterOptions = useMemo(() => {
-    const levels = new Set<string>();
-    const sections = new Set<string>();
-    const subSections = new Set<string>();
-    const subElements = new Set<string>();
-    const budgetCodes = new Set<string>();
+    const sets = { levels: new Set<string>(), buildings: new Set<string>(), sections: new Set<string>(), subSections: new Set<string>(), subElements: new Set<string>() };
+    const codes = new Map<string, string>();
     for (const item of flatItems) {
-      if (item.level) levels.add(item.level);
-      if (item.section) sections.add(item.section);
-      if (item.sub_section) subSections.add(item.sub_section);
-      if (item.sub_element) subElements.add(item.sub_element);
-      if (item._budgetCode) budgetCodes.add(item._budgetCode);
+      if (item.level) sets.levels.add(item.level);
+      if (item.building_code) sets.buildings.add(item.building_code);
+      if (item.section) sets.sections.add(item.section);
+      if (item.sub_section) sets.subSections.add(item.sub_section);
+      if (item.sub_element) sets.subElements.add(item.sub_element);
+      codes.set(item._budgetCode, item._budgetCode === UNCODED ? "No budget code" : `${item._budgetCode} — ${item._budgetName}`);
     }
+    const sorted = (s: Set<string>) => Array.from(s).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((v) => ({ value: v, label: v }));
     return {
-      levels: Array.from(levels).sort(),
-      sections: Array.from(sections).sort(),
-      subSections: Array.from(subSections).sort(),
-      subElements: Array.from(subElements).sort(),
-      budgetCodes: Array.from(budgetCodes).sort(),
+      levels: sorted(sets.levels), buildings: sorted(sets.buildings), sections: sorted(sets.sections),
+      subSections: sorted(sets.subSections), subElements: sorted(sets.subElements),
+      budgetCodes: [...codes].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([value, label]) => ({ value, label })),
     };
   }, [flatItems]);
-
-  const hasActiveFilters = filterLevel || filterSection || filterSubSection || filterSubElement || filterBudgetCode || filterMapping || issue;
 
   // Counted over every line, not the filtered ones, so the warnings don't vanish while filtering.
   const issueCounts = useMemo(() => ({
@@ -274,77 +242,55 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
   }), [flatItems]);
 
   function clearFilters() {
-    setFilterLevel("");
-    setFilterSection("");
-    setFilterSubSection("");
-    setFilterSubElement("");
-    setFilterBudgetCode("");
+    for (const set of [setFilterLevel, setFilterBuilding, setFilterSection, setFilterSubSection, setFilterSubElement, setFilterBudgetCode]) set("");
     setFilterMapping("");
     setIssue("");
   }
 
-  const filteredGrouped = useMemo(() => {
-    if (!grouped) return null;
-    if (!hasActiveFilters) return grouped;
-    const result = { grandTotal: 0, groups: grouped.groups.map((g) => {
-      const bcFiltered = g.budgetCodes.map((bc) => {
-        const secFiltered = bc.sections.map((sec) => {
-          const ssFiltered = sec.subSections.map((ss) => {
-            const itemsFiltered = ss.items.filter((item) => {
-              if (filterLevel && item.level !== filterLevel) return false;
-              if (filterSection && item.section !== filterSection) return false;
-              if (filterSubSection && (item.sub_section || "") !== filterSubSection) return false;
-              if (filterSubElement && (item.sub_element || "") !== filterSubElement) return false;
-              if (filterBudgetCode && bc.code !== filterBudgetCode) return false;
-              if (issue && !lineIssue(item, issue, bc.code)) return false;
-              if (filterMapping && mappingOf(item) !== filterMapping) return false;
-              return true;
-            });
-            return { ...ss, items: itemsFiltered, subtotal: itemsFiltered.reduce((s, i) => s + (i.total_amount ?? 0), 0) };
-          }).filter((ss) => ss.items.length > 0);
-          return { ...sec, subSections: ssFiltered, subtotal: ssFiltered.reduce((s, ss) => s + ss.subtotal, 0) };
-        }).filter((sec) => sec.subSections.length > 0);
-        return { ...bc, sections: secFiltered, subtotal: secFiltered.reduce((s, sec) => s + sec.subtotal, 0) };
-      }).filter((bc) => bc.sections.length > 0);
-      return { ...g, budgetCodes: bcFiltered, subtotal: bcFiltered.reduce((s, bc) => s + bc.subtotal, 0) };
-    }).filter((g) => g.budgetCodes.length > 0) };
-    result.grandTotal = result.groups.reduce((s, g) => s + g.subtotal, 0);
-    return result;
-  }, [grouped, hasActiveFilters, filterLevel, filterSection, filterSubSection, filterSubElement, filterBudgetCode, filterMapping, issue]);
+  const filteredFlatItems = useMemo(() => flatItems.filter((item) => {
+    if (filterLevel && item.level !== filterLevel) return false;
+    if (filterBuilding && item.building_code !== filterBuilding) return false;
+    if (filterSection && item.section !== filterSection) return false;
+    if (filterSubSection && (item.sub_section || "") !== filterSubSection) return false;
+    if (filterSubElement && (item.sub_element || "") !== filterSubElement) return false;
+    if (filterBudgetCode && item._budgetCode !== filterBudgetCode) return false;
+    if (issue && !lineIssue(item, issue, item._budgetCode)) return false;
+    if (filterMapping && mappingOf(item) !== filterMapping) return false;
+    return matchesSearch(item, search);
+  }), [flatItems, filterLevel, filterBuilding, filterSection, filterSubSection, filterSubElement, filterBudgetCode, filterMapping, issue, search]);
 
-  const filteredFlatItems = useMemo(() => {
-    if (!hasActiveFilters) return flatItems;
-    return flatItems.filter((item) => {
-      if (filterLevel && item.level !== filterLevel) return false;
-      if (filterSection && item.section !== filterSection) return false;
-      if (filterSubSection && (item.sub_section || "") !== filterSubSection) return false;
-      if (filterSubElement && (item.sub_element || "") !== filterSubElement) return false;
-      if (filterBudgetCode && item._budgetCode !== filterBudgetCode) return false;
-      if (issue && !lineIssue(item, issue, item._budgetCode)) return false;
-      if (filterMapping && mappingOf(item) !== filterMapping) return false;
-      return true;
-    });
-  }, [flatItems, hasActiveFilters, filterLevel, filterSection, filterSubSection, filterSubElement, filterBudgetCode, filterMapping, issue]);
+  const lineGroups = useMemo(() => groupLines(filteredFlatItems, grouping), [filteredFlatItems, grouping]);
+  const groupKey = (key: string) => `${grouping}:${key}`;
+  const allCollapsed = lineGroups.length > 0 && lineGroups.every((g) => collapsed.has(groupKey(g.key)));
+
+  function toggleCollapseAll() {
+    setCollapsed(allCollapsed ? new Set() : new Set(lineGroups.map((g) => groupKey(g.key))));
+  }
 
   // What a named view saves and brings back.
   const viewSnapshot = useMemo<BoqViewSnapshot>(() => ({
-    view: viewLevel,
-    detailMode,
-    columns: [...visibleColumns],
+    view: layout,
+    detailMode: presetOf(columnOrder.filter((id) => visibleColumns.has(id))),
+    columns: visibleList,
     columnOrder,
     filters: {
-      level: filterLevel, section: filterSection, subSection: filterSubSection, subElement: filterSubElement,
+      level: filterLevel, building: filterBuilding, section: filterSection, subSection: filterSubSection, subElement: filterSubElement,
       budgetCode: filterBudgetCode, mapping: filterMapping,
     },
-  }), [viewLevel, detailMode, visibleColumns, columnOrder, filterLevel, filterSection, filterSubSection, filterSubElement, filterBudgetCode, filterMapping]);
+  }), [layout, visibleList, visibleColumns, columnOrder, filterLevel, filterBuilding, filterSection, filterSubSection, filterSubElement, filterBudgetCode, filterMapping]);
 
   function applyView(s: BoqViewSnapshot) {
-    if (isViewLevel(s.view)) setViewLevel(s.view);
-    if (isDetailMode(s.detailMode)) setDetailMode(s.detailMode);
-    setSavedVisible(s.columns);
-    setColumnOrder(s.columnOrder);
+    setLayout(layoutFromLegacy(s.view));
+    if (s.view === "main" || s.view === "detail") {
+      // Saved before the merge: the Detail view showed Simple or Pricing, not the chosen columns.
+      applyPreset(s.detailMode === "pricing" ? "pricing" : "simple");
+    } else {
+      setSavedVisible(normaliseColumns(s.columns));
+      setColumnOrder(fullOrder(normaliseColumns(s.columnOrder)));
+    }
     const f = s.filters;
     setFilterLevel(f.level ?? "");
+    setFilterBuilding(f.building ?? "");
     setFilterSection(f.section ?? "");
     setFilterSubSection(f.subSection ?? "");
     setFilterSubElement(f.subElement ?? "");
@@ -353,17 +299,18 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
     setIssue("");
   }
 
-  const columnPickerRef = useRef<HTMLDivElement>(null);
+  const selectedLine = selectedId ? flatItems.find((i) => i.id === selectedId) ?? null : null;
+  // With the line panel open, the columns it already shows step aside so quantity, rate and amount stay in view.
+  const tableColumns = selectedLine ? shownColumns.filter((c) => !PANEL_COLUMNS.has(c.id)) : shownColumns;
+  // Escape closes the line panel (unless a dialog is open, which handles Escape itself).
   useEffect(() => {
-    if (!showColumnPicker) return;
-    function handleClickOutside(e: MouseEvent) {
-      if (columnPickerRef.current && !columnPickerRef.current.contains(e.target as Node)) {
-        setShowColumnPicker(false);
-      }
+    if (!selectedId) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape" && !document.querySelector("[role=dialog], [role=alertdialog]")) setSelectedId(null);
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [showColumnPicker]);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selectedId]);
 
   const [form, setForm] = useState(emptyForm);
 
@@ -409,6 +356,8 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
   // Saving only reads the BOQ, so it stays available on locked (submitted / awarded) tenders.
   const { can: canQs } = useQsPermissions();
   const canEditAlt = can("tender_boq", "edit") && !isLocked;
+  const canEditLine = can("tender_boq", "edit") && !isLocked;
+  const canDeleteLine = can("tender_boq", "delete") && !isLocked;
   const canSaveDatabase = canQs("qs_cost_database", "can_create");
 
   const load = useCallback(async () => {
@@ -512,19 +461,19 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
     setForm(emptyForm);
   }
 
-  // Back to the default view, columns and no filters. Other tenders' filters are kept.
+  // Back to the default grouping, columns and no filters. Other tenders' filters are kept.
   function resetView() {
     clearSaved("boq.view");
+    clearSaved("boq.layout");
     clearSaved("boq.column");
+    clearSaved("boq.table.");
     clearSaved(`boq.filter.${tenderId}.`);
     clearSaved("boq.detailMode");
-    setViewLevel("detail");
-    setDetailMode("simple");
-    setIssue("");
-    setSavedVisible(columnIds.slice(0, 11));
-    setColumnOrder(columnIds);
-    for (const set of [setFilterLevel, setFilterSection, setFilterSubSection, setFilterSubElement, setFilterBudgetCode]) set("");
-    setFilterMapping("");
+    setLayout("budget_code");
+    applyPreset("simple");
+    setSearch("");
+    clearFilters();
+    setCollapsed(new Set());
   }
 
   function openManualForm() {
@@ -719,14 +668,6 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
 
   const altsByItem = useMemo(() => groupAlternatesByItem(alternates), [alternates]);
 
-  function toggleAltExpanded(itemId: string) {
-    setExpandedAlt((prev) => {
-      const next = new Set(prev);
-      if (next.has(itemId)) next.delete(itemId); else next.add(itemId);
-      return next;
-    });
-  }
-
   function findItem(id: string): TenderBoqItem | undefined {
     return flatItems.find((i) => i.id === id);
   }
@@ -850,119 +791,210 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
     }));
   }
 
+  // One BOQ line. Clicking it opens its details beside the list; the row's own buttons show on hover.
+  function renderLine(line: BoqLine) {
+    const r = rateParts(line);
+    const staleness = getBoqItemStaleness(line, currentRates);
+    const altCount = altsByItem.get(line.id)?.length ?? 0;
+    const selected = selectedId === line.id;
+    const el = elementOf(line);
+    const money = (n: number) => `$${fmt(n)}`;
+    const numbers: Partial<Record<BoqColumnId, string>> = {
+      qty: fmt(line.quantity),
+      labor_net: money(r.laborNet), labor_margin: `${fmt(r.laborMargin)}%`, labor_rate: money(r.laborRate),
+      material_net: money(r.materialNet), material_margin: `${fmt(r.materialMargin)}%`, material_rate: money(r.materialRate),
+      total_rate: money(r.totalRate), amount: money(line.total_amount ?? 0),
+    };
+    const texts: Partial<Record<BoqColumnId, string>> = {
+      location: locationOf(line),
+      unit: line.unit,
+      budget_code: line._budgetCode === UNCODED ? "—" : line._budgetCode,
+      discipline: line.discipline ?? "",
+      item_code: line.item_code,
+      rate_source: isInstalledCostSnapshot(line.rate_build_up) ? "Cost Library" : line.rate_source,
+    };
+    const open = () => setSelectedId(selected ? null : line.id);
+    return (
+      <tr
+        key={line.id}
+        tabIndex={0}
+        aria-selected={selected}
+        onClick={open}
+        onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } }}
+        className={`group cursor-pointer outline-hidden focus-visible:bg-muted/40 ${selected ? "bg-primary/10" : "hover:bg-muted/30"}`}
+      >
+        {tableColumns.map((col) => {
+          if (col.id === "description") {
+            return (
+              <td key="description" className="min-w-[260px] px-3 py-1.5 text-xs">
+                <div className="flex items-start gap-1">
+                  <span className="line-clamp-2">{line.description}</span>
+                  <MappingDot item={line} />
+                </div>
+                {(altCount > 0 || staleness.rateChangedSincePriced || staleness.libraryPriceExpired || line.rate_source === "price_list") && (
+                  <div className="mt-0.5 flex flex-wrap gap-1">
+                    {altCount > 0 && <Badge variant="outline" className="border-trade-finishes/40 bg-trade-finishes/10 text-[9px] text-trade-finishes">Alt {altCount}</Badge>}
+                    {staleness.rateChangedSincePriced && <Badge variant="outline" className="border-status-atrisk-line bg-status-atrisk-bg text-[9px] text-status-atrisk-fg">Rate changed</Badge>}
+                    {staleness.libraryPriceExpired && <Badge variant="outline" className="text-[9px] text-muted-foreground">Expired</Badge>}
+                    {line.rate_source === "price_list" && <Badge variant="outline" className="border-status-complete-line bg-surface-info-soft text-[9px] text-tone-info-fg">Price list</Badge>}
+                  </div>
+                )}
+              </td>
+            );
+          }
+          if (col.id === "element") {
+            return (
+              <td key="element" className="max-w-[240px] px-3 py-1.5 text-xs">
+                <div className="truncate" title={el.main}>{el.main || "—"}</div>
+                {el.sub && <div className="truncate text-[11px] text-muted-foreground" title={el.sub}>{el.sub}</div>}
+              </td>
+            );
+          }
+          const n = numbers[col.id];
+          if (n !== undefined) {
+            return <td key={col.id} className={`whitespace-nowrap px-3 py-1.5 text-right text-xs tabular-nums ${col.id === "amount" || col.id === "total_rate" ? "font-medium" : ""}`}>{n}</td>;
+          }
+          return <td key={col.id} className="whitespace-nowrap px-3 py-1.5 text-xs">{texts[col.id] ?? ""}</td>;
+        })}
+        <td className="px-2 py-1.5">
+          <div className="flex items-center justify-end gap-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+            {canEditAlt && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setAltDialog({ item: line, alternate: null }); }}
+                className="text-muted-foreground hover:text-trade-finishes"
+                title="Add alternate"
+                aria-label="Add alternate"
+              >
+                <GitBranchPlus className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {canDeleteLine && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); void handleDelete(line.id); }}
+                className="text-muted-foreground hover:text-status-blocked-fg"
+                disabled={deletingId === line.id}
+                title="Delete line"
+                aria-label="Delete line"
+              >
+                {deletingId === line.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+              </button>
+            )}
+          </div>
+        </td>
+      </tr>
+    );
+  }
+
   if (loading) return <div className="flex items-center justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
 
-  const display = filteredGrouped ?? grouped!;
-  const visibleItems = hasActiveFilters ? filteredFlatItems : flatItems;
-  const altSummary = summarizeAlternates(visibleItems, alternates);
+  const altSummary = summarizeAlternates(filteredFlatItems, alternates);
+  const shownTotal = filteredFlatItems.reduce((s, i) => s + (i.total_amount ?? 0), 0);
+  const narrowed = filteredFlatItems.length !== flatItems.length;
+  const layoutLabel = LAYOUTS.find((l) => l.value === layout)?.label ?? "";
+  const filterDefs: FilterDef[] = [
+    { key: "budgetCode", label: "Budget code", value: filterBudgetCode, options: filterOptions.budgetCodes, onChange: setFilterBudgetCode },
+    { key: "building", label: "Building", value: filterBuilding, options: filterOptions.buildings, onChange: setFilterBuilding },
+    { key: "level", label: "Level", value: filterLevel, options: filterOptions.levels, onChange: setFilterLevel },
+    { key: "section", label: "Section", value: filterSection, options: filterOptions.sections, onChange: setFilterSection },
+    { key: "subSection", label: "Sub section", value: filterSubSection, options: filterOptions.subSections, onChange: setFilterSubSection },
+    { key: "subElement", label: "Sub element", value: filterSubElement, options: filterOptions.subElements, onChange: setFilterSubElement },
+    {
+      key: "mapping", label: "BOQ item link", value: filterMapping, options: MAPPING_FILTERS.filter((f) => f.value),
+      onChange: (v) => setFilterMapping(isMappingFilter(v) ? v : ""),
+    },
+    { key: "issue", label: "Line check", value: issue, options: LINE_ISSUES, onChange: (v) => setIssue(isLineIssue(v) ? v : "") },
+  ];
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {flatItems.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground mr-1">Filter:</span>
-            <select value={filterBudgetCode} onChange={(e) => setFilterBudgetCode(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-              <option value="">All budget codes</option>
-              {filterOptions.budgetCodes.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-            <select value={filterLevel} onChange={(e) => setFilterLevel(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-              <option value="">All levels</option>
-              {filterOptions.levels.map((l) => <option key={l} value={l}>{l}</option>)}
-            </select>
-            <select value={filterSection} onChange={(e) => setFilterSection(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-              <option value="">All sections</option>
-              {filterOptions.sections.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-            <select value={filterSubSection} onChange={(e) => setFilterSubSection(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-              <option value="">All sub sections</option>
-              {filterOptions.subSections.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-            <select value={filterSubElement} onChange={(e) => setFilterSubElement(e.target.value)} className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-              <option value="">All sub elements</option>
-              {filterOptions.subElements.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-            <select value={filterMapping} onChange={(e) => setFilterMapping(e.target.value as MappingFilter)} aria-label="BOQ item link"
-              className="rounded border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary">
-              {MAPPING_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
-            </select>
-            {hasActiveFilters && (
-              <button onClick={clearFilters} className="text-xs text-muted-foreground hover:text-foreground underline ml-1">
-                Clear
-              </button>
-            )}
+      {/* One toolbar: find and shape the list on the left, actions on the right with Add lines last. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative w-full sm:w-56">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search lines…"
+            aria-label="Search lines"
+            className="h-8 w-full rounded-md border border-border bg-background pl-8 pr-2 text-xs outline-hidden focus:border-primary"
+          />
         </div>
-        ) : <span />}
-        <div className="flex flex-wrap gap-2 items-center justify-end">
-          <div className="flex rounded-md border border-border overflow-hidden mr-2">
-            <button
-              onClick={() => setViewLevel("main")}
-              className={`px-3 py-1.5 text-xs font-medium transition-colors ${viewLevel === "main" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted/50"}`}
-            >Main</button>
-            <button
-              onClick={() => setViewLevel("detail")}
-              className={`px-3 py-1.5 text-xs font-medium transition-colors ${viewLevel === "detail" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted/50"}`}
-            >Detail</button>
-            <button
-              onClick={() => setViewLevel("flat")}
-              className={`px-3 py-1.5 text-xs font-medium transition-colors ${viewLevel === "flat" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted/50"}`}
-            >Flat</button>
-            <button
-              onClick={() => setViewLevel("matrix")}
-              className={`px-3 py-1.5 text-xs font-medium transition-colors ${viewLevel === "matrix" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted/50"}`}
-            >Matrix (LBS)</button>
-          </div>
-          {viewLevel === "detail" && (
-            <div className="flex rounded-md border border-border overflow-hidden mr-2" role="group" aria-label="Columns shown">
-              <button
-                onClick={() => setDetailMode("simple")}
-                title="Unit, quantity, rate and amount"
-                className={`px-3 py-1.5 text-xs font-medium transition-colors ${detailMode === "simple" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted/50"}`}
-              >Simple</button>
-              <button
-                onClick={() => setDetailMode("pricing")}
-                title="Net cost, margin and rate for labour and material"
-                className={`px-3 py-1.5 text-xs font-medium transition-colors ${detailMode === "pricing" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted/50"}`}
-              >Pricing</button>
-            </div>
+        <BoqFilterButton filters={filterDefs} onClear={clearFilters} />
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button size="sm" variant="outline" aria-label="Group lines by" />}>
+            <Rows3 className="mr-1 h-3.5 w-3.5" />
+            <span className="text-muted-foreground">{layout === "matrix" ? "Layout:" : "Group:"}</span>
+            <span className="ml-1">{layoutLabel}</span>
+            <ChevronDown className="ml-1 h-3.5 w-3.5" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-72">
+            <DropdownMenuRadioGroup value={layout} onValueChange={(v) => { if (isLayout(v)) setLayout(v); }}>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Group lines by</DropdownMenuLabel>
+                {LAYOUTS.filter((l) => l.value !== "matrix").map((l) => (
+                  <DropdownMenuRadioItem key={l.value} value={l.value} closeOnClick>
+                    {l.label}<span className="ml-auto text-[11px] text-muted-foreground">{l.hint}</span>
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Other layout</DropdownMenuLabel>
+                <DropdownMenuRadioItem value="matrix" closeOnClick>
+                  Quantity matrix<span className="ml-auto text-[11px] text-muted-foreground">by building and level</span>
+                </DropdownMenuRadioItem>
+              </DropdownMenuGroup>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {layout !== "matrix" && grouping !== "none" && lineGroups.length > 0 && (
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            onClick={toggleCollapseAll}
+            aria-label={allCollapsed ? "Expand all" : "Collapse all"}
+            title={allCollapsed ? "Expand all groups" : "Collapse all groups: subtotals only"}
+          >
+            {allCollapsed ? <ChevronsUpDown className="h-4 w-4" /> : <ChevronsDownUp className="h-4 w-4" />}
+          </Button>
+        )}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <BoqViewMenu
+            current={viewSnapshot}
+            onApply={applyView}
+            preset={preset}
+            onPreset={applyPreset}
+            onChooseColumns={() => setShowColumnPicker(true)}
+            onReset={resetView}
+          />
+          {importCount > 0 && (
+            <Button size="sm" variant="outline" onClick={() => setShowRevisions(true)}>
+              <History className="mr-1 h-4 w-4" /> Revisions
+              <span className="ml-1 rounded-full bg-muted px-1.5 text-[10px] font-semibold">{importCount}</span>
+            </Button>
           )}
-          <BoqNamedViews current={viewSnapshot} onApply={applyView} />
-          {viewLevel === "flat" && (
-            <div className="relative" ref={columnPickerRef}>
-              <Button size="sm" variant="outline" onClick={() => setShowColumnPicker(!showColumnPicker)}>
-                <Columns3 className="mr-1 h-3.5 w-3.5" /> Columns
-              </Button>
-              {showColumnPicker && (
-                <div className="absolute right-0 top-full z-50 mt-1 w-56 rounded-lg border border-border bg-background shadow-ds-3 p-2 space-y-0.5">
-                  <p className="text-[10px] text-muted-foreground px-2 pb-1">Drag to reorder · Click to toggle</p>
-                  {orderedColumns.map((col) => (
-                    <div
-                      key={col.id}
-                      draggable
-                      onDragStart={(e) => handleColDragStart(e, col.id)}
-                      onDragOver={(e) => handleColDragOver(e, col.id)}
-                      onDragEnd={handleColDragEnd}
-                      className={`flex items-center gap-2 px-2 py-1 rounded text-xs cursor-grab active:cursor-grabbing select-none transition-colors ${
-                        dragColId === col.id ? "bg-primary/10 opacity-50" : "hover:bg-muted/50"
-                      }`}
-                    >
-                      <span className="text-muted-foreground text-[10px]">⠿</span>
-                      <input
-                        type="checkbox"
-                        checked={visibleColumns.has(col.id)}
-                        onChange={() => toggleColumn(col.id)}
-                        className="h-3 w-3"
-                      />
-                      {col.label}
-                    </div>
-                  ))}
-                </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button size="icon-sm" variant="outline" disabled={saving} aria-label="More actions" title="More actions" />}>
+              <MoreHorizontal className="h-4 w-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              {canAdd && (
+                <>
+                  <DropdownMenuItem onClick={() => setShowPlanningBridge(true)}><GitMerge /> Sync to Schedule</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setShowWbsTemplate(true)}><Layers /> Apply WBS Template</DropdownMenuItem>
+                </>
               )}
-            </div>
-          )}
-          {isLocked && can("tender_boq", "can_create") && (
-            <span className="text-xs text-status-atrisk-fg">Pricing locked — adding lines is disabled</span>
-          )}
+              <DropdownMenuItem onClick={() => setShowMapping(true)}><Link2 /> Map lines to BOQ items</DropdownMenuItem>
+              {canSaveDatabase && (
+                <DropdownMenuItem onClick={() => setShowSaveDatabase(true)} disabled={flatItems.length === 0}>
+                  <Database /> Save a copy to Cost Database
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
           {canAdd && (
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button size="sm" disabled={saving} />}>
@@ -989,35 +1021,9 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          {importCount > 0 && (
-            <Button size="sm" variant="outline" onClick={() => setShowRevisions(true)}>
-              <History className="mr-1 h-4 w-4" /> Revisions
-              <span className="ml-1 rounded-full bg-muted px-1.5 text-[10px] font-semibold">{importCount}</span>
-            </Button>
-          )}
-          <DropdownMenu>
-              <DropdownMenuTrigger render={<Button size="sm" variant="outline" disabled={saving} aria-label="More actions" />}>
-                <MoreHorizontal className="mr-1 h-4 w-4" /> More
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
-                {canAdd && (
-                  <>
-                    <DropdownMenuItem onClick={() => setShowPlanningBridge(true)}><GitMerge /> Sync to Schedule</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setShowWbsTemplate(true)}><Layers /> Apply WBS Template</DropdownMenuItem>
-                  </>
-                )}
-                <DropdownMenuItem onClick={() => setShowMapping(true)}><Link2 /> Map lines to BOQ items</DropdownMenuItem>
-                {canSaveDatabase && (
-                  <DropdownMenuItem onClick={() => setShowSaveDatabase(true)} disabled={!grouped || flattenBoqItemsGrouped(grouped).length === 0}>
-                    <Database /> Save a copy to Cost Database
-                  </DropdownMenuItem>
-                )}
-                {(canAdd || canSaveDatabase) && <DropdownMenuSeparator />}
-                <DropdownMenuItem onClick={resetView}><RotateCcw /> Reset view</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
         </div>
       </div>
+      <BoqFilterChips filters={filterDefs} onClear={clearFilters} />
 
       {showForm && (
         <Card>
@@ -1124,336 +1130,106 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
         </Card>
       )}
 
-      {!grouped || grouped.groups.length === 0 ? (
+      {!grouped || flatItems.length === 0 ? (
         <div className="rounded-lg border px-6 py-8 text-center text-sm text-muted-foreground">No BOQ lines yet. Use Add lines to start, for example from a library or a CMED BoQ file.</div>
-      ) : display.groups.length === 0 ? (
-        <div className="rounded-lg border px-6 py-8 text-center text-sm text-muted-foreground">No items match the selected filters</div>
-      ) : viewLevel === "main" ? (
-        <div ref={fitTableBox} style={{ maxHeight: tableMaxHeight }} className="overflow-auto rounded-lg border border-border">
-          <table className="w-full text-sm">
-            <thead className={BOQ_HEAD}>
-              <tr>
-                <th className="text-left px-3 py-2 font-medium">Group</th>
-                <th className="text-right px-3 py-2 font-medium">Budget Codes</th>
-                <th className="text-right px-3 py-2 font-medium">Items</th>
-                <th className="text-right px-3 py-2 font-medium">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {display.groups.map((g) => {
-                const itemCount = g.budgetCodes.reduce((m, b) => m + b.sections.reduce((k, s) => k + s.subSections.reduce((j, ss) => j + ss.items.length, 0), 0), 0);
-                return (
-                <tr key={`main-${g.codeLetter}`} className="bg-surface-sunken cursor-pointer" onClick={() => toggle(g.codeLetter)}>
-                  <td className="px-3 py-2 font-semibold flex items-center gap-1">
-                    {collapsed.has(g.codeLetter) ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                    {g.codeLetter} — {g.groupName}
-                  </td>
-                  <td className="px-3 py-2 text-right text-xs">{g.budgetCodes.length}</td>
-                  <td className="px-3 py-2 text-right text-xs">{itemCount}</td>
-                  <td className="px-3 py-2 text-right font-semibold">${fmt(g.subtotal)}</td>
-                </tr>
-                );
-              })}
-              <tr className="font-semibold border-t-2 border-border">
-                <td className="px-3 py-2" colSpan={3}>Grand total</td>
-                <td className="px-3 py-2 text-right">${fmt(display.grandTotal)}</td>
-              </tr>
-            </tbody>
-          </table>
+      ) : filteredFlatItems.length === 0 ? (
+        <div className="rounded-lg border px-6 py-8 text-center text-sm text-muted-foreground">
+          No lines match{search.trim() ? ` "${search.trim()}"` : " the filters"}.{" "}
+          <button type="button" onClick={() => { setSearch(""); clearFilters(); }} className="underline hover:text-foreground">Clear search and filters</button>
         </div>
-      ) : viewLevel === "flat" ? (
-        <div ref={fitTableBox} style={{ maxHeight: tableMaxHeight }} className="overflow-auto rounded-lg border border-border">
-          <table className="w-full text-sm">
-            <thead className={BOQ_HEAD}>
-              <tr>
-                {orderedColumns.filter((c) => visibleColumns.has(c.id)).map((col) => (
-                  <th key={col.id} className={`px-3 py-2 font-medium text-xs whitespace-nowrap ${col.align === "right" ? "text-right" : "text-left"}`}>
-                    {col.label}
-                  </th>
-                ))}
-                <th className="w-10" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filteredFlatItems.map((item) => {
-                const isLibrarySourced = item.rate_source === "dwl_work_item" || item.rate_source === "dwl_assembly";
-                const isPriceListSourced = item.rate_source === "price_list";
-                const staleness = getBoqItemStaleness(item, currentRates);
-                const laborNet = item.labor_net_cost ?? 0;
-                const laborMargin = item.labor_margin_pct ?? 0;
-                const laborRate = laborNet * (1 + laborMargin / 100);
-                const materialNet = item.material_net_cost ?? 0;
-                const materialMargin = item.material_margin_pct ?? 0;
-                const materialRate = materialNet * (1 + materialMargin / 100);
-                const totalRate = laborRate + materialRate;
-                const itemAlts = altsByItem.get(item.id) ?? [];
-                const altExpanded = expandedAlt.has(item.id);
-                const flatColumnIds = orderedColumns.filter((c) => visibleColumns.has(c.id)).map((c) => c.id);
-                return (
-                  <Fragment key={item.id}>
-                  <tr className="hover:bg-muted/30">
-                    {orderedColumns.filter((c) => visibleColumns.has(c.id)).map((col) => {
-                      if (col.id === "description") {
-                        return (
-                          <td key="description" className="px-3 py-1.5 text-xs max-w-[250px]">
-                            <div className="flex items-center gap-1">
-                              <AlternateToggle count={itemAlts.length} expanded={altExpanded} onToggle={() => toggleAltExpanded(item.id)} />
-                              <span className="truncate">{item.description}</span>
-                              <MappingDot item={item} />
-                            </div>
-                            {(staleness.rateChangedSincePriced || staleness.libraryPriceExpired || isPriceListSourced) && (
-                              <div className="mt-0.5 flex flex-wrap gap-1">
-                                {staleness.rateChangedSincePriced && <Badge variant="outline" className="border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg text-[9px]">Rate changed</Badge>}
-                                {staleness.libraryPriceExpired && <Badge variant="outline" className="text-muted-foreground text-[9px]">Expired</Badge>}
-                                {isPriceListSourced && <Badge variant="outline" className="border-status-complete-line bg-surface-info-soft text-tone-info-fg text-[9px]">Price list</Badge>}
-                              </div>
-                            )}
-                          </td>
-                        );
-                      }
-                      const valueMap: Record<string, { text: string; cls?: string }> = {
-                        unit: { text: item.unit },
-                        qty: { text: fmt(item.quantity), cls: "font-medium" },
-                        labor_net: { text: `$${fmt(laborNet)}` },
-                        labor_margin: { text: `${fmt(laborMargin)}%` },
-                        labor_rate: { text: `$${fmt(laborRate)}`, cls: "font-medium" },
-                        material_net: { text: `$${fmt(materialNet)}` },
-                        material_margin: { text: `${fmt(materialMargin)}%` },
-                        material_rate: { text: `$${fmt(materialRate)}`, cls: "font-medium" },
-                        total_rate: { text: `$${fmt(totalRate)}`, cls: "font-medium" },
-                        amount: { text: `$${fmt(item.total_amount)}`, cls: "font-medium" },
-                        level: { text: item.level },
-                        budget_code: { text: item._budgetCode },
-                        section: { text: item.section },
-                        sub_section: { text: item.sub_section || "" },
-                        sub_element: { text: item.sub_element || "" },
-                        discipline: { text: item.discipline || "" },
-                        item_code: { text: item.item_code },
-                        rate_source: { text: isInstalledCostSnapshot(item.rate_build_up) ? "Cost Library" : item.rate_source },
-                        building_code: { text: item.building_code },
-                      };
-                      const v = valueMap[col.id];
-                      if (!v) return null;
-                      return (
-                        <td key={col.id} className={`px-3 py-1.5 text-xs whitespace-nowrap ${col.align === "right" ? "text-right" : ""} ${v.cls ?? ""}`}>
-                          {v.text}
-                        </td>
-                      );
-                    })}
-                    <td className="px-2 py-1.5">
-                      <div className="flex items-center justify-end gap-2">
-                        {/* Keep alternates reachable when the Description column is hidden. */}
-                        {!visibleColumns.has("description") && (
-                          <AlternateToggle count={itemAlts.length} expanded={altExpanded} onToggle={() => toggleAltExpanded(item.id)} />
-                        )}
-                        {canEditAlt && (
-                          <button onClick={() => setAltDialog({ item, alternate: null })} className="text-muted-foreground hover:text-trade-finishes" title="Add alternate">
-                            <GitBranchPlus className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                        {isLibrarySourced && can("tender_boq", "edit") && (
-                          <button onClick={() => handleRefreshClick(item)} className="text-muted-foreground hover:text-text-link" disabled={refreshTarget?.id === item.id && loadingRefreshPreview} title="Refresh from Library">
-                            {refreshTarget?.id === item.id && loadingRefreshPreview ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-                          </button>
-                        )}
-                        {can("tender_boq", "delete") && (
-                          <button onClick={() => handleDelete(item.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === item.id}>
-                            {deletingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                  {altExpanded && (
-                    <AlternateSubRows
-                      item={item}
-                      alternates={itemAlts}
-                      mode="flat"
-                      flatColumnIds={flatColumnIds}
-                      canEdit={canEditAlt}
-                      onEdit={openAltEdit}
-                      onDelete={setDeleteAltTarget}
-                      onPromote={openAltPromote}
-                    />
-                  )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : viewLevel === "matrix" ? (
+      ) : layout === "matrix" ? (
         <BoqQuantityMatrix
           boxRef={fitTableBox}
           maxHeight={tableMaxHeight}
-          items={flatItems}
+          items={filteredFlatItems}
           isLocked={isLocked}
           onSaved={() => void load()}
         />
       ) : (
-        <div ref={fitTableBox} style={{ maxHeight: tableMaxHeight }} className="overflow-auto rounded-lg border border-border">
-          <table className="w-full text-sm">
-            <thead className={BOQ_HEAD}>
-              <tr>
-                <th className="text-left px-3 py-2 font-medium">Item</th>
-                <th className="text-left px-3 py-2 font-medium">Unit</th>
-                <th className="text-right px-3 py-2 font-medium">Qty</th>
-                {detailMode === "pricing" && (
-                  <>
-                    <th className="text-right px-3 py-2 font-medium">Labor Net($)</th>
-                    <th className="text-right px-3 py-2 font-medium">Labor Margin(%)</th>
-                    <th className="text-right px-3 py-2 font-medium">Labor Rate($)</th>
-                    <th className="text-right px-3 py-2 font-medium">Material Net($)</th>
-                    <th className="text-right px-3 py-2 font-medium">Material Margin(%)</th>
-                    <th className="text-right px-3 py-2 font-medium">Material Rate($)</th>
-                  </>
-                )}
-                <th className="text-right px-3 py-2 font-medium">{detailMode === "pricing" ? "Total Rate($)" : "Rate($)"}</th>
-                <th className="text-right px-3 py-2 font-medium">Amount</th>
-                <th className="w-10" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {display.groups.flatMap((g) => g.budgetCodes).map((bc) => {
-                const uncoded = bc.code === UNCODED;
-                const bcKey = `bc:${bc.code}`;
-                const lines = bc.sections.reduce((k, sec) => k + sec.subSections.reduce((j, ss) => j + ss.items.length, 0), 0);
-                return (
-                    <Fragment key={`bc-${bc.budgetCodeId}-${bc.code}`}>
-                      <tr
-                        className={`cursor-pointer ${uncoded ? "bg-status-atrisk-bg" : "bg-surface-sunken"}`}
-                        onClick={() => toggle(bcKey)}
-                      >
-                        <td className="px-3 py-2" colSpan={detailMode === "pricing" ? 10 : 4}>
-                          <div className="flex items-center gap-1.5 font-semibold">
-                            {collapsed.has(bcKey) ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                            {uncoded ? <span className="text-status-atrisk-fg">No budget code</span> : <span>{bc.code} — {bc.description}</span>}
-                            <span className="text-xs font-normal text-muted-foreground">· {lines} line{lines !== 1 ? "s" : ""}</span>
-                            {uncoded && <span className="text-xs font-normal text-status-atrisk-fg">· To do: give these lines a budget code</span>}
-                          </div>
-                        </td>
-                        <td className="px-3 py-2 text-right font-semibold">${fmt(bc.subtotal)}</td>
-                        <td />
-                      </tr>
-                      {!collapsed.has(bcKey) && bc.sections.map((sec) => (
-                        <Fragment key={`sec-${bc.budgetCodeId}-${sec.section}`}>
-                          {sec.subSections.map((ss) => (
-                            <Fragment key={`ss-${bc.budgetCodeId}-${sec.section}-${ss.subSection}`}>
-                              {ss.items.map((item) => {
-                                const isLibrarySourced = item.rate_source === "dwl_work_item" || item.rate_source === "dwl_assembly";
-                                const isPriceListSourced = item.rate_source === "price_list";
-                                const staleness = getBoqItemStaleness(item, currentRates);
-                                const laborNet = item.labor_net_cost ?? 0;
-                                const laborMargin = item.labor_margin_pct ?? 0;
-                                const laborRate = laborNet * (1 + laborMargin / 100);
-                                const materialNet = item.material_net_cost ?? 0;
-                                const materialMargin = item.material_margin_pct ?? 0;
-                                const materialRate = materialNet * (1 + materialMargin / 100);
-                                const totalRate = laborRate + materialRate;
-                                const itemAlts = altsByItem.get(item.id) ?? [];
-                                const altExpanded = expandedAlt.has(item.id);
-                                return (
-                                <Fragment key={item.id}>
-                                <tr>
-                                  <td className="px-3 py-1.5 pl-8 text-xs">
-                                    <div className="flex items-center gap-1">
-                                      <AlternateToggle count={itemAlts.length} expanded={altExpanded} onToggle={() => toggleAltExpanded(item.id)} />
-                                      <span>{item.description}</span>
-                                    </div>
-                                    <div className="text-[10px] text-muted-foreground">{sec.section}{ss.subSection !== "—" ? ` · ${ss.subSection}` : ""} · {item.level}</div>
-                                    {(staleness.rateChangedSincePriced || staleness.libraryPriceExpired || isPriceListSourced) && (
-                                      <div className="mt-1 flex flex-wrap gap-1">
-                                        {staleness.rateChangedSincePriced && (
-                                          <Badge variant="outline" className="border-status-atrisk-line bg-status-atrisk-bg text-status-atrisk-fg">
-                                            Rate changed since priced
-                                          </Badge>
-                                        )}
-                                        {staleness.libraryPriceExpired && (
-                                          <Badge variant="outline" className="text-muted-foreground">
-                                            Library price expired
-                                          </Badge>
-                                        )}
-                                        {isPriceListSourced && (
-                                          <Badge variant="outline" className="border-status-complete-line bg-surface-info-soft text-tone-info-fg">
-                                            Linked to price list
-                                          </Badge>
-                                        )}
-                                      </div>
-                                    )}
-                                  </td>
-                                  <td className="px-3 py-1.5 text-xs">{item.unit}</td>
-                                  <td className="px-3 py-1.5 text-right text-xs">{fmt(item.quantity)}</td>
-                                  {detailMode === "pricing" && (
-                                    <>
-                                      <td className="px-3 py-1.5 text-right text-xs">${fmt(laborNet)}</td>
-                                      <td className="px-3 py-1.5 text-right text-xs">{fmt(laborMargin)}%</td>
-                                      <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(laborRate)}</td>
-                                      <td className="px-3 py-1.5 text-right text-xs">${fmt(materialNet)}</td>
-                                      <td className="px-3 py-1.5 text-right text-xs">{fmt(materialMargin)}%</td>
-                                      <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(materialRate)}</td>
-                                    </>
-                                  )}
-                                  <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(totalRate)}</td>
-                                  <td className="px-3 py-1.5 text-right text-xs font-medium">${fmt(item.total_amount)}</td>
-                                  <td className="px-2 py-1.5">
-                                    <div className="flex items-center justify-end gap-2">
-                                      {canEditAlt && (
-                                        <button onClick={() => setAltDialog({ item, alternate: null })} className="text-muted-foreground hover:text-trade-finishes" title="Add alternate">
-                                          <GitBranchPlus className="h-3.5 w-3.5" />
-                                        </button>
-                                      )}
-                                      {isLibrarySourced && can("tender_boq", "edit") && (
-                                        <button
-                                          onClick={() => handleRefreshClick(item)}
-                                          className="text-muted-foreground hover:text-text-link"
-                                          disabled={refreshTarget?.id === item.id && loadingRefreshPreview}
-                                          title="Refresh from Library"
-                                        >
-                                          {refreshTarget?.id === item.id && loadingRefreshPreview ? (
-                                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                          ) : (
-                                            <RefreshCw className="h-3.5 w-3.5" />
-                                          )}
-                                        </button>
-                                      )}
-                                      {can("tender_boq", "delete") && (
-                                      <button onClick={() => handleDelete(item.id)} className="text-muted-foreground hover:text-status-blocked-fg" disabled={deletingId === item.id}>
-                                        {deletingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                                      </button>
-                                      )}
-                                    </div>
-                                  </td>
-                                </tr>
-                                {altExpanded && (
-                                  <AlternateSubRows
-                                    item={item}
-                                    alternates={itemAlts}
-                                    mode={detailMode === "pricing" ? "detail" : "flat"}
-                                    flatColumnIds={SIMPLE_COLUMNS}
-                                    canEdit={canEditAlt}
-                                    onEdit={openAltEdit}
-                                    onDelete={setDeleteAltTarget}
-                                    onPromote={openAltPromote}
-                                  />
-                                )}
-                                </Fragment>
-                                );
-                              })}
-                            </Fragment>
-                          ))}
-                        </Fragment>
-                      ))}
+        <div className="flex items-start gap-3">
+          <div ref={fitTableBox} style={{ maxHeight: tableMaxHeight }} className="min-w-0 flex-1 overflow-auto rounded-lg border border-border">
+            <table className="w-full text-sm">
+              <thead className={BOQ_HEAD}>
+                <tr>
+                  {tableColumns.map((col) => (
+                    <th key={col.id} className={`whitespace-nowrap px-3 py-2 font-medium ${col.align === "right" ? "text-right" : "text-left"}`}>{col.label}</th>
+                  ))}
+                  <th className="w-14"><span className="sr-only">Line actions</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {lineGroups.map((g) => {
+                  const key = groupKey(g.key);
+                  const closed = collapsed.has(key);
+                  const amountIdx = tableColumns.findIndex((c) => c.id === "amount");
+                  const heading = (
+                    <div className="flex items-center gap-1.5 font-semibold">
+                      {closed ? <ChevronRight className="h-3.5 w-3.5 shrink-0" /> : <ChevronDown className="h-3.5 w-3.5 shrink-0" />}
+                      <span className={g.todo ? "text-status-atrisk-fg" : ""}>{g.label}</span>
+                      <span className="text-xs font-normal text-muted-foreground">· {g.lines.length} line{g.lines.length !== 1 ? "s" : ""}</span>
+                      {g.todo && <span className="text-xs font-normal text-status-atrisk-fg">· To do: give these lines a budget code</span>}
+                    </div>
+                  );
+                  return (
+                    <Fragment key={key}>
+                      {grouping !== "none" && (
+                        <tr
+                          className={`cursor-pointer ${g.todo ? "bg-status-atrisk-bg" : "bg-surface-sunken"}`}
+                          onClick={() => toggle(key)}
+                          aria-expanded={!closed}
+                        >
+                          {amountIdx > 0 ? (
+                            <>
+                              <td className="px-3 py-2" colSpan={amountIdx}>{heading}</td>
+                              <td className="whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums">${fmt(g.subtotal)}</td>
+                              <td colSpan={tableColumns.length - amountIdx} />
+                            </>
+                          ) : (
+                            <td className="px-3 py-2" colSpan={tableColumns.length + 1}>
+                              <div className="flex items-center justify-between gap-3">{heading}<span className="font-semibold tabular-nums">${fmt(g.subtotal)}</span></div>
+                            </td>
+                          )}
+                        </tr>
+                      )}
+                      {!closed && g.lines.map((line) => renderLine(line))}
                     </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {selectedLine && (
+            <BoqLinePanel
+              key={selectedLine.id}
+              line={selectedLine}
+              alternates={altsByItem.get(selectedLine.id) ?? []}
+              staleness={getBoqItemStaleness(selectedLine, currentRates)}
+              budgetCodes={budgetCodes}
+              canEdit={canEditLine}
+              canDelete={canDeleteLine}
+              canEditAlt={canEditAlt}
+              canRefresh={(selectedLine.rate_source === "dwl_work_item" || selectedLine.rate_source === "dwl_assembly") && canEditLine}
+              refreshing={refreshTarget?.id === selectedLine.id && loadingRefreshPreview}
+              maxHeight={tableMaxHeight}
+              onClose={() => setSelectedId(null)}
+              onSaved={() => void load()}
+              onDelete={() => handleDelete(selectedLine.id)}
+              onRefresh={() => handleRefreshClick(selectedLine)}
+              onAddAlt={() => setAltDialog({ item: selectedLine, alternate: null })}
+              onEditAlt={openAltEdit}
+              onDeleteAlt={setDeleteAltTarget}
+              onPromoteAlt={openAltPromote}
+              onOpenMapping={() => setShowMapping(true)}
+            />
+          )}
         </div>
       )}
 
-      {grouped && grouped.groups.length > 0 && (
+      {flatItems.length > 0 && (
         <div ref={summaryRef} className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
-          <p className="text-sm font-medium">{(filteredGrouped ?? grouped)?.groups.reduce((n, g) => n + g.budgetCodes.reduce((m, b) => m + b.sections.reduce((k, s) => k + s.subSections.reduce((j, ss) => j + ss.items.length, 0), 0), 0), 0) ?? 0} item(s) · Direct Works ${fmt((filteredGrouped ?? grouped)?.grandTotal ?? 0)}</p>
+          <p className="text-sm font-medium">
+            {filteredFlatItems.length} line{filteredFlatItems.length !== 1 ? "s" : ""}{narrowed ? ` of ${flatItems.length}` : ""} · Direct Works ${fmt(shownTotal)}
+          </p>
           <div className="flex flex-wrap items-center gap-1.5" aria-label="Line checks">
             {issueCounts.uncoded + issueCounts.norate + issueCounts.zeroqty === 0 ? (
               <span className="flex items-center gap-1 rounded-full border border-status-ontrack-line bg-status-ontrack-bg px-2.5 py-0.5 text-xs font-medium text-status-ontrack-fg">
@@ -1494,6 +1270,15 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
         </div>
       )}
 
+      <BoqColumnPicker
+        open={showColumnPicker}
+        onOpenChange={setShowColumnPicker}
+        order={columnOrder}
+        visible={visibleColumns}
+        onToggle={toggleColumn}
+        onReorder={setColumnOrder}
+      />
+
       <BoqAlternateDialog
         open={!!altDialog}
         onOpenChange={(o) => { if (!o) setAltDialog(null); }}
@@ -1503,7 +1288,7 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
         defaultLaborMarginPct={tenderMargins.labor}
         defaultMaterialMarginPct={tenderMargins.material}
         onSaved={() => {
-          if (altDialog) setExpandedAlt((prev) => new Set(prev).add(altDialog.item.id));
+          if (altDialog) setSelectedId(altDialog.item.id);
           void load();
         }}
       />

@@ -37,11 +37,22 @@ const MATRIX_HEAD = TABLE_HEAD.replace("z-10", "z-30");
 // Solid, so rows scrolling under the frozen cells don't show through.
 const FROZEN_BG = "bg-surface-sunken";
 
-interface MatrixCell {
+/** One BOQ line in a matrix cell. */
+interface CellLine {
   id: string;
-  level: string;
   quantity: number;
   unit_rate: number;
+}
+
+/**
+ * Every line of one element on one level. Several lines can share a cell (other buildings,
+ * or lines with the same element name), so amounts are added up, never overwritten:
+ * the matrix total must equal Direct Works for the same lines.
+ */
+interface MatrixCell {
+  level: string;
+  lines: CellLine[];
+  quantity: number;
   total_amount: number;
 }
 
@@ -52,7 +63,10 @@ interface MatrixRow {
   sub_section: string;
   sub_element: string;
   unit: string;
+  /** Amount ÷ quantity, so it agrees with the row total. */
   avgUnitRate: number;
+  /** The lines of this element are priced at more than one rate. */
+  rateVaries: boolean;
   cellsByLevel: Map<string, MatrixCell>;
   totalQty: number;
   totalAmount: number;
@@ -127,6 +141,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved, boxRef, ma
   // 3. Group items into Matrix Rows (CBS Elements)
   const rows = useMemo(() => {
     const rowMap = new Map<string, MatrixRow>();
+    const ratesByRow = new Map<string, Set<number>>();
 
     for (const item of items) {
       const disc = item.discipline || "General";
@@ -145,27 +160,41 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved, boxRef, ma
           sub_section: subSec,
           sub_element: subEl,
           unit,
-          avgUnitRate: item.unit_rate || 0,
+          avgUnitRate: 0,
+          rateVaries: false,
           cellsByLevel: new Map(),
           totalQty: 0,
           totalAmount: 0,
         };
         rowMap.set(key, row);
+        ratesByRow.set(key, new Set());
       }
 
-      const activeQty = dirtyQuantities[item.id] !== undefined ? dirtyQuantities[item.id] : item.quantity;
-      const totalAmt = activeQty * (item.unit_rate || 0);
+      const rate = Number(item.unit_rate) || 0;
+      const isDirty = dirtyQuantities[item.id] !== undefined;
+      const activeQty = isDirty ? dirtyQuantities[item.id] : Number(item.quantity) || 0;
+      // The saved amount, as in the line list; only an edited quantity is recalculated here.
+      const amount = isDirty ? activeQty * rate : Number(item.total_amount) || 0;
+      ratesByRow.get(key)!.add(rate);
 
-      row.cellsByLevel.set(item.level || "All", {
-        id: item.id,
-        level: item.level || "All",
-        quantity: activeQty,
-        unit_rate: item.unit_rate || 0,
-        total_amount: totalAmt,
-      });
+      const level = item.level || "All";
+      let cell = row.cellsByLevel.get(level);
+      if (!cell) {
+        cell = { level, lines: [], quantity: 0, total_amount: 0 };
+        row.cellsByLevel.set(level, cell);
+      }
+      cell.lines.push({ id: item.id, quantity: activeQty, unit_rate: rate });
+      cell.quantity += activeQty;
+      cell.total_amount += amount;
 
       row.totalQty += activeQty;
-      row.totalAmount += totalAmt;
+      row.totalAmount += amount;
+    }
+
+    for (const row of rowMap.values()) {
+      const rates = ratesByRow.get(row.rowKey)!;
+      row.rateVaries = rates.size > 1;
+      row.avgUnitRate = row.totalQty > 0 ? row.totalAmount / row.totalQty : (rates.values().next().value ?? 0);
     }
 
     return Array.from(rowMap.values());
@@ -231,11 +260,12 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved, boxRef, ma
 
   // Open Spread Modal
   function openSpreadDialog(row: MatrixRow) {
-    const cellList = Array.from(row.cellsByLevel.values());
+    // Only one-line cells take a spread: a cell with several lines has no single quantity to set.
+    const cellList = Array.from(row.cellsByLevel.values()).filter((c) => c.lines.length === 1);
     // Find the first cell with a quantity > 0 as default source
     const defaultSource = cellList.find((c) => c.quantity > 0) || cellList[0];
     if (!defaultSource) {
-      toast.error("No items found for this element.");
+      toast.error("No level of this element has a single line to spread from. Edit its lines in the list.");
       return;
     }
 
@@ -255,7 +285,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved, boxRef, ma
     const newDirty = { ...dirtyQuantities };
     for (const cell of spreadModal.cells) {
       if (spreadModal.selectedTargetLevels.has(cell.level)) {
-        newDirty[cell.id] = spreadModal.sourceQty;
+        newDirty[cell.lines[0].id] = spreadModal.sourceQty;
       }
     }
     setDirtyQuantities(newDirty);
@@ -399,8 +429,12 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved, boxRef, ma
                   </td>
 
                   {/* Unit Rate */}
-                  <td className="px-2 py-2 text-right text-muted-foreground border-r font-mono">
+                  <td
+                    className="px-2 py-2 text-right text-muted-foreground border-r font-mono"
+                    title={row.rateVaries ? "Lines of this element have different rates; this is the average (amount ÷ quantity)" : undefined}
+                  >
                     {fmt(row.avgUnitRate)}
+                    {row.rateVaries && <div className="text-[9px] font-sans uppercase tracking-wide text-status-atrisk-fg">varies</div>}
                   </td>
 
                   {/* Level Cell Inputs */}
@@ -414,7 +448,21 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved, boxRef, ma
                       );
                     }
 
-                    const isDirty = dirtyQuantities[cell.id] !== undefined;
+                    if (cell.lines.length > 1) {
+                      return (
+                        <td
+                          key={lvl}
+                          className="px-2 py-1 text-right border-r font-mono"
+                          title={`${cell.lines.length} lines on this level, edit them in the line list`}
+                        >
+                          {fmt(cell.quantity)}
+                          <div className="text-[9px] font-sans text-muted-foreground">{cell.lines.length} lines</div>
+                        </td>
+                      );
+                    }
+
+                    const lineId = cell.lines[0].id;
+                    const isDirty = dirtyQuantities[lineId] !== undefined;
 
                     return (
                       <td
@@ -430,7 +478,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved, boxRef, ma
                           disabled={isLocked}
                           value={cell.quantity === 0 ? "" : cell.quantity}
                           placeholder="0"
-                          onChange={(e) => handleCellChange(cell.id, e.target.value)}
+                          onChange={(e) => handleCellChange(lineId, e.target.value)}
                           className={`w-full h-7 px-1.5 text-right font-mono text-xs rounded border transition-colors outline-hidden focus:border-blueprint-50 focus:ring-1 focus:ring-blueprint-50 ${
                             isDirty
                               ? "border-status-atrisk-line font-bold text-status-atrisk-fg"
@@ -523,7 +571,7 @@ export function BoqQuantityMatrix({ items, isLocked = false, onSaved, boxRef, ma
                   const isSource = cell.level === spreadModal.sourceLevel;
                   return (
                     <label
-                      key={cell.id}
+                      key={cell.level}
                       className={`flex items-center gap-2 p-1.5 rounded text-xs cursor-pointer ${
                         isSource ? "bg-surface-info-soft/50 text-tone-info-fg" : "hover:bg-muted/50"
                       }`}
