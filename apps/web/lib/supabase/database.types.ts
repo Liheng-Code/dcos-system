@@ -19180,6 +19180,7 @@ export type Database = {
           bid_approved_at: string | null
           bid_currency: string
           bid_price: number | null
+          closed_outcome: string | null
           closed_reason: string | null
           created_at: string
           estimated_value: number | null
@@ -19217,6 +19218,7 @@ export type Database = {
           bid_approved_at?: string | null
           bid_currency?: string
           bid_price?: number | null
+          closed_outcome?: string | null
           closed_reason?: string | null
           created_at?: string
           estimated_value?: number | null
@@ -19254,6 +19256,7 @@ export type Database = {
           bid_approved_at?: string | null
           bid_currency?: string
           bid_price?: number | null
+          closed_outcome?: string | null
           closed_reason?: string | null
           created_at?: string
           estimated_value?: number | null

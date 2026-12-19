@@ -32,6 +32,12 @@ describe("tenderSignals", () => {
     expect([awarded.stage.tone, awarded.health.label, awarded.deadline]).toEqual(["good", "Closed", null]);
   });
 
+  it("shows why a tender was closed", () => {
+    const label = (closed_outcome: "no_go" | "client_cancelled" | null) =>
+      tenderSignals({ tender_stage: "closed", submission_deadline: null, closed_outcome }, TODAY).stage.label;
+    expect([label("no_go"), label("client_cancelled"), label(null)]).toEqual(["Closed · No-Go", "Closed · Client cancelled", "Closed"]);
+  });
+
   it("flags a tender without details or deadline", () => {
     expect(tenderSignals(null, TODAY).stage.label).toBe("Not registered");
     expect(tenderSignals({ tender_stage: "opportunity", submission_deadline: null }, TODAY).health.label).toBe("No deadline");

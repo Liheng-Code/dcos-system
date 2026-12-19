@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import type { Project } from "@/lib/project/projects/project-types";
 import { useProject } from "@/components/dashboard/project-context";
 import { useTenderPermissions } from "@/hooks/use-tender-permissions";
-import { isSubmittedOrLater, type Workstream } from "@/lib/qs/tender-lifecycle";
+import { closedReasonText, isSubmittedOrLater, stageLabel, type Workstream } from "@/lib/qs/tender-lifecycle";
 import type { PrecontractCtx, PrecontractDetails, StaffOption, TenderRecord } from "@/components/project/projects/precontract/shared";
 import { GoNoGoSection, RegistrationSection, TenderManagementSection } from "@/components/project/projects/precontract/setup-sections";
 import {
@@ -270,7 +270,7 @@ export function PrecontractDetail({ project: initialProject, onBack, onUpdate, e
       <div key={current} className={cn("min-w-0 flex-1 overflow-y-auto py-5", embedded ? "px-4 sm:px-6" : "-mr-[17px] pr-[17px]")}>
         {stage === "closed" && ctx.details.closed_reason && (
           <p className="mb-4 rounded-lg border border-status-blocked-line bg-status-blocked-bg px-3 py-2 text-sm text-status-blocked-fg">
-            <strong className="font-medium">Tender closed:</strong> {ctx.details.closed_reason}
+            <strong className="font-medium">{stageLabel("closed", ctx.details.closed_outcome)}:</strong> {closedReasonText(ctx.details.closed_reason)}
           </p>
         )}
         {renderSection()}
