@@ -108,7 +108,7 @@ export function CostLoadingCard({ projectId, className }: { projectId: string | 
         </div>
         {shaped && (
           <ResponsiveContainer width="100%" height={320}>
-            <ComposedChart data={shaped.rows} margin={{ top: 12, right: 8, left: 0, bottom: 0 }} barCategoryGap="10%">
+            <ComposedChart data={shaped.rows} margin={{ top: 12, right: 16, left: 4, bottom: 0 }} barCategoryGap="10%">
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis dataKey="period" tick={TICK} tickLine={false} axisLine={{ stroke: "var(--border)" }} tickFormatter={(v) => periodLabel(String(v), period)} minTickGap={16} />
               <YAxis yAxisId="v" tick={TICK} tickLine={false} axisLine={false} tickFormatter={compact} width={52} />
@@ -198,7 +198,7 @@ export function BoqManpowerHistogramCard({ projectId, className, defaultPeriod =
         </div>
         {shaped && (
           <ResponsiveContainer width="100%" height={340}>
-            <BarChart data={shaped.rows} margin={{ top: 12, right: 8, left: 0, bottom: 0 }} barCategoryGap="10%">
+            <BarChart data={shaped.rows} margin={{ top: 12, right: 24, left: 4, bottom: 0 }} barCategoryGap="10%">
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis dataKey="period" tick={TICK} tickLine={false} axisLine={{ stroke: "var(--border)" }} tickFormatter={(v) => periodLabel(String(v), period)} minTickGap={16} />
               <YAxis tick={TICK} tickLine={false} axisLine={false} tickFormatter={compact} width={44} />

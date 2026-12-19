@@ -44,9 +44,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 export function boqSteps(f: BoqStepFacts): BoqStep[] {
   const m = f.mapping;
-  const inScope = m?.lines ?? 0;
-  const linked = m ? m.byStatus.complete + m.byStatus.partial + m.byStatus.over + m.byStatus.converted : 0;
-  const fully = linked - (m?.byStatus.partial ?? 0);
+  // Coverage counts the programme's own BOQ only; mapped lines of other BOQs would inflate it (G11).
+  const cov = m?.inScope.byStatus;
+  const inScope = m?.inScope.lines ?? 0;
+  const linked = cov ? cov.complete + cov.partial + cov.over + cov.converted : 0;
+  const fully = linked - (cov?.partial ?? 0);
   const steps: BoqStep[] = [];
 
   // ① Link BOQ
@@ -54,12 +56,12 @@ export function boqSteps(f: BoqStepFacts): BoqStep[] {
     n: 1, key: "link", title: "Link BOQ to activities",
     href: BOQ_STEP_HREF.suggest, action: "Suggested links",
     links: [{ label: "Linked BOQ lines", href: BOQ_STEP_HREF.linked }],
-    status: !m || linked === 0 ? "todo" : m.byStatus.unmapped > 0 || m.byStatus.partial > 0 ? "attention" : "done",
-    detail: !m || inScope === 0 ? "Needs a BOQ first"
+    status: !cov || linked === 0 ? "todo" : cov.unmapped > 0 || cov.partial > 0 ? "attention" : "done",
+    detail: !cov || inScope === 0 ? "Needs a BOQ first"
       : linked === 0 ? `None of ${plural(inScope, "BOQ line", "BOQ lines")} linked yet`
       : `${fully} of ${inScope} lines fully linked (${pct(fully, inScope)}%)`
-        + (m.byStatus.unmapped ? `, ${m.byStatus.unmapped} not linked` : "")
-        + (m.byStatus.partial ? `, ${m.byStatus.partial} partly linked` : ""),
+        + (cov.unmapped ? `, ${cov.unmapped} not linked` : "")
+        + (cov.partial ? `, ${cov.partial} partly linked` : ""),
   });
 
   // ② Check

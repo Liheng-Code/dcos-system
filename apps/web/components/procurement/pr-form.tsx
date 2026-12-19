@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { deletePrItemsByPrId, getPrById, getProjectById, insertPr, insertPrItems, listBudgetCodeGroups, listPrItemsByPrId, updatePrById } from "@/lib/procurement/procurement-queries";
+import { deletePrItemsByPrId, getPrById, getProjectById, getTaskBrief, insertPr, insertPrItems, listBudgetCodeGroups, listPrItemsByPrId, updatePrById } from "@/lib/procurement/procurement-queries";
 import { Loader2, Save, Plus, Trash2, ArrowLeft, Building2, Hash } from "lucide-react";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
@@ -31,7 +31,18 @@ interface PRItem {
   notes: string;
 }
 
-export function PRForm({ prId }: { prId?: string }) {
+/** What "Raise PR" on a Package Plan row fills in (core review G7). */
+export interface PrPrefill {
+  projectId?: string;
+  packageId?: string;
+  taskId?: string;
+  /** required on site (yyyy-mm-dd) */
+  requiredDate?: string;
+}
+
+type TaskBrief = { id: string; task_code: string | null; task_name: string; start_date: string | null };
+
+export function PRForm({ prId, prefill }: { prId?: string; prefill?: PrPrefill }) {
   const router = useRouter();
   const { selectedProjectId, selectedProject } = useProject();
   const [saving, setSaving] = useState(false);
@@ -41,13 +52,14 @@ export function PRForm({ prId }: { prId?: string }) {
   const [budgetGroups, setBudgetGroups] = useState<{ code_letter: string; name: string }[]>([]);
   const [form, setForm] = useState({
     preparation_date: new Date().toISOString().slice(0, 10),
-    required_date: "",
+    // a Package Plan row fills its required-on-site date and package
+    required_date: (!prId && prefill?.requiredDate) || "",
     ship_to: "",
     priority: "normal",
     budget_code: "",
     purpose: "",
     // Construction Work Library procurement package (procurement_prs.package_id).
-    package_id: "",
+    package_id: (!prId && prefill?.packageId) || "",
   });
   const db = useMemo(() => createClient(), []);
   const [suggestedPackages, setSuggestedPackages] = useState<{ key: string; ids: ReadonlySet<string> }>({ key: "", ids: new Set() });
@@ -55,6 +67,22 @@ export function PRForm({ prId }: { prId?: string }) {
     { key: crypto.randomUUID(), boq_item_id: null, item_code: "", item_description: "", unit: "pcs", quantity: 1, estimated_unit_price: 0, estimated_total: 0, budget_code: "", notes: "" },
   ]);
   const isEditing = !!prId;
+  // The programme task the request is for (procurement_prs.task_id): with it, the approved request becomes a
+  // materials constraint on the task.
+  const [task, setTask] = useState<TaskBrief | null>(null);
+  // A Package Plan row of the selected project: its required-on-site date (the required date should not be later)
+  // and the first task that needs the package.
+  const fromPlan = !isEditing && !!prefill && (!prefill.projectId || prefill.projectId === selectedProjectId);
+  const neededBy = fromPlan ? prefill?.requiredDate ?? null : null;
+  const prefillTaskId = fromPlan ? prefill?.taskId ?? "" : "";
+  useEffect(() => {
+    if (!prefillTaskId) return;
+    let live = true;
+    getTaskBrief(prefillTaskId).then(
+      (t) => { if (live) setTask(t && t.project_id === selectedProjectId ? t : null); },
+      () => { if (live) setTask(null); });
+    return () => { live = false; };
+  }, [prefillTaskId, selectedProjectId]);
 
   useEffect(() => {
     if (!selectedProjectId || !selectedProject) {
@@ -74,8 +102,9 @@ export function PRForm({ prId }: { prId?: string }) {
         if (prRes.data) {
           const record = prRes.data as {
             pr_number: string; preparation_date: string | null; required_date: string | null; ship_to: string | null; priority: string; budget_code: string | null;
-            notes: string | null; package_id: string | null;
+            notes: string | null; package_id: string | null; task_id: string | null;
           };
+          if (record.task_id) getTaskBrief(record.task_id).then(setTask, () => setTask(null));
           setPrNumber(record.pr_number);
           setForm({
             preparation_date: record.preparation_date ?? new Date().toISOString().slice(0, 10),
@@ -199,6 +228,7 @@ export function PRForm({ prId }: { prId?: string }) {
       budget_code: form.budget_code || null,
       notes: form.purpose || null,
       package_id: form.package_id || null,
+      task_id: task?.id ?? null,
       total_estimated_cost: totalEstimated(),
     };
 
@@ -317,6 +347,31 @@ export function PRForm({ prId }: { prId?: string }) {
             <div className="space-y-1.5">
               <Label>Required date</Label>
               <Input type="date" value={form.required_date} onChange={e => updateForm("required_date", e.target.value)} />
+              {neededBy && (
+                <p className={`text-xs ${form.required_date && form.required_date > neededBy ? "text-status-atrisk-fg" : "text-muted-foreground"}`}>
+                  {form.required_date && form.required_date > neededBy
+                    ? `Later than ${neededBy}, when the Package Plan needs it on site: the task would wait for it.`
+                    : `Needed on site by ${neededBy} (Package Plan).`}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>For task</Label>
+              {task ? (
+                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-sm">
+                  <span className="min-w-0 truncate">
+                    {task.task_code && <span className="mr-1 font-mono text-xs text-muted-foreground">{task.task_code}</span>}
+                    {task.task_name}
+                    {task.start_date && <span className="text-muted-foreground"> · starts {task.start_date}</span>}
+                  </span>
+                  <button type="button" onClick={() => setTask(null)} className="shrink-0 text-xs text-primary hover:underline">Clear</button>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  None. Raise the request from the Package Plan, or add BOQ lines, and the task that needs them first is set when it is saved.
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">

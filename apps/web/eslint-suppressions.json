@@ -769,11 +769,6 @@
       "count": 1
     }
   },
-  "components/procurement/boq-list.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "components/procurement/po-form.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1

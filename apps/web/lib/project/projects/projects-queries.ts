@@ -40,10 +40,6 @@ export function getHeadContractByProjectId(projectId: string) {
     .maybeSingle();
 }
 
-// @table contract_register
-export function insertContractRegister(row: object) {
-  return db().from("contract_register").insert([row]);
-}
 
 // ── profiles ──────────────────────────────────────────────────────────────────
 

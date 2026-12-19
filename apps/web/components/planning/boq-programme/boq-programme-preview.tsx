@@ -280,7 +280,7 @@ export function BoqProgrammePreview({
                               <TableCell><span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", KIND_CLS[k])} title={k === "skipped" ? SKIP_REASON[task.action as "skip_started" | "skip_locked"] : undefined}>{ROW_KIND_LABEL[k]}</span></TableCell>
                               <TableCell><span className="font-mono text-xs text-muted-foreground">{task.visibleCode ?? task.masterCode}</span> {task.name}</TableCell>
                               <TableCell className="text-right tabular-nums">{num(task.quantity, 2)} {task.unit ?? ""}</TableCell>
-                              <TableCell className="text-right tabular-nums">{num(task.durationDays)} d <span className="text-xs text-muted-foreground">({task.basis === "labour" ? "labour" : task.basis === "days_per_unit" ? "days/unit" : "default"})</span></TableCell>
+                              <TableCell className="text-right tabular-nums">{num(task.durationDays)} d <span className="text-xs text-muted-foreground">({task.basis === "labour" ? "labour" : task.basis === "days_per_unit" ? "days/unit" : task.basis === "kept" ? "current" : "default"})</span></TableCell>
                               <TableCell className="text-right tabular-nums">{task.crewSize}</TableCell>
                               <TableCell className="text-right tabular-nums">{num(task.labourHours, 0)}</TableCell>
                               <TableCell className="text-right tabular-nums">{money(task.budget)}</TableCell>

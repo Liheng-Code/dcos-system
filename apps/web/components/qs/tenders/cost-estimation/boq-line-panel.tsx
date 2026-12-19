@@ -5,7 +5,9 @@ import { ArrowUpToLine, GitBranchPlus, Link2, Loader2, Pencil, RefreshCw, Trash2
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { boqUnitRate, isInstalledCostSnapshot, updateBoqItem, type BudgetCode } from "@/lib/qs/tender-cost-service";
+import {
+  boqUnitRate, isInstalledCostSnapshot, updateBoqItem, wbsNodePath, type BudgetCode, type WbsProjectNode,
+} from "@/lib/qs/tender-cost-service";
 import { alternateAmount, alternateDelta, type TenderBoqItemAlternate } from "@/lib/qs/boq-alternates";
 import { deltaClass, formatDelta } from "./boq-alternate-rows";
 import { elementOf, locationOf, rateParts, UNCODED, type BoqLine } from "./boq-columns";
@@ -24,7 +26,11 @@ interface Props {
   alternates: TenderBoqItemAlternate[];
   staleness: { rateChangedSincePriced: boolean; libraryPriceExpired: boolean };
   budgetCodes: BudgetCode[];
+  /** The project's WBS nodes in tree order, for placing the line. */
+  wbsNodes: WbsProjectNode[];
   canEdit: boolean;
+  /** May change the line's WBS node (also on a locked tender: it is not pricing). */
+  canPlace: boolean;
   canDelete: boolean;
   canEditAlt: boolean;
   canRefresh: boolean;
@@ -62,6 +68,14 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
+/** How deep a node sits, for indenting the WBS pick. */
+function depthOf(node: WbsProjectNode, nodes: readonly WbsProjectNode[]): number {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  let d = 0;
+  for (let n = node.parent_id ? byId.get(node.parent_id) : undefined; n && d < 20; n = n.parent_id ? byId.get(n.parent_id) : undefined) d++;
+  return d;
+}
+
 const INPUT = "w-full rounded-md border border-border bg-background px-2 py-1 text-xs outline-hidden focus:border-primary";
 
 /** Everything about one BOQ line, beside the list: what it costs, how the rate is built, where it came from,
@@ -73,6 +87,8 @@ export function BoqLinePanel(p: Props) {
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [placing, setPlacing] = useState(false);
+  const [nodeChoice, setNodeChoice] = useState(line.wbs_node_id ?? "");
   const fromLine = () => ({
     description: line.description,
     quantity: String(line.quantity ?? 0),
@@ -117,6 +133,21 @@ export function BoqLinePanel(p: Props) {
     }
   }
 
+  async function saveNode() {
+    if ((nodeChoice || null) === (line.wbs_node_id ?? null)) { setPlacing(false); return; }
+    setBusy(true);
+    try {
+      await updateBoqItem(line.id, { wbs_node_id: nodeChoice || null });
+      toast.success(nodeChoice ? "Line placed on the WBS node" : "Node cleared: the line's location places it again");
+      setPlacing(false);
+      p.onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to place the line");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function remove() {
     setBusy(true);
     try {
@@ -126,6 +157,7 @@ export function BoqLinePanel(p: Props) {
     }
   }
 
+  const wbsPath = wbsNodePath(line.wbs_node_id, p.wbsNodes);
   const linked = !!line.dwl_work_item_id;
   const review = linked && line.dwl_match_status === "auto";
   const source = isInstalledCostSnapshot(line.rate_build_up) ? "Cost Library (installed cost)" : SOURCE_LABEL[line.rate_source] ?? line.rate_source;
@@ -203,6 +235,37 @@ export function BoqLinePanel(p: Props) {
                 {line._budgetCode === UNCODED ? <span className="text-status-atrisk-fg">None yet</span> : `${line._budgetCode} — ${line._budgetName}`}
               </Row>
               <Row label="Location">{locationOf(line)}</Row>
+              {placing ? (
+                <div className="space-y-1.5">
+                  <label className="block space-y-1 text-xs"><span className="text-muted-foreground">WBS node</span>
+                    <select value={nodeChoice} onChange={(e) => setNodeChoice(e.target.value)} className={INPUT} aria-label="WBS node">
+                      <option value="">From the location (automatic)</option>
+                      {p.wbsNodes.map((n) => (
+                        <option key={n.id} value={n.id}>{"\u00a0\u00a0".repeat(depthOf(n, p.wbsNodes))}{n.wbs_code} {n.wbs_name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="flex justify-end gap-2">
+                    <Button size="sm" variant="outline" onClick={() => { setNodeChoice(line.wbs_node_id ?? ""); setPlacing(false); }} disabled={busy}>Cancel</Button>
+                    <Button size="sm" onClick={saveNode} disabled={busy}>
+                      {busy && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}Save
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-baseline justify-between gap-3 text-xs">
+                  <span className="shrink-0 text-muted-foreground">WBS node</span>
+                  <span className="min-w-0 text-right">
+                    {wbsPath
+                      ? <>{wbsPath}<span className="ml-1 text-muted-foreground">({line.wbs_node_source === "manual" ? "picked" : "from location"})</span></>
+                      : <span className="text-status-atrisk-fg">Not placed yet</span>}
+                    {p.canPlace && p.wbsNodes.length > 0 && (
+                      <button type="button" onClick={() => { setNodeChoice(line.wbs_node_source === "manual" ? line.wbs_node_id ?? "" : ""); setPlacing(true); }}
+                        className="ml-2 text-primary hover:underline">Change</button>
+                    )}
+                  </span>
+                </div>
+              )}
               <Row label="Element">{[el.main, el.sub].filter(Boolean).join(" › ") || "—"}</Row>
               {line.discipline && <Row label="Discipline">{line.discipline}</Row>}
             </Section>

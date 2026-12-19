@@ -4,7 +4,8 @@ import type { ReconciliationSummary } from "../../boq-mapping/reconcile";
 
 const summary = (byStatus: Partial<ReconciliationSummary["byStatus"]>, byIssue: ReconciliationSummary["byIssue"] = {}): ReconciliationSummary => {
   const s = { unmapped: 0, partial: 0, complete: 0, over: 0, converted: 0, ...byStatus };
-  return { lines: s.unmapped + s.partial + s.complete + s.over + s.converted, byStatus: s, byIssue, totals: [] };
+  const lines = s.unmapped + s.partial + s.complete + s.over + s.converted;
+  return { lines, byStatus: s, inScope: { lines, byStatus: { ...s } }, byIssue, totals: [] };
 };
 
 const base: BoqStepFacts = { mapping: null, openChangeReviews: 0, readiness: null, activities: 0, requirements: null };
@@ -32,6 +33,13 @@ describe("boqSteps", () => {
     expect(link.status).toBe("done");
     expect(check.status).toBe("attention");
     expect(check.detail).toBe("1 counted twice, 2 changed in the BOQ since linking, 1 BOQ change to decide");
+  });
+
+  it("coverage ignores lines of other BOQs (G11)", () => {
+    const m = summary({ complete: 117, partial: 2 });
+    m.lines = 143; m.byStatus = { ...m.byStatus, unmapped: 24 };
+    const step = boqSteps({ ...base, mapping: m })[0];
+    expect(step.detail).toBe("117 of 119 lines fully linked (98%), 2 partly linked");
   });
 
   it("shows generate readiness until activities exist", () => {

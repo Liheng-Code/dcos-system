@@ -30,6 +30,10 @@ interface PRRecord {
   budget_code: string | null;
   // Construction Work Library procurement package (procurement_prs.package_id).
   package: { code: string; name: string } | null;
+  // Where the request sits (core review G5): CMED budget code, WBS node and programme task.
+  budget_code_ref?: { code: string; description: string | null } | null;
+  wbs_node?: { wbs_code: string | null; wbs_name: string } | null;
+  task?: { task_code: string | null; task_name: string; start_date: string | null } | null;
   budget_checked: boolean;
   budget_checked_by: string | null;
   budget_check_notes: string | null;
@@ -95,7 +99,7 @@ export function PRDetail({ id }: PRDetailProps) {
 
   const fetchDetail = useCallback(() => {
     Promise.all([
-      getPrById(id, "*, package:plan_act_procurement_packages(code, name)"),
+      getPrById(id, "*, package:plan_act_procurement_packages(code, name), budget_code_ref:budget_codes(code, description), wbs_node:wbs_nodes(wbs_code, wbs_name), task:wbs_tasks(task_code, task_name, start_date)"),
       listPrItemsByPrId(id, "*, qs_boq_items(item_no, item_code, description)"),
     ]).then(([prRes, itemsRes]) => {
       if (prRes.data) {
@@ -235,6 +239,9 @@ export function PRDetail({ id }: PRDetailProps) {
               <div><span className="text-muted-foreground">Required date</span><p className="font-medium">{pr.required_date ?? "—"}</p></div>
               <div><span className="text-muted-foreground">Ship to</span><p className="font-medium">{pr.ship_to ?? pr.delivery_location ?? "—"}</p></div>
               <div><span className="text-muted-foreground">Budget group</span><p className="font-medium">{pr.budget_code ? `${pr.budget_code} — ${budgetGroupName ?? "..."}` : "—"}</p></div>
+              <div><span className="text-muted-foreground">Budget code</span><p className="font-medium">{pr.budget_code_ref ? `${pr.budget_code_ref.code} — ${pr.budget_code_ref.description ?? ""}` : "—"}</p></div>
+              <div><span className="text-muted-foreground">WBS</span><p className="font-medium">{pr.wbs_node ? [pr.wbs_node.wbs_code, pr.wbs_node.wbs_name].filter(Boolean).join(" ") : "—"}</p></div>
+              <div><span className="text-muted-foreground">For task</span><p className="font-medium">{pr.task ? <>{pr.task.task_name}{pr.task.start_date && <span className="text-muted-foreground"> · starts {pr.task.start_date}</span>}</> : "—"}</p></div>
               <div><span className="text-muted-foreground">Procurement Package</span><p className="font-medium">{pr.package ? packageLabel(pr.package) : "—"}</p></div>
               <div><span className="text-muted-foreground">Budget check</span><p className="font-medium">{pr.budget_checked ? "Checked ✓" : "Not checked"}</p></div>
               {pr.budget_checked && pr.budget_check_notes && <div className="col-span-2"><span className="text-muted-foreground">Budget notes</span><p className="font-medium">{pr.budget_check_notes}</p></div>}

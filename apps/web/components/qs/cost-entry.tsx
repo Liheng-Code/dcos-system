@@ -393,7 +393,11 @@ export function CostEntry({ projectId }: Props) {
                     </span>
                   </td>
                   <td className="px-3 py-2">
-                    {can("costs", "delete") && (
+                    {tx.source_type === "procurement_po" ? (
+                      <span title="From a purchase order: change the order, its receipts or invoices instead" className="whitespace-nowrap text-[10px] text-text-faint">
+                        From PO
+                      </span>
+                    ) : can("costs", "delete") && (
                       <button
                         onClick={() => void handleDelete(tx.id)}
                         className="rounded p-1 text-text-faint hover:bg-status-blocked-bg hover:text-status-blocked-fg"

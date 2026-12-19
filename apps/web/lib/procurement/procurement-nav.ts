@@ -21,7 +21,7 @@ export const PROCUREMENT_GROUPS: ModuleNavGroup[] = [
     items: [
       { label: "Dashboard", href: "/dashboard/procurement" },
       { label: "Analytics", href: "/dashboard/procurement/analytics" },
-      { label: "BOQ", href: "/dashboard/procurement/boq" },
+      { label: "BOQ Status", href: "/dashboard/procurement/boq" },
     ],
   },
   {

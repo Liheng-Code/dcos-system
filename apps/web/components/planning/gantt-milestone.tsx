@@ -1,7 +1,8 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { Link2 } from "lucide-react";
+import { GanttTooltip } from "./gantt-tooltip";
 
 interface GanttMilestoneProps {
   left: number;
@@ -14,9 +15,11 @@ interface GanttMilestoneProps {
 
 function GanttMilestoneImpl({ left, name, date, onClick, onStartLink }: GanttMilestoneProps) {
   const [hover, setHover] = useState(false);
+  const milestoneRef = useRef<HTMLDivElement>(null);
 
   return (
     <div
+      ref={milestoneRef}
       className="absolute top-1/2 -translate-y-1/2 cursor-pointer z-10 group/milestone"
       style={{ left: left - 8 }}
       onClick={onClick}
@@ -44,14 +47,10 @@ function GanttMilestoneImpl({ left, name, date, onClick, onStartLink }: GanttMil
       )}
 
       {/* Tooltip */}
-      {hover && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 pointer-events-none">
-          <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 shadow-ds-2 text-[11px] whitespace-nowrap">
-            <div className="font-semibold">{name || "Milestone"}</div>
-            {date && <div className="text-muted-foreground">{date}</div>}
-          </div>
-        </div>
-      )}
+      <GanttTooltip anchorRef={milestoneRef} visible={hover}>
+        <div className="font-semibold">{name || "Milestone"}</div>
+        {date && <div className="text-muted-foreground">{date}</div>}
+      </GanttTooltip>
     </div>
   );
 }

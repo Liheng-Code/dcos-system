@@ -40,6 +40,8 @@ export const WARNING_LABEL: Record<WarningCode, string> = {
   line_unlocated: "BOQ line has no location",
   no_crew: "Crew size not set (default used)",
   clamped: "Duration clamped to the project limits",
+  link_ambiguous: "BOQ line names no element; all element activities take it",
+  no_resources: "No labour or equipment readable in the cost library",
 };
 
 /** Division code of a task: the master CSI division, else the Dxx prefix of its visible code, else "". */

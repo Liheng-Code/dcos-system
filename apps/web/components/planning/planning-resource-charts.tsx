@@ -374,6 +374,29 @@ interface CostLevellingResult {
   summary: CostLevellingSummary | null;
 }
 
+function CostLevellingLegend() {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 pt-2 text-[11px] text-text-muted">
+      <span className="inline-flex items-center gap-1.5">
+        <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--chart-3)]/45 border border-[var(--chart-3)]/70" />
+        Weekly cost before
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--chart-1)]" />
+        Weekly cost after
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="inline-block w-4 border-t-2 border-dashed border-[var(--chart-3)]" />
+        Cumulative before
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="inline-block w-4 border-t-[2.5px] border-solid border-[var(--chart-1)]" />
+        Cumulative after
+      </span>
+    </div>
+  );
+}
+
 export function CostLevellingDiagramCard({ projectId, asOf, range, className, refreshToken = 0 }: CommonProps) {
   const [retry, setRetry] = useState(0);
   const { data, loading, error } = useCachedFetch<CostLevellingResult>(
@@ -436,18 +459,18 @@ export function CostLevellingDiagramCard({ projectId, asOf, range, className, re
     >
       <div className="w-full">
         <ResponsiveContainer width="100%" height={340}>
-          <ComposedChart data={rows} margin={{ top: 16, right: 12, left: 4, bottom: 0 }}>
+          <ComposedChart data={rows} margin={{ top: 16, right: 16, left: 12, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             {weekAxis(ticks)}
-            <YAxis yAxisId="l" tick={TICK} tickLine={false} axisLine={false} tickFormatter={(v) => money(Number(v))} />
-            <YAxis yAxisId="r" orientation="right" tick={TICK} tickLine={false} axisLine={false} tickFormatter={(v) => money(Number(v))} />
+            <YAxis yAxisId="l" width={76} tick={TICK} tickLine={false} axisLine={false} tickFormatter={(v) => money(Number(v))} />
+            <YAxis yAxisId="r" orientation="right" width={82} tick={TICK} tickLine={false} axisLine={false} tickFormatter={(v) => money(Number(v))} />
             <Tooltip {...TOOLTIP_STYLE} labelFormatter={(wk) => `Week of ${fullDate(String(wk))}`} formatter={(v, name) => [money(Number(v)), String(name)]} />
-            <Legend wrapperStyle={LEGEND_STYLE} iconType="circle" iconSize={8} />
+            <Legend content={<CostLevellingLegend />} />
             {todayMarker(rows.map((r) => r.week), asOf)}
             <Bar yAxisId="l" dataKey="before" name="Weekly cost before" fill="var(--chart-3)" fillOpacity={0.45} radius={[2, 2, 0, 0]} maxBarSize={14} />
             <Bar yAxisId="l" dataKey="after" name="Weekly cost after" fill="var(--chart-1)" radius={[2, 2, 0, 0]} maxBarSize={14} />
             <Line yAxisId="r" type="monotone" dataKey="cumulativeBefore" name="Cumulative before" stroke="var(--chart-3)" strokeWidth={2} strokeDasharray="4 3" dot={false} />
-            <Line yAxisId="r" type="monotone" dataKey="cumulativeAfter" name="Cumulative after" stroke="var(--chart-3)" strokeWidth={2.5} dot={false} />
+            <Line yAxisId="r" type="monotone" dataKey="cumulativeAfter" name="Cumulative after" stroke="var(--chart-1)" strokeWidth={2.5} dot={false} />
           </ComposedChart>
         </ResponsiveContainer>
         <p className="px-3 pb-2 text-right text-[11px] text-muted-foreground">

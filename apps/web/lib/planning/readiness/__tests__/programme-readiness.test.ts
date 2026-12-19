@@ -18,7 +18,8 @@ const empty: ReadinessFacts = {
 
 const summary = (s: Partial<ReconciliationSummary["byStatus"]>): ReconciliationSummary => {
   const byStatus = { unmapped: 0, partial: 0, complete: 0, over: 0, converted: 0, ...s };
-  return { lines: Object.values(byStatus).reduce((a, b) => a + b, 0), byStatus, byIssue: {}, totals: [] };
+  const lines = Object.values(byStatus).reduce((a, b) => a + b, 0);
+  return { lines, byStatus, inScope: { lines, byStatus: { ...byStatus } }, byIssue: {}, totals: [] };
 };
 
 const ready: ReadinessFacts = {
