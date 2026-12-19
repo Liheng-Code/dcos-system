@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import type { Project } from "@/lib/project/projects/project-types";
+import type { TenderPerson } from "@/lib/project/projects/tender-team-match";
 import {
   isPreparationOpen,
   isSubmittedOrLater,
@@ -63,10 +64,7 @@ export interface TenderRecord {
   budget_range: number | null;
 }
 
-export interface StaffOption {
-  id: string;
-  full_name: string;
-}
+export type StaffOption = TenderPerson;
 
 export type PermField = "view" | "can_create" | "edit" | "delete" | "submit" | "approve" | "reject" | "export" | "configure" | "transmit";
 
@@ -207,8 +205,16 @@ export function StageNotice({ ctx, what = "This workstream" }: { ctx: Precontrac
 }
 
 /** Owner / due date / status of the workstream(s) behind a section; the owner or a tender manager updates status. */
-export function WorkstreamStrip({ ctx, codes }: { ctx: PrecontractCtx; codes: WorkstreamCode[] }) {
-  const rows = ctx.workstreams.filter((w) => codes.includes(w.code));
+/** Makes the boxes of a strip work as a filter; work that is not required is then left out. */
+export interface StripPick {
+  selected: WorkstreamCode | null;
+  onSelect: (code: WorkstreamCode) => void;
+  /** A short remark per box, e.g. "2 open". */
+  note: (code: WorkstreamCode) => string;
+}
+
+export function WorkstreamStrip({ ctx, codes, pick }: { ctx: PrecontractCtx; codes: WorkstreamCode[]; pick?: StripPick }) {
+  const rows = ctx.workstreams.filter((w) => codes.includes(w.code) && (w.required || !pick));
   if (!rows.length) return null;
 
   async function setStatus(w: Workstream, status: Workstream["status"]) {
@@ -225,17 +231,29 @@ export function WorkstreamStrip({ ctx, codes }: { ctx: PrecontractCtx; codes: Wo
       {rows.map((w) => {
         const editable = !["submitted", "awaiting_result", "awarded", "unsuccessful", "closed"].includes(ctx.details.tender_stage)
           && (w.owner_id === ctx.userId || ctx.can("tender_workstreams", "edit"));
+        const picked = pick?.selected === w.code;
+        const text = (
+          <>
+            <span className="block truncate text-xs font-medium">{workstreamLabel(w.code)}</span>
+            <span className="block truncate text-[11px] text-muted-foreground">
+              {w.required ? `${staffName(ctx, w.owner_id)} · due ${formatDate(w.due_date)}` : "Not required for this tender"}
+              {pick && ` · ${pick.note(w.code)}`}
+            </span>
+          </>
+        );
         return (
-          <div key={w.id} className={cn("flex items-center gap-3 rounded-lg border border-border px-3 py-2", !w.required && "opacity-60")}>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-medium">{workstreamLabel(w.code)}</p>
-              <p className="truncate text-[11px] text-muted-foreground">
-                {w.required ? `${staffName(ctx, w.owner_id)} · due ${formatDate(w.due_date)}` : "Not required for this tender"}
-              </p>
-            </div>
+          <div key={w.id} className={cn("flex items-center gap-3 rounded-lg border border-border px-3 py-2", !w.required && "opacity-60",
+            pick && "hover:bg-accent", picked && "border-primary bg-accent")}>
+            {pick ? (
+              <button type="button" aria-pressed={picked} onClick={() => pick.onSelect(w.code)}
+                className="-my-2 -ml-3 min-w-0 flex-1 rounded-lg py-2 pl-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                {text}
+              </button>
+            ) : <div className="min-w-0 flex-1">{text}</div>}
             {w.required && (
               <select
                 className={cn(smallFieldClass, "text-xs")}
+                aria-label={`Status of ${workstreamLabel(w.code)}`}
                 value={w.status}
                 disabled={!editable}
                 onChange={(e) => setStatus(w, e.target.value as Workstream["status"])}

@@ -164,7 +164,10 @@ export type WbsTaskAlertType =
   | "leave_request_approved"
   | "leave_request_rejected"
   | "wbs_revision_submitted"
-  | "wbs_revision_decided";
+  | "wbs_revision_decided"
+  | "tender_assigned"
+  | "tender_unassigned"
+  | "tender_due_changed";
 
 export interface WbsTaskAlertRecord {
   id: string;

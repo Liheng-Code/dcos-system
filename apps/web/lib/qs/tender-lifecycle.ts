@@ -123,6 +123,39 @@ export async function setTenderStage(
   return { error: null };
 }
 
+// ─── Move back ───────────────────────────────────────────────────────────────
+
+const MOVE_BACK_PATH: TenderStage[] = ["opportunity", "review", "go_no_go", "tendering"];
+
+/**
+ * Earlier stages a tender may be moved back to. Only before Internal Review: from there the way back is
+ * "Return to Tendering" on the Bid Approval step, and a submitted or finished tender stays frozen.
+ */
+export function moveBackTargets(stage: TenderStage): TenderStage[] {
+  const i = MOVE_BACK_PATH.indexOf(stage);
+  return i > 0 ? MOVE_BACK_PATH.slice(0, i) : [];
+}
+
+/** The permission a move back needs: leaving Tendering withdraws the Go decision, so it takes the right to decide it. */
+export function moveBackPermission(stage: TenderStage): { action: string; field: "submit" | "approve" } {
+  return stage === "tendering" ? { action: "tender_go_no_go", field: "approve" } : { action: "tender_lifecycle", field: "submit" };
+}
+
+/**
+ * Moves a tender back to an earlier stage (tender_move_back): withdraws the Go decision and keeps the
+ * scores, rationale and preparation records. The reason goes to the audit log.
+ */
+export async function moveTenderBack(projectId: string, from: TenderStage, to: TenderStage, reason: string): Promise<{ error: string | null }> {
+  if (!moveBackTargets(from).includes(to)) {
+    return { error: `A tender cannot move back from ${STAGE_LABELS[from]} to ${STAGE_LABELS[to]}.` };
+  }
+  if (!reason.trim()) return { error: "Give a reason for moving the tender back." };
+  const { error } = await createClient().rpc("tender_move_back" as never, {
+    p_project_id: projectId, p_from: from, p_to: to, p_reason: reason.trim(),
+  } as never);
+  return { error: error ? error.message.replace(/^MOVE_[A-Z]+:\s*/, "") : null };
+}
+
 // ─── Workstreams (responsibility matrix) ─────────────────────────────────────
 
 export type WorkstreamCode =

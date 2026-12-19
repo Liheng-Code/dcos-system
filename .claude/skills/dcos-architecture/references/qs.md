@@ -23,6 +23,7 @@
   - `tender_boq_items` (`total_amount` generated as qty × rate) and `tender_bid_summaries` (`…055`).
   - `tender_award_records` (`…056`), `tender_price_list` (`20260717000003`), `tender_preliminaries_items` (`20260711000007`), `tender_prelim_settings` + `prelim_library_items` (`20260717000007`).
   - `project_precontract_details` (`20260712000001`), `tender_returnables` (`20260925000005`).
+  - Owner and due-date changes on `tender_workstreams` write bell alerts (`task_alerts`, types `tender_*`) from the statement trigger `tender_workstreams_notify` (`20261219130000`): one alert per person per statement, none for your own action.
   - `tender_workstreams` + the `tender_stage` column (`20260928000001`), `tender_bid_approvals` (`…02`), `tender_cost_databases` (+ items, `…09`).
   - `tender_boq_item_alternates` (`20261022101055`).
 - **QS WBS templates:**
@@ -77,7 +78,7 @@
   - Enforced in the DB by `tender_is_locked` + `tender_lock_guard` (`20260928000002`). Every **new tender pricing table must get the guard.**
   - One exception: status-only updates on `tender_bid_summaries`.
   - Admin escape hatch: `set local dcos.tender_unlock = 'on'`. The normal way back is Return to Tendering, or an addendum re-opening the tender.
-- **`tender_stage` belongs to `tender-lifecycle.ts`.** `setTenderStage` checks the transition table and compare-and-sets on the expected stage, and keeps legacy `award_status` in sync. This is a convention, with no DB check, so never update `tender_stage` directly.
+- **`tender_stage` belongs to `tender-lifecycle.ts`.** `setTenderStage` checks the transition table and compare-and-sets on the expected stage, and keeps legacy `award_status` in sync. This is a convention, with no DB check, so never update `tender_stage` directly. Moving back before Internal Review goes through `moveTenderBack()` → `tender_move_back(project, from, to, reason)` (`20261219100000`): it withdraws the Go decision, needs `tender_go_no_go` approve from Tendering (else `tender_lifecycle` submit), and the reason goes to `audit_events` (the table is audited).
 - **Tender value** = the approved `bid_price`, then the latest `tender_bid_summaries` revision, then legacy `estimated_value` (`tenderValue()`). Management approval freezes `bid_price`.
 - **Alternates never count** in Direct Works, the tender total or the bid summary: `getDirectWorksTotal` reads only `tender_boq_items` (rule ALT-1, doc 19).
 - **Unit rate** = `labor_net*(1+labor%) + material_net*(1+material%)` (`boqUnitRate`).

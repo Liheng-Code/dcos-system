@@ -70,7 +70,7 @@ export function ProjectWorkspace({ code, tab: routeTab }: ProjectWorkspaceProps)
 
   if (missing) {
     return (
-      <div className="flex flex-col items-start gap-3 p-6">
+      <div className="flex flex-col items-start gap-3 py-4">
         <p className="text-sm text-muted-foreground">No project with code <span className="font-mono">{code}</span>.</p>
         <Button variant="outline" size="sm" asChild>
           <Link href={PROJECTS_PATH}><ChevronLeft className="mr-1 h-4 w-4" /> All projects</Link>
@@ -104,7 +104,7 @@ export function ProjectWorkspace({ code, tab: routeTab }: ProjectWorkspaceProps)
   // Short optional setup after creating an awarded project.
   if (!isTender && tab === "setup") {
     return (
-      <div className="px-4 py-6 sm:px-6">
+      <div className="py-5">
         <GuidedSetup project={project} onDone={() => router.push(home)} />
       </div>
     );
@@ -114,8 +114,8 @@ export function ProjectWorkspace({ code, tab: routeTab }: ProjectWorkspaceProps)
   if (isTender && tab === "team") {
     return (
       <div className="flex h-full flex-col">
-        <div className="flex items-center gap-3 border-b px-6 py-4">
-          <Button variant="ghost" size="sm" className="rounded-lg" asChild>
+        <div className="flex items-center gap-3 border-b py-4">
+          <Button variant="ghost" size="sm" className="-ml-2.5 rounded-lg" asChild>
             <Link href={home}><ChevronLeft className="mr-1 h-4 w-4" /> Back</Link>
           </Button>
           <div>
@@ -123,7 +123,7 @@ export function ProjectWorkspace({ code, tab: routeTab }: ProjectWorkspaceProps)
             <p className="text-xs text-muted-foreground">{project.project_code} — Team & Stakeholders</p>
           </div>
         </div>
-        <div className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto px-6 py-6">
+        <div className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto py-5">
           <ProjectStakeholdersTab projectId={project.id} />
         </div>
       </div>

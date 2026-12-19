@@ -180,5 +180,9 @@ export async function createQtoDocument(
 }
 
 export async function updateQtoDocument(id: string, patch: Partial<QtoDocument>): Promise<Result<QtoDocument>> {
-  return updateDocument(id, patch);
+  const result = await updateDocument(id, patch);
+  if (result.error?.includes("uq_qto_document_register_tender_doc_rev")) {
+    return { data: null, error: `${patch.document_no ?? "This document"} rev ${patch.revision || "—"} is already registered.` };
+  }
+  return result;
 }

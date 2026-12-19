@@ -90,7 +90,7 @@ function useCompliance(ctx: PrecontractCtx) {
     {
       label: `Required workstreams completed (${requiredWs.filter((w) => w.status === "completed").length}/${requiredWs.length})`,
       ok: requiredWs.length > 0 && requiredWs.every((w) => w.status === "completed"),
-      required: false,
+      required: true,
     },
     { label: openQueries ? `${openQueries} client ${openQueries === 1 ? "query" : "queries"} still open` : "No open client queries", ok: openQueries === 0, required: false },
   ];

@@ -19637,6 +19637,7 @@ export type Database = {
           contract_number: string | null
           contract_type: string | null
           contract_value: number | null
+          cover_photo_paths: string[]
           created_at: string
           currency: string
           data_date: string | null
@@ -19678,6 +19679,7 @@ export type Database = {
           contract_number?: string | null
           contract_type?: string | null
           contract_value?: number | null
+          cover_photo_paths?: string[]
           created_at?: string
           currency?: string
           data_date?: string | null
@@ -19719,6 +19721,7 @@ export type Database = {
           contract_number?: string | null
           contract_type?: string | null
           contract_value?: number | null
+          cover_photo_paths?: string[]
           created_at?: string
           currency?: string
           data_date?: string | null
@@ -22306,6 +22309,7 @@ export type Database = {
           id: string
           issue_date: string | null
           received_date: string | null
+          received_from: string | null
           remarks: string | null
           revision: string | null
           source: string | null
@@ -22327,6 +22331,7 @@ export type Database = {
           id?: string
           issue_date?: string | null
           received_date?: string | null
+          received_from?: string | null
           remarks?: string | null
           revision?: string | null
           source?: string | null
@@ -22348,6 +22353,7 @@ export type Database = {
           id?: string
           issue_date?: string | null
           received_date?: string | null
+          received_from?: string | null
           remarks?: string | null
           revision?: string | null
           source?: string | null
@@ -28075,6 +28081,7 @@ export type Database = {
           owner_id: string | null
           risk_id: string | null
           source_document_id: string | null
+          source_document_ids: string[]
           status: string
           tender_id: string
           updated_at: string
@@ -28090,6 +28097,7 @@ export type Database = {
           owner_id?: string | null
           risk_id?: string | null
           source_document_id?: string | null
+          source_document_ids?: string[]
           status?: string
           tender_id: string
           updated_at?: string
@@ -28105,6 +28113,7 @@ export type Database = {
           owner_id?: string | null
           risk_id?: string | null
           source_document_id?: string | null
+          source_document_ids?: string[]
           status?: string
           tender_id?: string
           updated_at?: string

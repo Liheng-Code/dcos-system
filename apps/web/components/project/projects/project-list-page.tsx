@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState, useMemo } from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { listProfilesOfIdAndFullName, listProjects, updateProjectByIdReturning } from "@/lib/project/projects/projects-queries";
 import {
@@ -10,18 +9,13 @@ import {
   Filter,
   X,
   Plus,
-  Users,
   LayoutGrid,
   List,
-  Calendar,
-  MapPin,
-  DollarSign,
   SquareKanban,
   ClipboardList,
   Briefcase,
   Archive,
   PauseCircle,
-  PlayCircle,
   CircleCheck,
   type LucideIcon,
 } from "lucide-react";
@@ -42,36 +36,21 @@ import {
 import { readStoredView, rememberList } from "@/components/project/projects/project-list-memory";
 import { NewProjectForm } from "@/components/project/projects/new-project-form";
 import { ProjectTable } from "@/components/project/projects/list/project-table";
+import { ProjectCard } from "@/components/project/projects/list/project-card";
+import { ProjectPhotoDialog } from "@/components/project/projects/list/project-photo-dialog";
+import { STAGE_PATH } from "@/lib/qs/tender-lifecycle";
 import { TenderBoard } from "@/components/project/projects/list/tender-board";
 import { loadListSignalInputs } from "@/lib/project/projects/overview-queries";
 import { liveSignals, tenderSignals, type ProjectSignals, type TenderSignalInput } from "@/lib/project/projects/list-signals";
 import { isoDay } from "@/lib/project/projects/attention";
-import { ProjectMapThumb } from "@/components/project/projects/project-map-thumb";
+import { projectPhotoUrls } from "@/lib/project/projects/project-photo";
 import { useProject } from "@/components/dashboard/project-context";
-import { PROJECT_SECTORS, sectorLabel, buildingTypeLabel } from "@/lib/project-categories";
+import { PROJECT_SECTORS } from "@/lib/project-categories";
 
 const TYPE_LABELS: Record<string, string> = {
   tender: "Tender",
   awarded: "Awarded",
   internal: "Internal",
-};
-
-const STATUS_COLORS: Record<string, string> = {
-  draft: "bg-status-draft-dot/10 text-status-draft-fg border-status-draft-line",
-  pending_approval: "bg-status-complete-dot/10 text-status-complete-fg border-status-complete-line",
-  active: "bg-status-ontrack-dot/10 text-status-ontrack-fg border-status-ontrack-line",
-  on_hold: "bg-status-atrisk-dot/10 text-status-atrisk-fg border-status-atrisk-line",
-  completed: "bg-status-complete-bg text-status-complete-fg border-status-complete-line",
-  archived: "bg-status-draft-bg text-status-draft-fg border-status-draft-line",
-};
-
-const STATUS_BORDERS: Record<string, string> = {
-  draft: "border-t-status-draft-dot",
-  pending_approval: "border-t-status-complete-dot",
-  active: "border-t-status-ontrack-dot",
-  on_hold: "border-t-status-atrisk-dot",
-  completed: "border-t-line-strong",
-  archived: "border-t-graphite-50",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -82,6 +61,8 @@ const STATUS_LABELS: Record<string, string> = {
   completed: "Completed",
   archived: "Archived",
 };
+
+const TENDER_STATUS_LABELS: Record<string, string> = Object.fromEntries(STAGE_PATH.map((s) => [s.stage, s.label]));
 
 // The portfolio filter, in workflow order. Every project is in exactly one view
 // (projectViewBucket in lib/project/projects/project-routes.ts).
@@ -146,7 +127,10 @@ export function ProjectListPage() {
   const searchParams = useSearchParams();
   const [projects, setProjects] = useState<Project[]>([]);
   const [staffMap, setStaffMap] = useState<Record<string, string>>({});
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+  const [photoProjectId, setPhotoProjectId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [signalsLoaded, setSignalsLoaded] = useState(false);
   const [signalInputs, setSignalInputs] = useState<{ tenders: Record<string, TenderSignalInput>; overdueTasks: Record<string, number> }>({ tenders: {}, overdueTasks: {} });
 
   const [fallbackView] = useState(() => readStoredView() ?? "pipeline");
@@ -173,11 +157,14 @@ export function ProjectListPage() {
   const setView = (view: ProjectListView) =>
     setList({
       view,
+      // Tenders filter by tender status, the other views by project status.
+      status: view === list.view ? list.status : "",
       type: view === "pipeline" ? "" : list.type,
       layout: view !== "pipeline" && list.layout === "board" ? "card" : list.layout,
     });
   const typeFilter = list.type;
-  const statusFilter = list.status;
+  const statusOptions = activeView === "pipeline" ? TENDER_STATUS_LABELS : STATUS_LABELS;
+  const statusFilter = Object.hasOwn(statusOptions, list.status) ? list.status : "";
   const sectorFilter = list.sector;
   const viewMode = list.layout;
   const setTypeFilter = (type: string) => setList({ type });
@@ -188,11 +175,15 @@ export function ProjectListPage() {
   function fetchProjects() {
     listProjects()
       .then(({ data }) => {
-        if (data) setProjects(data as Project[]);
+        if (data) {
+          setProjects(data as Project[]);
+          // The cards show first; their photos follow.
+          void projectPhotoUrls((data as Project[]).flatMap((p) => p.cover_photo_paths)).then(setPhotoUrls);
+        }
         setLoading(false);
       });
 
-    loadListSignalInputs(isoDay(new Date())).then(setSignalInputs).catch(() => {});
+    loadListSignalInputs(isoDay(new Date())).then((s) => { setSignalInputs(s); setSignalsLoaded(true); }).catch(() => {});
 
     listProfilesOfIdAndFullName("id, full_name").then(({ data }) => {
       if (data) {
@@ -265,11 +256,11 @@ export function ProjectListPage() {
         return false;
       }
       if (typeFilter && p.project_type !== typeFilter) return false;
-      if (statusFilter && p.project_status !== statusFilter) return false;
+      if (statusFilter && (activeView === "pipeline" ? signalInputs.tenders[p.id]?.tender_stage : p.project_status) !== statusFilter) return false;
       if (sectorFilter && p.category !== sectorFilter) return false;
       return true;
     });
-  }, [scopedProjects, list.q, typeFilter, statusFilter, sectorFilter]);
+  }, [scopedProjects, list.q, typeFilter, statusFilter, sectorFilter, activeView, signalInputs.tenders]);
 
   // Tenders by nearest deadline (none last); other views keep newest first.
   const ordered = useMemo(() => {
@@ -309,11 +300,10 @@ export function ProjectListPage() {
     toast.success(`${project.project_code} moved to ${label}`);
   }
 
-  // Badges and the team icon sit inside a card link, so they navigate without following it.
-  function goTo(e: React.MouseEvent, href: string) {
-    e.preventDefault();
-    e.stopPropagation();
-    router.push(href);
+  async function handlePhotosSaved(saved: Project) {
+    const urls = await projectPhotoUrls(saved.cover_photo_paths);
+    setPhotoUrls((cur) => ({ ...cur, ...urls }));
+    setProjects((cur) => cur.map((p) => (p.id === saved.id ? saved : p)));
   }
 
   if (createKind) {
@@ -410,12 +400,13 @@ export function ProjectListPage() {
               </div>
             )}
             <select
+              aria-label={activeView === "pipeline" ? "Tender status" : "Project status"}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="rounded-lg border border-border bg-card py-2 px-3 text-sm appearance-none outline-hidden focus:border-primary"
             >
-              <option value="">All status</option>
-              {Object.entries(STATUS_LABELS).map(([k, v]) => (
+              <option value="">{activeView === "pipeline" ? "All tender statuses" : "All statuses"}</option>
+              {Object.entries(statusOptions).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
               ))}
             </select>
@@ -473,158 +464,19 @@ export function ProjectListPage() {
                 </div>
               ) : (
                 ordered.map((p) => (
-                  <Link
+                  <ProjectCard
                     key={p.id}
-                    href={projectHref(p.project_code)}
-                    className={cn(
-                      "group flex flex-col rounded-xl border border-border bg-card p-4 text-left transition-all hover:shadow-ds-2",
-                      "border-t-4",
-                      STATUS_BORDERS[p.project_status] ?? "border-t-muted",
-                    )}
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-3">
-                      <div className="min-w-0">
-                        <h3 className="font-semibold text-sm leading-tight truncate group-hover:text-primary transition-colors">
-                          {p.project_name}
-                        </h3>
-                        <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                          {p.project_code}
-                        </p>
-                      </div>
-                      <span className={cn(
-                        "shrink-0 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium",
-                        STATUS_COLORS[p.project_status] ?? "bg-muted text-muted-foreground border-border",
-                      )}>
-                        {STATUS_LABELS[p.project_status] ?? p.project_status.replace(/_/g, " ")}
-                      </span>
-                    </div>
-
-                    {p.project_type === "tender" && awardedByTenderId[p.id] && (
-                      <div
-                        role="button"
-                        onClick={(e) => goTo(e, projectHref(awardedByTenderId[p.id].project_code))}
-                        className="mb-3 inline-flex w-fit items-center gap-1 rounded-sm border border-status-ontrack-line bg-status-ontrack-bg px-2 py-0.5 text-[10px] font-medium text-status-ontrack-fg hover:bg-status-ontrack-bg cursor-pointer"
-                      >
-                        Awarded → {awardedByTenderId[p.id].project_code}
-                      </div>
-                    )}
-                    {p.project_type !== "tender" && p.source_tender_project_id && projectById[p.source_tender_project_id] && (
-                      <span className="mb-3 inline-flex w-fit items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                        From tender: {projectById[p.source_tender_project_id].project_code}
-                      </span>
-                    )}
-
-                    {p.description && (
-                      <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
-                        {p.description}
-                      </p>
-                    )}
-
-                    {p.latitude != null && p.longitude != null && (
-                      <ProjectMapThumb
-                        lat={p.latitude}
-                        lng={p.longitude}
-                        className="mb-3 h-28 w-full"
-                      />
-                    )}
-
-                    <div className="mt-auto flex flex-col gap-1.5 text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-flex items-center rounded-full border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium">
-                          {TYPE_LABELS[p.project_type] ?? p.project_type}
-                        </span>
-                        {p.category && (
-                          <span className="text-[10px] text-muted-foreground truncate">
-                            {sectorLabel(p.category)}
-                            {p.building_type ? ` › ${buildingTypeLabel(p.building_type)}` : ""}
-                          </span>
-                        )}
-                      </div>
-                      {p.project_manager_id && (
-                        <div className="flex items-center gap-1.5 truncate">
-                          <Users className="h-3 w-3 shrink-0" />
-                          <span className="truncate">{staffMap[p.project_manager_id] ?? "Unassigned"}</span>
-                        </div>
-                      )}
-                      {p.location && (
-                        <div className="flex items-center gap-1.5 truncate">
-                          <MapPin className="h-3 w-3 shrink-0" />
-                          <span className="truncate">{p.location}</span>
-                        </div>
-                      )}
-                      <div className="flex items-center gap-3">
-                        {p.contract_value != null && (
-                          <div className="flex items-center gap-1">
-                            <DollarSign className="h-3 w-3 shrink-0" />
-                            <span>{p.currency} {p.contract_value.toLocaleString()}</span>
-                          </div>
-                        )}
-                        {p.start_date && (
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3 shrink-0" />
-                            <span>{p.start_date}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
-                      <span className="text-[10px] text-muted-foreground">
-                        {p.start_date && p.end_date ? `${p.start_date} → ${p.end_date}` : p.start_date ?? "No dates set"}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {p.project_status === "on_hold" || p.project_status === "archived" || p.project_status === "completed" ? (
-                          <div
-                            role="button"
-                            title="Resume project"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              void handleStatusChange(p, "active");
-                            }}
-                            className="rounded-md p-1 text-status-ontrack-fg hover:bg-status-ontrack-bg transition-colors cursor-pointer"
-                          >
-                            <PlayCircle className="h-3.5 w-3.5" />
-                          </div>
-                        ) : (
-                          <div
-                            role="button"
-                            title="Put on hold"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              void handleStatusChange(p, "on_hold");
-                            }}
-                            className="rounded-md p-1 text-status-atrisk-fg hover:bg-status-atrisk-bg transition-colors cursor-pointer"
-                          >
-                            <PauseCircle className="h-3.5 w-3.5" />
-                          </div>
-                        )}
-                        {p.project_status !== "archived" && (
-                          <div
-                            role="button"
-                            title="Archive project"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              void handleStatusChange(p, "archived");
-                            }}
-                            className="rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-                          >
-                            <Archive className="h-3.5 w-3.5" />
-                          </div>
-                        )}
-                        <div
-                          role="button"
-                          title="Manage team"
-                          onClick={(e) => goTo(e, projectHref(p.project_code, "team"))}
-                          className="rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-                        >
-                          <Users className="h-3.5 w-3.5" />
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
+                    project={p}
+                    signals={signals[p.id]}
+                    tender={signalInputs.tenders[p.id] ?? (signalsLoaded ? null : undefined)}
+                    managerName={p.project_manager_id ? staffMap[p.project_manager_id] : undefined}
+                    awardedAs={p.project_type === "tender" ? awardedByTenderId[p.id] : undefined}
+                    fromTender={p.project_type !== "tender" && p.source_tender_project_id ? projectById[p.source_tender_project_id] : undefined}
+                    showPicture={ordered.some((o) => o.cover_photo_paths.length > 0)}
+                    photoUrls={p.cover_photo_paths.flatMap((path) => photoUrls[path] ?? [])}
+                    onStatusChange={handleStatusChange}
+                    onEditPhotos={(o) => setPhotoProjectId(o.id)}
+                  />
                 ))
               )}
             </div>
@@ -641,6 +493,9 @@ export function ProjectListPage() {
           <p className="text-xs text-muted-foreground">
             Showing {filtered.length} of {scopedProjects.length} projects
           </p>
+          {photoProjectId && projectById[photoProjectId] && (
+            <ProjectPhotoDialog project={projectById[photoProjectId]} urls={photoUrls} onSaved={handlePhotosSaved} onClose={() => setPhotoProjectId(null)} />
+          )}
         </div>
     </div>
   );

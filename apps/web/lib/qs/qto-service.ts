@@ -37,6 +37,7 @@ export interface QtoDocument {
   revision: string | null;
   issue_date: string | null;
   received_date: string | null;
+  received_from: string | null;
   source: string | null;
   file_path: string | null;
   file_type: string | null;
