@@ -1,0 +1,226 @@
+{
+ "theme": "light",
+ "canvas": {
+  "width": 800,
+  "height": 318,
+  "margin": 20
+ },
+ "title": "REOPEN A PROJECT",
+ "title_bar": {
+  "x": 20,
+  "y": 10,
+  "width": 760,
+  "height": 42
+ },
+ "diagram_name": "Reopen A Project",
+ "aria": "A closed project is reopened by a request and a management review: approved returns it to Closeout, rejected keeps it Closed. An archived project needs separate authorization and returns to active record.",
+ "nodes": [
+  {
+   "id": "a",
+   "role": "box",
+   "color": "green",
+   "x": 20,
+   "y": 76,
+   "w": 112,
+   "h": 60,
+   "title": "12 Closed",
+   "sub": [
+    "Finished project"
+   ]
+  },
+  {
+   "id": "b",
+   "role": "box",
+   "color": "amber",
+   "x": 206,
+   "y": 76,
+   "w": 140,
+   "h": 60,
+   "title": "Reopen request",
+   "sub": [
+    "Reason, evidence"
+   ]
+  },
+  {
+   "id": "c",
+   "role": "box",
+   "color": "slate",
+   "x": 420,
+   "y": 76,
+   "w": 164,
+   "h": 60,
+   "title": "Management review",
+   "sub": [
+    "Yes or no"
+   ]
+  },
+  {
+   "id": "d",
+   "role": "box",
+   "color": "green",
+   "x": 668,
+   "y": 76,
+   "w": 112,
+   "h": 60,
+   "title": "11 Closeout",
+   "sub": [
+    "Open again"
+   ]
+  },
+  {
+   "id": "e",
+   "role": "box",
+   "color": "slate",
+   "x": 20,
+   "y": 234,
+   "w": 112,
+   "h": 60,
+   "title": "Archived",
+   "sub": [
+    "Read-only"
+   ]
+  },
+  {
+   "id": "f",
+   "role": "box",
+   "color": "amber",
+   "x": 206,
+   "y": 234,
+   "w": 140,
+   "h": 60,
+   "title": "Reopen request",
+   "sub": [
+    "Reason"
+   ]
+  },
+  {
+   "id": "g",
+   "role": "box",
+   "color": "slate",
+   "x": 420,
+   "y": 234,
+   "w": 164,
+   "h": 60,
+   "title": "Authorization",
+   "sub": [
+    "Separate approval"
+   ]
+  },
+  {
+   "id": "h",
+   "role": "box",
+   "color": "green",
+   "x": 668,
+   "y": 234,
+   "w": 112,
+   "h": 60,
+   "title": "Active record",
+   "sub": [
+    "Limited access"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "from_pt": [
+    132,
+    106
+   ],
+   "to_pt": [
+    206,
+    106
+   ],
+   "label": "ask"
+  },
+  {
+   "from": "b",
+   "to": "c",
+   "from_pt": [
+    346,
+    106
+   ],
+   "to_pt": [
+    420,
+    106
+   ],
+   "label": "send"
+  },
+  {
+   "from": "c",
+   "to": "d",
+   "from_pt": [
+    584,
+    106
+   ],
+   "to_pt": [
+    668,
+    106
+   ],
+   "label": "approved"
+  },
+  {
+   "from": "e",
+   "to": "f",
+   "from_pt": [
+    132,
+    264
+   ],
+   "to_pt": [
+    206,
+    264
+   ],
+   "label": "ask"
+  },
+  {
+   "from": "f",
+   "to": "g",
+   "from_pt": [
+    346,
+    264
+   ],
+   "to_pt": [
+    420,
+    264
+   ],
+   "label": "send"
+  },
+  {
+   "from": "g",
+   "to": "h",
+   "from_pt": [
+    584,
+    264
+   ],
+   "to_pt": [
+    668,
+    264
+   ],
+   "label": "approved"
+  },
+  {
+   "from": "c",
+   "to": "a",
+   "from_pt": [
+    502,
+    136
+   ],
+   "to_pt": [
+    76,
+    136
+   ],
+   "label": "rejected: stays Closed",
+   "via": [
+    [
+     502,
+     176
+    ],
+    [
+     76,
+     176
+    ]
+   ]
+  }
+ ]
+}

@@ -239,12 +239,14 @@ select pg_temp.ok((select quantity = 99 from public.tender_boq_items
                     where id = (select boq_item_id from public.qto_boq_links where qto_item_id = pg_temp.ctx('i1'))),
   '34. the failed transfer changed nothing');
 
+select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true); -- fixture: no signed-in user (tender_stage_guard)
 update public.project_precontract_details set tender_stage = 'submitted' where tender_register_id = pg_temp.ctx('tender');
 select pg_temp.ok(pg_temp.as_user(pg_temp.ctx('qs'), pg_temp.q(
   $q$select (public.qto_transfer_to_tender_boq(%L, %L, 'test-key-0004', true, true) ->> 'status')$q$,
   pg_temp.ctx('pub1')::text, pg_temp.ctx('tender')::text)) = 'failed', '34. a transfer into a locked tender fails');
 select pg_temp.ok((select count(*) = 2 from public.qto_transfers where publication_id = pg_temp.ctx('pub1') and status = 'failed'),
   '34. failed transfers are recorded');
+select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true); -- fixture: no signed-in user (tender_stage_guard)
 update public.project_precontract_details set tender_stage = 'tendering' where tender_register_id = pg_temp.ctx('tender');
 
 select pg_temp.ok(pg_temp.as_user(pg_temp.ctx('outsider'), pg_temp.q(

@@ -74,16 +74,18 @@ export function programmeReadiness(f: ReadinessFacts, mapping: ReconciliationSum
 
   {
     const m = mapping;
-    const inScope = m ? m.lines : 0;
-    const mapped = m ? m.byStatus.complete + m.byStatus.partial + m.byStatus.over + m.byStatus.converted : 0;
-    const problems = m ? m.byStatus.over + m.byStatus.partial : 0;
+    // Coverage over the programme's own BOQ (G11); "counted twice" over every mapped line.
+    const cov = m?.inScope.byStatus;
+    const inScope = m ? m.inScope.lines : 0;
+    const mapped = cov ? cov.complete + cov.partial + cov.over + cov.converted : 0;
+    const problems = m && cov ? m.byStatus.over + cov.partial : 0;
     add({
       key: "mapping", title: "Map BOQ to activities", href: "/dashboard/planning/boq-to-programme", action: "BOQ to Programme",
-      status: !m || mapped === 0 ? "todo" : problems > 0 || m.byStatus.unmapped > 0 ? "attention" : "done",
-      detail: !m || inScope === 0 ? "Needs a BOQ first"
+      status: !m || !cov || mapped === 0 ? "todo" : problems > 0 || cov.unmapped > 0 ? "attention" : "done",
+      detail: !m || !cov || inScope === 0 ? "Needs a BOQ first"
         : `${mapped} of ${inScope} lines mapped (${pct(mapped, inScope)}%)`
           + (m.byStatus.over ? `, ${m.byStatus.over} counted twice` : "")
-          + (m.byStatus.partial ? `, ${m.byStatus.partial} partly mapped` : ""),
+          + (cov.partial ? `, ${cov.partial} partly mapped` : ""),
     });
   }
 

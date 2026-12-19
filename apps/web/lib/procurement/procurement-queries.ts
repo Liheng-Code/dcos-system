@@ -346,6 +346,27 @@ export function insertPr(row: object) {
   return db().from("procurement_prs").insert([row]).select("id, pr_number").single();
 }
 
+// @table wbs_tasks
+/** The programme task a request is for (core review G7): shown on the request form. */
+export async function getTaskBrief(taskId: string): Promise<{ id: string; task_code: string | null; task_name: string; start_date: string | null; project_id: string } | null> {
+  const { data } = await db().from("wbs_tasks").select("id, task_code, task_name, start_date, project_id").eq("id", taskId).maybeSingle();
+  return (data as { id: string; task_code: string | null; task_name: string; start_date: string | null; project_id: string } | null) ?? null;
+}
+
+// @table wbs_nodes
+/**
+ * The WBS node a request for these BOQ lines' nodes belongs on: the nearest node they all sit under (core review G1).
+ * Null when no line is placed or they share no node.
+ */
+export async function getCommonWbsNode(nodeIds: readonly string[]): Promise<{ id: string; wbs_code: string | null; wbs_name: string } | null> {
+  const ids = [...new Set(nodeIds.filter(Boolean))];
+  if (ids.length === 0) return null;
+  const { data: id, error } = await db().rpc("wbs_common_ancestor", { p_node_ids: ids });
+  if (error || !id) return null;
+  const { data } = await db().from("wbs_nodes").select("id, wbs_code, wbs_name").eq("id", id as string).maybeSingle();
+  return (data as { id: string; wbs_code: string | null; wbs_name: string } | null) ?? null;
+}
+
 // @table procurement_prs
 export function listApprovedPrs() {
   return db()
@@ -567,53 +588,18 @@ export function listProjectsByIds(ids: readonly (string | number)[]) {
   return db().from("projects").select("id, project_code, project_name").in("id", ids);
 }
 
-// ── qs_boq_items ──────────────────────────────────────────────────────────────
-
-// @table qs_boq_items
-export function deleteQsBoqItemById(id: string | number | boolean) {
-  return db().from("qs_boq_items").delete().eq("id", id);
-}
-
-// @table qs_boq_items
-export function insertQsBoqItem(row: object) {
-  return db().from("qs_boq_items").insert([row]).select().single();
-}
+// ── qs_boq_items (read-only: the contract BOQ is owned by QS; G9) ───────────
 
 // @table qs_boq_items
 export function listQsBoqItemsByIds(ids: readonly (string | number)[]) {
   return db().from("qs_boq_items").select("id, budget_code_id, total_amount, baseline_status").in("id", ids);
 }
 
-// @table qs_boq_items
-export function listQsBoqItemsByProjectId(projectId: string | number | boolean) {
-  return db().from("qs_boq_items").select("*").eq("project_id", projectId).order("seq");
-}
-
-// @table qs_boq_items
-export function updateQsBoqItemById(patch: object, id: string | number | boolean) {
-  return db().from("qs_boq_items").update(patch).eq("id", id).select().single();
-}
-
-// ── qs_boq_sections ───────────────────────────────────────────────────────────
-
-// @table qs_boq_sections
-export function deleteQsBoqSectionById(id: string | number | boolean) {
-  return db().from("qs_boq_sections").delete().eq("id", id);
-}
-
-// @table qs_boq_sections
-export function insertQsBoqSection(row: object) {
-  return db().from("qs_boq_sections").insert([row]).select().single();
-}
+// ── qs_boq_sections (read-only) ───────────────────────────────────────────────
 
 // @table qs_boq_sections
 export function listQsBoqSectionsByProjectId(projectId: string | number | boolean, columns: string) {
   return db().from("qs_boq_sections").select(columns as "*").eq("project_id", projectId).order("seq");
-}
-
-// @table qs_boq_sections
-export function updateQsBoqSectionById(patch: object, id: string | number | boolean) {
-  return db().from("qs_boq_sections").update(patch).eq("id", id).select().single();
 }
 
 // ── qs_v_boq_requisition_status ───────────────────────────────────────────────
@@ -621,6 +607,11 @@ export function updateQsBoqSectionById(patch: object, id: string | number | bool
 // @table qs_v_boq_requisition_status
 export function listBoqRequisitionStatusByBoqItemIds(boqItemIds: readonly (string | number)[]) {
   return db().from("qs_v_boq_requisition_status").select("*").in("boq_item_id", boqItemIds);
+}
+
+// @table qs_v_boq_requisition_status
+export function listBoqRequisitionStatusByProjectId(projectId: string | number | boolean) {
+  return db().from("qs_v_boq_requisition_status").select("*").eq("project_id", projectId).order("seq");
 }
 
 // @table qs_v_boq_requisition_status
@@ -809,6 +800,45 @@ export function transitionPr(id: string, to: string, reason?: string | null) {
 
 // Creates the budget confirmation and approves the PR (which must be under_budget_review) atomically.
 // Resolves to the new budget confirmation id.
+/** One request line's budget check (core review G4): figures from the database, never typed. */
+export interface PrBudgetCheckLine {
+  pr_item_id: string;
+  boq_item_id: string;
+  budget_code_id: string | null;
+  baseline_status: string | null;
+  /** BOQ line value + approved variations */
+  target: number;
+  vo_amount: number;
+  /** committed on the line by other requests and orders */
+  earlier: number;
+  this_amount: number;
+  remaining: number;
+}
+
+export interface PrBudgetCheckCode {
+  budget_code_id: string;
+  code: string | null;
+  description: string | null;
+  /** every contract BOQ line of the project with this code, with approved variations */
+  budget: number;
+  earlier: number;
+  this_amount: number;
+  remaining: number;
+}
+
+export interface PrBudgetCheck {
+  lines: PrBudgetCheckLine[];
+  codes: PrBudgetCheckCode[];
+  over_budget: boolean;
+}
+
+// @rpc procurement_pr_budget_check
+export async function getPrBudgetCheck(prId: string): Promise<PrBudgetCheck> {
+  const { data, error } = await db().rpc("procurement_pr_budget_check", { p_pr_id: prId });
+  if (error) throw error;
+  return data as PrBudgetCheck;
+}
+
 export function confirmBudget(
   prId: string,
   header: BudgetConfirmationHeaderInput,

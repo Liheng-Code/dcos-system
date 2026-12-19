@@ -26,7 +26,7 @@ Each map follows `references/_template.md`. Status as of 2026-10-22:
 | Planning | `planning` | `references/planning.md` | **Mapped** |
 | Quantity Surveying | `qs` | `references/qs.md` | **Mapped** |
 | Procurement | `procurement` | `references/procurement.md` | **Mapped** |
-| Project | core | `references/project.md` | Pending |
+| Project | core | `references/project.md` | **Mapped** (WBS part, 2026-12-16) |
 | Reporting | `reporting` | `references/reporting.md` | Pending |
 | Document Control | `document_control` | `references/document-control.md` | Pending |
 | Construction | `construction` | `references/construction.md` | Pending |

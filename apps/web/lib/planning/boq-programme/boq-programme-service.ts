@@ -66,8 +66,13 @@ const CURRENT_EXCLUDED = "(superseded,archived)";
 
 // ---------------------------------------------------------------- loaders
 
-interface TenderRec { id: string; item_code: string; description: string; unit: string | null; quantity: number | string; total_amount: number | string | null; building_code: string | null; level: string | null; dwl_work_item_id: string | null }
-interface ContractRec { id: string; item_code: string | null; item_no: string | null; description: string; unit: string | null; quantity: number | string | null; total_amount: number | string | null; building_code: string | null; level: string | null; dwl_work_item_id: string | null }
+interface TenderRec { id: string; item_code: string; description: string; unit: string | null; quantity: number | string; total_amount: number | string | null; building_code: string | null; level: string | null; dwl_work_item_id: string | null; section: string | null; sub_section: string | null; sub_element: string | null }
+interface ContractRec { id: string; item_code: string | null; item_no: string | null; description: string; unit: string | null; quantity: number | string | null; total_amount: number | string | null; building_code: string | null; level: string | null; dwl_work_item_id: string | null; section: string | null; sub_section: string | null; sub_element: string | null }
+
+/** Where a line's structural element is named when its description does not: most specific first. */
+function elementHintOf(r: { section: string | null; sub_section: string | null; sub_element: string | null }): string | null {
+  return [r.sub_element, r.sub_section, r.section].filter((v) => v && v.trim()).join(" / ") || null;
+}
 
 async function loadLines(db: Db, projectId: string, source: ProgrammeSource): Promise<PlannerLine[]> {
   if (source === "tender") {
@@ -77,12 +82,13 @@ async function loadLines(db: Db, projectId: string, source: ProgrammeSource): Pr
     const out: PlannerLine[] = [];
     for (const t of chosen ? [{ id: chosen }] : []) {
       const rows = await allPages<TenderRec>((from, to) =>
-        db.from("tender_boq_items").select("id, item_code, description, unit, quantity, total_amount, building_code, level, dwl_work_item_id")
+        db.from("tender_boq_items").select("id, item_code, description, unit, quantity, total_amount, building_code, level, dwl_work_item_id, section, sub_section, sub_element")
           .eq("tender_id", t.id).order("id").range(from, to));
       for (const r of rows) {
         out.push({
           id: r.id, source, qty: Number(r.quantity) || 0, amount: Number(r.total_amount) || 0, workItemId: r.dwl_work_item_id,
           building: r.building_code, level: r.level, itemCode: r.item_code, description: r.description, unit: r.unit,
+          elementHint: elementHintOf(r),
         });
       }
     }
@@ -90,11 +96,12 @@ async function loadLines(db: Db, projectId: string, source: ProgrammeSource): Pr
   }
   const rows = await allPages<ContractRec>((from, to) =>
     db.from("qs_boq_items")
-      .select("id, item_code, item_no, description, unit, quantity, total_amount, building_code, level, dwl_work_item_id, qs_boq_sections!inner(qs_boq!inner(boq_type))")
+      .select("id, item_code, item_no, description, unit, quantity, total_amount, building_code, level, dwl_work_item_id, section, sub_section, sub_element, qs_boq_sections!inner(qs_boq!inner(boq_type))")
       .eq("project_id", projectId).eq("qs_boq_sections.qs_boq.boq_type", "main_works").order("id").range(from, to) as never);
   return rows.map((r) => ({
     id: r.id, source, qty: Number(r.quantity) || 0, amount: Number(r.total_amount) || 0, workItemId: r.dwl_work_item_id,
     building: r.building_code, level: r.level, itemCode: r.item_code ?? r.item_no ?? "", description: r.description, unit: r.unit,
+    elementHint: elementHintOf(r),
   }));
 }
 

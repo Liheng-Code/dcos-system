@@ -1,0 +1,210 @@
+{
+ "theme": "light",
+ "canvas": {
+  "width": 800,
+  "height": 372,
+  "margin": 20
+ },
+ "title": "FROM TAKING OVER TO FINAL CLOSURE",
+ "title_bar": {
+  "x": 20,
+  "y": 10,
+  "width": 760,
+  "height": 42
+ },
+ "diagram_name": "From Taking Over To Final Closure",
+ "aria": "A completed project enters the defects liability period, then closeout with technical, commercial, financial and administrative closure. After management approval the project is closed. A contract without a defects liability period goes directly to closeout.",
+ "nodes": [
+  {
+   "id": "c",
+   "role": "box",
+   "color": "green",
+   "x": 20,
+   "y": 190,
+   "w": 120,
+   "h": 64,
+   "title": "9 Completed",
+   "sub": [
+    "Works taken over"
+   ]
+  },
+  {
+   "id": "d",
+   "role": "box",
+   "color": "green",
+   "x": 216,
+   "y": 190,
+   "w": 110,
+   "h": 64,
+   "title": "10 DLP",
+   "sub": [
+    "Defects are fixed"
+   ]
+  },
+  {
+   "id": "b",
+   "role": "layer",
+   "color": "layer",
+   "x": 400,
+   "y": 104,
+   "w": 200,
+   "h": 252,
+   "title": "11 CLOSEOUT"
+  },
+  {
+   "id": "q0",
+   "role": "box",
+   "color": "green",
+   "x": 414,
+   "y": 134,
+   "w": 172,
+   "h": 46,
+   "title": "Technical",
+   "sub": [
+    "Final inspection, drawings"
+   ]
+  },
+  {
+   "id": "q1",
+   "role": "box",
+   "color": "green",
+   "x": 414,
+   "y": 188,
+   "w": 172,
+   "h": 46,
+   "title": "Commercial",
+   "sub": [
+    "Final account, claims"
+   ]
+  },
+  {
+   "id": "q2",
+   "role": "box",
+   "color": "green",
+   "x": 414,
+   "y": 242,
+   "w": 172,
+   "h": 46,
+   "title": "Financial",
+   "sub": [
+    "Payments, retention, bonds"
+   ]
+  },
+  {
+   "id": "q3",
+   "role": "box",
+   "color": "green",
+   "x": 414,
+   "y": 296,
+   "w": 172,
+   "h": 46,
+   "title": "Administrative",
+   "sub": [
+    "Closure report, lessons"
+   ]
+  },
+  {
+   "id": "a",
+   "role": "box",
+   "color": "slate",
+   "x": 674,
+   "y": 134,
+   "w": 106,
+   "h": 64,
+   "title": "Approval",
+   "sub": [
+    "By management"
+   ]
+  },
+  {
+   "id": "z",
+   "role": "box",
+   "color": "green",
+   "x": 674,
+   "y": 280,
+   "w": 106,
+   "h": 64,
+   "title": "12 Closed",
+   "sub": [
+    "Project finished"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "c",
+   "to": "d",
+   "from_pt": [
+    140,
+    222
+   ],
+   "to_pt": [
+    216,
+    222
+   ],
+   "label": "start"
+  },
+  {
+   "from": "d",
+   "to": "b",
+   "from_pt": [
+    326,
+    222
+   ],
+   "to_pt": [
+    400,
+    222
+   ],
+   "label": "verified"
+  },
+  {
+   "from": "b",
+   "to": "a",
+   "from_pt": [
+    600,
+    166
+   ],
+   "to_pt": [
+    674,
+    166
+   ],
+   "label": "all done"
+  },
+  {
+   "from": "a",
+   "to": "z",
+   "from_pt": [
+    727,
+    198
+   ],
+   "to_pt": [
+    727,
+    280
+   ],
+   "label": "approved"
+  },
+  {
+   "from": "c",
+   "to": "b",
+   "from_pt": [
+    80,
+    190
+   ],
+   "to_pt": [
+    500,
+    104
+   ],
+   "label": "contract has no DLP",
+   "via": [
+    [
+     80,
+     78
+    ],
+    [
+     500,
+     78
+    ]
+   ]
+  }
+ ]
+}

@@ -77,7 +77,12 @@ docs/
 │   ├── README.md
 │   ├── 02-00-Module-Status-Tracker.md                          # Status of every sidebar group
 │   ├── 02-01-Project/                                          # sidebar groups: Projects, WBS, Tasks
-│   │   ├── 02-01-01-Projects/
+│   │   ├── 02-01-01-Projects/                                # shared docs, plus one folder per project status
+│   │   │   ├── 02-01-01-19-Tenders/
+│   │   │   ├── 02-01-01-20-Awarded/
+│   │   │   ├── 02-01-01-21-On-Hold/
+│   │   │   ├── 02-01-01-22-Completed/
+│   │   │   └── 02-01-01-23-Archived/
 │   │   ├── 02-01-02-WBS/
 │   │   └── 02-01-03-Tasks/
 │   ├── 02-02-Reporting/

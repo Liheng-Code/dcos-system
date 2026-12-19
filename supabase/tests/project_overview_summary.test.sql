@@ -21,6 +21,8 @@ do $$ declare r record; ok boolean; begin
     reset role;
     insert into t_ctx values (case when ok then 'can' else 'cannot' end, r.id::text) on conflict do nothing;
   end loop;
+  -- The fixture below is set up without a signed-in user (project_status_guard).
+  perform set_config('request.jwt.claims', '', true);
 end $$;
 select pg_temp.ok((select count(*) from t_ctx) = 2, 'found one user with and one without QS claims access');
 

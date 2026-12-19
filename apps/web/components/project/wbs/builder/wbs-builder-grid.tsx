@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { Tree, type RowRendererProps, type TreeApi } from "react-arborist";
 import { cn } from "@/lib/utils";
+import { useFillHeight } from "@/hooks/use-fill-height";
 import type { CellNav } from "./wbs-builder-cell";
 import { WbsBuilderRowView } from "./wbs-builder-row";
 import {
@@ -185,6 +186,16 @@ export function WbsBuilderGrid({
       /* ignore */
     }
   }, [colWidths]);
+  // The box fills the rest of the screen and scrolls itself, so its header row stays frozen at the top.
+  // 13 = the card's bottom padding (p-3) and border below the box.
+  const [fitBox, boxMaxHeight] = useFillHeight(undefined, 13);
+  const setContainer = useCallback(
+    (el: HTMLDivElement | null) => {
+      containerRef.current = el;
+      fitBox(el);
+    },
+    [fitBox],
+  );
   const [containerWidth, setContainerWidth] = useState(0);
   useEffect(() => {
     const el = containerRef.current;
@@ -457,14 +468,15 @@ export function WbsBuilderGrid({
 
   return (
     <div
-      ref={containerRef}
+      ref={setContainer}
       tabIndex={0}
       onKeyDown={handleGridKeyDown}
-      className="flex w-full flex-col overflow-x-auto rounded-lg border border-line-hairline bg-surface-card outline-none"
+      style={{ maxHeight: boxMaxHeight }}
+      className="flex w-full flex-col overflow-auto rounded-lg border border-line-hairline bg-surface-card outline-none"
     >
       <div style={{ width: rowWidth }} className="flex flex-col">
         {/* Header */}
-        <div className="flex h-8 shrink-0 items-stretch border-b border-graphite-70 bg-surface-inverse-2 text-[11px] font-semibold text-graphite-10">
+        <div className="sticky top-0 z-20 flex h-8 shrink-0 items-stretch border-b border-graphite-70 bg-surface-inverse-2 text-[11px] font-semibold text-graphite-10">
           <div
             className="flex items-center justify-center border-r border-graphite-70"
             style={{ width: ID_COL_WIDTH }}

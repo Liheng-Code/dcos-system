@@ -159,6 +159,10 @@ export interface TenderBoqItem {
   // null for manual/price_list rows.
   rate_build_up: BoqRateBuildUp | null;
   qs_template_application_id?: string | null;
+  /** WBS node the line sits on (G1); placed from building + level through the location map, or picked by hand. */
+  wbs_node_id?: string | null;
+  /** auto: follows the line's location; manual: picked by a person and kept. */
+  wbs_node_source?: "auto" | "manual" | null;
   notes: string | null;
   budget_codes?: { code: string; description: string; code_letter: string } | null;
 }
@@ -1562,6 +1566,8 @@ export async function updateBoqItem(
     material_net_cost: number;
     material_margin_pct: number;
     budget_code_id: string | null;
+    /** Picking a node by hand keeps it (the DB marks it manual); null lets the location place the line again. */
+    wbs_node_id: string | null;
     notes: string | null;
   }>
 ): Promise<TenderBoqItem> {
@@ -1876,12 +1882,15 @@ export interface WbsProjectNode {
   node_type: string;
   full_path: string | null;
   sort_order: number;
+  parent_id: string | null;
 }
 
 export interface WbsProjectNodes {
   levels: WbsProjectNode[];
   buildings: WbsProjectNode[];
   disciplines: WbsProjectNode[];
+  /** Every node of the project, in tree order: for placing a BOQ line on a node. */
+  all: WbsProjectNode[];
 }
 
 export async function getWbsProjectNodes(tenderId: string): Promise<WbsProjectNodes> {
@@ -1892,12 +1901,11 @@ export async function getWbsProjectNodes(tenderId: string): Promise<WbsProjectNo
     .eq("id", tenderId)
     .single();
   const projectId = tender?.project_id as string | null;
-  if (!projectId) return { levels: [], buildings: [], disciplines: [] };
+  if (!projectId) return { levels: [], buildings: [], disciplines: [], all: [] };
   const { data, error } = await supabase
     .from("wbs_nodes")
-    .select("id, wbs_code, wbs_name, node_type, full_path, sort_order")
+    .select("id, wbs_code, wbs_name, node_type, full_path, sort_order, parent_id")
     .eq("project_id", projectId)
-    .in("node_type", ["level", "building", "discipline"])
     .order("sort_order");
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as WbsProjectNode[];
@@ -1905,7 +1913,34 @@ export async function getWbsProjectNodes(tenderId: string): Promise<WbsProjectNo
     levels: rows.filter((n) => n.node_type === "level"),
     buildings: rows.filter((n) => n.node_type === "building"),
     disciplines: rows.filter((n) => n.node_type === "discipline"),
+    all: wbsTreeOrder(rows),
   };
+}
+
+/** Nodes parents-first, children by sort order: the order the WBS tree shows them. */
+export function wbsTreeOrder<T extends { id: string; parent_id: string | null; sort_order: number; wbs_code?: string | null }>(rows: readonly T[]): T[] {
+  const ids = new Set(rows.map((r) => r.id));
+  const kids = new Map<string | null, T[]>();
+  for (const r of rows) {
+    const key = r.parent_id && ids.has(r.parent_id) ? r.parent_id : null;
+    kids.set(key, [...(kids.get(key) ?? []), r]);
+  }
+  const out: T[] = [];
+  const walk = (parent: string | null) => {
+    for (const r of (kids.get(parent) ?? []).sort((a, b) =>
+      a.sort_order - b.sort_order || String(a.wbs_code ?? "").localeCompare(String(b.wbs_code ?? ""), undefined, { numeric: true }))) { out.push(r); walk(r.id); }
+  };
+  walk(null);
+  return out;
+}
+
+/** "CONSTRUCTION › BA – MAIN BUILDING › GF": a node's names from the top. */
+export function wbsNodePath(nodeId: string | null | undefined, nodes: readonly Pick<WbsProjectNode, "id" | "parent_id" | "wbs_name">[]): string | null {
+  if (!nodeId) return null;
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const names: string[] = [];
+  for (let n = byId.get(nodeId); n && names.length < 20; n = n.parent_id ? byId.get(n.parent_id) : undefined) names.unshift(n.wbs_name);
+  return names.length ? names.join(" › ") : null;
 }
 
 // ── Cost per m² by Floor (WBS Preliminary levels) ────────────────────────────

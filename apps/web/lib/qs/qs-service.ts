@@ -122,6 +122,8 @@ export interface BoqItemForPr {
   delivered_quantity: number;
   remaining_quantity: number;
   po_ids: string | null;
+  /** WBS node the BOQ line sits on (core review G1). */
+  wbs_node_id: string | null;
 }
 
 export interface QsCostTransaction {
@@ -143,6 +145,10 @@ export interface QsCostTransaction {
   payment_status: "pending" | "approved" | "paid";
   notes: string | null;
   created_at: string;
+  /** procurement_po: written from a purchase order by the cost feed (core review G3), read-only here; null: entered by hand. */
+  source_type?: "procurement_po" | null;
+  /** the purchase order */
+  source_id?: string | null;
   qs_boq_items?: { description: string } | null;
 }
 
@@ -152,6 +158,9 @@ export interface BudgetSummary {
   /** BOQ lines not yet approved or locked: shown, not counted in the budget. */
   excludedBudget: number;
   excludedLineCount: number;
+  /** Cost not tied to a contract BOQ line of the project (e.g. orders raised without a BOQ link): in the totals, not in any section. */
+  unlinkedCommitted: number;
+  unlinkedActual: number;
   totalCommitted: number;
   totalActual: number;
   totalForecast: number;
@@ -685,6 +694,9 @@ export async function getBudgetSummary(projectId: string): Promise<BudgetSummary
 
   const actualByItem: Record<string, number> = {};
   const committedByItem: Record<string, number> = {};
+  const projectItemIds = new Set((itemRes.data ?? []).map((i) => i.id as string));
+  let unlinkedCommitted = 0;
+  let unlinkedActual = 0;
   const costByCategory: Record<QsCostTransaction["cost_category"], number> = {
     labor: 0, material: 0, equipment: 0, subcontract: 0, other: 0,
   };
@@ -693,12 +705,16 @@ export async function getBudgetSummary(projectId: string): Promise<BudgetSummary
       costByCategory[tx.cost_category as QsCostTransaction["cost_category"]] =
         (costByCategory[tx.cost_category as QsCostTransaction["cost_category"]] ?? 0) + Number(tx.total_cost);
     }
-    if (tx.boq_item_id) {
+    if (tx.boq_item_id && projectItemIds.has(tx.boq_item_id)) {
       if (tx.transaction_type === "po") {
         committedByItem[tx.boq_item_id] = (committedByItem[tx.boq_item_id] ?? 0) + Number(tx.total_cost);
       } else {
         actualByItem[tx.boq_item_id] = (actualByItem[tx.boq_item_id] ?? 0) + Number(tx.total_cost);
       }
+    } else if (tx.transaction_type === "po") {
+      unlinkedCommitted += Number(tx.total_cost);
+    } else {
+      unlinkedActual += Number(tx.total_cost);
     }
   }
 
@@ -751,14 +767,17 @@ export async function getBudgetSummary(projectId: string): Promise<BudgetSummary
   });
 
   const totalBudget = sections.reduce((s, sec) => s + sec.budget, 0);
-  const totalCommitted = sections.reduce((s, sec) => s + sec.committed, 0);
-  const totalActual = sections.reduce((s, sec) => s + sec.actual, 0);
-  const totalForecast = sections.reduce((s, sec) => s + sec.forecast, 0);
+  // Unlinked cost has no budget line of its own: it adds to the totals and to the forecast.
+  const totalCommitted = sections.reduce((s, sec) => s + sec.committed, 0) + unlinkedCommitted;
+  const totalActual = sections.reduce((s, sec) => s + sec.actual, 0) + unlinkedActual;
+  const totalForecast = sections.reduce((s, sec) => s + sec.forecast, 0) + Math.max(unlinkedCommitted, unlinkedActual);
   const variance = totalBudget - totalForecast;
   return {
     totalBudget,
     excludedBudget,
     excludedLineCount,
+    unlinkedCommitted,
+    unlinkedActual,
     totalCommitted,
     totalActual,
     totalForecast,
@@ -2715,313 +2734,8 @@ export interface QsPriceListItem {
   created_at: string;
 }
 
-/**
- * Carry over tender BOQ items into the postcontract project as a locked baseline.
- * Creates: qs_boq (main_works, locked) → qs_boq_sections (locked) → qs_boq_items (locked).
- * Items are grouped by their `section` field from the tender.
- */
-export async function carryOverBoq(
-  projectId: string,
-  tenderId: string,
-): Promise<{ boqId: string; itemCount: number }> {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  // 1. Fetch all tender BOQ items
-  const { data: tenderItems, error: fetchErr } = await supabase
-    .from("tender_boq_items")
-    .select("*")
-    .eq("tender_id", tenderId)
-    .order("sort_order");
-  if (fetchErr) throw new Error(fetchErr.message);
-  if (!tenderItems || tenderItems.length === 0) return { boqId: "", itemCount: 0 };
-
-  // 2. Create the BOQ header (locked)
-  const boq_number = await getNextBoqNumber(projectId);
-  const { data: boq, error: boqErr } = await supabase
-    .from("qs_boq")
-    .insert({
-      project_id: projectId,
-      boq_number,
-      title: "Tender BOQ Baseline",
-      description: "Carried over from tender cost estimation — locked baseline",
-      boq_type: "main_works",
-      status: "locked",
-      currency_code: "USD",
-      created_by: user?.id ?? null,
-    })
-    .select()
-    .single();
-  if (boqErr) throw new Error(boqErr.message);
-
-  // 3. Group items by section
-  const sectionMap = new Map<string, typeof tenderItems>();
-  for (const item of tenderItems) {
-    const sec = item.section || "General";
-    if (!sectionMap.has(sec)) sectionMap.set(sec, []);
-    sectionMap.get(sec)!.push(item);
-  }
-
-  let totalItems = 0;
-  let seq = 10;
-
-  for (const [sectionTitle, items] of sectionMap) {
-    // Create section (locked)
-    const { data: section, error: secErr } = await supabase
-      .from("qs_boq_sections")
-      .insert({
-        project_id: projectId,
-        boq_id: boq.id,
-        title: sectionTitle,
-        description: null,
-        seq,
-        baseline_status: "locked",
-        locked_at: new Date().toISOString(),
-      })
-      .select()
-      .single();
-    if (secErr) throw new Error(secErr.message);
-    seq += 10;
-
-    // Create items (locked)
-    const itemRows = items.map((t, i) => ({
-      project_id: projectId,
-      boq_section_id: section.id,
-      seq: (i + 1) * 10,
-      item_no: t.item_code,
-      item_code: t.item_code,
-      description: t.description,
-      unit: t.unit,
-      quantity: t.quantity,
-      unit_rate: t.unit_rate,
-      contingency_pct: 0,
-      is_provisional: false,
-      notes: t.notes,
-      wbs_node_id: t.wbs_node_id ?? null,
-      budget_code_id: t.budget_code_id ?? null,
-      // BOQ-driven programme (doc 24): the contract line keeps the BOQ-item mapping, location and classification
-      dwl_work_item_id: t.dwl_work_item_id ?? null,
-      building_code: t.building_code ?? null,
-      level: t.level ?? null,
-      discipline: t.discipline ?? null,
-      section: t.section ?? null,
-      sub_section: t.sub_section ?? null,
-      sub_element: t.sub_element ?? null,
-      source_tender_boq_item_id: t.id,
-      baseline_status: "locked" as const,
-      locked_at: new Date().toISOString(),
-    }));
-
-    const { error: itemErr } = await supabase
-      .from("qs_boq_items")
-      .insert(itemRows);
-    if (itemErr) throw new Error(itemErr.message);
-    totalItems += items.length;
-  }
-
-  return { boqId: boq.id, itemCount: totalItems };
-}
-
-/**
- * Carry over tender preliminaries into the postcontract project as a locked baseline.
- * Creates: qs_boq (preliminary, locked) → qs_boq_sections (locked) → qs_boq_items (locked).
- */
-export async function carryOverPreliminaries(
-  projectId: string,
-  tenderId: string,
-): Promise<{ boqId: string; itemCount: number }> {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  const { data: tenderItems, error: fetchErr } = await supabase
-    .from("tender_preliminaries_items")
-    .select("*")
-    .eq("tender_id", tenderId)
-    .order("sort_order");
-  if (fetchErr) throw new Error(fetchErr.message);
-  if (!tenderItems || tenderItems.length === 0) return { boqId: "", itemCount: 0 };
-
-  const boq_number = await getNextBoqNumber(projectId);
-  const { data: boq, error: boqErr } = await supabase
-    .from("qs_boq")
-    .insert({
-      project_id: projectId,
-      boq_number,
-      title: "Tender Preliminaries Baseline",
-      description: "Carried over from tender preliminaries — locked baseline",
-      boq_type: "preliminary",
-      status: "locked",
-      currency_code: "USD",
-      created_by: user?.id ?? null,
-    })
-    .select()
-    .single();
-  if (boqErr) throw new Error(boqErr.message);
-
-  // Single section for all prelims
-  const { data: section, error: secErr } = await supabase
-    .from("qs_boq_sections")
-    .insert({
-      project_id: projectId,
-      boq_id: boq.id,
-      title: "Preliminaries",
-      description: "Tender preliminaries carried over as locked baseline",
-      seq: 10,
-      baseline_status: "locked",
-      locked_at: new Date().toISOString(),
-    })
-    .select()
-    .single();
-  if (secErr) throw new Error(secErr.message);
-
-  const itemRows = tenderItems.map((t, i) => ({
-    project_id: projectId,
-    boq_section_id: section.id,
-    seq: (i + 1) * 10,
-    item_no: t.code,
-    description: t.description,
-    unit: t.unit,
-    quantity: t.quantity,
-    unit_rate: t.rate,
-    contingency_pct: 0,
-    is_provisional: false,
-    notes: t.notes,
-    budget_code_id: t.budget_code_id ?? null,
-    baseline_status: "locked" as const,
-    locked_at: new Date().toISOString(),
-  }));
-
-  const { error: itemErr } = await supabase.from("qs_boq_items").insert(itemRows);
-  if (itemErr) throw new Error(itemErr.message);
-
-  return { boqId: boq.id, itemCount: tenderItems.length };
-}
-
-/**
- * Carry over tender price list into the postcontract project.
- */
-export async function carryOverPriceList(
-  projectId: string,
-  tenderId: string,
-): Promise<number> {
-  const supabase = createClient();
-
-  const { data: tenderItems, error: fetchErr } = await supabase
-    .from("tender_price_list")
-    .select("*")
-    .eq("tender_id", tenderId);
-  if (fetchErr) throw new Error(fetchErr.message);
-  if (!tenderItems || tenderItems.length === 0) return 0;
-
-  const rows = tenderItems.map((t) => ({
-    project_id: projectId,
-    item_code: t.item_code,
-    section: t.section,
-    sub_section: t.sub_section,
-    sub_element: t.sub_element,
-    description: t.description,
-    unit: t.unit,
-    labor_net_cost: t.labor_net_cost,
-    labor_margin_pct: t.labor_margin_pct,
-    material_net_cost: t.material_net_cost,
-    material_margin_pct: t.material_margin_pct,
-    basis_source: t.basis_source,
-    budget_code_id: t.budget_code_id,
-    source_tender_price_list_id: t.id,
-  }));
-
-  const { error: insertErr } = await supabase.from("qs_price_list_items").insert(rows);
-  if (insertErr) throw new Error(insertErr.message);
-  return rows.length;
-}
-
-/**
- * Carry over tender risks into the postcontract project.
- */
-export async function carryOverRisks(
-  projectId: string,
-  tenderId: string,
-): Promise<number> {
-  const supabase = createClient();
-
-  const { data: tenderItems, error: fetchErr } = await supabase
-    .from("tender_risk_items")
-    .select("*")
-    .eq("tender_id", tenderId);
-  if (fetchErr) throw new Error(fetchErr.message);
-  if (!tenderItems || tenderItems.length === 0) return 0;
-
-  const rows = tenderItems.map((t) => ({
-    project_id: projectId,
-    risk_no: t.risk_no,
-    description: t.description,
-    category: t.category,
-    likelihood: t.likelihood,
-    impact: t.impact,
-    priced_amount: t.priced_amount ?? 0,
-    mitigation: t.mitigation,
-    owner: t.owner,
-    source: "tender_conversion",
-  }));
-
-  const { error: insertErr } = await supabase.from("qs_risk_items").insert(rows);
-  if (insertErr) throw new Error(insertErr.message);
-  return rows.length;
-}
-
-/**
- * Create a contract snapshot from the latest tender bid summary.
- */
-export async function createContractSnapshot(
-  projectId: string,
-  tenderId: string,
-  tenderProjectId: string,
-  counts: { boqItemCount: number; priceListCount: number; prelimsCount: number; riskCount: number },
-): Promise<ContractSnapshot> {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  // Fetch latest bid summary
-  const { data: bs, error: bsErr } = await supabase
-    .from("tender_bid_summaries")
-    .select("*")
-    .eq("tender_id", tenderId)
-    .order("revision_no", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (bsErr) throw new Error(bsErr.message);
-
-  const snapshot = {
-    project_id: projectId,
-    tender_id: tenderId,
-    tender_project_id: tenderProjectId,
-    converted_by: user?.id ?? null,
-    direct_cost: bs?.direct_cost ?? 0,
-    preliminaries: bs?.preliminaries ?? 0,
-    subcontract_cost: bs?.subcontract_cost ?? 0,
-    overhead_pct: bs?.overhead_pct ?? 0,
-    overhead_amount: bs?.overhead_amount ?? 0,
-    profit_pct: bs?.profit_pct ?? 0,
-    profit_amount: bs?.profit_amount ?? 0,
-    contingency: bs?.contingency ?? 0,
-    risk_allowance: bs?.risk_allowance ?? 0,
-    vat_pct: bs?.vat_pct ?? 0,
-    vat_amount: bs?.vat_amount ?? 0,
-    total_bid_price: bs?.total_bid_price ?? 0,
-    boq_item_count: counts.boqItemCount,
-    price_list_count: counts.priceListCount,
-    prelims_count: counts.prelimsCount,
-    risk_count: counts.riskCount,
-  };
-
-  const { data, error } = await supabase
-    .from("qs_contract_snapshots")
-    .insert(snapshot)
-    .select()
-    .single();
-  if (error) throw new Error(error.message);
-  return data as ContractSnapshot;
-}
+// Award carry-over (BOQ, preliminaries, price list, risks, snapshot, head contract) runs in one
+// database transaction: qs_award_tender, called through awardTender() in tender-lifecycle.ts (G8).
 
 /**
  * Auto-create a head contract register entry from tender award records.

@@ -10,8 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { confirmBudget, getPrById, getProfileById, getProjectById, listBudgetCodeGroups, listBudgetCodesByIds, listPrItemsByPrId, listQsBoqItemsByIds } from "@/lib/procurement/procurement-queries";
+import { confirmBudget, getPrBudgetCheck, getPrById, getProfileById, getProjectById, listBudgetCodeGroups, listBudgetCodesByIds, listPrItemsByPrId, listQsBoqItemsByIds } from "@/lib/procurement/procurement-queries";
 import { procErrorMessage } from "@/lib/procurement/procurement-transitions";
+import type { PrBudgetCheck } from "@/lib/procurement/procurement-queries";
 
 interface PRRecordForBC {
   id: string;
@@ -39,9 +40,17 @@ interface BCItemRow {
   is_auto_linked: boolean;
   is_baseline_provisional: boolean;
   item_description: string;
+  /** Figures come from the database budget check (G4): read-only. */
+  checked: boolean;
   contract_target_budget: number;
+  /** part of the target that comes from approved variations */
+  vo_amount: number;
+  /** already committed on the BOQ line by other requests and orders */
+  earlier_amount: number;
   estimated_amount: number;
 }
+
+const money = (n: number) => Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const REASON_OPTIONS = [
   { key: "reason_design_defect", label: "Design Defect" },
@@ -86,16 +95,24 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
   const [attachments, setAttachments] = useState<Record<string, boolean>>({});
   const [items, setItems] = useState<BCItemRow[]>([]);
   const [budgetGroups, setBudgetGroups] = useState<{ code_letter: string; name: string }[]>([]);
+  const [check, setCheck] = useState<PrBudgetCheck | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
 
     async function load() {
-      const [prRes, itemsRes, userRes] = await Promise.all([
+      const [prRes, itemsRes, userRes, checkRes] = await Promise.all([
         getPrById(prId, "id, pr_number, project_id, requested_by, preparation_date, notes"),
         listPrItemsByPrId(prId, "id, budget_code, item_description, estimated_total, boq_item_id"),
         supabase.auth.getUser(),
+        // The budget per BOQ line and code, counting variations and earlier requests and orders (G4).
+        getPrBudgetCheck(prId).catch((e: unknown) => {
+          toast.error(procErrorMessage(e as { message: string }));
+          return null;
+        }),
       ]);
+      setCheck(checkRes);
+      const checkByItem = new Map((checkRes?.lines ?? []).map((l) => [l.pr_item_id, l]));
 
       if (prRes.data) {
         const record = prRes.data as PRRecordForBC;
@@ -149,6 +166,7 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
           : (i.budget_code || null);
         const groupName = codeLetter ? groupNameByLetter.get(codeLetter) : undefined;
         const isAutoLinked = hasBoqLink && !!codeLetter;
+        const checked = checkByItem.get(i.id);
 
         return {
           key: crypto.randomUUID(),
@@ -159,8 +177,11 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
           is_auto_linked: isAutoLinked,
           is_baseline_provisional: hasBoqLink && boqItem?.baseline_status !== "approved" && boqItem?.baseline_status !== "locked",
           item_description: i.item_description,
-          contract_target_budget: hasBoqLink ? (boqItem?.total_amount ?? 0) : 0,
-          estimated_amount: i.estimated_total ?? 0,
+          checked: !!checked,
+          contract_target_budget: checked ? Number(checked.target) : hasBoqLink ? (boqItem?.total_amount ?? 0) : 0,
+          vo_amount: checked ? Number(checked.vo_amount) : 0,
+          earlier_amount: checked ? Number(checked.earlier) : 0,
+          estimated_amount: checked ? Number(checked.this_amount) : i.estimated_total ?? 0,
         };
       }));
 
@@ -196,7 +217,7 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
   function addItem() {
     setItems(prev => [...prev, {
       key: crypto.randomUUID(), pr_item_id: null, budget_code: "", budget_group_label: "—", has_boq_link: false, is_auto_linked: false, is_baseline_provisional: false, item_description: "",
-      contract_target_budget: 0, estimated_amount: 0,
+      checked: false, contract_target_budget: 0, vo_amount: 0, earlier_amount: 0, estimated_amount: 0,
     }]);
   }
 
@@ -205,15 +226,19 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
   }
 
   function remainingWork(item: BCItemRow) {
-    return (item.contract_target_budget || 0) - (item.estimated_amount || 0);
+    return (item.contract_target_budget || 0) - (item.earlier_amount || 0) - (item.estimated_amount || 0);
   }
 
   function totalRemainingWork() {
     return items.reduce((sum, item) => sum + remainingWork(item), 0);
   }
 
+  // Same rule as the server (procurement_confirm_budget): over when a BOQ line or budget code goes below zero
+  // (counting earlier requests and orders), or the other items' remaining adds up below zero.
   function computedBudgetStatus(): "under_budget" | "over_budget" {
-    return totalRemainingWork() < 0 ? "over_budget" : "under_budget";
+    if (check?.over_budget) return "over_budget";
+    const others = items.filter((i) => !i.checked).reduce((sum, i) => sum + remainingWork(i), 0);
+    return others < 0 ? "over_budget" : "under_budget";
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -401,22 +426,37 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
                   <Input className="h-8 text-xs" value={item.item_description} onChange={e => updateItem(item.key, "item_description", e.target.value)} />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 <div className="space-y-1">
                   <Label className="text-xs">
                     Contract Target Budget (A)
                     {item.is_baseline_provisional && <span className="ml-1 text-status-atrisk-fg">· Not yet baselined</span>}
                   </Label>
-                  <Input className="h-8 text-xs" type="number" step="0.01" value={item.contract_target_budget} onChange={e => updateItem(item.key, "contract_target_budget", parseFloat(e.target.value) || 0)} />
+                  {item.checked ? (
+                    <div className="h-8 flex items-center rounded-md border border-border bg-muted/30 px-2 text-xs tabular-nums">
+                      ${money(item.contract_target_budget)}
+                      {item.vo_amount !== 0 && <span className="ml-1 text-muted-foreground">incl. VO ${money(item.vo_amount)}</span>}
+                    </div>
+                  ) : (
+                    <Input className="h-8 text-xs" type="number" step="0.01" value={item.contract_target_budget} onChange={e => updateItem(item.key, "contract_target_budget", parseFloat(e.target.value) || 0)} />
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Earlier PRs &amp; POs (E)</Label>
+                  <div className="h-8 flex items-center rounded-md border border-border bg-muted/30 px-2 text-xs tabular-nums">${money(item.earlier_amount)}</div>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs">Amount raise PR (B)</Label>
-                  <Input className="h-8 text-xs" type="number" step="0.01" value={item.estimated_amount} onChange={e => updateItem(item.key, "estimated_amount", parseFloat(e.target.value) || 0)} />
+                  {item.checked ? (
+                    <div className="h-8 flex items-center rounded-md border border-border bg-muted/30 px-2 text-xs tabular-nums">${money(item.estimated_amount)}</div>
+                  ) : (
+                    <Input className="h-8 text-xs" type="number" step="0.01" value={item.estimated_amount} onChange={e => updateItem(item.key, "estimated_amount", parseFloat(e.target.value) || 0)} />
+                  )}
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">Remain Budget Amount (C=A-B)</Label>
+                  <Label className="text-xs">Remain Budget Amount (C=A-E-B)</Label>
                   <div className={`h-8 flex items-center text-base font-bold ${remainingWork(item) >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>
-                    ${remainingWork(item).toLocaleString()}
+                    ${money(remainingWork(item))}
                   </div>
                 </div>
               </div>
@@ -424,6 +464,39 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
           ))}
         </CardContent>
       </Card>
+
+      {check && check.codes.length > 0 && (
+        <Card>
+          <CardContent className="pt-5 space-y-3">
+            <h3 className="font-semibold text-sm">Budget by code</h3>
+            <p className="text-xs text-muted-foreground">
+              Every contract BOQ line of the project with the code, including approved variations, less what earlier requests and orders already committed.
+            </p>
+            <table className="w-full text-xs tabular-nums">
+              <thead className="text-muted-foreground">
+                <tr className="border-b">
+                  <th className="py-1.5 text-left font-medium">Budget code</th>
+                  <th className="py-1.5 text-right font-medium">Budget</th>
+                  <th className="py-1.5 text-right font-medium">Earlier PRs &amp; POs</th>
+                  <th className="py-1.5 text-right font-medium">This PR</th>
+                  <th className="py-1.5 text-right font-medium">Remaining</th>
+                </tr>
+              </thead>
+              <tbody>
+                {check.codes.map((c) => (
+                  <tr key={c.budget_code_id} className="border-b last:border-0">
+                    <td className="py-1.5">{[c.code, c.description].filter(Boolean).join(" — ") || "—"}</td>
+                    <td className="py-1.5 text-right">${money(c.budget)}</td>
+                    <td className="py-1.5 text-right">${money(c.earlier)}</td>
+                    <td className="py-1.5 text-right">${money(c.this_amount)}</td>
+                    <td className={`py-1.5 text-right font-semibold ${c.remaining >= 0 ? "text-status-ontrack-fg" : "text-status-blocked-fg"}`}>${money(c.remaining)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardContent className="pt-5 space-y-4">
@@ -438,10 +511,13 @@ export function BudgetConfirmationForm({ prId }: { prId: string }) {
               {computedBudgetStatus() === "over_budget" ? "Over Budget" : "Under Budget"}
             </Badge>
             <span className="text-sm text-muted-foreground">
-              Total Remain Budget Amount (ΣC): ${totalRemainingWork().toLocaleString()}
+              Total Remain Budget Amount (ΣC): ${money(totalRemainingWork())}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground">Auto-determined from the items above — Under Budget when total Remain Budget Amount (C) is 0 or more; Over Budget once it goes negative.</p>
+          <p className="text-xs text-muted-foreground">
+            Worked out from the items and codes above: Over Budget once a BOQ line or budget code has less than nothing left after earlier requests and orders and this one.
+            BOQ-linked figures come from the contract BOQ and approved variations, and are checked again when you confirm.
+          </p>
           {computedBudgetStatus() === "over_budget" && (
             <div className="space-y-1.5">
               <Label>Reason over budget *</Label>

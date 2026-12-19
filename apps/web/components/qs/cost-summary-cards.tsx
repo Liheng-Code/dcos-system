@@ -46,6 +46,15 @@ export function CostSummaryCards({ summary, currency = "USD", className }: { sum
           not approved or locked, so not counted in the budget
         </p>
       )}
+      {(summary.unlinkedCommitted > 0 || summary.unlinkedActual > 0) && (
+        <p className="text-xs leading-[1.35] text-muted-foreground">
+          <span className="font-mono tabular-nums">{dsNumber(summary.unlinkedCommitted)} {currency}</span> committed
+          {" · "}
+          <span className="font-mono tabular-nums">{dsNumber(summary.unlinkedActual)} {currency}</span> actual
+          {" · "}
+          not tied to a BOQ line (orders raised without one): in the totals, not in any section
+        </p>
+      )}
     </div>
   );
 }

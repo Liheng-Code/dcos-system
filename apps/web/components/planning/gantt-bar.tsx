@@ -5,6 +5,7 @@ import { Link2 } from "lucide-react";
 import type { GanttTask } from "./gantt-types";
 import { diffDays, formatDate as defaultFormatDate } from "./gantt-utils";
 import { cn } from "@/lib/utils";
+import { GanttTooltip } from "./gantt-tooltip";
 import {
   barBorderRadius,
   barFieldValue,
@@ -184,6 +185,7 @@ function GanttBarImpl({
       ref={barRef}
       className={cn(
         "absolute top-1/2 -translate-y-1/2 group/bar",
+        tooltipVisible && "z-30",
         onReschedule && "cursor-grab active:cursor-grabbing",
       )}
       style={{
@@ -205,89 +207,85 @@ function GanttBarImpl({
       onMouseEnter={() => setTooltipVisible(true)}
     >
       {/* Tooltip */}
-      {tooltipVisible && !isDragging && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 pointer-events-none">
-          <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 shadow-ds-2 text-[11px] whitespace-nowrap">
-            <div className="font-semibold">{task.task_name}</div>
-            <div className="text-muted-foreground mt-0.5 space-y-0.5">
-              {task.start_date && <div>Planned: {formatDate(task.start_date)}</div>}
-              {task.end_date && <div>Finish: {formatDate(task.end_date)}</div>}
-              {hasRefs
-                ? references!.map((r) => {
-                    const sSlip = task.start_date ? diffDays(task.start_date, r.startISO) : null;
-                    const fSlip = task.end_date ? diffDays(task.end_date, r.endISO) : null;
-                    return (
-                      <div key={r.tone} className="mt-1 border-t border-border pt-1">
-                        <div className="flex items-center gap-1 font-medium text-foreground">
-                          <span
-                            className={cn(
-                              "inline-block h-1.5 w-3 rounded-full border border-dashed",
-                              r.tone === "a"
-                                ? "border-graphite-50 bg-graphite-30"
-                                : "border-status-complete-dot bg-tone-info-bg",
-                            )}
-                          />
-                          {r.label}
-                        </div>
-                        <div>
-                          Start: {formatDate(r.startISO)}
-                          {sSlip ? (
-                            <span className={cn("ml-1", sSlip > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
-                              ({sSlip > 0 ? "+" : ""}
-                              {sSlip}d)
-                            </span>
-                          ) : null}
-                        </div>
-                        <div>
-                          Finish: {formatDate(r.endISO)}
-                          {fSlip ? (
-                            <span className={cn("ml-1", fSlip > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
-                              ({fSlip > 0 ? "+" : ""}
-                              {fSlip}d)
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                    );
-                  })
-                : hasReference && (
-                    <>
-                      <div className="mt-1 border-t border-border pt-1 font-medium text-foreground">
-                        {referenceLabel}
-                      </div>
-                      <div>
-                        Start: {formatDate(task.baseline_start_date!)}
-                        {startSlipDays !== null && startSlipDays !== 0 && (
-                          <span className={cn("ml-1", startSlipDays > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
-                            ({startSlipDays > 0 ? "+" : ""}
-                            {startSlipDays}d)
-                          </span>
+      <GanttTooltip anchorRef={barRef} visible={tooltipVisible && !isDragging}>
+        <div className="font-semibold">{task.task_name}</div>
+        <div className="text-muted-foreground mt-0.5 space-y-0.5">
+          {task.start_date && <div>Planned: {formatDate(task.start_date)}</div>}
+          {task.end_date && <div>Finish: {formatDate(task.end_date)}</div>}
+          {hasRefs
+            ? references!.map((r) => {
+                const sSlip = task.start_date ? diffDays(task.start_date, r.startISO) : null;
+                const fSlip = task.end_date ? diffDays(task.end_date, r.endISO) : null;
+                return (
+                  <div key={r.tone} className="mt-1 border-t border-border pt-1">
+                    <div className="flex items-center gap-1 font-medium text-foreground">
+                      <span
+                        className={cn(
+                          "inline-block h-1.5 w-3 rounded-full border border-dashed",
+                          r.tone === "a"
+                            ? "border-graphite-50 bg-graphite-30"
+                            : "border-status-complete-dot bg-tone-info-bg",
                         )}
-                      </div>
-                      <div>
-                        Finish: {formatDate(task.baseline_finish_date!)}
-                        {finishSlipDays !== null && finishSlipDays !== 0 && (
-                          <span className={cn("ml-1", finishSlipDays > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
-                            ({finishSlipDays > 0 ? "+" : ""}
-                            {finishSlipDays}d)
-                          </span>
-                        )}
-                      </div>
-                      <div>
-                        {finishSlipDays === null || finishSlipDays === 0
-                          ? "On reference finish"
-                          : finishSlipDays > 0
-                            ? `Slipped ${finishSlipDays}d vs reference`
-                            : `Ahead ${Math.abs(finishSlipDays)}d vs reference`}
-                      </div>
-                    </>
-                  )}
-              <div>Progress: {task.progress}%</div>
-              {task.total_float !== null && <div>Float: {task.total_float}d</div>}
-            </div>
-          </div>
+                      />
+                      {r.label}
+                    </div>
+                    <div>
+                      Start: {formatDate(r.startISO)}
+                      {sSlip ? (
+                        <span className={cn("ml-1", sSlip > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
+                          ({sSlip > 0 ? "+" : ""}
+                          {sSlip}d)
+                        </span>
+                      ) : null}
+                    </div>
+                    <div>
+                      Finish: {formatDate(r.endISO)}
+                      {fSlip ? (
+                        <span className={cn("ml-1", fSlip > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
+                          ({fSlip > 0 ? "+" : ""}
+                          {fSlip}d)
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })
+            : hasReference && (
+                <>
+                  <div className="mt-1 border-t border-border pt-1 font-medium text-foreground">
+                    {referenceLabel}
+                  </div>
+                  <div>
+                    Start: {formatDate(task.baseline_start_date!)}
+                    {startSlipDays !== null && startSlipDays !== 0 && (
+                      <span className={cn("ml-1", startSlipDays > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
+                        ({startSlipDays > 0 ? "+" : ""}
+                        {startSlipDays}d)
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    Finish: {formatDate(task.baseline_finish_date!)}
+                    {finishSlipDays !== null && finishSlipDays !== 0 && (
+                      <span className={cn("ml-1", finishSlipDays > 0 ? "text-status-blocked-fg" : "text-status-ontrack-fg")}>
+                        ({finishSlipDays > 0 ? "+" : ""}
+                        {finishSlipDays}d)
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    {finishSlipDays === null || finishSlipDays === 0
+                      ? "On reference finish"
+                      : finishSlipDays > 0
+                        ? `Slipped ${finishSlipDays}d vs reference`
+                        : `Ahead ${Math.abs(finishSlipDays)}d vs reference`}
+                  </div>
+                </>
+              )}
+          <div>Progress: {task.progress}%</div>
+          {task.total_float !== null && <div>Float: {task.total_float}d</div>}
         </div>
-      )}
+      </GanttTooltip>
 
       {/* Stacked bars container */}
       <div className="relative h-full w-full">

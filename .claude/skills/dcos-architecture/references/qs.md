@@ -62,14 +62,14 @@
 
 ## 3. Code map
 - **Services in `lib/qs/`:**
-  - `qs-service.ts` (~3.1k lines): post-contract BOQ, cost, VOs, claims and IPC approvals, retention, advance recovery, contingency, budget revisions, currency, GFA, award carry-over, BOQ-for-PR queries.
+  - `qs-service.ts` (~3.1k lines): post-contract BOQ, cost, VOs, claims and IPC approvals, retention, advance recovery, contingency, budget revisions, currency, GFA, BOQ-for-PR queries.
   - `tender-cost-service.ts` (~2.6k lines): tender BOQ, `rate_build_up`, price list, prelims, bid summaries, cost/m², QS WBS template instantiation, alternates, `isTenderLocked`.
   - `tender-lifecycle.ts`: stages and workstreams. `tender-approval.ts`: bid approval gate and submission. `tender-value.ts`: which figure is the tender value.
   - `prelim-library-service.ts`, `boq-alternates.ts` (pure), `qto-service.ts`, `contract-service.ts`, `tender-cost-database.ts`, `tender-ai-boq-draft.ts`, `qs-library-search.ts`, `qs-wbs-template-{profiles,planning-links}.ts`.
 - **Components:** `components/qs/boq-builder.tsx`, `cost-control.tsx`, `progress-claim-list.tsx`, `certification-page.tsx`, `variation-order-list.tsx`, ~50 `dwl-*` pages and dialogs, `tenders/{cost-estimation, cost-library, element-library, submissions}`, `qto/*`.
 - **Public API (`PUBLIC_API.qs`):**
   - `qs-nav.ts`.
-  - `public.ts`: `getContractSnapshot`, `getPostcontractKpis`, `getWbsBudgetRollup`, `getWbsCommercialSummary`, `carryOver{Boq,Preliminaries,PriceList,Risks}`, `createContractSnapshot`, `createQsBoqItem`, `getBoqList`, `getBoqSections`, plus print and PR types (`BoqItemForPr`).
+  - `public.ts`: `getContractSnapshot`, `getPostcontractKpis`, `getWbsBudgetRollup`, `getWbsCommercialSummary`, `createQsBoqItem`, `getBoqList`, `getBoqSections`, plus print and PR types (`BoqItemForPr`).
   - `public-tender.ts`: `createTenderBoqItem`, `getBudgetCodes`, `getQsWbsTemplates`, `getQsWbsTemplateDetails`, the QS↔Planning link list/save/deactivate, plus print types.
   - `tender-lifecycle.ts`, `tender-value.ts`, `tender-approval.ts`, `hooks/use-tender-permissions.ts`, `components/qs/cost-control.tsx`.
 
@@ -86,9 +86,9 @@
   - `basis: "installed_cost"` means a Cost Item Library pick; no basis means a recipe explosion.
   - Equipment and subcontract fold into material. The 10% guardrail warns and never blocks.
 - **Award converts in place** (`components/project/projects/award-conversion-dialog.tsx`):
-  - stage `awarded`, `project_type` 'tender'→'awarded', `contract_value` set;
-  - `carryOver*` + `createContractSnapshot`;
-  - Planning baseline set from the tender programme.
+  - one transaction since 2026-12-16 (G8): `qs_award_tender(project, tender, from_stage, award_date, bid_price, options)` (security invoker, `20261216150000`) via `awardTender()` in `tender-lifecycle.ts`. It sets stage `awarded`, `project_type` 'tender'→'awarded' and `contract_value`, and carries over the contract BOQ (locked; node, node source, budget code, work item, location, `source_tender_boq_item_id`), preliminaries, price list, risks, snapshot and the draft head contract. All or nothing. It refuses a second run (AWARD_DONE), a stale stage, and a tender from another project. It switches `dcos.qs_unlock` on for its own transaction, because lines go into already-locked sections;
+  - the old `carryOver*` / `createContractSnapshot` browser helpers were removed. Since `20261209160000` the lock guard made them fail at the BOQ step;
+  - after that: programme refresh from the contract BOQ, then the Planning baseline (separate steps; they can be re-run from Planning). Test: `supabase/tests/qs_award_tender.test.sql`.
 
 ## 5. Integration points
 See `integration-map.md`, rows tagged **QS**.

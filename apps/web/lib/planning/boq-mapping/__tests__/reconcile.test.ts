@@ -100,3 +100,19 @@ describe("review fixes", () => {
     expect(r.issues).toContain("unit_conversion");
   });
 });
+
+describe("reconcile summary scope (G11)", () => {
+  it("coverage counts the programme's own BOQ only; other BOQs still show in the overall counts", () => {
+    const { summary } = reconcile([
+      fact({ id: "C1", programme: { share_pct: 100, quantity: 100, tasks: 1 } }),
+      fact({ id: "C2", programme: { share_pct: 88.9, quantity: 88.9, tasks: 1 } }),
+      fact({ id: "C3" }),
+      // a mapped line of another BOQ (an old tender after award): out of scope, but counted twice still matters
+      fact({ id: "T1", source: "tender_boq", in_scope: false, programme: { share_pct: 200, quantity: 200, tasks: 2 } }),
+    ]);
+    expect(summary.lines).toBe(4);
+    expect(summary.inScope.lines).toBe(3);
+    expect(summary.inScope.byStatus).toEqual({ unmapped: 1, partial: 1, complete: 1, over: 0, converted: 0 });
+    expect(summary.byStatus.over).toBe(1);
+  });
+});

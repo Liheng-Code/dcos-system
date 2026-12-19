@@ -17,6 +17,7 @@
 
 import { allocateLine, type SavedLocation, type WbsLevel } from "../activity-library/location-map";
 import { wouldCycle, type DepType, type EngineDep } from "../schedule-engine";
+import { chooseElementLinks } from "./element-links";
 
 // ---------------------------------------------------------------- input
 
@@ -33,6 +34,8 @@ export interface PlannerLine {
   itemCode: string;
   description: string;
   unit?: string | null;
+  /** Sub-element / sub-section / section: names the structural element when the description does not. */
+  elementHint?: string | null;
 }
 
 export interface LinkFact { masterId: string; sharePct: number; daysPerUnit: number | null }
@@ -105,9 +108,12 @@ export interface PlannerInput {
 
 export type PlanAction = "create" | "update" | "skip_started" | "skip_locked";
 export type Confidence = "high" | "review" | "low";
-export type DurationBasis = "labour" | "days_per_unit" | "none";
+/** "kept": no labour and no days per unit, so an existing task keeps the duration it has (review G15). */
+export type DurationBasis = "labour" | "days_per_unit" | "none" | "kept";
 
-export type WarningCode = "line_unmapped" | "item_unlinked" | "no_labour" | "labour_not_time" | "line_unlocated" | "no_crew" | "clamped" | "equipment_not_time";
+export type WarningCode =
+  | "line_unmapped" | "item_unlinked" | "no_labour" | "labour_not_time" | "line_unlocated" | "no_crew" | "clamped" | "equipment_not_time"
+  | "link_ambiguous" | "no_resources";
 
 export interface PlanWarning { code: WarningCode; lineId?: string; taskKey?: string; message: string }
 
@@ -252,6 +258,15 @@ export function planBoqProgramme(input: PlannerInput): BoqProgrammePreview {
   const usedLines = new Set<string>();
   const nodeRank = new Map(input.floorOrder.map((id, i) => [id, i]));
 
+  // Not one labour or equipment row for any BOQ item: most likely the cost library is not readable by this user
+  // (library rows are visible to members of the owning company only), not a library without labour.
+  if (input.lines.some((l) => l.workItemId) && ![...input.resourcesByWorkItem.values()].some((r) => r.length > 0)) {
+    warnings.push({
+      code: "no_resources",
+      message: "No labour or equipment could be read from the cost library for any BOQ item. If you expected labour hours, check that your account belongs to the company that owns the library. Existing tasks keep their durations.",
+    });
+  }
+
   // 1. lines -> contributions per (master x node)
   const planned: { line: PlannerLine; link: LinkFact; nodeId: string; frac: number }[][] = [];
   for (const line of input.lines) {
@@ -259,10 +274,20 @@ export function planBoqProgramme(input: PlannerInput): BoqProgrammePreview {
       warnings.push({ code: "line_unmapped", lineId: line.id, message: `${line.itemCode}: not mapped to a BOQ item` });
       continue;
     }
-    const links = (input.linksByWorkItem.get(line.workItemId) ?? []).filter((l) => l.sharePct > 0 && input.masters.has(l.masterId));
-    if (!links.length) {
+    const allLinks = (input.linksByWorkItem.get(line.workItemId) ?? []).filter((l) => l.sharePct > 0 && input.masters.has(l.masterId));
+    if (!allLinks.length) {
       warnings.push({ code: "item_unlinked", lineId: line.id, message: `${line.itemCode}: its BOQ item is not linked to an activity` });
       continue;
+    }
+    // A BOQ item linked to activities of several structural elements (rebar -> column, beam, slab ...): the line only
+    // feeds the activities of the element(s) it names, so it is never counted once per element (review G2).
+    const choice = chooseElementLinks(line.description, line.elementHint, allLinks, (id) => input.masters.get(id)!.name);
+    const links = choice.links;
+    if (choice.ambiguous) {
+      warnings.push({
+        code: "link_ambiguous", lineId: line.id,
+        message: `${line.itemCode}: names no element its BOQ item's activities have; every linked activity takes its full share`,
+      });
     }
     const shares = allocateLine({ building_code: line.building, level: line.level }, locations, levels, new Map(input.gfaByNode), input.zonesByLevel);
     if (!shares.length) {
@@ -330,8 +355,7 @@ export function planBoqProgramme(input: PlannerInput): BoqProgrammePreview {
       warn("no_labour", `${master.name}: no time-based labour hours, duration from days per unit`);
     } else {
       basis = "none";
-      duration = 1;
-      warn("no_labour", `${master.name}: no labour hours and no days per unit, 1 day assumed`);
+      duration = 1; // replaced by the existing task's duration below when there is one
     }
     if (acc.notTimeLabour) warn("labour_not_time", `${master.name}: some labour is not in hours, days, weeks or months and was left out`);
     if (acc.notTimeEquipment) warn("equipment_not_time", `${master.name}: some equipment is not in hours, days, weeks or months and was left out`);
@@ -347,7 +371,6 @@ export function planBoqProgramme(input: PlannerInput): BoqProgrammePreview {
 
     const budgetCents = acc.contributions.reduce((s, c) => s + c.amountCents, 0);
     const budget = budgetCents / 100;
-    const confidence: Confidence = basis === "none" ? "low" : basis === "labour" && crewKnown ? "high" : "review";
 
     // existing match: same master, on the node or under it
     const candidates = (existingByMaster.get(acc.masterId) ?? [])
@@ -360,6 +383,24 @@ export function planBoqProgramme(input: PlannerInput): BoqProgrammePreview {
       touched.add(match.id);
       action = match.locked ? "skip_locked" : isStarted(match) ? "skip_started" : "update";
     }
+
+    // No basis for a duration: never overwrite a planned duration with the 1-day default (review G15).
+    if (basis === "none") {
+      const current = match?.durationDays;
+      if (match && current != null && current > 0) {
+        basis = "kept";
+        duration = current;
+        clamped = false;
+        const at = taskWarnings.indexOf("clamped");
+        if (at >= 0) taskWarnings.splice(at, 1);
+        const g = warnings.findIndex((w) => w.code === "clamped" && w.taskKey === acc.key);
+        if (g >= 0) warnings.splice(g, 1);
+        warn("no_labour", `${master.name}: no labour hours and no days per unit, current duration of ${current} days kept`);
+      } else {
+        warn("no_labour", `${master.name}: no labour hours and no days per unit, 1 day assumed`);
+      }
+    }
+    const confidence: Confidence = basis === "none" ? "low" : basis === "labour" && crewKnown ? "high" : "review";
     const unchanged = !!match && action === "update" && match.durationDays === duration && match.budgetCost != null && Math.abs(Number(match.budgetCost) - budget) < 0.005;
 
     const resourceHours: PlannedResourceHours[] = [...acc.hours.entries()]

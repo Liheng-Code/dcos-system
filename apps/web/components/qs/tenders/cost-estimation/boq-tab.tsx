@@ -38,7 +38,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useFillHeight } from "./use-fill-height";
+import { useFillHeight } from "@/hooks/use-fill-height";
 import { TABLE_HEAD } from "./summary-ui";
 import { clearSaved, isString, isStringArray, readSaved, useSavedState } from "./use-saved-view";
 import { BoqAlternateDialog } from "./boq-alternate-dialog";
@@ -133,6 +133,7 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
   const [budgetCodes, setBudgetCodes] = useState<BudgetCode[]>([]);
   const [wbsLevels, setWbsLevels] = useState<WbsProjectNode[]>([]);
   const [wbsBuildings, setWbsBuildings] = useState<WbsProjectNode[]>([]);
+  const [wbsNodes, setWbsNodes] = useState<WbsProjectNode[]>([]);
   const [elementLibrary, setElementLibrary] = useState<QsElementLibraryItem[]>([]);
   const [descriptionLibrary, setDescriptionLibrary] = useState<QsDescriptionLibraryItem[]>([]);
   const [priceList, setPriceList] = useState<TenderPriceListItem[]>([]);
@@ -357,13 +358,15 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
   const { can: canQs } = useQsPermissions();
   const canEditAlt = can("tender_boq", "edit") && !isLocked;
   const canEditLine = can("tender_boq", "edit") && !isLocked;
+  // Placing a line on a WBS node is not pricing: allowed on a locked tender too (the DB lock guard lets it through).
+  const canPlaceLine = can("tender_boq", "edit");
   const canDeleteLine = can("tender_boq", "delete") && !isLocked;
   const canSaveDatabase = canQs("qs_cost_database", "can_create");
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [g, codes, wbsNodes] = await Promise.all([getBoqItemsGrouped(tenderId), getBudgetCodes(), getWbsProjectNodes(tenderId)]);
+      const [g, codes, wbs] = await Promise.all([getBoqItemsGrouped(tenderId), getBudgetCodes(), getWbsProjectNodes(tenderId)]);
       setGrouped(g);
       try {
         setAlternates(await getBoqAlternates(tenderId));
@@ -374,8 +377,9 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
         setAlternates([]);
       }
       setBudgetCodes(codes);
-      setWbsLevels(wbsNodes.levels);
-      setWbsBuildings(wbsNodes.buildings);
+      setWbsLevels(wbs.levels);
+      setWbsBuildings(wbs.buildings);
+      setWbsNodes(wbs.all);
       try {
         const rates = await getBoqLibraryCurrentRates(flattenBoqItemsGrouped(g));
         setCurrentRates(rates);
@@ -1205,7 +1209,9 @@ export function BoqTab({ tenderId, isLocked = false, openMapping = false }: { te
               alternates={altsByItem.get(selectedLine.id) ?? []}
               staleness={getBoqItemStaleness(selectedLine, currentRates)}
               budgetCodes={budgetCodes}
+              wbsNodes={wbsNodes}
               canEdit={canEditLine}
+              canPlace={canPlaceLine}
               canDelete={canDeleteLine}
               canEditAlt={canEditAlt}
               canRefresh={(selectedLine.rate_source === "dwl_work_item" || selectedLine.rate_source === "dwl_assembly") && canEditLine}

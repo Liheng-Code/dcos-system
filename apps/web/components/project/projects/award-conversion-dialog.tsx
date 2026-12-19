@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { countTenderBidSummariesByTenderId, countTenderBoqItemsByTenderId, countTenderPreliminariesItemsByTenderId, countTenderPriceListByTenderId, countTenderRiskItemsByTenderId, countWbsTasksByProjectId, getStakeholderById, insertContractRegister, listTenderCommercialItemsByTenderId, updateProjectByIdReturning } from "@/lib/project/projects/projects-queries";
+import { countTenderBidSummariesByTenderId, countTenderBoqItemsByTenderId, countTenderPreliminariesItemsByTenderId, countTenderPriceListByTenderId, countTenderRiskItemsByTenderId, countWbsTasksByProjectId, getStakeholderById, listTenderCommercialItemsByTenderId } from "@/lib/project/projects/projects-queries";
 import { X, Loader2, ArrowRight, CheckCircle2, Package, FileText, AlertTriangle, GanttChartSquare, FileSignature } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,17 +9,10 @@ import type { Project } from "@/lib/project/projects/project-types";
 import { useRouter } from "next/navigation";
 import { ensureSetupDefaults } from "@/lib/project/projects/create-project";
 import { projectHref } from "@/lib/project/projects/project-routes";
-import {
-  carryOverBoq,
-  carryOverPreliminaries,
-  carryOverPriceList,
-  carryOverRisks,
-  createContractSnapshot,
-} from "@/lib/qs/public";
 import { listBaselines, setBaseline } from "@/lib/planning/baseline-service";
 import { commitBoqProgramme, previewBoqProgramme } from "@/lib/planning/boq-programme/boq-programme-service";
 import { createClient } from "@/lib/supabase/client";
-import { COMMERCIAL_TOPICS, setTenderStage, type TenderStage } from "@/lib/qs/tender-lifecycle";
+import { awardTender, COMMERCIAL_TOPICS, type HeadContractDraft, type TenderStage } from "@/lib/qs/tender-lifecycle";
 
 // Award → Post-Contract, in place (master flow step 16: "Do not create a completely new project").
 // The same project changes from project_type 'tender' to 'awarded'. Tender-keyed records (documents,
@@ -123,7 +116,7 @@ export function AwardConversionDialog({ project, tenderId, stage, bidPrice, onCl
 
   const add = (msg: string) => setLog((prev) => [...prev, msg]);
 
-  async function createHeadContract() {
+  async function buildHeadContract(): Promise<HeadContractDraft> {
     const [{ data: client }, { data: terms }] = await Promise.all([
       project.client_id
         ? getStakeholderById(project.client_id)
@@ -137,21 +130,16 @@ export function AwardConversionDialog({ project, tenderId, stage, bidPrice, onCl
       .filter((r) => r.client_requirement || r.qualification)
       .map((r) => `${label(r.topic)}: ${r.client_requirement ?? "—"}${r.qualification ? ` (qualified: ${r.qualification})` : ""}`)
       .join("\n");
-    const { error } = await insertContractRegister({
-      project_id: project.id,
+    return {
       contract_no: contractNo.trim(),
-      contract_type: "head_contract",
       title: project.project_name,
       party_name: (client as { organization_name: string } | null)?.organization_name ?? "Client",
-      contract_value: bidPrice ?? 0,
       currency: project.currency ?? "USD",
       start_date: project.start_date,
       end_date: project.end_date,
-      status: "draft",
       payment_terms: payment,
       notes: notes ? `Commercial terms from the tender review:\n${notes}` : null,
-    });
-    if (error) throw new Error(error.message);
+    };
   }
 
   async function handleConvert() {
@@ -162,58 +150,52 @@ export function AwardConversionDialog({ project, tenderId, stage, bidPrice, onCl
     setConverting(true);
     setLog([]);
     const c = counts!;
-    const carried = { boqItemCount: 0, priceListCount: 0, prelimsCount: 0, riskCount: 0 };
 
-    // 1. Record the award. The stage move is conditional on the tender still being submitted /
-    //    awaiting its result, so nothing else runs if someone already recorded the outcome.
-    const staged = await setTenderStage(project.id, stage, "awarded", { award_date: awardDate });
-    if (staged.error) {
-      toast.error(staged.error);
+    // 1. The award and all commercial carry-over run in ONE database transaction (G8): the stage,
+    //    the project type, contract BOQ, preliminaries, price list, risks, price snapshot and head
+    //    contract either all happen or none do, so a failure leaves the tender as it was to try again.
+    let headContract: HeadContractDraft | null = null;
+    if (createContract) {
+      try {
+        headContract = await buildHeadContract();
+      } catch (e) {
+        toast.error(`Head contract details could not be read: ${(e as Error).message}`);
+        setConverting(false);
+        return;
+      }
+    }
+    const award = await awardTender(project.id, tenderId, stage, {
+      awardDate,
+      bidPrice,
+      boq: copyBoq,
+      prelims: copyPrelims,
+      priceList: copyPriceList,
+      risks: copyRisks,
+      headContract,
+    });
+    if (award.error || !award.data) {
+      toast.error(`Award not recorded, nothing was changed: ${award.error ?? "unknown error"}`);
       setConverting(false);
       return;
     }
+    const r = award.data;
     add(`Tender recorded as awarded on ${new Date(awardDate).toLocaleDateString()}`);
-
-    // 2. The same project becomes post-contract.
-    const { data: updated, error: projErr } = await updateProjectByIdReturning({ project_type: "awarded", contract_value: bidPrice, updated_at: new Date().toISOString() }, project.id);
-    if (projErr) {
-      toast.error(`Award recorded, but the project type could not be changed: ${projErr.message}`);
-      setConverting(false);
-      return;
-    }
     add("Project converted to post-contract (same project, same code)");
+    if (r.boq_items) add(`Carried ${r.boq_items} BOQ items into a locked baseline`);
+    if (r.prelims_items) add(`Carried ${r.prelims_items} preliminaries items into a locked baseline`);
+    if (r.price_list) add(`Carried ${r.price_list} price list rates`);
+    if (r.risks) add(`Carried ${r.risks} risks into the post-contract risk register`);
+    if (r.snapshot) add("Recorded the tender price snapshot");
+    if (r.head_contract) add(`Created head contract ${contractNo.trim()} (draft) with the commercial terms`);
 
-    // 3. Carry priced tender data into the post-contract QS baseline.
+    const { data: updated } = await createClient().from("projects").select("*").eq("id", project.id).single();
+    const convertedProject = (updated ?? { ...project, project_type: "awarded", contract_value: bidPrice }) as Project;
+
+    // 2. Programme steps (Planning). Separate on purpose: each can be re-run from Planning if it fails.
     const steps: [boolean, string, () => Promise<void>][] = [
-      [copyBoq && c.boqItems > 0, "BOQ", async () => {
-        const r = await carryOverBoq(project.id, tenderId);
-        carried.boqItemCount = r.itemCount;
-        add(`Carried ${r.itemCount} BOQ items into a locked baseline`);
-      }],
-      [copyPrelims && c.prelims > 0, "Preliminaries", async () => {
-        const r = await carryOverPreliminaries(project.id, tenderId);
-        carried.prelimsCount = r.itemCount;
-        add(`Carried ${r.itemCount} preliminaries items into a locked baseline`);
-      }],
-      [copyPriceList && c.priceList > 0, "Price list", async () => {
-        carried.priceListCount = await carryOverPriceList(project.id, tenderId);
-        add(`Carried ${carried.priceListCount} price list rates`);
-      }],
-      [copyRisks && c.risks > 0, "Risks", async () => {
-        carried.riskCount = await carryOverRisks(project.id, tenderId);
-        add(`Carried ${carried.riskCount} risks into the post-contract risk register`);
-      }],
-      [c.bidSummaries > 0, "Contract snapshot", async () => {
-        await createContractSnapshot(project.id, tenderId, project.id, carried);
-        add("Recorded the tender price snapshot");
-      }],
-      [createContract, "Head contract", async () => {
-        await createHeadContract();
-        add(`Created head contract ${contractNo.trim()} (draft) with the commercial terms`);
-      }],
       // Before the baseline, so it captures BOQ-based quantities, budgets and hours (doc 24 phase 4). Needs the
       // contract BOQ, so it only runs when the BOQ was carried over. Started and locked activities are never changed.
-      [refreshProgramme && copyBoq && carried.boqItemCount > 0 && c.boqMapped > 0, "Programme from contract BOQ", async () => {
+      [refreshProgramme && copyBoq && r.boq_items > 0 && c.boqMapped > 0, "Programme from contract BOQ", async () => {
         const db = createClient();
         const preview = await previewBoqProgramme(db, project.id, { source: "contract" });
         if (preview.tasks.length === 0) {
@@ -249,15 +231,15 @@ export function AwardConversionDialog({ project, tenderId, stage, bidPrice, onCl
       }
     }
 
-    setConverted(updated as Project);
+    setConverted(convertedProject);
     setFailures(failed);
     setConverting(false);
     if (failed.length) {
       // Stay on the dialog so the gaps are seen before moving on to post-contract setup.
-      toast.error(`${project.project_code} is post-contract, but ${failed.length} carry-over step(s) failed.`);
+      toast.error(`${project.project_code} is post-contract, but ${failed.length} programme step(s) failed. Redo them from Planning.`);
     } else {
       toast.success(`${project.project_code} is now a post-contract project.`);
-      void continueToSetup(updated as Project);
+      void continueToSetup(convertedProject);
     }
   }
 

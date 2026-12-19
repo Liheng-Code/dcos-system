@@ -23,6 +23,13 @@ const URGENCY_CLS: Record<PackageUrgency, string> = {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+/** New request for a package row: its package, the first task that needs it and the required-on-site date (core review G7). */
+function raisePrHref(r: PackagePlanRow, projectId: string): string {
+  const q = new URLSearchParams({ project: projectId, package: r.package_id, required: r.required_on_site });
+  if (r.first_task_id) q.set("task", r.first_task_id);
+  return `/dashboard/procurement/pr/new?${q.toString()}`;
+}
+
 /**
  * Package Plan of the selected project: the procurement packages its unfinished tasks need (through their Work
  * Library activities), with required-on-site and order-by dates and PR coverage. "Long-lead only" is the long-lead register.
@@ -141,10 +148,13 @@ export function PackagePlan() {
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{r.task_count}</TableCell>
                     <TableCell className="text-sm">
-                      {r.pr_numbers ? (
+                      {r.pr_numbers && (
                         <><div>{r.pr_numbers}</div><div className={cn("text-xs", r.coverage === "pr_late" ? "text-status-atrisk-fg" : "text-muted-foreground")}>{COVERAGE_LABEL[r.coverage]}{r.pr_required_date ? `, needed ${r.pr_required_date}` : ""}</div></>
-                      ) : (
-                        <Link href="/dashboard/procurement/pr/new" className="text-primary underline-offset-2 hover:underline">Raise PR</Link>
+                      )}
+                      {r.coverage !== "covered" && (
+                        <Link href={raisePrHref(r, selectedProjectId)} className="text-primary underline-offset-2 hover:underline">
+                          {r.pr_numbers ? "Raise another PR" : "Raise PR"}
+                        </Link>
                       )}
                     </TableCell>
                   </TableRow>

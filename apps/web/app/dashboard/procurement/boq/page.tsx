@@ -22,7 +22,7 @@ export default function BoqPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Bill of Quantities (BOQ)</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Contract BOQ — procurement status</h1>
       <BoqList />
     </div>
   );

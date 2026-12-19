@@ -117,8 +117,11 @@ export interface UnitTotal {
 }
 
 export interface ReconciliationSummary {
+  /** every line in the facts: the programme's BOQ plus mapped lines of other BOQs */
   lines: number;
   byStatus: Record<MappingStatus, number>;
+  /** the programme's own BOQ only (contract main works, or the tender before award): use for coverage (G11) */
+  inScope: { lines: number; byStatus: Record<MappingStatus, number> };
   byIssue: Partial<Record<MappingIssue, number>>;
   /** in-scope lines per unit: BOQ quantity vs quantity mapped in that unit (over-mapping counts in full) */
   totals: UnitTotal[];
@@ -127,12 +130,15 @@ export interface ReconciliationSummary {
 export function reconcile(facts: readonly MappingFact[]): { lines: ReconciledLine[]; summary: ReconciliationSummary } {
   const lines = facts.map(reconcileLine);
   const byStatus: Record<MappingStatus, number> = { unmapped: 0, partial: 0, complete: 0, over: 0, converted: 0 };
+  const inScope = { lines: 0, byStatus: { unmapped: 0, partial: 0, complete: 0, over: 0, converted: 0 } as Record<MappingStatus, number> };
   const byIssue: Partial<Record<MappingIssue, number>> = {};
   const totals = new Map<string, UnitTotal>();
   for (const l of lines) {
     byStatus[l.status]++;
     for (const i of l.issues) byIssue[i] = (byIssue[i] ?? 0) + 1;
     if (!l.in_scope) continue;
+    inScope.lines++;
+    inScope.byStatus[l.status]++;
     const u = normalizeUnit(l.unit) ?? "(no unit)";
     const t = totals.get(u) ?? { unit: u, boq_quantity: 0, mapped_quantity: 0, lines: 0 };
     t.boq_quantity = round(t.boq_quantity + l.quantity);
@@ -142,6 +148,6 @@ export function reconcile(facts: readonly MappingFact[]): { lines: ReconciledLin
   }
   return {
     lines,
-    summary: { lines: lines.length, byStatus, byIssue, totals: [...totals.values()].sort((a, b) => b.lines - a.lines || a.unit.localeCompare(b.unit)) },
+    summary: { lines: lines.length, byStatus, inScope, byIssue, totals: [...totals.values()].sort((a, b) => b.lines - a.lines || a.unit.localeCompare(b.unit)) },
   };
 }

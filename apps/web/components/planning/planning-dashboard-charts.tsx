@@ -133,7 +133,7 @@ export function PhaseProgressCard({
       .filter((r): r is Extract<SheetRow, { kind: "node" }> => r.kind === "node" && r.rollup.taskCount > 0);
     return phases.map((r) => ({
       name: `${r.node.wbs_code} ${r.node.wbs_name}`,
-      progress: Math.round(r.node.progress_percent ?? 0),
+      progress: Number((r.node.progress_percent ?? 0).toFixed(2)),
       tasks: r.rollup.taskCount,
     }));
   }, [tree]);

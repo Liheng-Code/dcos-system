@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Tree, type NodeApi, type TreeApi } from "react-arborist";
 import { ChevronDown, ChevronRight, ExternalLink, FolderTree } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFillHeight } from "@/hooks/use-fill-height";
 import type { WorkCalendar } from "@/lib/planning/work-calendar";
 import type { WbsCodeMask } from "@/lib/planning/wbs-code-mask";
 import {
@@ -21,7 +22,8 @@ import {
 import type { UseWbsBuilderData } from "./use-wbs-builder-data";
 
 const ROW_HEIGHT = 42;
-const MIN_TABLE_WIDTH = 1160;
+// At least the sum of the column minimums below (1164px).
+const MIN_TABLE_WIDTH = 1180;
 const GRID_COLUMNS =
   "minmax(360px, 2fr) 120px 140px 90px minmax(140px, 1fr) 110px 120px 84px";
 const LEVEL_BADGE_STYLES: Record<number, string> = {
@@ -81,12 +83,12 @@ function TreeRow({
     <div
       onMouseDown={() => onSelect(row)}
       className={cn(
-        "group grid h-full items-center border-b border-border/60 text-xs transition-colors",
+        "group grid h-full w-full items-center border-b border-border/60 text-xs transition-colors",
         selected ? "bg-primary/10" : isParent ? "bg-muted/20 hover:bg-muted/50" : "hover:bg-muted/40",
       )}
       style={{ gridTemplateColumns: GRID_COLUMNS, minWidth: MIN_TABLE_WIDTH }}
     >
-      <div className="flex min-w-0 items-center gap-2 px-2" style={{ paddingLeft: 8 + node.level * 20 }}>
+      <div className="flex min-w-0 items-center gap-2 overflow-hidden px-2" style={{ paddingLeft: 8 + node.level * 20 }}>
         <button
           type="button"
           tabIndex={node.isInternal ? 0 : -1}
@@ -249,6 +251,17 @@ export function WbsBuilderTreeView({
     syncVisibleCount();
   }, [data.tree, syncVisibleCount]);
 
+  // The box fills the rest of the screen and scrolls itself, so its header row stays frozen at the top.
+  // 13 = the card's bottom padding (p-3) and border below the box.
+  const [fitBox, boxMaxHeight] = useFillHeight(undefined, 13);
+  const setContainer = useCallback(
+    (el: HTMLDivElement | null) => {
+      containerRef.current = el;
+      fitBox(el);
+    },
+    [fitBox],
+  );
+
   const handleSelect = useCallback(
     (row: WbsBuilderRow) => {
       if (row.node.node_type === "project") {
@@ -270,10 +283,15 @@ export function WbsBuilderTreeView({
   );
 
   return (
-    <div ref={containerRef} className="min-w-0 overflow-x-auto rounded-lg border border-border bg-background">
-      <div className="overflow-hidden" style={{ width: treeWidth, minWidth: MIN_TABLE_WIDTH }}>
+    <div
+      ref={setContainer}
+      style={{ maxHeight: boxMaxHeight }}
+      className="min-w-0 overflow-auto rounded-lg border border-border bg-background"
+    >
+      {/* overflow-clip, not hidden: a hidden box would become the sticky header's scroll parent. */}
+      <div className="overflow-clip" style={{ width: treeWidth, minWidth: MIN_TABLE_WIDTH }}>
         <div
-          className="grid h-9 items-center border-b border-border bg-muted/70 text-[11px] font-semibold text-muted-foreground"
+          className="sticky top-0 z-20 grid h-9 items-center border-b border-border bg-muted text-[11px] font-semibold text-muted-foreground"
           style={{ gridTemplateColumns: GRID_COLUMNS, minWidth: MIN_TABLE_WIDTH }}
         >
           <div className="px-3">WBS code &amp; work package</div>
@@ -305,7 +323,9 @@ export function WbsBuilderTreeView({
           disableDrop
           height={visibleCount * ROW_HEIGHT}
           width={treeWidth}
-          rowClassName="outline-none"
+          // react-arborist sizes each row wrapper to its content (min-width: max-content), so a long name
+          // widened its row and moved that row's columns out of line with the header. Rows take the table width.
+          rowClassName="outline-none min-w-0!"
         >
           {({ node }) => {
             const summary = rollups.get(node.data.node.id);

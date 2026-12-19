@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { getProjectById, insertPr, insertPrItems, listBoqRequisitionStatusByBoqItemIds } from "@/lib/procurement/procurement-queries";
+import { getCommonWbsNode, getProjectById, insertPr, insertPrItems, listBoqRequisitionStatusByBoqItemIds } from "@/lib/procurement/procurement-queries";
 import { Loader2, ShoppingCart, Hash, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -52,6 +52,8 @@ export function RaisePrFromBoqDialog({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [sourceItems, setSourceItems] = useState<BoqItemForPr[]>([]);
+  // The WBS node the request goes on: the nearest node all the BOQ lines sit under.
+  const [wbsNode, setWbsNode] = useState<{ id: string; wbs_code: string | null; wbs_name: string } | null>(null);
   const boqItemIdsKey = boqItemIds.join(",");
 
   const [form, setForm] = useState({
@@ -102,6 +104,8 @@ export function RaisePrFromBoqDialog({
       if (boqRes.error) { toast.error(procErrorMessage(boqRes.error)); return; }
       const rows = (boqRes.data ?? []) as BoqItemForPr[];
       setSourceItems(rows);
+      setWbsNode(null);
+      getCommonWbsNode(rows.map((r) => r.wbs_node_id ?? "")).then(setWbsNode, () => setWbsNode(null));
       setLineItems(
         rows.map((bi) => ({
           boq_item_id: bi.boq_item_id,
@@ -110,7 +114,8 @@ export function RaisePrFromBoqDialog({
           unit: bi.unit,
           quantity: bi.remaining_quantity,
           unit_rate: bi.unit_rate,
-          budget_code: bi.elemental_category ?? "",
+          // the budget group letter; the database links the CMED code from the BOQ line (core review G5)
+          budget_code: bi.budget_code_letter ?? "",
           notes: "",
         })),
       );
@@ -171,6 +176,7 @@ export function RaisePrFromBoqDialog({
           priority: form.priority,
           notes: form.purpose || null,
           package_id: form.package_id || null,
+          wbs_node_id: wbsNode?.id ?? null,
         });
 
     if (prError) {
@@ -289,6 +295,15 @@ export function RaisePrFromBoqDialog({
                 db={db} value={form.package_id} onChange={(id) => setForm((p) => ({ ...p, package_id: id }))} suggestedIds={suggestedPackages}
                 className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 text-xs"
               />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs">WBS</Label>
+              <p className="text-xs">
+                {wbsNode
+                  ? <>{[wbsNode.wbs_code, wbsNode.wbs_name].filter(Boolean).join(" ")} <span className="text-muted-foreground">(from the BOQ lines)</span></>
+                  : <span className="text-muted-foreground">None: the BOQ lines aren&apos;t placed on a WBS node</span>}
+              </p>
             </div>
 
             <div className="space-y-1">

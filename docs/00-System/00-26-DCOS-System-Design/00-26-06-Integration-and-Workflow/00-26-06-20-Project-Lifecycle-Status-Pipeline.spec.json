@@ -1,0 +1,620 @@
+{
+ "theme": "dark",
+ "canvas": {
+  "width": 1600,
+  "height": 850,
+  "margin": 40
+ },
+ "title": "PROJECT LIFECYCLE STATUS PIPELINE",
+ "subtitle": "Proposed design · from DCOS-PM-GOV-001 V1.0 with the adjustments in plan 02-01-01-24 · 2026-12-19",
+ "diagram_name": "Project Lifecycle Pipeline",
+ "aria": "Project lifecycle pipeline: seven pre-contract statuses from Draft to Contract Signing, five post-contract statuses from Execution through Completed, DLP and Closeout to Closed, then archiving; tenders that fail go to Closed with an outcome, and any live stage can go On Hold or be Cancelled.",
+ "nodes": [
+  {
+   "id": "b1",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 96,
+   "w": 1520,
+   "h": 250,
+   "title": "1 · PRE-CONTRACT"
+  },
+  {
+   "id": "draft",
+   "role": "box",
+   "color": "blue",
+   "x": 62,
+   "y": 136,
+   "w": 162,
+   "h": 64,
+   "title": "1 Draft",
+   "sub": [
+    "Opportunity"
+   ]
+  },
+  {
+   "id": "active",
+   "role": "box",
+   "color": "blue",
+   "x": 281,
+   "y": 136,
+   "w": 162,
+   "h": 64,
+   "title": "2 Active",
+   "sub": [
+    "Review · Go / No-Go"
+   ]
+  },
+  {
+   "id": "tendering",
+   "role": "box",
+   "color": "blue",
+   "x": 500,
+   "y": 136,
+   "w": 162,
+   "h": 64,
+   "title": "3 Tendering",
+   "sub": [
+    "Review · bid approval"
+   ]
+  },
+  {
+   "id": "submitted",
+   "role": "box",
+   "color": "blue",
+   "x": 719,
+   "y": 136,
+   "w": 162,
+   "h": 64,
+   "title": "4 Submitted",
+   "sub": [
+    "Bid is frozen"
+   ]
+  },
+  {
+   "id": "eval",
+   "role": "box",
+   "color": "blue",
+   "x": 938,
+   "y": 136,
+   "w": 162,
+   "h": 64,
+   "title": "5 Under Evaluation",
+   "sub": [
+    "Awaiting result"
+   ]
+  },
+  {
+   "id": "awarded",
+   "role": "box",
+   "color": "blue",
+   "x": 1157,
+   "y": 136,
+   "w": 162,
+   "h": 64,
+   "title": "6 Awarded",
+   "sub": [
+    "Award evidence"
+   ]
+  },
+  {
+   "id": "signing",
+   "role": "box",
+   "color": "blue",
+   "x": 1376,
+   "y": 136,
+   "w": 162,
+   "h": 64,
+   "title": "7 Contract Signing",
+   "sub": [
+    "Signed contract"
+   ],
+   "planned": true
+  },
+  {
+   "id": "closed",
+   "role": "box",
+   "color": "neutral",
+   "x": 281,
+   "y": 268,
+   "w": 819,
+   "h": 56,
+   "title": "Closed (tender ended)",
+   "sub": [
+    "Outcome: No Bid · Lost · Withdrawn · Client Cancelled · Expired"
+   ]
+  },
+  {
+   "id": "b2",
+   "role": "layer",
+   "color": "layer",
+   "x": 260,
+   "y": 406,
+   "w": 1300,
+   "h": 130,
+   "title": "2 · POST-CONTRACT  (reads right to left)"
+  },
+  {
+   "id": "exec",
+   "role": "box",
+   "color": "green",
+   "x": 1368,
+   "y": 446,
+   "w": 170,
+   "h": 64,
+   "title": "8 Execution",
+   "sub": [
+    "Baseline · budget"
+   ]
+  },
+  {
+   "id": "toc",
+   "role": "box",
+   "color": "green",
+   "x": 1097,
+   "y": 446,
+   "w": 170,
+   "h": 64,
+   "title": "9 Completed",
+   "sub": [
+    "Practical completion · TOC"
+   ],
+   "planned": true
+  },
+  {
+   "id": "dlp",
+   "role": "box",
+   "color": "green",
+   "x": 826,
+   "y": 446,
+   "w": 170,
+   "h": 64,
+   "title": "10 DLP",
+   "sub": [
+    "Defects tracked"
+   ],
+   "planned": true
+  },
+  {
+   "id": "closeout",
+   "role": "box",
+   "color": "green",
+   "x": 555,
+   "y": 446,
+   "w": 170,
+   "h": 64,
+   "title": "11 Closeout",
+   "sub": [
+    "20-item checklist"
+   ],
+   "planned": true
+  },
+  {
+   "id": "done",
+   "role": "box",
+   "color": "green",
+   "x": 284,
+   "y": 446,
+   "w": 170,
+   "h": 64,
+   "title": "12 Closed",
+   "sub": [
+    "Final account · approved"
+   ],
+   "planned": true
+  },
+  {
+   "id": "b3",
+   "role": "layer",
+   "color": "layer",
+   "x": 40,
+   "y": 606,
+   "w": 760,
+   "h": 130,
+   "title": "3 · RECORD MANAGEMENT  (archive status)"
+  },
+  {
+   "id": "archived",
+   "role": "box",
+   "color": "slate",
+   "x": 62,
+   "y": 646,
+   "w": 180,
+   "h": 64,
+   "title": "Archived",
+   "sub": [
+    "Read-only"
+   ],
+   "planned": true
+  },
+  {
+   "id": "pending",
+   "role": "box",
+   "color": "slate",
+   "x": 330,
+   "y": 646,
+   "w": 270,
+   "h": 64,
+   "title": "Pending Archive",
+   "sub": [
+    "Records indexed · retention set"
+   ],
+   "planned": true
+  },
+  {
+   "id": "b4",
+   "role": "layer",
+   "color": "layer",
+   "x": 860,
+   "y": 606,
+   "w": 700,
+   "h": 130,
+   "title": "FROM ANY LIVE STAGE"
+  },
+  {
+   "id": "cancel",
+   "role": "box",
+   "color": "red",
+   "x": 884,
+   "y": 646,
+   "w": 230,
+   "h": 64,
+   "title": "Cancelled",
+   "sub": [
+    "Reason + approval"
+   ],
+   "planned": true
+  },
+  {
+   "id": "hold",
+   "role": "box",
+   "color": "amber",
+   "x": 1228,
+   "y": 646,
+   "w": 310,
+   "h": 64,
+   "title": "On Hold",
+   "sub": [
+    "Reason · review date · remembers its stage"
+   ],
+   "planned": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "draft",
+   "to": "active",
+   "from_pt": [
+    224,
+    168
+   ],
+   "to_pt": [
+    281,
+    168
+   ],
+   "label": "start"
+  },
+  {
+   "from": "active",
+   "to": "tendering",
+   "from_pt": [
+    443,
+    168
+   ],
+   "to_pt": [
+    500,
+    168
+   ],
+   "label": "Go"
+  },
+  {
+   "from": "tendering",
+   "to": "submitted",
+   "from_pt": [
+    662,
+    168
+   ],
+   "to_pt": [
+    719,
+    168
+   ],
+   "label": "submit"
+  },
+  {
+   "from": "submitted",
+   "to": "eval",
+   "from_pt": [
+    881,
+    168
+   ],
+   "to_pt": [
+    938,
+    168
+   ],
+   "label": "open"
+  },
+  {
+   "from": "eval",
+   "to": "awarded",
+   "from_pt": [
+    1100,
+    168
+   ],
+   "to_pt": [
+    1157,
+    168
+   ],
+   "label": "win"
+  },
+  {
+   "from": "awarded",
+   "to": "signing",
+   "from_pt": [
+    1319,
+    168
+   ],
+   "to_pt": [
+    1376,
+    168
+   ],
+   "label": "LOA",
+   "planned": true
+  },
+  {
+   "from": "active",
+   "to": "closed",
+   "from_pt": [
+    362,
+    200
+   ],
+   "to_pt": [
+    362,
+    268
+   ],
+   "label": "No-Go"
+  },
+  {
+   "from": "tendering",
+   "to": "closed",
+   "from_pt": [
+    581,
+    200
+   ],
+   "to_pt": [
+    581,
+    268
+   ],
+   "label": "withdrawn"
+  },
+  {
+   "from": "eval",
+   "to": "closed",
+   "from_pt": [
+    1019,
+    200
+   ],
+   "to_pt": [
+    1019,
+    268
+   ],
+   "label": "lost"
+  },
+  {
+   "from": "exec",
+   "to": "toc",
+   "from_pt": [
+    1368,
+    478
+   ],
+   "to_pt": [
+    1267,
+    478
+   ],
+   "label": "TOC issued",
+   "planned": true
+  },
+  {
+   "from": "toc",
+   "to": "dlp",
+   "from_pt": [
+    1097,
+    478
+   ],
+   "to_pt": [
+    996,
+    478
+   ],
+   "label": "start DLP",
+   "planned": true
+  },
+  {
+   "from": "dlp",
+   "to": "closeout",
+   "from_pt": [
+    826,
+    478
+   ],
+   "to_pt": [
+    725,
+    478
+   ],
+   "label": "DLP verified",
+   "planned": true
+  },
+  {
+   "from": "closeout",
+   "to": "done",
+   "from_pt": [
+    555,
+    478
+   ],
+   "to_pt": [
+    454,
+    478
+   ],
+   "label": "approve",
+   "planned": true
+  },
+  {
+   "from": "signing",
+   "to": "exec",
+   "from_pt": [
+    1457,
+    200
+   ],
+   "to_pt": [
+    1457,
+    446
+   ],
+   "label": "handover done",
+   "planned": true
+  },
+  {
+   "from": "pending",
+   "to": "archived",
+   "from_pt": [
+    330,
+    678
+   ],
+   "to_pt": [
+    242,
+    678
+   ],
+   "label": "approve",
+   "planned": true
+  },
+  {
+   "from": "done",
+   "to": "pending",
+   "from_pt": [
+    400,
+    510
+   ],
+   "to_pt": [
+    400,
+    646
+   ],
+   "label": "prepare archive",
+   "planned": true
+  },
+  {
+   "from": "closed",
+   "to": "pending",
+   "from_pt": [
+    281,
+    296
+   ],
+   "to_pt": [
+    350,
+    646
+   ],
+   "label": "prepare archive",
+   "via": [
+    [
+     150,
+     296
+    ],
+    [
+     150,
+     571
+    ],
+    [
+     350,
+     571
+    ]
+   ],
+   "planned": true
+  },
+  {
+   "from": "b2",
+   "to": "cancel",
+   "from_pt": [
+    1075,
+    536
+   ],
+   "to_pt": [
+    1075,
+    646
+   ],
+   "label": "terminate",
+   "planned": true
+  },
+  {
+   "from": "b2",
+   "to": "hold",
+   "from_pt": [
+    1290,
+    536
+   ],
+   "to_pt": [
+    1290,
+    646
+   ],
+   "label": "pause",
+   "planned": true
+  },
+  {
+   "from": "hold",
+   "to": "b2",
+   "from_pt": [
+    1460,
+    646
+   ],
+   "to_pt": [
+    1460,
+    536
+   ],
+   "label": "resume same stage",
+   "planned": true
+  },
+  {
+   "from": "cancel",
+   "to": "pending",
+   "from_pt": [
+    884,
+    678
+   ],
+   "to_pt": [
+    600,
+    678
+   ],
+   "label": "prepare archive",
+   "planned": true
+  }
+ ],
+ "legend": [
+  {
+   "color": "blue",
+   "label": "Pre-contract"
+  },
+  {
+   "color": "green",
+   "label": "Post-contract"
+  },
+  {
+   "color": "neutral",
+   "label": "Tender ended"
+  },
+  {
+   "color": "slate",
+   "label": "Archiving"
+  },
+  {
+   "color": "amber",
+   "label": "Paused"
+  },
+  {
+   "color": "red",
+   "label": "Terminated"
+  },
+  {
+   "color": "layer",
+   "planned": true,
+   "label": "Not built, or only a label today"
+  }
+ ],
+ "legend_y": 768,
+ "note_y": 798,
+ "note": "Solid = works in DCOS today. Dashed = planned. On Hold and Cancelled also apply to the live pre-contract stages (1 to 7). If a contract has no DLP, Completed goes straight to Closeout."
+}

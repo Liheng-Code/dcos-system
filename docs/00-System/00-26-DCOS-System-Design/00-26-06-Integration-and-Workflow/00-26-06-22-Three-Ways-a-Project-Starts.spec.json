@@ -1,0 +1,217 @@
+{
+ "theme": "light",
+ "canvas": {
+  "width": 800,
+  "height": 300,
+  "margin": 20
+ },
+ "title": "THREE WAYS A PROJECT STARTS",
+ "title_bar": {
+  "x": 20,
+  "y": 10,
+  "width": 760,
+  "height": 42
+ },
+ "diagram_name": "Three Ways A Project Starts",
+ "aria": "A tender project goes through steps 1 to 6, then Contract Signing, then Execution. A direct award goes from Draft to Contract Signing. An internal project goes from Draft to Execution.",
+ "nodes": [
+  {
+   "id": "a0",
+   "role": "box",
+   "color": "neutral",
+   "x": 20,
+   "y": 72,
+   "w": 155,
+   "h": 54,
+   "title": "With a tender",
+   "sub": [
+    "Client invites bids"
+   ]
+  },
+  {
+   "id": "b0",
+   "role": "box",
+   "color": "blue",
+   "x": 232,
+   "y": 72,
+   "w": 112,
+   "h": 54,
+   "title": "Steps 1 to 6",
+   "sub": [
+    "Draft to Awarded"
+   ]
+  },
+  {
+   "id": "a1",
+   "role": "box",
+   "color": "neutral",
+   "x": 20,
+   "y": 146,
+   "w": 155,
+   "h": 54,
+   "title": "Direct award",
+   "sub": [
+    "Award without a tender"
+   ]
+  },
+  {
+   "id": "b1",
+   "role": "box",
+   "color": "blue",
+   "x": 232,
+   "y": 146,
+   "w": 112,
+   "h": 54,
+   "title": "1 Draft",
+   "sub": [
+    "Register"
+   ]
+  },
+  {
+   "id": "a2",
+   "role": "box",
+   "color": "neutral",
+   "x": 20,
+   "y": 220,
+   "w": 155,
+   "h": 54,
+   "title": "Internal project",
+   "sub": [
+    "No client contract"
+   ]
+  },
+  {
+   "id": "b2",
+   "role": "box",
+   "color": "blue",
+   "x": 232,
+   "y": 220,
+   "w": 112,
+   "h": 54,
+   "title": "1 Draft",
+   "sub": [
+    "Register"
+   ]
+  },
+  {
+   "id": "c",
+   "role": "box",
+   "color": "blue",
+   "x": 448,
+   "y": 72,
+   "w": 153,
+   "h": 128,
+   "title": "7 Contract Signing",
+   "sub": [
+    "Contract agreed",
+    "and signed"
+   ]
+  },
+  {
+   "id": "d",
+   "role": "box",
+   "color": "green",
+   "x": 676,
+   "y": 72,
+   "w": 104,
+   "h": 202,
+   "title": "8 Execution",
+   "sub": [
+    "Construction"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "a0",
+   "to": "b0",
+   "from_pt": [
+    175,
+    99
+   ],
+   "to_pt": [
+    232,
+    99
+   ],
+   "label": "start"
+  },
+  {
+   "from": "a1",
+   "to": "b1",
+   "from_pt": [
+    175,
+    173
+   ],
+   "to_pt": [
+    232,
+    173
+   ],
+   "label": "start"
+  },
+  {
+   "from": "a2",
+   "to": "b2",
+   "from_pt": [
+    175,
+    247
+   ],
+   "to_pt": [
+    232,
+    247
+   ],
+   "label": "start"
+  },
+  {
+   "from": "b0",
+   "to": "c",
+   "from_pt": [
+    344,
+    99
+   ],
+   "to_pt": [
+    448,
+    99
+   ],
+   "label": "award letter"
+  },
+  {
+   "from": "b1",
+   "to": "c",
+   "from_pt": [
+    344,
+    173
+   ],
+   "to_pt": [
+    448,
+    173
+   ],
+   "label": "award letter"
+  },
+  {
+   "from": "c",
+   "to": "d",
+   "from_pt": [
+    601,
+    136
+   ],
+   "to_pt": [
+    676,
+    136
+   ],
+   "label": "handover"
+  },
+  {
+   "from": "b2",
+   "to": "d",
+   "from_pt": [
+    344,
+    247
+   ],
+   "to_pt": [
+    676,
+    247
+   ],
+   "label": "execution authorized"
+  }
+ ]
+}

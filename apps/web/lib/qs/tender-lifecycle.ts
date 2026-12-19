@@ -184,6 +184,68 @@ export async function moveTenderBack(projectId: string, from: TenderStage, to: T
   return { error: error ? error.message.replace(/^MOVE_[A-Z]+:\s*/, "") : null };
 }
 
+// ─── Award (G8) ──────────────────────────────────────────────────────────────
+
+export interface HeadContractDraft {
+  contract_no: string;
+  title: string;
+  party_name: string;
+  currency: string;
+  start_date: string | null;
+  end_date: string | null;
+  payment_terms: string | null;
+  notes: string | null;
+}
+
+export interface AwardResult {
+  boq_items: number;
+  prelims_items: number;
+  price_list: number;
+  risks: number;
+  snapshot: boolean;
+  head_contract: boolean;
+}
+
+/**
+ * Award the tender in place, in one database transaction (qs_award_tender): stage → awarded,
+ * project → post-contract, contract BOQ and preliminaries as locked baselines, price list, risks,
+ * price snapshot and (optionally) a draft head contract. All or nothing; it refuses a second run.
+ */
+export async function awardTender(
+  projectId: string,
+  tenderId: string,
+  from: TenderStage,
+  input: {
+    awardDate: string;
+    bidPrice: number | null;
+    boq: boolean;
+    prelims: boolean;
+    priceList: boolean;
+    risks: boolean;
+    headContract: HeadContractDraft | null;
+  },
+): Promise<{ data: AwardResult | null; error: string | null }> {
+  if (!canTransition(from, "awarded")) {
+    return { data: null, error: `A tender cannot move from ${STAGE_LABELS[from]} to ${STAGE_LABELS.awarded}.` };
+  }
+  const { data, error } = await createClient().rpc("qs_award_tender", {
+    p_project_id: projectId,
+    p_tender_id: tenderId,
+    p_from_stage: from,
+    p_award_date: input.awardDate,
+    p_bid_price: input.bidPrice,
+    p_options: {
+      boq: input.boq,
+      prelims: input.prelims,
+      price_list: input.priceList,
+      risks: input.risks,
+      head_contract: input.headContract,
+    },
+  });
+  if (error) return { data: null, error: error.message.replace(/^AWARD_[A-Z]+:\s*/, "") };
+  return { data: data as AwardResult, error: null };
+}
+
 // ─── Workstreams (responsibility matrix) ─────────────────────────────────────
 
 export type WorkstreamCode =
