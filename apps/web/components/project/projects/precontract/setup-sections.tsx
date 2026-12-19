@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Loader2, Pencil, ThumbsDown, ThumbsUp, Play, Send, XCircle } from "lucide-react";
+import { ArrowRight, Check, CheckCircle, Loader2, Pencil, ThumbsDown, ThumbsUp, Play, Send, Undo2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { sectorLabel } from "@/lib/project-categories";
 import {
-  closeTender,
   criteriaAverage,
   criteriaRecommendation,
   GO_NO_GO_CRITERIA,
@@ -17,8 +16,6 @@ import {
   setTenderStage,
   setUpTenderPreparation,
   setWorkstreamRequired,
-  STAGE_LABELS,
-  STAGE_PATH,
   stageIndex,
   workstreamLabel,
   type GoNoGoCriteria,
@@ -40,9 +37,14 @@ import {
   staffName,
   toastResult,
   type PrecontractCtx,
+  type StaffOption,
 } from "./shared";
+import { MoveBackForm, moveBackOptions } from "./tender-status-menu";
 import { tenderValue, tenderValueCaption, type LatestBidRevision } from "@/lib/qs/tender-value";
-import { getLatestBidSummaryByTenderId, listStakeholdersByIds, updateProjectPrecontractDetailsByProjectId, updateTenderWorkstreamById } from "@/lib/project/projects/projects-queries";
+import { TENDER_SECTIONS, type TenderSectionId } from "@/lib/project/projects/project-tabs";
+import { canOwnWork, matchEmptyOwners, suggestedOwners } from "@/lib/project/projects/tender-team-match";
+import { teamAssigned, teamStep, tenderNextStep, type TeamStep } from "@/lib/project/projects/tender-progress";
+import { assignEmptyTenderWorkstreams, getLatestBidSummaryByTenderId, listStakeholdersByIds, updateProjectPrecontractDetailsByProjectId, updateTenderWorkstreamById } from "@/lib/project/projects/projects-queries";
 
 const label = (v: string | null | undefined) => (v ? v.replace(/_/g, " ") : "—");
 
@@ -142,19 +144,77 @@ export function RegistrationSection({ ctx }: { ctx: PrecontractCtx }) {
 
 // ─── 02 Tender Management ────────────────────────────────────────────────────
 
-export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
+function PersonOption({ person }: { person: StaffOption }) {
+  return <option value={person.id}>{person.full_name}{person.position && ` (${person.position.position_name})`}</option>;
+}
+
+/** People whose position fits the work come first. Someone who has left stays listed only where they are the owner. */
+function OwnerOptions({ code, staff, ownerId }: { code: Workstream["code"]; staff: StaffOption[]; ownerId: string | null }) {
+  const suggested = suggestedOwners(code, staff);
+  const others = staff.filter((p) => !suggested.includes(p) && (canOwnWork(p) || p.id === ownerId));
+  if (!suggested.length) return others.map((p) => <PersonOption key={p.id} person={p} />);
+  return (
+    <>
+      <optgroup label="Suggested">{suggested.map((p) => <PersonOption key={p.id} person={p} />)}</optgroup>
+      <optgroup label="Everyone else">{others.map((p) => <PersonOption key={p.id} person={p} />)}</optgroup>
+    </>
+  );
+}
+
+/** The three things to do in the team table, in order; the one to do now is highlighted. */
+function TeamSteps({ workstreams }: { workstreams: Workstream[] }) {
+  const required = workstreams.filter((w) => w.required);
+  const current = teamStep(workstreams);
+  const order: TeamStep[] = ["required", "owner", "due"];
+  const at = current ? order.indexOf(current) : order.length;
+  const steps = [
+    { title: "Required", text: "Tick the work this tender needs", count: `${required.length} of ${workstreams.length} ticked` },
+    { title: "Owner", text: "Choose a person for each ticked row", count: `${required.filter((w) => w.owner_id).length} of ${required.length} chosen` },
+    { title: "Due date", text: "Change a date if needed", count: `${required.filter((w) => w.due_date).length} of ${required.length} set` },
+  ];
+  return (
+    <ol className="mb-4 grid gap-2 sm:grid-cols-3">
+      {steps.map((s, i) => (
+        <li key={s.title} aria-current={i === at ? "step" : undefined}
+          className={cn("flex items-start gap-2.5 rounded-lg border p-3", i === at ? "border-primary bg-accent" : "border-border")}>
+          <span className={cn(
+            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium tabular-nums",
+            i < at ? "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg"
+              : i === at ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground",
+          )}>
+            {i < at ? <Check className="h-3.5 w-3.5" aria-label="Done" /> : i + 1}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+              <span className="text-sm font-medium">{i + 1}. {s.title}</span>
+              <span className="text-xs tabular-nums text-muted-foreground">{s.count}</span>
+            </span>
+            <span className="block text-xs text-muted-foreground">{s.text}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function TenderManagementSection({ ctx, onOpenSection }: { ctx: PrecontractCtx; onOpenSection: (id: TenderSectionId) => void }) {
   const { details } = ctx;
   const stage = details.tender_stage;
   const [openedAt] = useState(() => Date.now());
-  const [closing, setClosing] = useState(false);
-  const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const [bulkOwner, setBulkOwner] = useState("");
 
   const deadline = details.submission_deadline ? new Date(details.submission_deadline) : null;
   const daysLeft = deadline ? Math.ceil((deadline.getTime() - openedAt) / 86_400_000) : null;
   const required = ctx.workstreams.filter((w) => w.required);
   const done = required.filter((w) => w.status === "completed").length;
+  const owned = required.filter((w) => w.owner_id).length;
   const canEditMatrix = ctx.can("tender_workstreams", "edit") && !isTerminalStage(stage) && !isSubmittedOrLater(stage);
+  const empty = required.filter((w) => !w.owner_id);
+  const matched = matchEmptyOwners(ctx.workstreams, ctx.staff);
+  const showSteps = stage === "tendering" && canEditMatrix && ctx.workstreams.length > 0;
+  const nextId = stage === "tendering" && teamAssigned(ctx.workstreams) ? tenderNextStep(details, ctx.workstreams)?.section : undefined;
+  const next = TENDER_SECTIONS.find((s) => s.id === nextId);
   const pastGo = stageIndex(stage) >= stageIndex("tendering") && stage !== "closed";
 
   // Shown at once; only a failed save reloads (which puts the saved value back).
@@ -170,6 +230,31 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
     }
   }
 
+  /** Fills empty rows only: workstream id → owner id. */
+  async function assignOwners(owners: Map<string, string>, success: (saved: number) => string) {
+    const people = [...new Set(owners.values())];
+    setBusy(true);
+    const results = await Promise.all(people.map((ownerId) =>
+      assignEmptyTenderWorkstreams([...owners].filter(([, o]) => o === ownerId).map(([id]) => id), ownerId)));
+    setBusy(false);
+    const saved = results.flatMap((r) => (r.data ?? []) as { id: string }[]);
+    saved.forEach((r) => ctx.patchWorkstream(r.id, { owner_id: owners.get(r.id)! }));
+    setBulkOwner("");
+    if (saved.length) toast.success(success(saved.length));
+    if (saved.length < owners.size) {
+      const failed = results.find((r) => r.error)?.error?.message;
+      toast.error(`${owners.size - saved.length} not changed. ${failed ?? "Someone else may have just assigned them."}`);
+      await ctx.refresh();
+    }
+  }
+
+  const assignEmpty = () => assignOwners(new Map(empty.map((w) => [w.id, bulkOwner])),
+    (n) => `${staffName(ctx, bulkOwner)} assigned to ${n} workstream${n === 1 ? "" : "s"}`);
+  const autoMatch = () => assignOwners(matched, (n) => {
+    const left = empty.length - n;
+    return `${n} owner${n === 1 ? "" : "s"} matched by position${left ? `. ${left} left for you to choose` : ""}`;
+  });
+
   async function setUp() {
     if (!ctx.tender) return;
     setBusy(true);
@@ -178,85 +263,32 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
     if (toastResult(r, "Tender preparation set up")) await ctx.refresh();
   }
 
-  async function close() {
-    setBusy(true);
-    const r = await closeTender(ctx.project.id, stage, reason);
-    setBusy(false);
-    if (toastResult(r, "Tender closed")) {
-      setClosing(false);
-      await ctx.refresh();
-    }
-  }
-
   return (
     <div className="space-y-4">
-      <Card title="Tender status">
-        <ol className="flex flex-wrap items-center gap-1.5">
-          {STAGE_PATH.map((s, i) => {
-            const current = s.stage === stage;
-            const passed = stageIndex(stage) > i && stage !== "closed";
-            return (
-              <li key={s.stage} className="flex items-center gap-1.5">
-                <span className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium",
-                  current ? "border-primary bg-primary text-primary-foreground" :
-                  passed ? "border-status-ontrack-line bg-status-ontrack-bg text-status-ontrack-fg" :
-                  "border-border text-muted-foreground",
-                )}>
-                  {passed && <Check className="h-3 w-3" />}
-                  {s.label}
-                </span>
-                {i < STAGE_PATH.length - 1 && <span className="text-muted-foreground/50">›</span>}
-              </li>
-            );
-          })}
-          {isTerminalStage(stage) && (
-            <li className="ml-2">
-              <Pill tone={stage === "awarded" ? "green" : stage === "unsuccessful" ? "amber" : "red"}>{STAGE_LABELS[stage]}</Pill>
-            </li>
-          )}
-        </ol>
-        {stage === "closed" && details.closed_reason && (
-          <p className="mt-3 text-sm text-status-blocked-fg"><strong>Closed:</strong> {details.closed_reason}</p>
-        )}
-        {!isTerminalStage(stage) && !isSubmittedOrLater(stage) && ctx.can("tender_lifecycle", "approve") && (
-          <div className="mt-4">
-            {closing ? (
-              <div className="space-y-2">
-                <textarea className={fieldClass} rows={2} placeholder="Reason for withdrawing / closing the tender"
-                  value={reason} onChange={(e) => setReason(e.target.value)} />
-                <div className="flex gap-2">
-                  <Button size="sm" variant="destructive" disabled={busy || !reason.trim()} onClick={close}>Close tender</Button>
-                  <Button size="sm" variant="ghost" onClick={() => setClosing(false)}>Cancel</Button>
-                </div>
-              </div>
-            ) : (
-              <Button size="sm" variant="outline" onClick={() => setClosing(true)}>
-                <XCircle className="h-3.5 w-3.5 mr-1.5" /> Withdraw / Close Tender
-              </Button>
-            )}
-          </div>
-        )}
-      </Card>
-
-      <Card title="Key dates" description="Change dates through Registration → Edit.">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <Field label="Invitation" value={formatDate(ctx.tender?.issue_date)} />
-          <Field label="Site visit" value={formatDate(details.site_visit_date)} />
-          <Field label="Query deadline" value={formatDateTime(details.query_deadline)} />
-          <Field label="Submission deadline" value={formatDateTime(details.submission_deadline)} />
-          <Field
-            label="Time remaining"
-            className={cn(daysLeft != null && daysLeft < 0 && "text-status-blocked-fg", daysLeft != null && daysLeft >= 0 && daysLeft <= 7 && "text-status-atrisk-fg")}
-            value={isSubmittedOrLater(stage) || isTerminalStage(stage) ? "—" : daysLeft == null ? "—" : daysLeft < 0 ? `${-daysLeft} days overdue` : `${daysLeft} days`}
-          />
-        </div>
-      </Card>
-
       <Card
         title="Tender team & responsibility matrix"
-        description={required.length ? `${done} of ${required.length} required workstreams completed` : undefined}
+        description={showSteps ? "Choose who does each part of this tender."
+          : !required.length ? undefined
+          : stage === "tendering" && owned < required.length ? `Choose an owner for each required workstream: ${owned} of ${required.length} chosen.`
+            : `${done} of ${required.length} required workstreams completed`}
       >
+        {showSteps && <TeamSteps workstreams={ctx.workstreams} />}
+        {showSteps && empty.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <Button size="sm" disabled={busy || !matched.size} onClick={autoMatch}>
+              <Wand2 className="mr-1.5 h-3.5 w-3.5" />
+              {matched.size ? `Auto-match ${matched.size} by position` : "No position match for the empty rows"}
+            </Button>
+            <label htmlFor="bulk-owner" className="text-sm text-muted-foreground sm:ml-2">or assign one person to all empty:</label>
+            <select id="bulk-owner" className={cn(smallFieldClass, "w-64")} value={bulkOwner} disabled={busy} onChange={(e) => setBulkOwner(e.target.value)}>
+              <option value="">Choose a person</option>
+              {ctx.staff.filter(canOwnWork).map((p) => <PersonOption key={p.id} person={p} />)}
+            </select>
+            <Button size="sm" variant="outline" disabled={busy || !bulkOwner} onClick={assignEmpty}>
+              Assign to {empty.length} empty
+            </Button>
+          </div>
+        )}
         {!ctx.workstreams.length ? (
           pastGo && ctx.tender && ctx.can("tender_workstreams", "can_create") ? (
             <EmptyState>
@@ -268,13 +300,13 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
           )
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
+            <table className="w-full min-w-[760px] text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-3 font-medium">Workstream</th>
-                  <th className="py-2 pr-3 font-medium">Required</th>
-                  <th className="py-2 pr-3 font-medium">Owner</th>
-                  <th className="py-2 pr-3 font-medium">Due</th>
+                  <th className="py-2 pr-3 font-medium">{showSteps && "1. "}Required</th>
+                  <th className="py-2 pr-3 font-medium">{showSteps && "2. "}Owner</th>
+                  <th className="py-2 pr-3 font-medium">{showSteps ? "3. Due date" : "Due"}</th>
                   <th className="py-2 font-medium">Status</th>
                 </tr>
               </thead>
@@ -287,10 +319,10 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
                         onChange={(e) => updateWorkstream(w, { required: e.target.checked })} />
                     </td>
                     <td className="py-2 pr-3">
-                      <select className={cn(smallFieldClass, "w-44")} value={w.owner_id ?? ""} disabled={!canEditMatrix || !w.required}
+                      <select className={cn(smallFieldClass, "w-64")} value={w.owner_id ?? ""} aria-label={`Owner of ${workstreamLabel(w.code)}`} disabled={!canEditMatrix || !w.required}
                         onChange={(e) => updateWorkstream(w, { owner_id: e.target.value || null })}>
                         <option value="">— unassigned —</option>
-                        {ctx.staff.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
+                        <OwnerOptions code={w.code} staff={ctx.staff} ownerId={w.owner_id} />
                       </select>
                     </td>
                     <td className="py-2 pr-3">
@@ -310,6 +342,31 @@ export function TenderManagementSection({ ctx }: { ctx: PrecontractCtx }) {
             </table>
           </div>
         )}
+        {next && (
+          // Sticky, so it is seen wherever the last owner was chosen.
+          <div role="status" className="sticky bottom-0 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-status-ontrack-line bg-card p-3">
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <CheckCircle className="h-4 w-4 shrink-0 text-status-ontrack-fg" /> Step 3 is done. Next: {next.label}
+            </p>
+            <Button size="sm" onClick={() => onOpenSection(next.id)}>
+              Open {next.label} <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            </Button>
+          </div>
+        )}
+      </Card>
+
+      <Card title="Key dates" description="Change dates through Registration → Edit.">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <Field label="Invitation" value={formatDate(ctx.tender?.issue_date)} />
+          <Field label="Site visit" value={formatDate(details.site_visit_date)} />
+          <Field label="Query deadline" value={formatDateTime(details.query_deadline)} />
+          <Field label="Submission deadline" value={formatDateTime(details.submission_deadline)} />
+          <Field
+            label="Time remaining"
+            className={cn(daysLeft != null && daysLeft < 0 && "text-status-blocked-fg", daysLeft != null && daysLeft >= 0 && daysLeft <= 7 && "text-status-atrisk-fg")}
+            value={isSubmittedOrLater(stage) || isTerminalStage(stage) ? "—" : daysLeft == null ? "—" : daysLeft < 0 ? `${-daysLeft} days overdue` : `${daysLeft} days`}
+          />
+        </div>
       </Card>
     </div>
   );
@@ -327,6 +384,8 @@ export function GoNoGoSection({ ctx }: { ctx: PrecontractCtx }) {
   const scoringOpen = stage === "review" || stage === "go_no_go";
   const canScore = scoringOpen && ctx.can("tender_lifecycle", "submit");
   const canDecide = stage === "go_no_go" && ctx.can("tender_go_no_go", "approve");
+  const [changing, setChanging] = useState(false);
+  const canChangeDecision = stage === "tendering" && moveBackOptions(ctx).includes("go_no_go");
   const avg = criteriaAverage(criteria);
   const rec = criteriaRecommendation(avg);
 
@@ -442,6 +501,15 @@ export function GoNoGoSection({ ctx }: { ctx: PrecontractCtx }) {
               {staffName(ctx, details.go_no_go_by)} · {formatDate(details.go_no_go_date)}
             </p>
             {details.go_no_go_rationale && <p className="text-sm">{details.go_no_go_rationale}</p>}
+            {canChangeDecision && (
+              <div className="pt-2">
+                {changing ? <MoveBackForm ctx={ctx} to="go_no_go" onDone={() => setChanging(false)} /> : (
+                  <Button size="sm" variant="outline" onClick={() => setChanging(true)}>
+                    <Undo2 className="mr-1.5 h-3.5 w-3.5" /> Change decision
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         ) : stage === "go_no_go" ? (
           canDecide ? (

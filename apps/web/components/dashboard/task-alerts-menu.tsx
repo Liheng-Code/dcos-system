@@ -44,8 +44,11 @@ function alertIcon(type: WbsTaskAlertType) {
     leave_request_rejected: XCircle,
     wbs_revision_submitted: Send,
     wbs_revision_decided: ClipboardCheck,
+    tender_assigned: ClipboardCheck,
+    tender_unassigned: ArrowLeftRight,
+    tender_due_changed: CalendarClock,
   };
-  return map[type];
+  return map[type] ?? Bell; // other modules write types that are not listed here
 }
 
 const LEAVE_ALERT_TYPES = new Set(["leave_pending_approval", "leave_request_approved", "leave_request_rejected"]);
@@ -130,7 +133,7 @@ export function TaskAlertsMenu() {
         </div>
         <DropdownMenuSeparator className="m-0" />
         <div className="px-3 py-2 text-[10px] text-muted-foreground">
-          Alerts are created from task and WBS revision workflow actions.
+          Alerts come from tasks, tender assignments and WBS revisions.
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

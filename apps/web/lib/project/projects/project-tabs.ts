@@ -23,7 +23,8 @@ export const POSTCONTRACT_TABS = [
 export type PostcontractTabId = (typeof POSTCONTRACT_TABS)[number]["id"];
 
 // Sections follow the master pre-contract flow (docs/04-Business-Modules/04-02-Project-Setup/
-// 04-02-01-Pre Contract Project/PRE-CONTRACT Project Prompt.md), numbered as its flow diagram.
+// 04-02-01-Pre Contract Project/PRE-CONTRACT Project Prompt.md), except that Go / No-Go comes before
+// Tender Management: the team and due dates only exist once the Go is decided.
 export type TenderSectionId =
   | "registration" | "management" | "go-no-go"
   | "documents" | "technical" | "qs" | "planning" | "procurement" | "commercial" | "risk" | "hse-qaqc"
@@ -31,41 +32,44 @@ export type TenderSectionId =
 
 export interface TenderSectionDef {
   id: TenderSectionId;
-  no: string;
   label: string;
   workstreams?: WorkstreamCode[];
 }
 
-export const TENDER_SECTION_GROUPS: { title: string; sections: TenderSectionDef[] }[] = [
+/** `ordered` menus are worked through from top to bottom, so their pages are numbered. */
+export const TENDER_SECTION_GROUPS: { title: string; ordered: boolean; sections: TenderSectionDef[] }[] = [
   {
     title: "Setup",
+    ordered: true,
     sections: [
-      { id: "registration", no: "01", label: "Registration" },
-      { id: "management", no: "02", label: "Tender Management" },
-      { id: "go-no-go", no: "03", label: "Go / No-Go" },
+      { id: "registration", label: "Registration" },
+      { id: "go-no-go", label: "Go / No-Go" },
+      { id: "management", label: "Tender Management" },
     ],
   },
   {
     title: "Workstreams",
+    ordered: false,
     sections: [
-      { id: "documents", no: "04", label: "Tender Documents", workstreams: ["documents"] },
-      { id: "technical", no: "05", label: "Technical Review", workstreams: ["technical_arc", "technical_str", "technical_mep", "technical_bim"] },
-      { id: "qs", no: "06", label: "QS Tendering", workstreams: ["qs_tendering"] },
-      { id: "planning", no: "07", label: "Tender Planning", workstreams: ["planning"] },
-      { id: "procurement", no: "08", label: "Procurement", workstreams: ["procurement"] },
-      { id: "commercial", no: "09", label: "Commercial", workstreams: ["commercial"] },
-      { id: "risk", no: "10", label: "Risk & Opportunity", workstreams: ["risk"] },
-      { id: "hse-qaqc", no: "11", label: "HSE / QAQC", workstreams: ["hse_qaqc"] },
+      { id: "documents", label: "Tender Documents", workstreams: ["documents"] },
+      { id: "technical", label: "Technical Review", workstreams: ["technical_arc", "technical_str", "technical_mep", "technical_bim"] },
+      { id: "qs", label: "QS Tendering", workstreams: ["qs_tendering"] },
+      { id: "planning", label: "Tender Planning", workstreams: ["planning"] },
+      { id: "procurement", label: "Procurement", workstreams: ["procurement"] },
+      { id: "commercial", label: "Commercial", workstreams: ["commercial"] },
+      { id: "risk", label: "Risk & Opportunity", workstreams: ["risk"] },
+      { id: "hse-qaqc", label: "HSE / QAQC", workstreams: ["hse_qaqc"] },
+      { id: "clarifications", label: "Clarifications & Addenda", workstreams: ["clarifications"] },
+      { id: "compilation", label: "Tender Compilation", workstreams: ["compilation"] },
     ],
   },
   {
-    title: "Control",
+    title: "Submit bid",
+    ordered: true,
     sections: [
-      { id: "clarifications", no: "12", label: "Clarifications & Addenda", workstreams: ["clarifications"] },
-      { id: "compilation", no: "13", label: "Tender Compilation", workstreams: ["compilation"] },
-      { id: "approval", no: "14", label: "Bid Approval" },
-      { id: "submission", no: "15", label: "Submission" },
-      { id: "outcome", no: "16", label: "Tender Outcome" },
+      { id: "approval", label: "Bid Approval" },
+      { id: "submission", label: "Submission" },
+      { id: "outcome", label: "Tender Outcome" },
     ],
   },
 ];

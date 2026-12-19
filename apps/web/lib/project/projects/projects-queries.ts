@@ -53,6 +53,14 @@ export function listProfiles() {
 }
 
 // @table profiles
+/** Staff with their HR position, for choosing who does what on a tender. */
+export function listProfilesWithPosition() {
+  return db().from("profiles")
+    .select("id, full_name, status, account_status, position:positions!profiles_position_id_fkey(position_code, position_name)")
+    .order("full_name");
+}
+
+// @table profiles
 export function listProfilesOfIdAndFullName(columns: string) {
   return db().from("profiles").select(columns as "*");
 }
@@ -145,6 +153,11 @@ export function insertProjectsReturning(rows: object | object[]) {
 // @table projects
 export function listProjects() {
   return db().from("projects").select("*").order("created_at", { ascending: false });
+}
+
+// @table projects
+export function getProjectPhotoPaths(id: string) {
+  return db().from("projects").select("cover_photo_paths").eq("id", id).single();
 }
 
 // @table projects
@@ -361,6 +374,13 @@ export function listTenderWorkstreamsByTenderId(tenderId: string | number | bool
 // @table tender_workstreams
 export function updateTenderWorkstreamById(patch: object, id: string | number | boolean) {
   return db().from("tender_workstreams").update(patch).eq("id", id);
+}
+
+// @table tender_workstreams
+/** Gives these workstreams an owner; one that got an owner meanwhile is left alone. Returns the rows changed. */
+export function assignEmptyTenderWorkstreams(ids: string[], ownerId: string) {
+  return db().from("tender_workstreams").update({ owner_id: ownerId, updated_at: new Date().toISOString() })
+    .in("id", ids).is("owner_id", null).select("id");
 }
 
 // ── wbs_tasks ─────────────────────────────────────────────────────────────────

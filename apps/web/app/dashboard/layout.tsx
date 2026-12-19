@@ -109,8 +109,8 @@ export default function DashboardLayout({
                   <UserMenu />
                 </header>
                 <LicenseBanner />
-                {/* left 17px = 12px edge toggle + 5px gap, so pages never sit under it */}
-                <main className="min-h-0 flex-1 overflow-auto bg-muted py-2 pr-2 pl-[17px]">
+                {/* left 17px = 12px edge toggle + 5px gap, so pages never sit under it; right matches it */}
+                <main className="min-h-0 flex-1 overflow-auto bg-muted py-2 px-[17px]">
                   <RouteGuard>{children}</RouteGuard>
                 </main>
               </div>

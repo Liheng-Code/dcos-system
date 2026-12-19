@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Calculator, ExternalLink, GanttChartSquare, Loader2, MessageSquarePlus, Plus, ShieldAlert, Star, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Calculator, ChevronDown, ExternalLink, GanttChartSquare, Loader2, MessageSquarePlus, Pencil, Plus, ShieldAlert, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { COMMERCIAL_TOPICS, setWorkstreamRequired, type WorkstreamCode } from "@/lib/qs/tender-lifecycle";
 import {
@@ -31,6 +32,7 @@ import {
   staffName,
   WorkstreamStrip,
   type PrecontractCtx,
+  type StripPick,
 } from "./shared";
 
 const supabase = () => createClient();
@@ -103,10 +105,10 @@ function Loading() {
   return <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
 }
 
-function SectionShell({ ctx, codes, what, children }: { ctx: PrecontractCtx; codes: WorkstreamCode[]; what: string; children: React.ReactNode }) {
+function SectionShell({ ctx, codes, pick, what, children }: { ctx: PrecontractCtx; codes: WorkstreamCode[]; pick?: StripPick; what: string; children: React.ReactNode }) {
   return (
     <div className="space-y-4">
-      <WorkstreamStrip ctx={ctx} codes={codes} />
+      <WorkstreamStrip ctx={ctx} codes={codes} pick={pick} />
       <StageNotice ctx={ctx} what={what} />
       {children}
     </div>
@@ -124,58 +126,116 @@ const DOCUMENT_TYPES: { value: string; label: string }[] = [
   { value: "dwg", label: "Drawing" },
   { value: "boq", label: "BOQ" },
   { value: "schedule_of_rates", label: "Schedule of rates" },
+  { value: "construction_program", label: "Construction program" },
+  { value: "structural_calculation", label: "Structural calculation note" },
   { value: "forms", label: "Forms" },
   { value: "site_information", label: "Site information" },
   { value: "geotechnical", label: "Geotechnical information" },
   { value: "appendix", label: "Appendix" },
   { value: "addendum", label: "Addendum" },
+  { value: "bidding_amendment", label: "Amendment of the bidding document" },
+  { value: "amendment_letter", label: "Amendment letter" },
   { value: "clarification", label: "Clarification" },
-  { value: "pdf", label: "PDF (other)" },
   { value: "other", label: "Other" },
 ];
-const docTypeLabel = (v: string) => DOCUMENT_TYPES.find((t) => t.value === v)?.label ?? v;
-const DISCIPLINES = ["ARC", "STR", "MEP", "BIM", "CIV", "GEN"];
+// "pdf" was a type before documents had a format; rows saved with it keep it.
+const docTypeLabel = (v: string) => DOCUMENT_TYPES.find((t) => t.value === v)?.label ?? (v === "pdf" ? "PDF (other)" : v);
+const FILE_FORMATS: { value: string; label: string }[] = [
+  { value: "xlsx", label: "Excel" },
+  { value: "pdf", label: "PDF" },
+  { value: "pdf_scanned", label: "PDF (scanned)" },
+  { value: "dwg", label: "DWG" },
+  { value: "bim", label: "BIM model" },
+  { value: "docx", label: "Word" },
+  { value: "mpp", label: "MS Project" },
+  { value: "paper", label: "Paper" },
+  { value: "other", label: "Other" },
+];
+// One document can come in several formats; file_type holds them comma-separated ("xlsx,pdf").
+const splitFormats = (v: string | null) => (v ?? "").split(",").map((f) => f.trim()).filter(Boolean);
+const fileFormatLabel = (v: string | null) =>
+  splitFormats(v).map((f) => FILE_FORMATS.find((t) => t.value === f)?.label ?? f).join(", ") || "—";
+/** Adds or removes one format, keeping the order of the list. */
+function toggleFormat(v: string, format: string) {
+  const on = splitFormats(v);
+  const next = on.includes(format) ? on.filter((f) => f !== format) : [...on, format];
+  const rank = (f: string) => { const i = FILE_FORMATS.findIndex((t) => t.value === f); return i < 0 ? FILE_FORMATS.length : i; };
+  return next.sort((a, b) => rank(a) - rank(b)).join(",");
+}
+const DISCIPLINES = ["ARC", "STR", "MEP", "BIM", "CIV", "PD", "QS", "CON", "GEN"];
 
 interface TenderDocument {
   id: string;
   document_no: string;
   title: string;
   document_type: string;
+  /** The formats it came in, comma-separated (Excel, scanned PDF, ...). */
+  file_type: string | null;
   discipline: string | null;
   revision: string | null;
   issue_date: string | null;
   received_date: string | null;
+  received_from: string | null;
   source: string | null;
   status: string;
 }
 
+/** By document number, counting as people do (2 before 10), then by revision. */
+const byDocumentNo = (a: TenderDocument, b: TenderDocument) =>
+  a.document_no.localeCompare(b.document_no, undefined, { numeric: true })
+  || (a.revision ?? "").localeCompare(b.revision ?? "", undefined, { numeric: true });
+
 export function DocumentsSection({ ctx }: { ctx: PrecontractCtx }) {
   const tenderId = ctx.tender?.id;
-  const { rows, loading, reload, patchRow } = useTenderRows<TenderDocument>("qto_document_register", tenderId, [{ column: "document_type" }, { column: "document_no" }]);
-  const empty = { document_no: "", title: "", document_type: "tender_instruction", discipline: "GEN", revision: "0", issue_date: "", received_date: new Date().toISOString().slice(0, 10), source: "" };
+  const { rows: unsorted, loading, reload, patchRow } = useTenderRows<TenderDocument>("qto_document_register", tenderId, [{ column: "document_no" }]);
+  const rows = useMemo(() => [...unsorted].sort(byDocumentNo), [unsorted]);
+  const empty = { document_no: "", title: "", document_type: "tender_instruction", file_type: "", discipline: "GEN", revision: "", issue_date: "", received_date: new Date().toISOString().slice(0, 10), received_from: "", source: "" };
   const [form, setForm] = useState(empty);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
+  const senders = [...new Set(rows.flatMap((d) => d.received_from ?? []))];
   const editable = !!tenderId && ctx.can("tender_register", "edit") && !["awarded", "unsuccessful", "closed"].includes(ctx.details.tender_stage);
 
-  async function add() {
-    // The QS service enforces one entry per document number and revision.
-    const { data: { user } } = await supabase().auth.getUser();
-    const { error } = await createQtoDocument({
-      tender_id: tenderId!,
-      document_no: form.document_no,
-      title: form.title,
+  function closeForm() {
+    setForm(empty);
+    setEditingId(null);
+    setShowForm(false);
+  }
+
+  function startEdit(d: TenderDocument) {
+    setForm({
+      document_no: d.document_no, title: d.title, document_type: d.document_type, file_type: d.file_type ?? "", discipline: d.discipline ?? "", revision: d.revision ?? "",
+      issue_date: d.issue_date ?? "", received_date: d.received_date ?? "", received_from: d.received_from ?? "", source: d.source ?? "",
+    });
+    setEditingId(d.id);
+    setShowForm(true);
+    requestAnimationFrame(() => formRef.current?.scrollIntoView({ block: "nearest" }));
+  }
+
+  async function save() {
+    const fields = {
+      document_no: form.document_no.trim(),
+      title: form.title.trim(),
       document_type: form.document_type,
-      discipline: form.discipline,
+      file_type: form.file_type || null,
+      discipline: form.discipline || null,
       revision: form.revision.trim() || null,
       issue_date: form.issue_date || null,
       received_date: form.received_date || null,
+      received_from: form.received_from.trim() || null,
       source: form.source.trim() || null,
-      status: "received",
-      created_by: user?.id ?? null,
-    });
+    };
+    setSaving(true);
+    // The QS service enforces one entry per document number and revision.
+    const { error } = editingId
+      ? await updateQtoDocument(editingId, { ...fields, updated_at: nowIso() })
+      : await createQtoDocument({ ...fields, tender_id: tenderId!, status: "received", created_by: ctx.userId });
+    setSaving(false);
     if (error) { toast.error(error); return; }
-    setForm(empty);
-    setShowForm(false);
+    toast.success(editingId ? "Document updated" : "Document registered");
+    closeForm();
     reload();
   }
 
@@ -189,27 +249,52 @@ export function DocumentsSection({ ctx }: { ctx: PrecontractCtx }) {
         title="Tender document register"
         description="Every document received from the client, with its revision — take-off, technical review, pricing and clarifications trace back to these."
         actions={<>
-          {editable && <Button size="sm" variant="outline" onClick={() => setShowForm(!showForm)}><Plus className="h-3.5 w-3.5 mr-1" /> Register document</Button>}
+          {editable && <Button size="sm" variant="outline" onClick={() => { if (showForm && !editingId) return closeForm(); closeForm(); setShowForm(true); }}><Plus className="h-3.5 w-3.5 mr-1" /> Register document</Button>}
           <Button size="sm" variant="ghost" onClick={() => ctx.openInModule("/dashboard/qto?tab=documents")}><ExternalLink className="h-3.5 w-3.5 mr-1" /> QTO documents</Button>
         </>}
       >
         {showForm && (
-          <div className="mb-4 grid gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-4">
+          <div ref={formRef} className="mb-4 grid scroll-mt-4 gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-4">
+            {editingId && <p className="text-xs font-medium sm:col-span-4">Edit document</p>}
             <input className={fieldClass} placeholder="Document No." value={form.document_no} onChange={(e) => setForm({ ...form, document_no: e.target.value })} />
             <input className={cn(fieldClass, "sm:col-span-3")} placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-            <select className={fieldClass} value={form.document_type} onChange={(e) => setForm({ ...form, document_type: e.target.value })}>
+            <select className={fieldClass} aria-label="Document type" value={form.document_type} onChange={(e) => setForm({ ...form, document_type: e.target.value })}>
+              {!DOCUMENT_TYPES.some((t) => t.value === form.document_type) && <option value={form.document_type}>{docTypeLabel(form.document_type)}</option>}
               {DOCUMENT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
-            <select className={fieldClass} value={form.discipline} onChange={(e) => setForm({ ...form, discipline: e.target.value })}>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label={form.file_type ? `File format: ${fileFormatLabel(form.file_type)}` : "File format"}
+                className={cn(fieldClass, "flex min-w-0 items-center justify-between gap-2 text-left", !form.file_type && "text-muted-foreground")}
+              >
+                <span className="truncate">{form.file_type ? fileFormatLabel(form.file_type) : "File format, e.g. Excel, PDF"}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {FILE_FORMATS.map((t) => (
+                  <DropdownMenuCheckboxItem
+                    key={t.value}
+                    checked={splitFormats(form.file_type).includes(t.value)}
+                    onCheckedChange={() => setForm((f) => ({ ...f, file_type: toggleFormat(f.file_type, t.value) }))}
+                  >
+                    {t.label}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <select className={fieldClass} aria-label="Discipline" value={form.discipline} onChange={(e) => setForm({ ...form, discipline: e.target.value })}>
+              {!DISCIPLINES.includes(form.discipline) && <option value={form.discipline}>{form.discipline || "—"}</option>}
               {DISCIPLINES.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
-            <input className={fieldClass} placeholder="Revision" value={form.revision} onChange={(e) => setForm({ ...form, revision: e.target.value })} />
-            <input className={fieldClass} placeholder="Source (e.g. client portal)" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} />
-            <label className="text-xs text-muted-foreground">Issue date<input type="date" className={fieldClass} value={form.issue_date} onChange={(e) => setForm({ ...form, issue_date: e.target.value })} /></label>
-            <label className="text-xs text-muted-foreground">Received<input type="date" className={fieldClass} value={form.received_date} onChange={(e) => setForm({ ...form, received_date: e.target.value })} /></label>
-            <div className="flex items-end gap-2 sm:col-span-2">
-              <Button size="sm" disabled={!form.document_no.trim() || !form.title.trim()} onClick={add}>Save</Button>
-              <Button size="sm" variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
+            <input className={fieldClass} placeholder="Revision, e.g. 0, 1 or A" value={form.revision} onChange={(e) => setForm({ ...form, revision: e.target.value })} />
+            <label className="block text-xs text-muted-foreground">Issue date<input type="date" className={cn(fieldClass, "text-foreground")} value={form.issue_date} onChange={(e) => setForm({ ...form, issue_date: e.target.value })} /></label>
+            <label className="block text-xs text-muted-foreground">Received<input type="date" className={cn(fieldClass, "text-foreground")} value={form.received_date} onChange={(e) => setForm({ ...form, received_date: e.target.value })} /></label>
+            <label className="block text-xs text-muted-foreground">Received from<input className={cn(fieldClass, "text-foreground")} placeholder="Name, e.g. Mr. Sok, client" list="document-senders" value={form.received_from} onChange={(e) => setForm({ ...form, received_from: e.target.value })} /></label>
+            <datalist id="document-senders">{senders.map((name) => <option key={name} value={name} />)}</datalist>
+            <label className="block text-xs text-muted-foreground">Source<input className={cn(fieldClass, "text-foreground")} placeholder="e.g. client portal" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} /></label>
+            <div className="flex items-center gap-2 sm:col-span-4">
+              <Button size="sm" disabled={saving || !form.document_no.trim() || !form.title.trim()} onClick={save}>Save</Button>
+              <Button size="sm" variant="ghost" onClick={closeForm}>Cancel</Button>
             </div>
           </div>
         )}
@@ -222,23 +307,28 @@ export function DocumentsSection({ ctx }: { ctx: PrecontractCtx }) {
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-3 font-medium">Document</th>
                   <th className="py-2 pr-3 font-medium">Type</th>
+                  <th className="py-2 pr-3 font-medium">Format</th>
                   <th className="py-2 pr-3 font-medium">Disc.</th>
                   <th className="py-2 pr-3 font-medium">Rev</th>
                   <th className="py-2 pr-3 font-medium">Received</th>
+                  <th className="py-2 pr-3 font-medium">Received from</th>
                   <th className="py-2 pr-3 font-medium">Source</th>
-                  <th className="py-2 font-medium">Status</th>
+                  <th className="py-2 pr-3 font-medium">Status</th>
+                  {editable && <th className="py-2"><span className="sr-only">Edit</span></th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {rows.map((d) => (
-                  <tr key={d.id}>
+                  <tr key={d.id} className={cn(d.id === editingId && "bg-accent")}>
                     <td className="py-2 pr-3"><span className="font-medium">{d.document_no}</span> <span className="text-muted-foreground">· {d.title}</span></td>
                     <td className="py-2 pr-3 text-xs">{docTypeLabel(d.document_type)}</td>
+                    <td className="py-2 pr-3 text-xs">{fileFormatLabel(d.file_type)}</td>
                     <td className="py-2 pr-3 text-xs">{d.discipline ?? "—"}</td>
                     <td className="py-2 pr-3 text-xs">{d.revision ?? "—"}</td>
                     <td className="py-2 pr-3 text-xs">{formatDate(d.received_date)}</td>
+                    <td className="py-2 pr-3 text-xs">{d.received_from ?? "—"}</td>
                     <td className="py-2 pr-3 text-xs">{d.source ?? "—"}</td>
-                    <td className="py-2">
+                    <td className="py-2 pr-3">
                       <select className={cn(smallFieldClass, "text-xs")} value={d.status} disabled={!editable} onChange={(e) => setStatus(d, e.target.value)}>
                         <option value="received">Received</option>
                         <option value="registered">Registered</option>
@@ -246,6 +336,13 @@ export function DocumentsSection({ ctx }: { ctx: PrecontractCtx }) {
                         <option value="archived">Archived</option>
                       </select>
                     </td>
+                    {editable && (
+                      <td className="py-2 text-right">
+                        <Button size="sm" variant="ghost" aria-label={`Edit ${d.document_no} ${d.title}`} onClick={() => startEdit(d)}>
+                          <Pencil className="mr-1 h-3.5 w-3.5" /> Edit
+                        </Button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -268,14 +365,21 @@ const TECH_TYPES: { value: string; label: string }[] = [
   { value: "technical_risk", label: "Technical risk" },
   { value: "alternative", label: "Proposed alternative" },
 ];
+const TECH_DISCIPLINES = ["ARC", "STR", "MEP", "BIM", "CIV", "GEN"] as const;
+type TechDiscipline = (typeof TECH_DISCIPLINES)[number];
+/** The review job of a discipline; Civil and General have findings but no job of their own. */
+const TECH_WORKSTREAM: Partial<Record<TechDiscipline, WorkstreamCode>> = {
+  ARC: "technical_arc", STR: "technical_str", MEP: "technical_mep", BIM: "technical_bim",
+};
+const docRef = (d: TenderDocument) => `${d.document_no} rev ${d.revision ?? "—"}`;
 const techTypeLabel = (v: string) => TECH_TYPES.find((t) => t.value === v)?.label ?? v;
 
 interface TechnicalItem {
   id: string;
-  discipline: "ARC" | "STR" | "MEP" | "BIM";
+  discipline: TechDiscipline;
   item_type: string;
   description: string;
-  source_document_id: string | null;
+  source_document_ids: string[];
   status: string;
   owner_id: string | null;
   clarification_id: string | null;
@@ -285,25 +389,71 @@ interface TechnicalItem {
 export function TechnicalSection({ ctx }: { ctx: PrecontractCtx }) {
   const tenderId = ctx.tender?.id;
   const { rows, loading, reload, patchRow } = useTenderRows<TechnicalItem>("tender_technical_items", tenderId, [{ column: "created_at" }]);
-  const { rows: docs } = useTenderRows<TenderDocument>("qto_document_register", tenderId, [{ column: "document_no" }]);
-  const [filter, setFilter] = useState<"ALL" | TechnicalItem["discipline"]>("ALL");
-  const [form, setForm] = useState({ discipline: "ARC", item_type: "scope", description: "", source_document_id: "" });
+  const { rows: unsortedDocs } = useTenderRows<TenderDocument>("qto_document_register", tenderId, [{ column: "document_no" }]);
+  const docs = useMemo(() => [...unsortedDocs].sort(byDocumentNo), [unsortedDocs]);
+  // Until something is chosen, a reviewer sees their own discipline and everyone else sees all.
+  const reviewOf = (d: TechDiscipline) => ctx.workstreams.find((w) => w.code === TECH_WORKSTREAM[d] && w.required);
+  const own = TECH_DISCIPLINES.filter((d) => ctx.userId && reviewOf(d)?.owner_id === ctx.userId);
+  const [chosen, setChosen] = useState<"ALL" | TechDiscipline | null>(null);
+  const filter = chosen ?? (own.length === 1 ? own[0] : "ALL");
+  const empty = { discipline: null as TechDiscipline | null, item_type: "scope", description: "", source_document_ids: [] as string[] };
+  const [form, setForm] = useState(empty);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
+  const discipline = form.discipline ?? (filter === "ALL" ? own[0] ?? "ARC" : filter);
+  const openCount = (d: TechDiscipline) => rows.filter((r) => r.discipline === d && r.status === "open").length;
+  // Disciplines in use on this tender; one that is not required shows only if it already has findings.
+  const inUse = TECH_DISCIPLINES.filter((d) => !TECH_WORKSTREAM[d] || reviewOf(d) || rows.some((r) => r.discipline === d));
+  const picked = docs.filter((d) => form.source_document_ids.includes(d.id));
+  // The chosen discipline's documents come first; the rest stay within reach.
+  const docGroups = [
+    { label: `${discipline} documents`, docs: docs.filter((d) => d.discipline === discipline) },
+    { label: "Other documents", docs: docs.filter((d) => d.discipline !== discipline) },
+  ].filter((g) => g.docs.length);
   const editable = canPrepare(ctx) && ctx.can("tender_technical", "edit");
-  const visible = filter === "ALL" ? rows : rows.filter((r) => r.discipline === filter);
+  const groups = TECH_DISCIPLINES
+    .filter((d) => filter === "ALL" || d === filter)
+    .map((d) => ({ discipline: d, items: rows.filter((r) => r.discipline === d) }))
+    .filter((g) => g.items.length);
 
-  async function add() {
-    const { data: { user } } = await supabase().auth.getUser();
-    const { error } = await supabase().from("tender_technical_items").insert({
-      tender_id: tenderId!,
-      discipline: form.discipline,
+  /** Shows one discipline (or all) and, unless a finding is being edited, points the form at it. */
+  function show(d: "ALL" | TechDiscipline) {
+    setChosen(d);
+    if (!editingId) setForm((f) => ({ ...f, discipline: null }));
+  }
+
+  function startEdit(item: TechnicalItem) {
+    setForm({ discipline: item.discipline, item_type: item.item_type, description: item.description, source_document_ids: item.source_document_ids });
+    setEditingId(item.id);
+    requestAnimationFrame(() => formRef.current?.scrollIntoView({ block: "nearest" }));
+  }
+
+  function stopEdit() {
+    setForm(empty);
+    setEditingId(null);
+  }
+
+  async function save() {
+    const fields = {
+      discipline,
       item_type: form.item_type,
       description: form.description.trim(),
-      source_document_id: form.source_document_id || null,
-      owner_id: user?.id ?? null,
-      created_by: user?.id ?? null,
-    });
+      source_document_ids: picked.map((d) => d.id),
+      source_document_id: picked[0]?.id ?? null,
+    };
+    setSaving(true);
+    const { error } = editingId
+      ? await supabase().from("tender_technical_items").update({ ...fields, updated_at: nowIso() }).eq("id", editingId)
+      : await supabase().from("tender_technical_items").insert({ ...fields, tender_id: tenderId!, owner_id: ctx.userId, created_by: ctx.userId });
+    setSaving(false);
     if (error) { toast.error(error.message); return; }
-    setForm({ ...form, description: "" });
+    // The database starts the discipline's review with its first finding; show that at once.
+    const review = reviewOf(discipline);
+    if (review?.status === "not_started") ctx.patchWorkstream(review.id, { status: "in_progress" });
+    // Keep the saved finding in view.
+    if (filter !== "ALL" && filter !== discipline) setChosen(discipline);
+    if (editingId) { toast.success("Finding updated"); stopEdit(); } else setForm({ ...form, description: "" });
     reload();
   }
 
@@ -325,7 +475,7 @@ export function TechnicalSection({ ctx }: { ctx: PrecontractCtx }) {
   async function addRisk(item: TechnicalItem) {
     const { data, error } = await createTenderRiskItem({
       tender_id: tenderId!, description: `[${item.discipline}] ${item.description}`,
-      category: item.discipline === "STR" || item.discipline === "ARC" ? "design" : "technical",
+      category: ["STR", "ARC", "CIV"].includes(item.discipline) ? "design" : "technical",
       likelihood: "medium", impact: "medium",
     });
     if (error || !data) { toast.error(error ?? "Could not add the risk"); return; }
@@ -336,86 +486,153 @@ export function TechnicalSection({ ctx }: { ctx: PrecontractCtx }) {
   async function remove(id: string) {
     const { error } = await supabase().from("tender_technical_items").delete().eq("id", id);
     if (error) toast.error(error.message);
+    if (id === editingId) stopEdit();
     reload();
   }
 
   if (!tenderId) return <NoTender />;
   return (
-    <SectionShell ctx={ctx} codes={["technical_arc", "technical_str", "technical_mep", "technical_bim"]} what="The technical review">
+    <SectionShell
+      ctx={ctx}
+      codes={["technical_arc", "technical_str", "technical_mep", "technical_bim"]}
+      pick={{
+        selected: filter === "ALL" ? null : TECH_WORKSTREAM[filter] ?? null,
+        onSelect: (code) => {
+          const d = TECH_DISCIPLINES.find((x) => TECH_WORKSTREAM[x] === code)!;
+          show(d === filter ? "ALL" : d);
+        },
+        note: (code) => `${openCount(TECH_DISCIPLINES.find((x) => TECH_WORKSTREAM[x] === code)!)} open`,
+      }}
+      what="The technical review"
+    >
       <Card
         title="Technical review register"
-        description="What must actually be built: scope, design issues, missing information, constructability, assumptions, risks and alternatives."
-        actions={<div className="flex gap-1">
-          {(["ALL", "ARC", "STR", "MEP", "BIM"] as const).map((d) => (
-            <button key={d} type="button" onClick={() => setFilter(d)}
+        description="Step 1: add each thing you find in the documents. Step 2: when your review is finished, set your box above to Completed. Click a box to see only that discipline."
+        actions={<div className="flex flex-wrap gap-1">
+          {(["ALL", ...inUse.filter((d) => !reviewOf(d))] as const).map((d) => (
+            <button key={d} type="button" aria-pressed={filter === d} onClick={() => show(d)}
               className={cn("rounded-md px-2 py-1 text-xs font-medium", filter === d ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground")}>
-              {d}{d !== "ALL" && ` (${rows.filter((r) => r.discipline === d).length})`}
+              {d === "ALL" ? "All" : `${d} (${openCount(d)} open)`}
             </button>
           ))}
         </div>}
       >
         {editable && (
-          <div className="mb-4 grid gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-[90px_190px_1fr]">
-            <select className={fieldClass} value={form.discipline} onChange={(e) => setForm({ ...form, discipline: e.target.value })}>
-              {["ARC", "STR", "MEP", "BIM"].map((d) => <option key={d} value={d}>{d}</option>)}
+          <div ref={formRef} className="mb-4 grid scroll-mt-4 gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-[90px_190px_1fr]">
+            {editingId && <p className="text-xs font-medium sm:col-span-3">Edit finding</p>}
+            <select className={fieldClass} aria-label="Discipline" value={discipline} onChange={(e) => setForm({ ...form, discipline: e.target.value as TechDiscipline })}>
+              {TECH_DISCIPLINES.filter((d) => inUse.includes(d) || d === discipline).map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
             <select className={fieldClass} value={form.item_type} onChange={(e) => setForm({ ...form, item_type: e.target.value })}>
               {TECH_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
-            <select className={fieldClass} value={form.source_document_id} onChange={(e) => setForm({ ...form, source_document_id: e.target.value })}>
-              <option value="">— Source document / revision —</option>
-              {docs.map((d) => <option key={d.id} value={d.id}>{d.document_no} rev {d.revision ?? "—"} · {d.title}</option>)}
-            </select>
-            <textarea className={cn(fieldClass, "sm:col-span-3")} rows={2} placeholder="Description" value={form.description}
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                disabled={!docs.length}
+                aria-label={picked.length ? `Documents: ${picked.map(docRef).join(", ")}` : "Documents"}
+                className={cn(fieldClass, "flex min-w-0 items-center justify-between gap-2 text-left", !picked.length && "text-muted-foreground")}
+              >
+                <span className="truncate">
+                  {!docs.length ? "No documents registered yet"
+                    : !picked.length ? "Found in which documents? Tick one or more"
+                    : picked.length === 1 ? `${docRef(picked[0])} · ${picked[0].title}`
+                    : `${picked.length} documents: ${picked.map(docRef).join(", ")}`}
+                </span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {docGroups.map((g) => (
+                  <DropdownMenuGroup key={g.label}>
+                    <DropdownMenuLabel>{g.label}</DropdownMenuLabel>
+                    {g.docs.map((d) => (
+                      <DropdownMenuCheckboxItem
+                        key={d.id}
+                        checked={form.source_document_ids.includes(d.id)}
+                        onCheckedChange={(on) => setForm((f) => ({
+                          ...f,
+                          source_document_ids: on ? [...f.source_document_ids, d.id] : f.source_document_ids.filter((id) => id !== d.id),
+                        }))}
+                      >
+                        <span className="min-w-0 truncate">{docRef(d)} · {d.title}</span>
+                      </DropdownMenuCheckboxItem>
+                    ))}
+                  </DropdownMenuGroup>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <textarea className={cn(fieldClass, "sm:col-span-3")} rows={2} placeholder="What did you find? e.g. No foundation details on the drawing" value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })} />
-            <div><Button size="sm" disabled={!form.description.trim()} onClick={add}><Plus className="h-3.5 w-3.5 mr-1" /> Add</Button></div>
+            <div className="flex items-center gap-2 sm:col-span-3">
+              <Button size="sm" disabled={saving || !form.description.trim()} onClick={save}>
+                {editingId ? "Save" : <><Plus className="h-3.5 w-3.5 mr-1" /> Add finding</>}
+              </Button>
+              {editingId && <Button size="sm" variant="ghost" onClick={stopEdit}>Cancel</Button>}
+            </div>
           </div>
         )}
-        {loading ? <Loading /> : visible.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No technical review items.</p>
+        {loading ? <Loading /> : groups.length === 0 ? (
+          <p className="text-xs text-muted-foreground">{filter === "ALL" ? "No findings yet." : `No ${filter} findings yet.`}</p>
         ) : (
-          <div className="divide-y divide-border">
-            {visible.map((item) => {
-              const doc = docs.find((d) => d.id === item.source_document_id);
+          <div className="space-y-5">
+            {groups.map((g) => {
+              const review = reviewOf(g.discipline);
               return (
-                <div key={item.id} className="py-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs text-muted-foreground">
-                        <span className="font-semibold text-foreground">{item.discipline}</span> · {techTypeLabel(item.item_type)}
-                        {doc && <> · {doc.document_no} rev {doc.revision ?? "—"}</>} · {staffName(ctx, item.owner_id)}
-                      </p>
-                      <p className="text-sm mt-0.5">{item.description}</p>
-                      <div className="mt-1 flex flex-wrap gap-1.5">
-                        {item.clarification_id && <Pill tone="blue">clarification raised</Pill>}
-                        {item.risk_id && <Pill tone="amber">in risk register</Pill>}
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <select className={cn(smallFieldClass, "text-xs")} value={item.status} disabled={!editable}
-                        onChange={(e) => update(item, { status: e.target.value })}>
-                        <option value="open">Open</option>
-                        <option value="resolved">Resolved</option>
-                        <option value="closed">Closed</option>
-                      </select>
-                      {editable && !item.clarification_id && ctx.can("tender_clarifications", "can_create") && (
-                        <Button size="sm" variant="ghost" className="h-8 px-2" title="Raise as clarification to client" onClick={() => raiseClarification(item)}>
-                          <MessageSquarePlus className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
-                      {editable && !item.risk_id && (
-                        <Button size="sm" variant="ghost" className="h-8 px-2" title="Add to risk register" onClick={() => addRisk(item)}>
-                          <ShieldAlert className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
-                      {editable && ctx.can("tender_technical", "delete") && (
-                        <Button size="sm" variant="ghost" className="h-8 px-2 text-muted-foreground hover:text-status-blocked-fg" onClick={() => remove(item.id)}>
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
-                    </div>
+                <section key={g.discipline} aria-label={`${g.discipline} findings`}>
+                  <h4 className="border-b border-border pb-1.5 text-xs font-semibold">
+                    {g.discipline}
+                    <span className="font-normal text-muted-foreground">{review?.owner_id ? ` · ${staffName(ctx, review.owner_id)}` : ""} · {openCount(g.discipline)} open of {g.items.length}</span>
+                  </h4>
+                  <div className="divide-y divide-border">
+                    {g.items.map((item) => {
+                      const found = docs.filter((d) => item.source_document_ids.includes(d.id));
+                      return (
+                        <div key={item.id} className={cn("py-3", item.id === editingId && "bg-accent")}>
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs text-muted-foreground">
+                                <span className="font-medium text-foreground">{techTypeLabel(item.item_type)}</span>
+                                {found.length > 0 && <> · {found.map(docRef).join(", ")}</>} · {staffName(ctx, item.owner_id)}
+                              </p>
+                              <p className="text-sm mt-0.5">{item.description}</p>
+                              <div className="mt-1 flex flex-wrap gap-1.5">
+                                {item.clarification_id && <Pill tone="blue">clarification raised</Pill>}
+                                {item.risk_id && <Pill tone="amber">in risk register</Pill>}
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <select className={cn(smallFieldClass, "text-xs")} value={item.status} disabled={!editable}
+                                onChange={(e) => update(item, { status: e.target.value })}>
+                                <option value="open">Open</option>
+                                <option value="resolved">Resolved</option>
+                                <option value="closed">Closed</option>
+                              </select>
+                              {editable && (
+                                <Button size="sm" variant="ghost" className="h-8 px-2" aria-label={`Edit finding: ${item.description}`} onClick={() => startEdit(item)}>
+                                  <Pencil className="mr-1 h-3.5 w-3.5" /> Edit
+                                </Button>
+                              )}
+                              {editable && !item.clarification_id && ctx.can("tender_clarifications", "can_create") && (
+                                <Button size="sm" variant="ghost" className="h-8 px-2" title="Raise as clarification to client" onClick={() => raiseClarification(item)}>
+                                  <MessageSquarePlus className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                              {editable && !item.risk_id && (
+                                <Button size="sm" variant="ghost" className="h-8 px-2" title="Add to risk register" onClick={() => addRisk(item)}>
+                                  <ShieldAlert className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                              {editable && ctx.can("tender_technical", "delete") && (
+                                <Button size="sm" variant="ghost" className="h-8 px-2 text-muted-foreground hover:text-status-blocked-fg" onClick={() => remove(item.id)}>
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                </div>
+                </section>
               );
             })}
           </div>

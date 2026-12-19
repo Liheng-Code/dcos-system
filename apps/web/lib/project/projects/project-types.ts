@@ -30,6 +30,8 @@ export interface Project {
   advance_payment: number | null;
   duration: string | null;
   source_tender_project_id: string | null;
+  /** Optional photos in show order: object paths in the project-photos bucket. */
+  cover_photo_paths: string[];
   created_at: string;
   updated_at: string;
 }

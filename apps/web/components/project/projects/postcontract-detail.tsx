@@ -363,8 +363,8 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center gap-3 border-b px-6 py-4">
-        <Button variant="ghost" size="sm" className="rounded-lg" onClick={onBack}>
+      <div className="flex items-center gap-3 border-b py-4">
+        <Button variant="ghost" size="sm" className="-ml-2.5 rounded-lg" onClick={onBack}>
           <ChevronLeft className="h-4 w-4 mr-1" /> Back
         </Button>
         <div className="flex-1 min-w-0">
@@ -387,7 +387,7 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
       </div>
 
       {/* Tabs */}
-      <div className="overflow-x-auto border-b px-6">
+      <div className="overflow-x-auto border-b">
         <div className="flex gap-1 min-w-max">
           {TABS.filter((tab) => tab.id !== "tender" || hasTenderRecord || !!snapshot).map((tab) => (
             <button
@@ -408,7 +408,8 @@ export function PostcontractDetail({ project, onBack, onUpdate, tab, onTabChange
       </div>
 
       {/* Tab Content */}
-      <div className="flex-1 overflow-y-auto px-6 py-6">
+      {/* <main> gives the standard 17px gap; the scroller reaches the window edge so its scrollbar stays outside that gap */}
+      <div className="-mr-[17px] flex-1 overflow-y-auto py-5 pr-[17px]">
         {renderTabContent()}
       </div>
     </div>
