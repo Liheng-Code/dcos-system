@@ -1,0 +1,435 @@
+{
+ "theme": "light",
+ "canvas": {
+  "width": 860,
+  "height": 836,
+  "margin": 30
+ },
+ "title": "PROJECT LIFECYCLE AT A GLANCE",
+ "subtitle": "Follow the numbers. The text on each arrow is what you need to move on.",
+ "diagram_name": "Project Lifecycle at a Glance",
+ "aria": "Project lifecycle in twelve numbered steps: Draft, Assessment, Tendering, Submitted, Under Evaluation, Awarded, Contract Signing, Execution, Completed, DLP, Closeout and Closed, then Archived; a project can also go On Hold, be closed without award, or be Cancelled.",
+ "nodes": [
+  {
+   "id": "p1",
+   "role": "layer",
+   "color": "layer",
+   "x": 30,
+   "y": 92,
+   "w": 370,
+   "h": 564,
+   "title": "PHASE 1 · WIN THE PROJECT"
+  },
+  {
+   "id": "p2",
+   "role": "layer",
+   "color": "layer",
+   "x": 460,
+   "y": 92,
+   "w": 370,
+   "h": 408,
+   "title": "PHASE 2 · BUILD AND HAND OVER"
+  },
+  {
+   "id": "p3",
+   "role": "layer",
+   "color": "layer",
+   "x": 460,
+   "y": 556,
+   "w": 370,
+   "h": 100,
+   "title": "PHASE 3 · ARCHIVE"
+  },
+  {
+   "id": "s1",
+   "role": "box",
+   "color": "blue",
+   "x": 50,
+   "y": 122,
+   "w": 330,
+   "h": 50,
+   "title": "1  Draft",
+   "sub": [
+    "Project is being registered"
+   ]
+  },
+  {
+   "id": "s2",
+   "role": "box",
+   "color": "blue",
+   "x": 50,
+   "y": 200,
+   "w": 330,
+   "h": 50,
+   "title": "2  Assessment",
+   "sub": [
+    "We decide: Go or No-Go"
+   ]
+  },
+  {
+   "id": "s3",
+   "role": "box",
+   "color": "blue",
+   "x": 50,
+   "y": 278,
+   "w": 330,
+   "h": 50,
+   "title": "3  Tendering",
+   "sub": [
+    "Prepare, price and review the bid"
+   ]
+  },
+  {
+   "id": "s4",
+   "role": "box",
+   "color": "blue",
+   "x": 50,
+   "y": 356,
+   "w": 330,
+   "h": 50,
+   "title": "4  Submitted",
+   "sub": [
+    "Bid is sent and frozen"
+   ]
+  },
+  {
+   "id": "s5",
+   "role": "box",
+   "color": "blue",
+   "x": 50,
+   "y": 434,
+   "w": 330,
+   "h": 50,
+   "title": "5  Under Evaluation",
+   "sub": [
+    "Waiting for the client’s decision"
+   ]
+  },
+  {
+   "id": "s6",
+   "role": "box",
+   "color": "blue",
+   "x": 50,
+   "y": 512,
+   "w": 330,
+   "h": 50,
+   "title": "6  Awarded",
+   "sub": [
+    "We won; contract not signed yet"
+   ]
+  },
+  {
+   "id": "s7",
+   "role": "box",
+   "color": "blue",
+   "x": 50,
+   "y": 590,
+   "w": 330,
+   "h": 50,
+   "title": "7  Contract Signing",
+   "sub": [
+    "Contract is agreed and signed"
+   ]
+  },
+  {
+   "id": "s8",
+   "role": "box",
+   "color": "green",
+   "x": 480,
+   "y": 122,
+   "w": 330,
+   "h": 50,
+   "title": "8  Execution",
+   "sub": [
+    "Construction is under way"
+   ]
+  },
+  {
+   "id": "s9",
+   "role": "box",
+   "color": "green",
+   "x": 480,
+   "y": 200,
+   "w": 330,
+   "h": 50,
+   "title": "9  Completed",
+   "sub": [
+    "Works are taken over by the client"
+   ]
+  },
+  {
+   "id": "s10",
+   "role": "box",
+   "color": "green",
+   "x": 480,
+   "y": 278,
+   "w": 330,
+   "h": 50,
+   "title": "10  DLP",
+   "sub": [
+    "Defects Liability Period: defects are fixed"
+   ]
+  },
+  {
+   "id": "s11",
+   "role": "box",
+   "color": "green",
+   "x": 480,
+   "y": 356,
+   "w": 330,
+   "h": 50,
+   "title": "11  Closeout",
+   "sub": [
+    "Final account and closing checklist"
+   ]
+  },
+  {
+   "id": "s12",
+   "role": "box",
+   "color": "green",
+   "x": 480,
+   "y": 434,
+   "w": 330,
+   "h": 50,
+   "title": "12  Closed",
+   "sub": [
+    "Final closure approved by management"
+   ]
+  },
+  {
+   "id": "arc",
+   "role": "box",
+   "color": "slate",
+   "x": 480,
+   "y": 590,
+   "w": 330,
+   "h": 50,
+   "title": "Archived",
+   "sub": [
+    "Read-only record, still searchable"
+   ]
+  },
+  {
+   "id": "x",
+   "role": "layer",
+   "color": "layer",
+   "x": 30,
+   "y": 676,
+   "w": 800,
+   "h": 124,
+   "title": "IF THE PROJECT DOES NOT GO TO PLAN"
+  },
+  {
+   "id": "hold",
+   "role": "box",
+   "color": "amber",
+   "x": 50,
+   "y": 706,
+   "w": 240,
+   "h": 76,
+   "title": "On Hold",
+   "sub": [
+    "Steps 2–5, 8, 10, 11: paused,",
+    "then back to the same step"
+   ]
+  },
+  {
+   "id": "end",
+   "role": "box",
+   "color": "neutral",
+   "x": 310,
+   "y": 706,
+   "w": 240,
+   "h": 76,
+   "title": "Closed without award",
+   "sub": [
+    "Steps 1–5: No Bid, Lost, Withdrawn,",
+    "Client Cancelled or Expired"
+   ]
+  },
+  {
+   "id": "can",
+   "role": "box",
+   "color": "red",
+   "x": 570,
+   "y": 706,
+   "w": 240,
+   "h": 76,
+   "title": "Cancelled",
+   "sub": [
+    "Steps 6–8: stopped after award,",
+    "with reason and approval"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "s1",
+   "to": "s2",
+   "from_pt": [
+    215,
+    172
+   ],
+   "to_pt": [
+    215,
+    200
+   ],
+   "label": "registration approved"
+  },
+  {
+   "from": "s2",
+   "to": "s3",
+   "from_pt": [
+    215,
+    250
+   ],
+   "to_pt": [
+    215,
+    278
+   ],
+   "label": "Go decision"
+  },
+  {
+   "from": "s3",
+   "to": "s4",
+   "from_pt": [
+    215,
+    328
+   ],
+   "to_pt": [
+    215,
+    356
+   ],
+   "label": "bid approved"
+  },
+  {
+   "from": "s4",
+   "to": "s5",
+   "from_pt": [
+    215,
+    406
+   ],
+   "to_pt": [
+    215,
+    434
+   ],
+   "label": "client evaluates"
+  },
+  {
+   "from": "s5",
+   "to": "s6",
+   "from_pt": [
+    215,
+    484
+   ],
+   "to_pt": [
+    215,
+    512
+   ],
+   "label": "award letter"
+  },
+  {
+   "from": "s6",
+   "to": "s7",
+   "from_pt": [
+    215,
+    562
+   ],
+   "to_pt": [
+    215,
+    590
+   ],
+   "label": "award confirmed"
+  },
+  {
+   "from": "s8",
+   "to": "s9",
+   "from_pt": [
+    645,
+    172
+   ],
+   "to_pt": [
+    645,
+    200
+   ],
+   "label": "Taking-Over Certificate"
+  },
+  {
+   "from": "s9",
+   "to": "s10",
+   "from_pt": [
+    645,
+    250
+   ],
+   "to_pt": [
+    645,
+    278
+   ],
+   "label": "DLP starts"
+  },
+  {
+   "from": "s10",
+   "to": "s11",
+   "from_pt": [
+    645,
+    328
+   ],
+   "to_pt": [
+    645,
+    356
+   ],
+   "label": "DLP verified"
+  },
+  {
+   "from": "s11",
+   "to": "s12",
+   "from_pt": [
+    645,
+    406
+   ],
+   "to_pt": [
+    645,
+    434
+   ],
+   "label": "closure approved"
+  },
+  {
+   "from": "s12",
+   "to": "arc",
+   "from_pt": [
+    645,
+    484
+   ],
+   "to_pt": [
+    645,
+    590
+   ],
+   "label": "archive approved"
+  },
+  {
+   "from": "s7",
+   "to": "s8",
+   "from_pt": [
+    380,
+    615
+   ],
+   "to_pt": [
+    480,
+    147
+   ],
+   "via": [
+    [
+     430,
+     615
+    ],
+    [
+     430,
+     147
+    ]
+   ],
+   "label": "handover"
+  }
+ ],
+ "note_y": 814,
+ "note": "Closed and Cancelled projects are archived too."
+}

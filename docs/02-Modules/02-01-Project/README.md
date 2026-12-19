@@ -7,7 +7,7 @@ A group marked "no docs yet" has no folder: create it with the name shown when i
 
 | Folder | Sidebar group | Files |
 |---|---|---|
-| [02-01-01-Projects/](./02-01-01-Projects/) | Projects (and Dashboard) | 19 |
+| [02-01-01-Projects/](./02-01-01-Projects/README.md) | Projects (and Dashboard), with one folder per project status | 21 |
 | [02-01-02-WBS/](./02-01-02-WBS/) | WBS | 17 |
 | [02-01-03-Tasks/](./02-01-03-Tasks/) | Tasks and My tasks | 16 |
 | 02-01-04-Department/ | Department | no docs yet |

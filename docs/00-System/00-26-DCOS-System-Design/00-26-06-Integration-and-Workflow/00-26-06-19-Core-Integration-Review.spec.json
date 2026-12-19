@@ -1,0 +1,216 @@
+{
+  "theme": "dark",
+  "canvas": {
+    "width": 1400,
+    "height": 820,
+    "margin": 40
+  },
+  "title": "Core integration review: WBS · QS · Planning · Procurement",
+  "subtitle": "Doc 00-26-06-19 · as-built on local data, 2026-12-16 · rating per link S1–S7",
+  "diagram_name": "Core integration review",
+  "aria": "Four core modules and the seven links between them, each labelled with its review rating; missing links are dashed.",
+  "nodes": [
+    {
+      "id": "qs",
+      "role": "box",
+      "color": "amber",
+      "x": 80,
+      "y": 130,
+      "w": 360,
+      "h": 70,
+      "title": "Quantity Surveying",
+      "sub": [
+        "Tender BOQ · contract BOQ · cost control"
+      ]
+    },
+    {
+      "id": "plan",
+      "role": "box",
+      "color": "green",
+      "x": 960,
+      "y": 130,
+      "w": 360,
+      "h": 70,
+      "title": "Planning",
+      "sub": [
+        "Programme · task work · package plan"
+      ]
+    },
+    {
+      "id": "wbs",
+      "role": "box",
+      "color": "blue",
+      "x": 520,
+      "y": 325,
+      "w": 360,
+      "h": 70,
+      "title": "WBS (Project)",
+      "sub": [
+        "Nodes · tasks · templates · baseline"
+      ]
+    },
+    {
+      "id": "proc",
+      "role": "box",
+      "color": "amber",
+      "x": 520,
+      "y": 560,
+      "w": 360,
+      "h": 70,
+      "title": "Procurement",
+      "sub": [
+        "PR · budget confirmation · RFQ · PO · GR"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "qs",
+      "to": "plan",
+      "from_pt": [
+        440,
+        165
+      ],
+      "to_pt": [
+        960,
+        165
+      ],
+      "label": "S2 Risky · BOQ drives tasks; 16 steel lines counted ×7"
+    },
+    {
+      "from": "qs",
+      "to": "wbs",
+      "from_pt": [
+        300,
+        200
+      ],
+      "to_pt": [
+        520,
+        360
+      ],
+      "via": [
+        [
+          300,
+          360
+        ]
+      ],
+      "label": "S1 Missing · BOQ lines have no WBS node",
+      "planned": true
+    },
+    {
+      "from": "wbs",
+      "to": "plan",
+      "from_pt": [
+        880,
+        360
+      ],
+      "to_pt": [
+        1100,
+        200
+      ],
+      "via": [
+        [
+          1100,
+          360
+        ]
+      ],
+      "label": "S3 Working · 93% of tasks on activities"
+    },
+    {
+      "from": "qs",
+      "to": "proc",
+      "from_pt": [
+        220,
+        200
+      ],
+      "to_pt": [
+        600,
+        560
+      ],
+      "via": [
+        [
+          220,
+          525
+        ],
+        [
+          600,
+          525
+        ]
+      ],
+      "label": "S4 Partial · PR from BOQ; budget per PR only"
+    },
+    {
+      "from": "proc",
+      "to": "qs",
+      "from_pt": [
+        520,
+        615
+      ],
+      "to_pt": [
+        120,
+        200
+      ],
+      "via": [
+        [
+          120,
+          615
+        ]
+      ],
+      "label": "S5 Missing · no PO commitment / actuals",
+      "planned": true
+    },
+    {
+      "from": "plan",
+      "to": "proc",
+      "from_pt": [
+        1240,
+        200
+      ],
+      "to_pt": [
+        880,
+        600
+      ],
+      "via": [
+        [
+          1240,
+          600
+        ]
+      ],
+      "label": "S6 Partial · package plan; PRs not linked"
+    },
+    {
+      "from": "wbs",
+      "to": "proc",
+      "from_pt": [
+        700,
+        395
+      ],
+      "to_pt": [
+        700,
+        560
+      ],
+      "label": "S7 Missing · PR/PO carry no node/task",
+      "planned": true
+    }
+  ],
+  "legend": [
+    {
+      "color": "blue",
+      "label": "Project & corporate"
+    },
+    {
+      "color": "green",
+      "label": "Technical"
+    },
+    {
+      "color": "amber",
+      "label": "Commercial"
+    },
+    {
+      "color": "layer",
+      "planned": true,
+      "label": "Missing link"
+    }
+  ],
+  "note": "Ratings: Working, Partial (works with holes), Risky (works but gives wrong results), Missing (no data flows). Evidence in the report."
+}

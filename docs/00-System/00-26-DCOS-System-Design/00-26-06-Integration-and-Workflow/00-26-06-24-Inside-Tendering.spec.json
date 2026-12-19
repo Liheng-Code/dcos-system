@@ -1,0 +1,189 @@
+{
+ "theme": "light",
+ "canvas": {
+  "width": 800,
+  "height": 256,
+  "margin": 20
+ },
+ "title": "INSIDE TENDERING: FROM GO TO SUBMISSION",
+ "title_bar": {
+  "x": 20,
+  "y": 10,
+  "width": 760,
+  "height": 42
+ },
+ "diagram_name": "Inside Tendering: From Go To Submission",
+ "aria": "After a Go decision the bid is prepared, reviewed internally, approved, and submitted. The review or the approval can return the bid to preparation.",
+ "nodes": [
+  {
+   "id": "g",
+   "role": "box",
+   "color": "blue",
+   "x": 20,
+   "y": 76,
+   "w": 108,
+   "h": 72,
+   "title": "Go decision",
+   "sub": [
+    "Management",
+    "approves"
+   ]
+  },
+  {
+   "id": "p",
+   "role": "box",
+   "color": "blue",
+   "x": 183,
+   "y": 76,
+   "w": 108,
+   "h": 72,
+   "title": "Prepare bid",
+   "sub": [
+    "BOQ, cost,",
+    "programme"
+   ]
+  },
+  {
+   "id": "r",
+   "role": "box",
+   "color": "blue",
+   "x": 346,
+   "y": 76,
+   "w": 108,
+   "h": 72,
+   "title": "Review",
+   "sub": [
+    "Technical, price,",
+    "commercial"
+   ]
+  },
+  {
+   "id": "a",
+   "role": "box",
+   "color": "blue",
+   "x": 509,
+   "y": 76,
+   "w": 108,
+   "h": 72,
+   "title": "Approval",
+   "sub": [
+    "Management",
+    "approves the bid"
+   ]
+  },
+  {
+   "id": "s",
+   "role": "box",
+   "color": "green",
+   "x": 672,
+   "y": 76,
+   "w": 108,
+   "h": 72,
+   "title": "Submitted",
+   "sub": [
+    "Proof recorded,",
+    "bid is frozen"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "g",
+   "to": "p",
+   "from_pt": [
+    128,
+    112
+   ],
+   "to_pt": [
+    183,
+    112
+   ],
+   "label": "start"
+  },
+  {
+   "from": "p",
+   "to": "r",
+   "from_pt": [
+    291,
+    112
+   ],
+   "to_pt": [
+    346,
+    112
+   ],
+   "label": "ready"
+  },
+  {
+   "from": "r",
+   "to": "a",
+   "from_pt": [
+    454,
+    112
+   ],
+   "to_pt": [
+    509,
+    112
+   ],
+   "label": "OK"
+  },
+  {
+   "from": "a",
+   "to": "s",
+   "from_pt": [
+    617,
+    112
+   ],
+   "to_pt": [
+    672,
+    112
+   ],
+   "label": "send"
+  },
+  {
+   "from": "r",
+   "to": "p",
+   "from_pt": [
+    400,
+    148
+   ],
+   "to_pt": [
+    254,
+    148
+   ],
+   "label": "return",
+   "via": [
+    [
+     400,
+     184
+    ],
+    [
+     254,
+     184
+    ]
+   ]
+  },
+  {
+   "from": "a",
+   "to": "p",
+   "from_pt": [
+    563,
+    148
+   ],
+   "to_pt": [
+    220,
+    148
+   ],
+   "label": "return for changes",
+   "via": [
+    [
+     563,
+     220
+    ],
+    [
+     220,
+     220
+    ]
+   ]
+  }
+ ]
+}

@@ -125,9 +125,9 @@
     - Screens: Planning › Cost & Cash Flow (`app/dashboard/planning/cost`, `components/planning/cost-plan/`); material histogram on Resources.
   - **BOQ mapping integrity (doc 35 B, `20261102135540`):**
     - Page `/dashboard/planning/boq-check` (`components/planning/boq-mapping/`); service and pure rules in `lib/planning/boq-mapping/` (`reconcile.ts`).
-    - `plan_boq_mapping_facts(project)`: per BOQ line (contract main works + the programme's tender + any other mapped line), what Generate from BOQ (`plan_task_boq_lines`), library links (`plan_act_quantity_links`) and Task Work direct links map. Security definer with an explicit member + Schedule view check; returns one jsonb (no max_rows cap).
+    - `plan_boq_mapping_facts(project)`: per BOQ line (contract main works, or the programme's tender only while the project has no contract main-works BOQ (G11, `20261216160000`), + any other mapped line as `in_scope=false`), what Generate from BOQ (`plan_task_boq_lines`), library links (`plan_act_quantity_links`) and Task Work direct links map. Security definer with an explicit member + Schedule view check; returns one jsonb (no max_rows cap).
     - `plan_boq_mapping_history`: trigger-written history of `plan_task_boq_lines` and `plan_act_quantity_links`; a delete + re-insert in one transaction folds into one row.
-    - `plan_boq_change_reviews`: opened by `plan_boq_change_capture` (BEFORE UPDATE OF quantity OR DELETE on `qs_boq_items` / `tender_boq_items`; errors become warnings). Decided through `plan_decide_boq_change` (apply / keep).
+    - `plan_boq_change_reviews`: opened by `plan_boq_change_capture` (BEFORE UPDATE OF quantity OR DELETE on `qs_boq_items` / `tender_boq_items`; errors become warnings). Decided through `plan_decide_boq_change` (apply / keep). Tested end to end in `supabase/tests/planning_boq_change_capture.test.sql` (G11).
     - Zones: `allocateLine(…, zonesByLevel)` and `listZonesByLevel`; only Generate from BOQ passes zones.
 - **Pure engines (`lib/planning/`):**
   - `schedule-engine.ts`: re-export of the package (see above).

@@ -1,0 +1,209 @@
+{
+ "theme": "light",
+ "canvas": {
+  "width": 800,
+  "height": 346,
+  "margin": 20
+ },
+ "title": "HOW DCOS CHECKS A STATUS CHANGE",
+ "title_bar": {
+  "x": 20,
+  "y": 10,
+  "width": 760,
+  "height": 42
+ },
+ "diagram_name": "How Dcos Checks A Status Change",
+ "aria": "A user requests a status change. DCOS checks the status, required fields, documents and checklist. If something is missing the request goes back. After approval where required, DCOS changes the status, saves the history, notifies people and updates reports.",
+ "nodes": [
+  {
+   "id": "u",
+   "role": "box",
+   "color": "blue",
+   "x": 20,
+   "y": 154,
+   "w": 116,
+   "h": 64,
+   "title": "You request",
+   "sub": [
+    "a status change"
+   ]
+  },
+  {
+   "id": "k",
+   "role": "layer",
+   "color": "layer",
+   "x": 200,
+   "y": 72,
+   "w": 186,
+   "h": 226,
+   "title": "DCOS CHECKS"
+  },
+  {
+   "id": "k0",
+   "role": "box",
+   "color": "slate",
+   "x": 211,
+   "y": 102,
+   "w": 164,
+   "h": 38,
+   "title": "Move is allowed"
+  },
+  {
+   "id": "k1",
+   "role": "box",
+   "color": "slate",
+   "x": 211,
+   "y": 150,
+   "w": 164,
+   "h": 38,
+   "title": "Fields are filled"
+  },
+  {
+   "id": "k2",
+   "role": "box",
+   "color": "slate",
+   "x": 211,
+   "y": 198,
+   "w": 164,
+   "h": 38,
+   "title": "Documents attached"
+  },
+  {
+   "id": "k3",
+   "role": "box",
+   "color": "slate",
+   "x": 211,
+   "y": 246,
+   "w": 164,
+   "h": 38,
+   "title": "Checklist complete"
+  },
+  {
+   "id": "a",
+   "role": "box",
+   "color": "amber",
+   "x": 454,
+   "y": 154,
+   "w": 104,
+   "h": 64,
+   "title": "Approval",
+   "sub": [
+    "If required"
+   ]
+  },
+  {
+   "id": "o",
+   "role": "layer",
+   "color": "layer",
+   "x": 632,
+   "y": 72,
+   "w": 148,
+   "h": 226,
+   "title": "DCOS THEN"
+  },
+  {
+   "id": "o0",
+   "role": "box",
+   "color": "green",
+   "x": 640,
+   "y": 102,
+   "w": 132,
+   "h": 38,
+   "title": "Changes status"
+  },
+  {
+   "id": "o1",
+   "role": "box",
+   "color": "green",
+   "x": 640,
+   "y": 150,
+   "w": 132,
+   "h": 38,
+   "title": "Saves history"
+  },
+  {
+   "id": "o2",
+   "role": "box",
+   "color": "green",
+   "x": 640,
+   "y": 198,
+   "w": 132,
+   "h": 38,
+   "title": "Notifies people"
+  },
+  {
+   "id": "o3",
+   "role": "box",
+   "color": "green",
+   "x": 640,
+   "y": 246,
+   "w": 132,
+   "h": 38,
+   "title": "Updates reports"
+  }
+ ],
+ "edges": [
+  {
+   "from": "u",
+   "to": "k",
+   "from_pt": [
+    136,
+    186
+   ],
+   "to_pt": [
+    200,
+    186
+   ],
+   "label": "send"
+  },
+  {
+   "from": "k",
+   "to": "a",
+   "from_pt": [
+    386,
+    186
+   ],
+   "to_pt": [
+    454,
+    186
+   ],
+   "label": "all OK"
+  },
+  {
+   "from": "a",
+   "to": "o",
+   "from_pt": [
+    558,
+    186
+   ],
+   "to_pt": [
+    632,
+    186
+   ],
+   "label": "approved"
+  },
+  {
+   "from": "k",
+   "to": "u",
+   "from_pt": [
+    293,
+    298
+   ],
+   "to_pt": [
+    78,
+    218
+   ],
+   "label": "fix and send again",
+   "via": [
+    [
+     293,
+     328
+    ],
+    [
+     78,
+     328
+    ]
+   ]
+  }
+ ]
+}

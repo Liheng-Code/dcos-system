@@ -1,0 +1,389 @@
+{
+ "theme": "light",
+ "canvas": {
+  "width": 800,
+  "height": 426,
+  "margin": 20
+ },
+ "title": "WHAT DCOS DOES BY ITSELF, AND WHAT NEEDS A PERSON",
+ "title_bar": {
+  "x": 20,
+  "y": 10,
+  "width": 760,
+  "height": 42
+ },
+ "diagram_name": "What Dcos Does By Itself, And What Needs A Person",
+ "aria": "Six events and what DCOS does for each. Uploading a certificate, reaching the DLP end date, uploading the final account or completing the checklist never changes the status by itself. An approved closure changes the status to Closed and an approved archive changes the archive status to Archived.",
+ "nodes": [
+  {
+   "id": "A",
+   "role": "layer",
+   "color": "layer",
+   "x": 20,
+   "y": 66,
+   "w": 230,
+   "h": 318,
+   "title": "WHEN THIS HAPPENS"
+  },
+  {
+   "id": "B",
+   "role": "layer",
+   "color": "layer",
+   "x": 285,
+   "y": 66,
+   "w": 230,
+   "h": 318,
+   "title": "DCOS DOES THIS"
+  },
+  {
+   "id": "C",
+   "role": "layer",
+   "color": "layer",
+   "x": 550,
+   "y": 66,
+   "w": 230,
+   "h": 318,
+   "title": "RESULT"
+  },
+  {
+   "id": "a0",
+   "role": "box",
+   "color": "neutral",
+   "x": 30,
+   "y": 94,
+   "w": 210,
+   "h": 36,
+   "title": "TOC is uploaded"
+  },
+  {
+   "id": "b0",
+   "role": "box",
+   "color": "neutral",
+   "x": 295,
+   "y": 94,
+   "w": 210,
+   "h": 36,
+   "title": "Asks for confirmation"
+  },
+  {
+   "id": "c0",
+   "role": "box",
+   "color": "neutral",
+   "x": 560,
+   "y": 94,
+   "w": 210,
+   "h": 36,
+   "title": "Completed once confirmed"
+  },
+  {
+   "id": "a1",
+   "role": "box",
+   "color": "neutral",
+   "x": 30,
+   "y": 142,
+   "w": 210,
+   "h": 36,
+   "title": "DLP end date is reached"
+  },
+  {
+   "id": "b1",
+   "role": "box",
+   "color": "neutral",
+   "x": 295,
+   "y": 142,
+   "w": 210,
+   "h": 36,
+   "title": "Notifies the person"
+  },
+  {
+   "id": "c1",
+   "role": "box",
+   "color": "neutral",
+   "x": 560,
+   "y": 142,
+   "w": 210,
+   "h": 36,
+   "title": "DLP open until verified"
+  },
+  {
+   "id": "a2",
+   "role": "box",
+   "color": "neutral",
+   "x": 30,
+   "y": 190,
+   "w": 210,
+   "h": 36,
+   "title": "Final Account is uploaded"
+  },
+  {
+   "id": "b2",
+   "role": "box",
+   "color": "neutral",
+   "x": 295,
+   "y": 190,
+   "w": 210,
+   "h": 36,
+   "title": "Updates the record"
+  },
+  {
+   "id": "c2",
+   "role": "box",
+   "color": "neutral",
+   "x": 560,
+   "y": 190,
+   "w": 210,
+   "h": 36,
+   "title": "Status does not change"
+  },
+  {
+   "id": "a3",
+   "role": "box",
+   "color": "neutral",
+   "x": 30,
+   "y": 238,
+   "w": 210,
+   "h": 36,
+   "title": "Checklist is complete"
+  },
+  {
+   "id": "b3",
+   "role": "box",
+   "color": "neutral",
+   "x": 295,
+   "y": 238,
+   "w": 210,
+   "h": 36,
+   "title": "Allows approval request"
+  },
+  {
+   "id": "c3",
+   "role": "box",
+   "color": "neutral",
+   "x": 560,
+   "y": 238,
+   "w": 210,
+   "h": 36,
+   "title": "Management decides"
+  },
+  {
+   "id": "a4",
+   "role": "box",
+   "color": "green",
+   "x": 30,
+   "y": 286,
+   "w": 210,
+   "h": 36,
+   "title": "Closure is approved"
+  },
+  {
+   "id": "b4",
+   "role": "box",
+   "color": "green",
+   "x": 295,
+   "y": 286,
+   "w": 210,
+   "h": 36,
+   "title": "Changes the status"
+  },
+  {
+   "id": "c4",
+   "role": "box",
+   "color": "green",
+   "x": 560,
+   "y": 286,
+   "w": 210,
+   "h": 36,
+   "title": "Closed"
+  },
+  {
+   "id": "a5",
+   "role": "box",
+   "color": "green",
+   "x": 30,
+   "y": 334,
+   "w": 210,
+   "h": 36,
+   "title": "Archive is approved"
+  },
+  {
+   "id": "b5",
+   "role": "box",
+   "color": "green",
+   "x": 295,
+   "y": 334,
+   "w": 210,
+   "h": 36,
+   "title": "Changes Archive Status"
+  },
+  {
+   "id": "c5",
+   "role": "box",
+   "color": "green",
+   "x": 560,
+   "y": 334,
+   "w": 210,
+   "h": 36,
+   "title": "Archived"
+  }
+ ],
+ "edges": [
+  {
+   "from": "a0",
+   "to": "b0",
+   "from_pt": [
+    240,
+    112
+   ],
+   "to_pt": [
+    295,
+    112
+   ],
+   "label": ""
+  },
+  {
+   "from": "b0",
+   "to": "c0",
+   "from_pt": [
+    505,
+    112
+   ],
+   "to_pt": [
+    560,
+    112
+   ],
+   "label": ""
+  },
+  {
+   "from": "a1",
+   "to": "b1",
+   "from_pt": [
+    240,
+    160
+   ],
+   "to_pt": [
+    295,
+    160
+   ],
+   "label": ""
+  },
+  {
+   "from": "b1",
+   "to": "c1",
+   "from_pt": [
+    505,
+    160
+   ],
+   "to_pt": [
+    560,
+    160
+   ],
+   "label": ""
+  },
+  {
+   "from": "a2",
+   "to": "b2",
+   "from_pt": [
+    240,
+    208
+   ],
+   "to_pt": [
+    295,
+    208
+   ],
+   "label": ""
+  },
+  {
+   "from": "b2",
+   "to": "c2",
+   "from_pt": [
+    505,
+    208
+   ],
+   "to_pt": [
+    560,
+    208
+   ],
+   "label": ""
+  },
+  {
+   "from": "a3",
+   "to": "b3",
+   "from_pt": [
+    240,
+    256
+   ],
+   "to_pt": [
+    295,
+    256
+   ],
+   "label": ""
+  },
+  {
+   "from": "b3",
+   "to": "c3",
+   "from_pt": [
+    505,
+    256
+   ],
+   "to_pt": [
+    560,
+    256
+   ],
+   "label": ""
+  },
+  {
+   "from": "a4",
+   "to": "b4",
+   "from_pt": [
+    240,
+    304
+   ],
+   "to_pt": [
+    295,
+    304
+   ],
+   "label": ""
+  },
+  {
+   "from": "b4",
+   "to": "c4",
+   "from_pt": [
+    505,
+    304
+   ],
+   "to_pt": [
+    560,
+    304
+   ],
+   "label": ""
+  },
+  {
+   "from": "a5",
+   "to": "b5",
+   "from_pt": [
+    240,
+    352
+   ],
+   "to_pt": [
+    295,
+    352
+   ],
+   "label": ""
+  },
+  {
+   "from": "b5",
+   "to": "c5",
+   "from_pt": [
+    505,
+    352
+   ],
+   "to_pt": [
+    560,
+    352
+   ],
+   "label": ""
+  }
+ ],
+ "note": "Green: DCOS changes the status, after approval.   White: a person must act first, or nothing changes.",
+ "note_y": 396
+}
