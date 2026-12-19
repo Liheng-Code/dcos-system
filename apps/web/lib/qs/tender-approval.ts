@@ -99,7 +99,7 @@ export async function decideApprovalStep(args: {
 
   if (decision === "returned") return setTenderStage(projectId, stage, "tendering");
   if (decision === "rejected") {
-    return setTenderStage(projectId, "approval", "closed", { closed_reason: `Bid rejected at management approval: ${comments.trim()}` });
+    return setTenderStage(projectId, "approval", "closed", { closed_outcome: "bid_rejected", closed_reason: comments.trim() });
   }
 
   if (step !== "management") {

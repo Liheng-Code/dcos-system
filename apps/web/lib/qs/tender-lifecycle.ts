@@ -40,6 +40,34 @@ export const STAGE_LABELS: Record<TenderStage, string> = {
   closed: "Closed",
 };
 
+/** Why a tender was closed (project_precontract_details.closed_outcome). */
+export type ClosedOutcome = "no_go" | "withdrawn" | "client_cancelled" | "expired" | "bid_rejected";
+
+export const CLOSED_OUTCOME_LABELS: Record<ClosedOutcome, string> = {
+  no_go: "No-Go",
+  withdrawn: "Withdrawn",
+  client_cancelled: "Client cancelled",
+  expired: "Deadline passed",
+  bid_rejected: "Bid rejected",
+};
+
+/** Outcomes a person picks when closing. No-Go and Bid rejected are recorded by their own decisions. */
+export const CLOSE_CHOICES: { value: ClosedOutcome; label: string }[] = [
+  { value: "withdrawn", label: "We withdrew" },
+  { value: "client_cancelled", label: "The client cancelled the tender" },
+  { value: "expired", label: "The deadline passed" },
+];
+
+/** The stage as shown to people; a closed tender carries its outcome, e.g. "Closed · No-Go". */
+export function stageLabel(stage: TenderStage, outcome?: ClosedOutcome | null): string {
+  const label = STAGE_LABELS[stage] ?? stage;
+  return stage === "closed" && outcome ? `${label} · ${CLOSED_OUTCOME_LABELS[outcome] ?? outcome}` : label;
+}
+
+/** The closing reason without the outcome that older records wrote in front of it. */
+export const closedReasonText = (reason: string | null): string =>
+  (reason ?? "").replace(/^(No-Go|Bid rejected at management approval):\s*/, "");
+
 const TRANSITIONS: Record<TenderStage, TenderStage[]> = {
   opportunity: ["review", "closed"],
   review: ["go_no_go", "closed"],
@@ -335,10 +363,20 @@ export async function setWorkstreamRequired(ws: Workstream, required: boolean): 
   return { error: mandErr?.message ?? null };
 }
 
-/** Closes a live tender (No-Go, withdrawal). Reason is required. */
-export async function closeTender(projectId: string, from: TenderStage, reason: string): Promise<{ error: string | null }> {
+/** Closes a live tender with its outcome. Reason is required. */
+export async function closeTender(projectId: string, from: TenderStage, outcome: ClosedOutcome, reason: string): Promise<{ error: string | null }> {
   if (!reason.trim()) return { error: "A reason is required to close the tender." };
-  return setTenderStage(projectId, from, "closed", { closed_reason: reason.trim() });
+  return setTenderStage(projectId, from, "closed", { closed_outcome: outcome, closed_reason: reason.trim() });
+}
+
+/**
+ * Reopens a closed tender at Go / No-Go (tender_reopen). Needs the right to decide Go / No-Go. The old decision and
+ * outcome are cleared, everything prepared is kept, and the reason goes to the audit log.
+ */
+export async function reopenTender(projectId: string, reason: string): Promise<{ error: string | null }> {
+  if (!reason.trim()) return { error: "Give a reason for reopening the tender." };
+  const { error } = await createClient().rpc("tender_reopen" as never, { p_project_id: projectId, p_reason: reason.trim() } as never);
+  return { error: error ? error.message.replace(/^REOPEN_[A-Z]+:\s*/, "") : null };
 }
 
 // ─── Go / No-Go criteria ─────────────────────────────────────────────────────

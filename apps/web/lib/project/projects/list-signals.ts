@@ -1,13 +1,14 @@
 // What the Projects table shows per row beyond the project's own fields: its stage, a one-word
 // health and the next deadline. Pure, so it can be tested without a database.
 
-import { STAGE_LABELS, type TenderStage } from "@/lib/qs/tender-lifecycle";
+import { stageLabel, type ClosedOutcome, type TenderStage } from "@/lib/qs/tender-lifecycle";
 
 export type Tone = "good" | "warn" | "bad" | "muted";
 
 export interface TenderSignalInput {
   tender_stage: TenderStage;
   submission_deadline: string | null;
+  closed_outcome?: ClosedOutcome | null;
 }
 
 export interface ProjectSignals {
@@ -52,7 +53,7 @@ export function tenderSignals(t: TenderSignalInput | null, today: string, projec
     return { stage: { label: "Not registered", tone: "warn" }, health: { label: "No tender details", tone: "warn" }, deadline: null };
   }
   const stage = {
-    label: STAGE_LABELS[t.tender_stage] ?? t.tender_stage,
+    label: stageLabel(t.tender_stage, t.closed_outcome),
     tone: (t.tender_stage === "awarded" ? "good" : t.tender_stage === "unsuccessful" || t.tender_stage === "closed" ? "muted" : "warn") as Tone,
   };
   if (projectStatus === "on_hold") {

@@ -39,7 +39,7 @@ import {
   type PrecontractCtx,
   type StaffOption,
 } from "./shared";
-import { MoveBackForm, moveBackOptions } from "./tender-status-menu";
+import { canReopen, MoveBackForm, moveBackOptions, ReopenForm } from "./tender-status-menu";
 import { tenderValue, tenderValueCaption, type LatestBidRevision } from "@/lib/qs/tender-value";
 import { TENDER_SECTIONS, type TenderSectionId } from "@/lib/project/projects/project-tabs";
 import { canOwnWork, matchEmptyOwners, suggestedOwners } from "@/lib/project/projects/tender-team-match";
@@ -427,7 +427,7 @@ export function GoNoGoSection({ ctx }: { ctx: PrecontractCtx }) {
     };
     const r = decision === "go"
       ? await setTenderStage(ctx.project.id, "go_no_go", "tendering", record)
-      : await setTenderStage(ctx.project.id, "go_no_go", "closed", { ...record, closed_reason: `No-Go: ${rationale.trim()}` });
+      : await setTenderStage(ctx.project.id, "go_no_go", "closed", { ...record, closed_outcome: "no_go", closed_reason: rationale.trim() });
     if (!r.error && decision === "go" && ctx.tender) {
       const setup = await setUpTenderPreparation(ctx.tender.id, details.submission_deadline?.slice(0, 10) ?? null);
       if (setup.error) toast.error(`Go recorded, but tender preparation set-up failed: ${setup.error}`);
@@ -501,6 +501,15 @@ export function GoNoGoSection({ ctx }: { ctx: PrecontractCtx }) {
               {staffName(ctx, details.go_no_go_by)} · {formatDate(details.go_no_go_date)}
             </p>
             {details.go_no_go_rationale && <p className="text-sm">{details.go_no_go_rationale}</p>}
+            {canReopen(ctx) && (
+              <div className="pt-2">
+                {changing ? <ReopenForm ctx={ctx} onDone={() => setChanging(false)} /> : (
+                  <Button size="sm" variant="outline" onClick={() => setChanging(true)}>
+                    <Undo2 className="mr-1.5 h-3.5 w-3.5" /> Reopen tender
+                  </Button>
+                )}
+              </div>
+            )}
             {canChangeDecision && (
               <div className="pt-2">
                 {changing ? <MoveBackForm ctx={ctx} to="go_no_go" onDone={() => setChanging(false)} /> : (

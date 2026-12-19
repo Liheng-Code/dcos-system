@@ -9,7 +9,7 @@ import { buildingTypeLabel, sectorLabel } from "@/lib/project-categories";
 import type { Project } from "@/lib/project/projects/project-types";
 import { projectHref } from "@/lib/project/projects/project-routes";
 import type { ProjectSignals, TenderSignalInput } from "@/lib/project/projects/list-signals";
-import { STAGE_LABELS, STAGE_PATH, stageIndex, type TenderStage } from "@/lib/qs/tender-lifecycle";
+import { STAGE_PATH, stageIndex, stageLabel, type TenderStage } from "@/lib/qs/tender-lifecycle";
 import { ProjectMapThumb } from "@/components/project/projects/project-map-thumb";
 import { ProjectPhotoSlides } from "./project-photo-slides";
 import { formatDay, TONE_TEXT } from "./project-table";
@@ -84,7 +84,7 @@ export function ProjectCard({ project: p, signals, tender, managerName, awardedA
   const stage = isTender ? tender?.tender_stage : undefined;
   const paused = ["on_hold", "completed", "archived"].includes(p.project_status);
   const main = !isTender || paused ? own
-    : stage ? { status: STAGE_STATUS[stage], label: STAGE_LABELS[stage] }
+    : stage ? { status: STAGE_STATUS[stage], label: stageLabel(stage, tender?.closed_outcome) }
       : tender === null ? { status: "atrisk" as DsStatus, label: "Not registered" }
         : null;
   const hasMap = p.latitude != null && p.longitude != null;
@@ -124,7 +124,7 @@ export function ProjectCard({ project: p, signals, tender, managerName, awardedA
 
       <div className="mt-3 flex min-h-[22px] flex-wrap items-center gap-2">
         {main && <StatusPill status={main.status} label={main.label} />}
-        {isTender && paused && stage && <span className="text-[13px] text-muted-foreground">at {STAGE_LABELS[stage]}</span>}
+        {isTender && paused && stage && <span className="text-[13px] text-muted-foreground">{stage === "closed" ? "" : "at "}{stageLabel(stage, tender?.closed_outcome)}</span>}
         {isTender && !paused && step && <span className="text-[13px] text-muted-foreground">Step {step} of {STAGE_PATH.length}</span>}
         {!isTender && p.project_type === "internal" && <span className="text-[13px] text-muted-foreground">Internal</span>}
       </div>

@@ -11,6 +11,7 @@ import {
   isSubmittedOrLater,
   STAGE_LABELS,
   workstreamLabel,
+  type ClosedOutcome,
   type GoNoGoCriteria,
   type TenderStage,
   type Workstream,
@@ -41,6 +42,7 @@ export interface PrecontractDetails {
   tender_stage: TenderStage;
   stage_changed_at: string | null;
   closed_reason: string | null;
+  closed_outcome: ClosedOutcome | null;
   site_visit_date: string | null;
   query_deadline: string | null;
   approval_round: number;

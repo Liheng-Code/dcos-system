@@ -134,12 +134,12 @@ export async function loadListSignalInputs(today: string): Promise<{
   overdueTasks: Record<string, number>;
 }> {
   const [pc, overdue] = await Promise.all([
-    db().from("project_precontract_details").select("project_id, tender_stage, submission_deadline"),
+    db().from("project_precontract_details").select("project_id, tender_stage, submission_deadline, closed_outcome"),
     db().from("wbs_tasks").select("project_id").in("status", OPEN.tasks).lt("end_date", today).not("project_id", "is", null),
   ]);
   const tenders: Record<string, TenderSignalInput> = {};
   for (const r of (pc.data ?? []) as (TenderSignalInput & { project_id: string })[]) {
-    tenders[r.project_id] = { tender_stage: r.tender_stage, submission_deadline: r.submission_deadline };
+    tenders[r.project_id] = { tender_stage: r.tender_stage, submission_deadline: r.submission_deadline, closed_outcome: r.closed_outcome };
   }
   return { tenders, overdueTasks: countBy((overdue.data ?? []) as { project_id: string }[]) };
 }

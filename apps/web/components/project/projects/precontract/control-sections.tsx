@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ClarificationsRegister, ReturnablesChecklist, type Returnable } from "@/components/project/projects/precontract-bid-prep";
 import { AwardConversionDialog } from "@/components/project/projects/award-conversion-dialog";
-import { setTenderStage, STAGE_LABELS } from "@/lib/qs/tender-lifecycle";
+import { closedReasonText, setTenderStage, STAGE_LABELS, stageLabel } from "@/lib/qs/tender-lifecycle";
 import { createTenderAddendum, updateTenderAddendum } from "@/lib/qs/public-tender";
 import { getApprovalChain, type ApprovalChainStep } from "@/lib/qs/approval-chains";
 import {
@@ -595,7 +595,7 @@ export function OutcomeSection({ ctx }: { ctx: PrecontractCtx }) {
 
   return (
     <div className="space-y-4">
-      <Card title="Tender result" actions={<Pill tone={stage === "awarded" ? "green" : stage === "unsuccessful" ? "amber" : stage === "closed" ? "red" : "muted"}>{STAGE_LABELS[stage]}</Pill>}>
+      <Card title="Tender result" actions={<Pill tone={stage === "awarded" ? "green" : stage === "unsuccessful" ? "amber" : stage === "closed" ? "red" : "muted"}>{stageLabel(stage, details.closed_outcome)}</Pill>}>
         {stage === "awarded" && (
           <div className="space-y-2">
             <p className="text-sm">Awarded {formatDate(details.award_date)} at <strong>{money(details.bid_price)}</strong>.</p>
@@ -611,7 +611,7 @@ export function OutcomeSection({ ctx }: { ctx: PrecontractCtx }) {
             <p className="text-sm"><strong>Unsuccessful.</strong> {details.loss_reason}</p>
           </div>
         )}
-        {stage === "closed" && <p className="text-sm text-status-blocked-fg">{details.closed_reason ?? "Closed."}</p>}
+        {stage === "closed" && <p className="text-sm text-status-blocked-fg">{closedReasonText(details.closed_reason) || "Closed."}</p>}
         {!awaiting && !["awarded", "unsuccessful", "closed"].includes(stage) && (
           <p className="text-xs text-muted-foreground">The result is recorded after submission.</p>
         )}
